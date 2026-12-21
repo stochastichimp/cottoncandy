@@ -1,4 +1,4 @@
-# CottonCandy Free
+# CottonCandy
 
 [Visual catalog](CATALOG.md) · [Starter example](examples/Starter.tsx) · [MIT license](LICENSE) · [CottonCandy](https://cottoncandy.dev)
 

@@ -1,4 +1,4 @@
-# CottonCandy Free catalog
+# CottonCandy catalog
 
 [Components](#components-25) · [Primitives](#primitives-59) · [Illustrations](#illustrations-12) · [Shared dependencies](#shared-dependencies-13)
 
@@ -113,7 +113,7 @@ Select a preview to try the demo on CottonCandy. Select the name to read the sou
   </tr>
 </table>
 
-[Back to top](#cottoncandy-free-catalog)
+[Back to top](#cottoncandy-catalog)
 
 ## Primitives (59)
 
@@ -358,7 +358,7 @@ Select a preview to try the demo on CottonCandy. Select the name to read the sou
   </tr>
 </table>
 
-[Back to top](#cottoncandy-free-catalog)
+[Back to top](#cottoncandy-catalog)
 
 ## Illustrations (12)
 
@@ -405,7 +405,7 @@ Select a preview to try the demo on CottonCandy. Select the name to read the sou
   </tr>
 </table>
 
-[Back to top](#cottoncandy-free-catalog)
+[Back to top](#cottoncandy-catalog)
 
 ## Shared dependencies (13)
 
@@ -427,4 +427,4 @@ These files provide shared styles and behavior. They have no standalone demos.
 | System chart core | [chart.tsx](components/mu/system/core/chart.tsx) |
 | Unseen | [unseen.tsx](components/mu/system/core/unseen.tsx) |
 
-[Back to top](#cottoncandy-free-catalog)
+[Back to top](#cottoncandy-catalog)
