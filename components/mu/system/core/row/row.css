@@ -1,0 +1,309 @@
+/* @mu-release 1.0.0 */
+/* ══ Row ═══ [lead] [title / description] [trail] on the row heights. Zero specificity (:where); every number is a
+   token or made from one. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-row) {
+    --mu-row-h: var(--mu-row-sm);
+    --mu-row-lead: var(--mu-icon-md);
+    /* the lead at one inset on every side: (height − lead) / 2 */
+    --mu-row-pad: calc((var(--mu-row-h) - var(--mu-row-lead)) / 2);
+    /* the words' least height: one line, or a title over a description at 62 */
+    --mu-row-box: max(var(--mu-row-lead), var(--mu-row-text, 1lh));
+    display: flex;
+    align-items: flex-start;
+    gap: var(--mu-space-2);
+    /* a finger's 44 on touch, the words centred in it */
+    padding: calc((max(var(--mu-row-h), var(--mu-hit-min)) - var(--mu-row-box)) / 2) var(--mu-row-pad);
+    border-radius: var(--mu-r-row);
+    background: color-mix(in oklab, var(--mu-ink) var(--mu-row-wash, 0%), transparent);
+    color: var(--mu-ink);
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    text-align: start;
+    text-decoration: none;
+    /* the wash leaves over --mu-hover; it lands at once (below) */
+    transition: background-color var(--mu-hover) var(--mu-ease-out);
+  }
+  /* a row that takes no press keeps its own height on touch: its lead at one inset all round */
+  :where(.mu-row[data-still]) {
+    padding-block: calc((var(--mu-row-h) - var(--mu-row-box)) / 2);
+  }
+  /* the marker line: 24, 14 glyphs at an inset of 4, 13/18 in ink-2 */
+  :where(.mu-row[data-size="24"]) {
+    --mu-row-h: var(--mu-row-xs);
+    --mu-row-lead: var(--mu-icon-sm);
+    --mu-row-pad: var(--mu-space-1);
+    gap: var(--mu-space-1-5);
+    color: var(--mu-ink-2);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  :where(.mu-row[data-size="36"]) {
+    --mu-row-h: var(--mu-row-md);
+  }
+  /* two lines beside a face: 46 at 62, 40 at the compact 52 (each 8 and 6 less than twice its inset) */
+  :where(.mu-row[data-size="62"]) {
+    --mu-row-h: var(--mu-row-lg);
+    --mu-row-lead: calc(var(--mu-row-lg) - 2 * var(--mu-space-2));
+    --mu-row-text: 2lh;
+  }
+  :where(:is([data-mu-density="compact"], [data-density="compact"]) .mu-row[data-size="62"]) {
+    --mu-row-lead: calc(var(--mu-row-lg) - 2 * var(--mu-space-1-5));
+  }
+  :where(:is([data-mu-density="compact"], [data-density="compact"]) .mu-row[data-size="32"]) {
+    --mu-row-lead: var(--mu-icon-sm);
+  }
+  :where(.mu-row-lead) {
+    flex: none;
+    display: grid;
+    place-items: center;
+    min-width: var(--mu-row-lead);
+    height: max(var(--mu-row-lead), 1lh);
+    color: var(--mu-ink-3);
+  }
+  /* long words wrap anywhere: nothing is cut */
+  /* a glyph in the lead takes the row's size: 14 in the marker line and the compact 28, else 16 */
+  :where(.mu-row-lead > svg) {
+    max-width: var(--mu-row-lead);
+    max-height: var(--mu-row-lead);
+  }
+  :where(.mu-row-words) {
+    flex: 1;
+    min-width: 0;
+    min-height: var(--mu-row-box);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr); /* a line that cuts (one held to a line) never widens the row */
+    align-content: center;
+    overflow-wrap: anywhere;
+  }
+  :where(.mu-row-words:has(> .mu-row-desc)) :where(.mu-row-title) {
+    font-weight: var(--mu-weight-medium);
+  }
+  /* beside the title (titleEnd): a tag or a badge on the title's line; the title gives way to it (a one-line title
+     cuts, a free one wraps), so the tag never runs out of the row */
+  :where(.mu-row-head) {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-1-5);
+    min-width: 0;
+  }
+  :where(.mu-row-head) > :where(.mu-row-title) {
+    min-width: 0;
+  }
+  :where(.mu-row-title-end) {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-1);
+  }
+  /* what belongs to the row, under its words (below): a code, an inline form */
+  :where(.mu-row-below) {
+    display: block;
+    margin-block-start: var(--mu-space-1-5);
+  }
+  /* wrap: the words and the trail share a line until the words would fall under 160, then the trail drops under
+     them, at the words' edge */
+  :where(.mu-row-body) {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mu-space-1-5) var(--mu-space-2);
+  }
+  :where(.mu-row-body > .mu-row-words) {
+    flex: 1 1 calc(var(--mu-width-sm) / 2);
+  }
+  /* the description and the trail's meta: 13/18 in ink-3 */
+  :where(.mu-row-desc, .mu-row-trail) {
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  /* the row's own line (1lh in --mu-row-box), so what it holds centres on the first line of words */
+  :where(.mu-row-trail) {
+    flex: none;
+    display: flex;
+    align-items: center;
+    line-height: inherit;
+    gap: var(--mu-space-2);
+    min-height: var(--mu-row-box);
+    font-variant-numeric: tabular-nums;
+  }
+  /* words only in the trail (a count, a time, a shortcut): the trail's words sit on the title's first-line baseline,
+     in their own 13/18 line (a part in the trail, a key, keycap or badge, keeps the centring above). The words always
+     take the baseline: with no such trail beside them they are alone on it, which is the row's own start. No :has
+     inside a :has, which no browser reads */
+  :where(.mu-row:not([data-size="62"])) > :where(.mu-row-words) {
+    align-self: first baseline;
+  }
+  :where(.mu-row:not([data-size="62"])) > :where(.mu-row-trail:not(:has([data-slot]))) {
+    align-self: first baseline;
+    align-items: baseline;
+    min-height: 0;
+    line-height: var(--mu-leading-sm);
+  }
+  :where(.mu-row-kbd) {
+    font-family: var(--mu-font-code);
+    font-size: var(--mu-text-xs);
+    letter-spacing: var(--mu-tracking-caps);
+  }
+  /* a key at the end sits at the row's own inset with the concentric corner (8 − 4 = 4 for a 24 key in a 32 row),
+     overhanging the words' line so the row keeps its height; its margin is outside its own width (max-width) */
+  :where(.mu-row-trail) > [data-slot="key"]:last-child {
+    --mu-key-r: calc(var(--mu-r-row) - (var(--mu-row-h) - var(--mu-key-h)) / 2);
+    max-width: none;
+    margin-block: calc((var(--mu-row-box) - var(--mu-key-h)) / 2);
+    margin-inline-end: calc((var(--mu-row-h) - var(--mu-key-h)) / 2 - var(--mu-row-pad));
+  }
+
+  /* a list of rows (RowList): one lead size for every row (a row's own leadSize still wins, inline) */
+  :where(.mu-row-list) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--mu-space-0-5);
+  }
+  /* the lead at one inset on every side of the row as it stands, a finger's 44 too, so a face is never 4 from the
+     side and 10 from the top */
+  :where(.mu-row-list[data-lead]) > :where(.mu-row) {
+    --mu-row-lead: var(--mu-row-list-lead);
+    --mu-row-pad: calc((max(var(--mu-row-h), var(--mu-hit-min)) - var(--mu-row-lead)) / 2);
+  }
+  /* a row that takes no press keeps its own height on touch, so its lead's inset comes from that height too */
+  :where(.mu-row-list[data-lead]) > :where(.mu-row[data-still]) {
+    --mu-row-pad: calc((var(--mu-row-h) - var(--mu-row-lead)) / 2);
+  }
+  /* what ends the row (a count, a badge) at the inset a 16 glyph would give it, as far from the side as from the top;
+     a key at the end keeps its own inset (above) */
+  :where(.mu-row-list[data-lead])
+    > :where(.mu-row:not([data-size="62"]))
+    > :where(.mu-row-trail:not(:has(> [data-slot="key"]:last-child))) {
+    margin-inline-end: calc((max(var(--mu-row-h), var(--mu-hit-min)) - var(--mu-icon-md)) / 2 - var(--mu-row-pad));
+  }
+  /* shared columns (columns): the rows on the list's grid (subgrid), the lead, the words and as many columns as the
+     trails share, each as wide as its widest; a trail's parts stand in them from the end, so a row with no status
+     keeps its action on the action column; no lead in the list, no lead column. Every part is centred on the row */
+  :where(.mu-row-list[data-columns]) {
+    --mu-row-list-cols: 1;
+    grid-template-columns: auto minmax(0, 1fr) repeat(var(--mu-row-list-cols), auto);
+    column-gap: var(--mu-space-2);
+  }
+  :where(.mu-row-list[data-columns="2"]) {
+    --mu-row-list-cols: 2;
+  }
+  :where(.mu-row-list[data-columns="3"]) {
+    --mu-row-list-cols: 3;
+  }
+  :where(.mu-row-list[data-columns]:not(:has(> .mu-row > .mu-row-lead))) {
+    grid-template-columns: minmax(0, 1fr) repeat(var(--mu-row-list-cols), auto);
+  }
+  :where(.mu-row-list[data-columns]) > :where(.mu-row) {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+  :where(.mu-row-list[data-columns]:has(> .mu-row > .mu-row-lead)) > :where(.mu-row) > :where(.mu-row-lead) {
+    grid-column: 1;
+  }
+  :where(.mu-row-list[data-columns]:has(> .mu-row > .mu-row-lead)) > :where(.mu-row) > :where(.mu-row-words) {
+    grid-column: 2;
+  }
+  :where(.mu-row-list[data-columns]) > :where(.mu-row) > :where(.mu-row-words) {
+    grid-row: 1;
+    align-self: center;
+  }
+  :where(.mu-row-list[data-columns]) > :where(.mu-row) > :where(.mu-row-trail) {
+    display: contents;
+  }
+  :where(.mu-row-list[data-columns]) > :where(.mu-row) > :where(.mu-row-trail) > * {
+    grid-row: 1;
+    justify-self: start;
+  }
+  /* a column's parts at whole widths (a badge's words are not), so the columns and what follows stay on whole pixels */
+  :where(.mu-row-list[data-columns]) > :where(.mu-row) > :where(.mu-row-trail) > :not(:last-child) {
+    min-width: calc-size(fit-content, round(up, size, 1px));
+  }
+  :where(.mu-row-list[data-columns]) > :where(.mu-row) > :where(.mu-row-trail) > :nth-last-child(1) {
+    grid-column: -2;
+    justify-self: end;
+  }
+  :where(.mu-row-list[data-columns]) > :where(.mu-row) > :where(.mu-row-trail) > :nth-last-child(2) {
+    grid-column: -3;
+  }
+  :where(.mu-row-list[data-columns]) > :where(.mu-row) > :where(.mu-row-trail) > :nth-last-child(3) {
+    grid-column: -4;
+  }
+
+  /* states: hover 4% (lands at once), selected and the current page 6%, both 8% */
+  :where(.mu-row:is([data-selected], [aria-current="page"])) {
+    --mu-row-wash: 6%;
+  }
+  :where(.mu-row[data-highlighted]) {
+    --mu-row-wash: 4%;
+    transition-duration: var(--mu-now);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(:is(a, button, [tabindex]).mu-row:hover, .mu-row:not([data-disabled]):has(> .mu-row-cover:hover)) {
+      --mu-row-wash: 4%;
+      transition-duration: var(--mu-now);
+    }
+    :where(.mu-row[data-selected]:hover) {
+      --mu-row-wash: 8%;
+    }
+    :where(nav .mu-row:hover) {
+      color: var(--mu-ink);
+    }
+  }
+  /* a nav list: words and glyph in ink-2, ink when current */
+  :where(nav .mu-row) {
+    color: var(--mu-ink-2);
+  }
+  :where(nav .mu-row-lead) {
+    color: inherit;
+  }
+  :where(nav .mu-row[aria-current="page"]) {
+    color: var(--mu-ink);
+  }
+  /* cover: the row's press lies over the whole row, under its trail (positioned after it, so above it), which keeps
+     its own keys; the row shows the press's hover, and the press rings the row (its ring after its unset) */
+  :where(.mu-row:has(> .mu-row-cover)) {
+    position: relative;
+    cursor: pointer;
+  }
+  :where(.mu-row-cover) {
+    all: unset;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  :where(.mu-row:has(> .mu-row-cover)) :where(.mu-row-trail) {
+    position: relative;
+  }
+  /* rows edge to edge (a list, a nav) take an inset ring; a menu's row shows focus as its wash; a cover's press stands
+     its ring off the row, as every other press does (the row holds keys of its own) */
+  :where(.mu-row:focus-visible:not([data-highlighted]), .mu-row-cover:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: calc(-1 * var(--mu-focus-width));
+  }
+  :where(.mu-row-cover:focus-visible) {
+    outline-offset: var(--mu-focus-offset);
+  }
+  /* disabled: no wash under a pointer; the glyph, the name and the trail fade, and the reason (its description)
+     stays in ink-3 at full strength, so why it is off still reads at 4.5:1 */
+  :where(.mu-row:is([aria-disabled="true"], [data-disabled])) {
+    --mu-row-wash: 0%;
+    cursor: not-allowed;
+  }
+  :where(.mu-row:is([aria-disabled="true"], [data-disabled])) > :where(.mu-row-lead, .mu-row-trail),
+  :where(.mu-row:is([aria-disabled="true"], [data-disabled])) > :where(.mu-row-body) > :where(.mu-row-trail),
+  :where(.mu-row:is([aria-disabled="true"], [data-disabled]))
+    :where(.mu-row-words)
+    > :where(.mu-row-title, .mu-row-head) {
+    opacity: var(--mu-disabled);
+  }
+}

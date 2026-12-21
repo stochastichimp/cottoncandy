@@ -1,0 +1,282 @@
+/* ══ People deck: the print, its light and its shadow ═════════
+   Every colour is a --people-deck-* variable here, day first; `.dark`
+   on any ancestor swaps in the night rig. The card is a photographic
+   print: the photograph, a dark fall under the words, the room's soft
+   sheen from the top left, one shadow, and a veil that dims a card the
+   further back it sits. Words on the print are white in both rigs: they
+   sit on the fall, not on the page. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* night: the pager keys' light and shade (more specific than the rig below, so it may come first) */
+  :is(.dark, [data-theme="dark"]) .people-deck,
+  .people-deck:is(.dark, [data-theme="dark"]) {
+    --people-deck-key-lit: rgb(255 255 255 / 0.08);
+    --people-deck-key-shade: rgb(0 0 0 / 0.25);
+  }
+  .people-deck {
+    /* the pager keys' raised finish (POLISH, Finish): ring 13% ink, lit top, shaded foot; sink fast, release slower */
+    --people-deck-key-ring: color-mix(in oklab, var(--foreground) 13%, transparent);
+    --people-deck-key-lit: rgb(255 255 255 / 0.2);
+    --people-deck-key-shade: rgb(0 0 0 / 0.1);
+    --people-deck-sink: 120ms;
+    --people-deck-release: 200ms;
+    /* the ground under a slow or failed photograph: dark, so the white words still read */
+    --people-deck-ground: #232023;
+    /* the fall under the words (the lower 48%), and the words on it */
+    --people-deck-fall: linear-gradient(rgb(10 10 12 / 0), rgb(10 10 12 / 0.82) 60%, rgb(10 10 12 / 0.92));
+    --people-deck-ink: #fff;
+    --people-deck-ink-2: rgb(255 255 255 / 0.66);
+    --people-deck-ink-3: rgb(255 255 255 / 0.86);
+    /* the room's softbox in the print's gloss: a soft ellipse up-left */
+    --people-deck-sheen: rgb(255 255 255 / 0.14);
+    /* one shadow, down from the key; softer by day on a light page */
+    --people-deck-shadow: 0 18px 36px -14px rgb(40 24 32 / 0.42), 0 2px 6px -2px rgb(40 24 32 / 0.18);
+    /* a card two steps back is in the top card's shade */
+    --people-deck-veil: rgb(16 12 14 / 0.24);
+    /* the print's corner follows the host's radius, as a surface */
+    --people-deck-r: calc(var(--radius) + 12px);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    font-family: var(--mu-font-sans);
+    color: var(--foreground);
+  }
+  :where(.dark, [data-theme="dark"]) .people-deck,
+  .people-deck:where(.dark, [data-theme="dark"]) {
+    --people-deck-ground: #1a1a1c;
+    --people-deck-sheen: rgb(255 255 255 / 0.08);
+    --people-deck-shadow: 0 20px 40px -12px rgb(0 0 0 / 0.7), 0 2px 6px -2px rgb(0 0 0 / 0.5);
+    --people-deck-veil: rgb(0 0 0 / 0.44);
+  }
+
+  /* the room the deck is thrown in: a thrown card leaves through the item's own
+     edge, so it never widens the page; 36px above for the cards behind (2 ×
+     STEP_Y), and the shadow's tail in the padding and clip margin below; a
+     container, so the card is sized from the column it is given */
+  .people-deck-room {
+    container-type: inline-size;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    padding: 36px 0 16px;
+    overflow: clip;
+    overflow-clip-margin: 24px;
+  }
+  /* the top card's box: 280 × 340 (14 : 17), or the column's width, both rounded
+     down to whole px, so the item's height is whole in any column (an aspect
+     ratio at 240 wide is 291.43 tall) */
+  .people-deck-stage {
+    position: relative;
+    width: round(down, min(280px, 100cqw), 1px);
+    height: round(down, min(280px, 100cqw) * 17 / 14, 1px);
+    border-radius: var(--people-deck-r);
+    touch-action: pan-y;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .people-deck[data-dragging] .people-deck-stage {
+    cursor: grabbing;
+  }
+  .people-deck-stage:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  .people-deck-card {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 0;
+  }
+  .people-deck-body {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--people-deck-r);
+    box-shadow: var(--people-deck-shadow);
+    transform-origin: 50% 100%;
+  }
+  .people-deck-face,
+  .people-deck-blank {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: var(--people-deck-r);
+    background: var(--people-deck-ground);
+    isolation: isolate;
+  }
+  .people-deck-blank {
+    display: grid;
+    place-items: center;
+    background: var(--muted);
+    color: var(--muted-foreground);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .people-deck-face img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  /* the fall: under the words, over the photograph (it sits at -1 in this stack) */
+  .people-deck-face::before {
+    content: "";
+    position: absolute;
+    inset: 52% 0 0;
+    background: var(--people-deck-fall);
+  }
+  /* the sheen: a soft ellipse that fades at every edge, never a bar */
+  .people-deck-face::after {
+    content: "";
+    position: absolute;
+    left: -20%;
+    top: -18%;
+    width: 90%;
+    height: 60%;
+    background: radial-gradient(closest-side, var(--people-deck-sheen), transparent);
+    pointer-events: none;
+  }
+  .people-deck-veil {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: var(--people-deck-veil);
+  }
+  .people-deck-words {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 18px;
+    color: var(--people-deck-ink);
+  }
+  .people-deck-name {
+    font-size: 26px;
+    line-height: 30px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .people-deck-role {
+    margin-top: 4px;
+    font-size: 12px; /* 12: no text under 12px (DISPLAY-RULES) */
+    line-height: 16px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--people-deck-ink-2);
+  }
+  .people-deck-line {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--people-deck-ink-3);
+  }
+
+  .people-deck-pager {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .people-deck-key {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--mu-control-sm);
+    height: var(--mu-control-sm);
+    border-radius: 999px;
+    color: var(--muted-foreground);
+    background: var(--card);
+    cursor: pointer;
+    /* the raised finish (POLISH, Finish): a 1px ring, a lit top edge, a shaded foot and a 1px contact shadow;
+       pressed, the light becomes a shade along the top and the contact shadow goes; release slower than press */
+    box-shadow:
+      0 0 0 1px var(--people-deck-key-ring),
+      inset 0 2px 0 var(--people-deck-key-lit),
+      inset 0 -1px 0 var(--people-deck-key-shade),
+      0 1px 1px var(--people-deck-key-shade);
+    transition: transform var(--people-deck-release) var(--mu-ease-out);
+  }
+  .people-deck-key::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--mu-hit);
+    height: var(--mu-hit);
+    transform: translate(-50%, -50%);
+  }
+  .people-deck-key svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+    transition: color var(--mu-fast) var(--mu-ease-out);
+  }
+  @media (hover: hover) {
+    .people-deck-key:not(:disabled):hover svg {
+      color: var(--foreground);
+    }
+    .people-deck-key:not(:disabled, :active):hover {
+      --people-deck-key-ring: color-mix(in oklab, var(--foreground) 33%, transparent);
+    }
+  }
+  .people-deck-key:not(:disabled):active {
+    transform: scale(var(--mu-press-scale));
+    box-shadow:
+      0 0 0 1px var(--people-deck-key-ring),
+      inset 0 2px 0 var(--people-deck-key-shade);
+    transition-duration: var(--people-deck-sink);
+  }
+  .people-deck-key:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  .people-deck-key:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .people-deck-dots {
+    position: relative;
+    height: 6px;
+  }
+  .people-deck-dots span,
+  .people-deck-dots i {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    background: color-mix(in oklab, var(--foreground) 25%, transparent);
+    transition: transform var(--mu-fast) var(--mu-ease-out);
+  }
+  /* the one marker slides between the dots, which make room: transform only */
+  .people-deck-dots i {
+    width: 18px;
+    background: var(--foreground);
+  }
+  .people-deck-count {
+    font-size: 13px;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted-foreground);
+  }
+  .people-deck-said {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

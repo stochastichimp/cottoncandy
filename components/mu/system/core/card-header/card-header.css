@@ -1,0 +1,155 @@
+/* @mu-release 1.0.0 */
+/* ══ Card header ═══ the narrating row. Zero specificity (:where); every number is a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* the meta takes a row of its own when the words beside it would fall under 8em (a narrow card), never cutting
+     the status to a stub */
+  :where(.mu-head) {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mu-space-2);
+    min-width: 0;
+    /* 28, or the words' line if a reader's text is larger */
+    min-height: var(--mu-size-sm);
+  }
+  :where(.mu-head-say) {
+    display: flex;
+    align-items: baseline;
+    gap: var(--mu-space-2);
+    min-width: min(100%, 8em);
+    flex: 1;
+  }
+  :where(.mu-head-st) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+    letter-spacing: var(--mu-tracking);
+    animation: mu-arrive var(--mu-enter) var(--mu-ease-out) var(--mu-swap-arrive) backwards;
+  }
+  /* a question or a long title, read whole: it wraps, and a word longer than the row (a path, an id) breaks too */
+  :where(.mu-head[data-wrap] .mu-head-st) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+  :where(.mu-head-count) {
+    flex: none;
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    font-weight: var(--mu-weight-regular);
+    font-variant-numeric: tabular-nums;
+    color: var(--mu-ink-3);
+  }
+  /* beside the word the subject cuts first, then the word (never printing over the meta) */
+  :where(.mu-head-fn) {
+    flex: 0 1000 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--mu-font-code);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    color: var(--mu-ink-3);
+  }
+  :where(.mu-head-meta) {
+    flex: none;
+    display: flex;
+    gap: var(--mu-space-2);
+    margin-inline-start: auto;
+    font-variant-numeric: tabular-nums;
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    color: var(--mu-ink-3);
+  }
+  /* the fold's key lies over the whole row */
+  :where(.mu-head-fold) {
+    position: absolute;
+    inset: 0 auto 0 0;
+    /* as wide as its row, in whole pixels, so it never lands between device pixels */
+    width: round(down, 100%, 1px);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--mu-r-key);
+    background: none;
+    cursor: pointer;
+  }
+  /* to a finger, 44 tall: it reaches into the card's padding above and the gap below, the row staying 28 */
+  @media (pointer: coarse) {
+    :where(.mu-head-fold) {
+      inset-block: min(0px, 50% - var(--mu-size-touch) / 2);
+    }
+  }
+  /* the cover: the card's press, over the whole card (the card is its box: the row stands aside for it); the row's
+     words lie under it, and every key after it is positioned above it in the card's order */
+  :where(.mu-head:has(> .mu-head-cover)) {
+    position: static;
+  }
+  :where(.mu-head-cover) {
+    all: unset;
+    position: absolute;
+    inset: 0;
+    border-radius: var(--mu-r-card);
+    cursor: pointer;
+  }
+  /* its focus rings the whole card */
+  :where(.mu-head-cover:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  /* the card's other controls stand above it (positioned after it), each keeping its own press */
+  :where(.mu-card:has(.mu-head-cover))
+    :where(a[href], button, input, select, textarea, label, [tabindex]):where(
+      :not(.mu-head-cover, .mu-head-fold, .mu-row-cover)
+    ) {
+    position: relative;
+  }
+  :where(.mu-head-fold:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  :where(.mu-head-chev) {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--mu-icon-sm);
+    height: var(--mu-icon-sm);
+    color: var(--mu-ink-3);
+    transition: rotate var(--mu-morph) var(--mu-ease-travel);
+  }
+  :where(.mu-head-chev svg) {
+    width: var(--mu-icon-sm);
+    height: var(--mu-icon-sm);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--mu-icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  :where(.mu-head-chev[data-open]) {
+    rotate: 180deg;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(.mu-head:has(.mu-head-fold:hover)) :where(.mu-head-chev) {
+      color: var(--mu-ink-2);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-head-st) {
+      animation: none;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) :where(.mu-head-st) {
+    animation: none;
+  }
+}

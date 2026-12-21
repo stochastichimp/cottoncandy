@@ -1,0 +1,34 @@
+/* @mu-release 1.0.0 */
+/* ══ Separator ═══ a 1px line in the host's border. Zero specificity (:where). */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-sep) {
+    flex: none;
+    height: 1px;
+    background: var(--border, var(--mu-wash-edge));
+  }
+  :where(.mu-sep[data-orientation="vertical"]) {
+    width: 1px;
+    height: auto;
+    align-self: stretch;
+  }
+  :where(.mu-sep[data-inset]) {
+    margin-inline: var(--mu-space-2-5);
+  }
+  :where(.mu-sep[data-orientation="vertical"][data-inset]) {
+    margin-block: var(--mu-space-1);
+    margin-inline: 0;
+  }
+  /* forced colours clear a background: the line is drawn as a border there */
+  @media (forced-colors: active) {
+    :where(.mu-sep) {
+      border-block-start: 1px solid CanvasText;
+    }
+    :where(.mu-sep[data-orientation="vertical"]) {
+      border-block-start: 0;
+      border-inline-start: 1px solid CanvasText;
+    }
+  }
+}

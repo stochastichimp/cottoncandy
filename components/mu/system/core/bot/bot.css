@@ -1,0 +1,418 @@
+/* @mu-release 1.0.0 */
+/* ══ Bot: an agent's face, a small robot head (Bot.tsx says the look) ══ */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-bot) {
+    --mu-bot-size: var(--mu-size-md);
+    --mu-bot-dot: calc(var(--mu-bot-size) / 4);
+    --mu-bot-at: 0.79;
+    /* the eyes glow white by day and night: lit pixels on the screen, a constant of the picture, not the room's ink */
+    --mu-bot-eye: #f9f9f9;
+    /* the body's colour as the fallback draws it: each tint's mean on its picture (the grey master's by default) */
+    --mu-bot-body: #b4b4b4;
+    /* the eyes' clocks (Bot.tsx says the states) */
+    --mu-bot-idle: 11s;
+    --mu-bot-ask: 3s;
+    --mu-bot-squint: 900ms;
+    --mu-bot-glance: 9s;
+    --mu-bot-sweep: 1.8s;
+    position: relative;
+    flex: none;
+    display: inline-block;
+    inline-size: var(--mu-bot-size);
+    block-size: var(--mu-bot-size);
+  }
+  :where(.mu-bot) > :is(img, svg) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  :where(.mu-bot[data-size="24"]) {
+    --mu-bot-size: var(--mu-size-xs);
+  }
+  :where(.mu-bot[data-size="28"]) {
+    --mu-bot-size: var(--mu-size-sm);
+  }
+  :where(.mu-bot[data-size="36"]) {
+    --mu-bot-size: var(--mu-size-lg);
+  }
+  /* 16, the icon's step: the mark a quarter of it (4), as at every size */
+  :where(.mu-bot[data-size="16"]) {
+    --mu-bot-size: var(--mu-icon-md);
+  }
+  /* 46, a profile's: xl and a step (no token holds it, as none holds the hero's 64); a quarter of it is 11.5, so the
+     mark takes the whole 12 */
+  :where(.mu-bot[data-size="46"]) {
+    --mu-bot-size: calc(var(--mu-size-xl) + var(--mu-space-1-5));
+    --mu-bot-dot: var(--mu-space-3);
+  }
+  :where(.mu-bot[data-size="hero"]) {
+    --mu-bot-size: var(--mu-size-hero);
+    --mu-bot-dot: 13px;
+    --mu-bot-at: 0.8;
+    --mu-bot-ring: 2.5px;
+  }
+
+  :where(.mu-bot-eyes) {
+    fill: var(--mu-bot-eye);
+  }
+  /* the live eyes (each a core over its halo, the render's glow as a gradient): the state's shape on .mu-bot-shape, blinks on each
+     eye, glances and scans (64 only) on .mu-bot-look */
+  :where(.mu-bot-eyes) g {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  :where(.mu-bot-shape) {
+    transition: transform var(--mu-enter) var(--mu-ease-out);
+  }
+  /* idle blinks, its first a moment in; done blinks once its squint is over */
+  :where(.mu-bot:is([data-state="idle"], [data-state="done"])) .mu-bot-eye {
+    animation: mu-bot-blink var(--mu-bot-idle) var(--mu-ease-out) var(--mu-bot-squint) infinite;
+  }
+  :where(.mu-bot[data-state="running"]) .mu-bot-shape {
+    transform: scaleY(0.8);
+  }
+  :where(.mu-bot[data-state="asking"]) .mu-bot-shape {
+    transform: scale(1.1, 1.16);
+  }
+  :where(.mu-bot[data-state="asking"]) .mu-bot-eye {
+    animation: mu-bot-blink-slow var(--mu-bot-ask) var(--mu-ease-out) infinite;
+  }
+  :where(.mu-bot[data-state="done"]) .mu-bot-shape {
+    animation: mu-bot-squint var(--mu-bot-squint) var(--mu-ease-out);
+  }
+  :where(.mu-bot[data-state="failed"]) .mu-bot-shape {
+    transform: translateY(0.01px) scaleY(0.22);
+  }
+  :where(.mu-bot[data-size="hero"][data-state="idle"]) .mu-bot-look {
+    animation: mu-bot-glance var(--mu-bot-glance) var(--mu-ease-out) infinite;
+  }
+  :where(.mu-bot[data-size="hero"][data-state="running"]) .mu-bot-look {
+    animation: mu-bot-scan var(--mu-bot-sweep) var(--mu-ease-out) infinite alternate;
+  }
+  :where(.mu-bot[data-size="hero"][data-state="asking"]) .mu-bot-look {
+    transform: translate(0.02px, 0.02px);
+  }
+  /* a voice turn's moods, over the mark's: listening opens the eyes by your voice's level; thinking looks up and
+     away; speaking moves them by its own voice's level, or on their own */
+  :where(.mu-bot[data-mood]) .mu-bot-look {
+    transition: transform var(--mu-enter) var(--mu-ease-out);
+  }
+  :where(.mu-bot[data-mood="listening"]) .mu-bot-shape {
+    transform: scale(1.08, calc(1.08 + var(--mu-bot-level, 0.25) * 0.2));
+    animation: none;
+  }
+  :where(.mu-bot[data-mood="thinking"]) .mu-bot-shape {
+    transform: scaleY(0.8);
+    animation: none;
+  }
+  :where(.mu-bot[data-mood="thinking"]) .mu-bot-look {
+    transform: translate(0.03px, -0.03px);
+    animation: none;
+  }
+  :where(.mu-bot[data-mood="speaking"]) .mu-bot-shape {
+    --mu-bot-talk: 0.5s;
+    transform: scaleY(calc(0.7 + var(--mu-bot-level, 0.6) * 0.45));
+    animation: none;
+  }
+  :where(.mu-bot[data-mood="speaking"]:not([data-level])) .mu-bot-shape {
+    animation: mu-bot-talk var(--mu-bot-talk) var(--mu-ease-out) infinite alternate;
+  }
+  @keyframes mu-bot-talk {
+    from {
+      transform: scaleY(0.75);
+    }
+    to {
+      transform: scaleY(1.05);
+    }
+  }
+  /* at work (data-working, over the mark's shapes and under a mood's): the eyes held looking up and away, the near
+     one narrowed more than the far, never travelling */
+  :where(.mu-bot[data-working]:not([data-mood])) :is(.mu-bot-look, .mu-bot-shape, .mu-bot-eye) {
+    animation: none;
+    transition: transform var(--mu-enter) var(--mu-ease-out);
+  }
+  :where(.mu-bot[data-working]:not([data-mood])) .mu-bot-shape {
+    transform: none;
+  }
+  :where(.mu-bot[data-working]:not([data-mood])) .mu-bot-look {
+    transform: translate(0.035px, -0.04px);
+  }
+  :where(.mu-bot[data-working]:not([data-mood])) .mu-bot-eye:first-child {
+    transform: scaleY(0.5);
+  }
+  :where(.mu-bot[data-working]:not([data-mood])) .mu-bot-eye:last-child {
+    transform: scaleY(0.78);
+  }
+  /* after every state, at their weight: a state's animation shorthand would otherwise set it running again */
+  :where(.mu-bot[data-away]) :is(.mu-bot-look, .mu-bot-shape, .mu-bot-eye) {
+    animation-play-state: paused;
+  }
+  @keyframes mu-bot-blink {
+    0%,
+    28.5%,
+    30%,
+    73%,
+    74.5%,
+    76%,
+    77.5% {
+      transform: none;
+    }
+    29.2%,
+    73.7%,
+    76.7% {
+      transform: scaleY(0.1);
+    }
+  }
+  @keyframes mu-bot-blink-slow {
+    0%,
+    91% {
+      transform: none;
+    }
+    95.5% {
+      transform: scaleY(0.1);
+    }
+  }
+  @keyframes mu-bot-squint {
+    24%,
+    76% {
+      transform: translateY(-0.008px) scaleY(0.42);
+    }
+  }
+  @keyframes mu-bot-glance {
+    0%,
+    60%,
+    74% {
+      transform: none;
+    }
+    62.8%,
+    71.2% {
+      transform: translateX(0.03px);
+    }
+  }
+  @keyframes mu-bot-scan {
+    from {
+      transform: translateX(-0.038px);
+    }
+    to {
+      transform: translateX(0.038px);
+    }
+  }
+
+  /* the mark: the orb's four colours, set where the 45° diagonal leaves the head and cut out by the surface */
+  :where(.mu-bot-mark) {
+    position: absolute;
+    inline-size: var(--mu-bot-dot);
+    block-size: var(--mu-bot-dot);
+    border-radius: 50%;
+    inset-block-start: round(calc(var(--mu-bot-at) * var(--mu-bot-size) - var(--mu-bot-dot) / 2), 1px);
+    inset-inline-start: round(calc(var(--mu-bot-at) * var(--mu-bot-size) - var(--mu-bot-dot) / 2), 1px);
+    background: var(--mu-bot-mark);
+    box-shadow: 0 0 0 var(--mu-bot-ring, calc(var(--mu-space-0-5) * 0.75)) var(--mu-bot-cut, var(--mu-card));
+  }
+  /* each mark's colour, by its name: done mint, asking amber, running lilac, failed cherry */
+  :where(.mu-bot-mark[data-mark="done"]) {
+    --mu-bot-mark: var(--mu-mint);
+  }
+  :where(.mu-bot-mark[data-mark="asking"]) {
+    --mu-bot-mark: var(--mu-ask-mark);
+  }
+  :where(.mu-bot-mark[data-mark="running"]) {
+    --mu-bot-mark: var(--mu-lilac);
+  }
+  :where(.mu-bot-mark[data-mark="failed"]) {
+    --mu-bot-mark: var(--mu-cherry);
+  }
+
+  /* the working pill: in the mark's corner, its middle on the mark's height and its end on the box's end (so it grows
+     toward the face), cut out by the surface as the mark is. A night surface in both rooms; by night a faint rim of the ink
+     keeps it off a dark surface. Its dot, gap, padding and ring at 32: 3, 2, 3, 1.5 (whole pixels at every size) */
+  :where(.mu-bot-pill) {
+    --mu-bot-pill-d: calc(var(--mu-space-0-5) * 1.5);
+    --mu-bot-pill-g: var(--mu-space-0-5);
+    --mu-bot-pill-p: calc(var(--mu-space-0-5) * 1.5);
+    --mu-bot-pill-ring: calc(var(--mu-space-0-5) * 0.75);
+    --mu-working-dots-s: var(--mu-bot-pill-d);
+    --mu-working-dots-gap: var(--mu-bot-pill-g);
+    --mu-working-dots-under: var(--mu-id-ink);
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-start: round(
+      calc(var(--mu-bot-at) * var(--mu-bot-size) - (var(--mu-bot-pill-d) + 2 * var(--mu-bot-pill-p)) / 2),
+      1px
+    );
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    block-size: calc(var(--mu-bot-pill-d) + 2 * var(--mu-bot-pill-p));
+    padding-inline: var(--mu-bot-pill-p);
+    border-radius: var(--mu-r-pill);
+    background: var(--mu-id-ink);
+    box-shadow:
+      0 0 0 var(--mu-bot-pill-ring) var(--mu-bot-cut, var(--mu-card)),
+      inset 0 0 0 1px color-mix(in oklab, var(--mu-ink) calc(14% * var(--mu-night)), transparent);
+  }
+  /* 24: 2, 2, 2; 28: 3, 2, 2; 36: 4, 2, 3; 46: 4, 3, 4 and a ring of 2; 64: 5, 3, 5 and a ring of 2.5 */
+  :where(.mu-bot[data-size="24"]) .mu-bot-pill {
+    --mu-bot-pill-d: var(--mu-space-0-5);
+    --mu-bot-pill-p: var(--mu-space-0-5);
+  }
+  :where(.mu-bot[data-size="28"]) .mu-bot-pill {
+    --mu-bot-pill-p: var(--mu-space-0-5);
+  }
+  :where(.mu-bot[data-size="36"]) .mu-bot-pill {
+    --mu-bot-pill-d: var(--mu-space-1);
+  }
+  :where(.mu-bot[data-size="46"]) .mu-bot-pill {
+    --mu-bot-pill-d: var(--mu-space-1);
+    --mu-bot-pill-g: calc(var(--mu-space-0-5) * 1.5);
+    --mu-bot-pill-p: var(--mu-space-1);
+    --mu-bot-pill-ring: var(--mu-space-0-5);
+  }
+  :where(.mu-bot[data-size="hero"]) .mu-bot-pill {
+    --mu-bot-pill-d: calc(var(--mu-space-2-5) / 2);
+    --mu-bot-pill-g: calc(var(--mu-space-0-5) * 1.5);
+    --mu-bot-pill-p: calc(var(--mu-space-2-5) / 2);
+    --mu-bot-pill-ring: var(--mu-bot-ring);
+  }
+
+  /* unread: at 24 to 32 a dot of ink, the mark's own size, ring and place; from 36 the core badge's count (16, its
+     own 2 ring), its middle on the mark's height and its end on the box's end, so a wider count grows toward the
+     face, held inside the box (at 36 it sits on 28, 28; at 46 on the marks' 36, 36) */
+  /* the ink is see-through, so it is laid over the surface it is cut from: whole on any face */
+  :where(.mu-bot-mark[data-mark="unread"]) {
+    background: linear-gradient(var(--mu-ink-2), var(--mu-ink-2)) var(--mu-bot-cut, var(--mu-card));
+  }
+  :where(.mu-bot-unread) {
+    --mu-badge-cut: var(--mu-bot-cut, var(--mu-card));
+    position: absolute;
+    display: flex;
+    inset-inline-end: max(
+      0px,
+      round(calc(var(--mu-bot-size) - var(--mu-bot-at) * var(--mu-bot-size) - var(--mu-icon-md) / 2), 1px)
+    );
+    inset-block-start: min(
+      calc(var(--mu-bot-size) - var(--mu-icon-md)),
+      round(calc(var(--mu-bot-at) * var(--mu-bot-size) - var(--mu-icon-md) / 2), 1px)
+    );
+  }
+
+  /* the hand-over (the motion table's swap): when work stops the pill stays, fading out over the swap's leave and
+     then hidden with its dots still, and what takes the corner after it fades in a beat later, so the two are never
+     legible together */
+  :where(.mu-bot-pill[data-leaving]) {
+    animation:
+      mu-bot-leave var(--mu-swap-leave) var(--mu-ease-out) forwards,
+      mu-bot-gone var(--mu-enter) var(--mu-ease-out) var(--mu-swap-arrive) forwards;
+  }
+  :where(.mu-bot-pill[data-leaving]) i {
+    animation-play-state: paused;
+  }
+  :where(.mu-bot-pill[data-leaving]) ~ :where(.mu-bot-mark, .mu-bot-unread) {
+    animation: mu-bot-arrive var(--mu-enter) var(--mu-ease-out) var(--mu-swap-arrive) backwards;
+  }
+  @keyframes mu-bot-leave {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+  /* a hidden hold over the arrival's own time, so the pill goes only once what follows it is in (its going ends the
+     arrival's fade) */
+  @keyframes mu-bot-gone {
+    from,
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+  @keyframes mu-bot-arrive {
+    from {
+      opacity: 0;
+    }
+  }
+
+  :where(.mu-bot[data-tint="navy"]) {
+    --mu-bot-body: #202d43;
+  }
+  :where(.mu-bot[data-tint="petrol"]) {
+    --mu-bot-body: #264449;
+  }
+  :where(.mu-bot[data-tint="sage"]) {
+    --mu-bot-body: #616d59;
+  }
+  :where(.mu-bot[data-tint="sand"]) {
+    --mu-bot-body: #988a6e;
+  }
+  :where(.mu-bot[data-tint="clay"]) {
+    --mu-bot-body: #79584d;
+  }
+  :where(.mu-bot[data-tint="plum"]) {
+    --mu-bot-body: #493847;
+  }
+  :where(.mu-bot[data-tint="graphite"]) {
+    --mu-bot-body: #474a4f;
+  }
+  :where(.mu-bot[data-tint="silver"]) {
+    --mu-bot-body: #9da0a1;
+  }
+  /* the fallback, under the pictures until both have drawn, alone if one never comes: the head's own box (a rounded oblong, as wide as
+     the picture's head and 76% as tall), the body's colour, the agent's initial in its middle */
+  :where(.mu-bot-fallback) {
+    position: absolute;
+    inset: 12% 4%;
+    display: grid;
+    place-items: center;
+    border-radius: 34% / 42%;
+    background: var(--mu-bot-body);
+    /* the letter light on a dark body, dark on a light one */
+    color: oklch(from var(--mu-bot-body) clamp(0.2, (0.6 - l) * 99, 0.98) 0 0);
+    font-size: calc(var(--mu-bot-size) * 0.4);
+    font-weight: var(--mu-weight-semibold);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-bot) :is(.mu-bot-look, .mu-bot-shape, .mu-bot-eye) {
+      animation: none;
+      transition: none;
+    }
+    :where(.mu-bot-pill[data-leaving]) {
+      display: none;
+    }
+    :where(.mu-bot) > :where(.mu-bot-mark, .mu-bot-unread) {
+      animation: none;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts))
+    :where(.mu-bot)
+    :is(.mu-bot-look, .mu-bot-shape, .mu-bot-eye) {
+    animation: none;
+    transition: none;
+  }
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts))
+    :where(.mu-bot-pill[data-leaving]) {
+    display: none;
+  }
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts))
+    :where(.mu-bot)
+    > :where(.mu-bot-mark, .mu-bot-unread) {
+    animation: none;
+  }
+  @media (forced-colors: active) {
+    :where(.mu-bot) {
+      box-sizing: border-box;
+      border: 1px solid CanvasText;
+      border-radius: 30%;
+    }
+    :where(.mu-bot-mark) {
+      background: CanvasText;
+    }
+    :where(.mu-bot-pill) {
+      outline: 1px solid CanvasText;
+    }
+  }
+}

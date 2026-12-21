@@ -1,0 +1,365 @@
+/* @mu-release 1.0.0 */
+/* ══ Tabs ═══ an underline that travels, panels that pass each other. Zero specificity (:where); every number is a
+   token. The line is the list's width, clipped to the current tab (Base UI measures --active-tab-left and -right):
+   paint only. To a finger, panel tabs of three or fewer are a segmented well whose thumb is clipped the same way. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-tabs) {
+    --mu-tab-h: var(--mu-size-xl);
+    --mu-tab-gap: var(--mu-space-6);
+    --mu-tab-ring: calc(var(--mu-focus-width) + var(--mu-focus-offset));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start; /* a stack: the tab row keeps its height in a taller box */
+    gap: var(--mu-space-4);
+    min-width: 0;
+  }
+  :where(.mu-tabs[data-variant="panel"]) {
+    --mu-tab-h: var(--mu-size-md);
+    --mu-tab-gap: var(--mu-space-4);
+  }
+  :where(.mu-tab-list) {
+    --mu-seg-in: var(--mu-space-0-5);
+    --mu-seg-rad: var(--mu-r-key-md);
+  }
+  /* a list with an end (a tab menu's ⋯, a key that adds a view) shares a strip with it, the hairline under both */
+  :where(.mu-tab-list, .mu-tab-strip) {
+    position: relative;
+    display: flex;
+    gap: var(--mu-tab-gap);
+    box-shadow: inset 0 -1px 0 var(--border, var(--mu-wash-edge));
+  }
+  /* sideways, the scroll stands out by a ring's width so a ring at either end is never clipped; its hairline doesn't */
+  :where(.mu-tab-scroll) {
+    margin-inline: calc(-1 * var(--mu-tab-ring));
+  }
+  :where(.mu-tab-strip) {
+    align-items: center;
+    gap: var(--mu-space-2);
+  }
+  :where(.mu-tab-strip) > :where(.mu-tab-list) {
+    flex: none;
+    box-shadow: none;
+  }
+  :where(.mu-tab-scroll) > :where(.mu-scroll-view) > * > :where(.mu-tab-list, .mu-tab-strip) {
+    box-sizing: border-box;
+    width: max-content;
+    min-width: 100%;
+    padding-inline: var(--mu-tab-ring);
+    box-shadow: none;
+  }
+  :where(.mu-tab-scroll) > :where(.mu-scroll-view) > * > :where(.mu-tab-list, .mu-tab-strip)::before {
+    content: "";
+    position: absolute;
+    inset: 0 var(--mu-tab-ring);
+    box-shadow: inset 0 -1px 0 var(--border, var(--mu-wash-edge));
+    pointer-events: none;
+  }
+  :where(.mu-tab) {
+    position: relative;
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    height: max(var(--mu-tab-h), 1lh + 2 * var(--mu-tab-ring)); /* a reader's larger text: its line and its ring */
+    /* whole pixels wide, as the key is, so the next one never lands between device pixels */
+    width: calc-size(fit-content, round(up, size, 1px));
+    min-width: calc-size(min-content, round(up, size, 1px)); /* a share its words bound is whole too */
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--mu-ink-3);
+    font: inherit;
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--mu-hover) var(--mu-ease-out);
+  }
+  :where(.mu-tabs[data-variant="panel"] .mu-tab) {
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  :where(.mu-tab[data-active]) {
+    color: var(--mu-ink);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(.mu-tab:not([data-active], [data-disabled]):hover) {
+      color: var(--mu-ink-2);
+    }
+  }
+  :where(.mu-tab:focus-visible) {
+    outline: none;
+  }
+  /* the ring holds the tab's whole label: its glyph, words and count */
+  :where(.mu-tab:focus-visible) > :where(.mu-tab-face) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+    border-radius: var(--mu-r-check);
+  }
+  :where(.mu-tab[data-disabled]) {
+    opacity: var(--mu-disabled);
+    cursor: not-allowed;
+  }
+  /* the words and the count on one baseline (the glyph centred on the line), as a key's words and count are */
+  :where(.mu-tab-face) {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--mu-space-1-5);
+    width: calc-size(fit-content, round(up, size, 1px)); /* whole pixels, as the tab, so its ring lands on them */
+    min-width: 0;
+    /* the rounding's spare fraction goes before the words, so the dot at the end sits on whole pixels (safe: words
+       too long for the tab still start at its start) */
+    justify-content: safe flex-end;
+  }
+  :where(.mu-tab-words) {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--mu-space-1-5);
+  }
+  :where(.mu-tab-words > svg) {
+    flex: none;
+    align-self: center;
+    width: var(--mu-icon-sm);
+    height: var(--mu-icon-sm);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--mu-icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* a count: 12 tabular in ink-3; +14 and −6 as data in their meaning's ink */
+  :where(.mu-tab-count) {
+    display: inline-flex;
+    gap: var(--mu-space-1);
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  /* moving (onReorder): a tab is taken by the hand (grab); carried, it has the raised ground over its neighbours
+     and the core reorder's float shadow, and the line and thumb wait until it lands */
+  :where(.mu-tab[data-reorder]) {
+    cursor: grab;
+  }
+  :where(.mu-tab-list[data-reordering]) {
+    cursor: grabbing;
+  }
+  :where(.mu-tab-list[data-reordering] > .mu-tab) {
+    cursor: grabbing;
+  }
+  :where(.mu-tab[data-lifted]) {
+    z-index: var(--mu-layer-sticky);
+    background: var(--mu-raised);
+  }
+  :where(.mu-tab-list[data-reordering] > .mu-tab-line) {
+    opacity: 0;
+  }
+  /* needs you: an 8 dot after the words, on the cap height, its tone the prop's; it rings once as it comes (a 900
+     ring, 500 in, so the eye has landed), then holds still. It is out of the flow, past the face's end, so the line
+     under a tab spans its words and count only; off, it is not drawn, and only a tab whose dot is on keeps room for
+     it (its 8 and the face's gap), so the gaps between tabs stay even */
+  :where(.mu-tab:has(> .mu-tab-face > .mu-tab-dot:not([data-off]))) {
+    margin-inline-end: calc(var(--mu-space-2) + var(--mu-space-1-5));
+  }
+  :where(.mu-tab-dot) {
+    position: absolute;
+    /* whole pixels, so the dot sits on the device grid at 2× and 3× */
+    inset-block-start: round(nearest, 0.5lh - 0.5cap - var(--mu-space-0-5), 1px);
+    inset-inline-start: calc(100% + var(--mu-space-1-5));
+    width: var(--mu-space-2);
+    height: var(--mu-space-2);
+    border-radius: 50%;
+    background: var(--mu-tab-dot, var(--mu-ink));
+    transition: opacity var(--mu-enter) var(--mu-ease-out);
+  }
+  :where(.mu-tab-dot)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    opacity: 0;
+    animation: mu-tab-ring calc(var(--mu-morph) * 3) var(--mu-ease-out) calc(var(--mu-enter) * 2.5) 1;
+  }
+  :where(.mu-tab-dot[data-off]) {
+    display: none;
+  }
+  :where(.mu-tab-dot[data-off])::after {
+    animation: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-tab-dot)::after {
+      animation: none;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) :where(.mu-tab-dot)::after {
+    animation: none;
+  }
+  :where(.mu-tab-count [data-tone="add"]) {
+    color: var(--mu-ok-ink);
+  }
+  :where(.mu-tab-count [data-tone="del"]) {
+    color: var(--mu-fail-ink);
+  }
+
+  /* the line: 2px of ink on the hairline, clipped to the current tab; it travels on spring.glide */
+  :where(.mu-tab-line) {
+    /* the current tab's edges, which Base UI sets on this element (not on the list): the finger's thumb reads them */
+    --mu-seg-l: var(--active-tab-left);
+    --mu-seg-r: var(--active-tab-right);
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  :where(.mu-tab-line)::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    height: var(--mu-space-0-5); /* the line: 2 */
+    background: var(--mu-ink);
+    clip-path: inset(0 var(--active-tab-right) 0 var(--active-tab-left) round 1px);
+    transition: clip-path var(--mu-glide) var(--mu-ease-glide, var(--mu-ease-out));
+  }
+  :where(.mu-tab-thumb) {
+    display: none;
+  }
+  :where(.mu-tab-thumb) :where(.mu-seg-drop > span, .mu-seg-key),
+  :where(.mu-tab-thumb) :where(.mu-seg-key > span)::before,
+  :where(.mu-tab-thumb) :where(.mu-seg-key > span)::after {
+    transition: clip-path var(--mu-glide) var(--mu-ease-glide, var(--mu-ease-out));
+  }
+
+  /* to a finger: page tabs scroll (the scroll area's 32 fade at the end); three panel tabs or fewer are a 44
+     segmented control, the thumb in place of the line */
+  @media (pointer: coarse) {
+    :where(.mu-tab-list[data-few]) {
+      --mu-tab-h: 100%;
+      gap: 0;
+      height: var(--mu-size-touch);
+      padding: var(--mu-seg-in);
+      border-radius: var(--mu-r-key);
+      background: var(--mu-well);
+      box-shadow: inset 0 0 0 1px var(--mu-well-rim);
+    }
+    /* a segment's target reaches over the well's inset above and below, so it is the well's 44 to a finger, as the
+       segmented control's options are (Platform 2b) */
+    :where(.mu-tab-list[data-few]) > :where(.mu-tab)::after {
+      content: "";
+      position: absolute;
+      inset: calc(-1 * var(--mu-seg-in)) 0;
+    }
+    :where(.mu-tab-list[data-few]) > :where(.mu-tab) {
+      flex: 1 1 0;
+      justify-content: center;
+      margin-inline-end: 0; /* the dot sits inside a segment, which is wider than its words */
+      /* a floor: the words never meet the well's edge, even before the tabs run out of room */
+      padding-inline: var(--mu-space-2);
+      border-radius: var(--mu-seg-rad);
+      font-size: var(--mu-text-md);
+      line-height: var(--mu-leading-md);
+    }
+    /* tight (they ran out of room): no icons, 13 words, each as wide as its words, an ellipsis before they spill */
+    :where(.mu-tab-list[data-few][data-tight]) > :where(.mu-tab) {
+      flex-basis: auto;
+      min-width: 0;
+      padding-inline: var(--mu-space-1);
+      font-size: var(--mu-text-sm);
+      line-height: var(--mu-leading-sm);
+    }
+    :where(.mu-tab-list[data-few][data-tight]) :where(.mu-tab-words) {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    :where(.mu-tab-list[data-few][data-tight]) :where(.mu-tab-words > svg) {
+      display: none;
+    }
+    :where(.mu-tab-list[data-few]) :where(.mu-tab-line)::after {
+      content: none;
+    }
+    :where(.mu-tab-list[data-few]) :where(.mu-tab-thumb) {
+      display: block;
+    }
+    /* the tabs touch inside the well, so the ring is inset, as the segmented control's */
+    :where(.mu-tab-list[data-few]) > :where(.mu-tab:focus-visible) {
+      outline: var(--mu-focus-width) solid var(--mu-ring);
+      outline-offset: calc(-1 * var(--mu-focus-width));
+    }
+    :where(.mu-tab-list[data-few]) > :where(.mu-tab:focus-visible) > :where(.mu-tab-face) {
+      outline: none;
+    }
+  }
+
+  /* a finger's tab is 44 tall, page or panel (a few panel tabs are the 44 well below) */
+  @media (pointer: coarse) {
+    :where(.mu-tabs) {
+      --mu-tab-h: var(--mu-size-touch);
+    }
+  }
+
+  /* the panels share one cell: the new one arrives from the new tab's side as the old one leaves to the other */
+  /* the frame stands out by a ring's width each side (as the scroll does), so a panel's ring is never clipped */
+  :where(.mu-tab-panels) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline: calc(-1 * var(--mu-tab-ring));
+    padding-inline: var(--mu-tab-ring);
+    overflow-x: clip;
+  }
+  :where(.mu-tab-panel) {
+    --mu-tab-d: 0;
+    grid-area: 1 / 1;
+    min-width: 0;
+    transition:
+      translate var(--mu-morph) var(--mu-ease-out),
+      display var(--mu-morph) var(--mu-ease-out) allow-discrete;
+  }
+  :where(.mu-tab-panel[data-activation-direction="right"]) {
+    --mu-tab-d: 1;
+  }
+  :where(.mu-tab-panel[data-activation-direction="left"]) {
+    --mu-tab-d: -1;
+  }
+  :where(.mu-tab-panel[hidden]) {
+    display: none;
+    translate: calc(-100% * var(--mu-tab-d)) 0;
+  }
+  @starting-style {
+    :where(.mu-tab-panel:not([hidden])) {
+      translate: calc(100% * var(--mu-tab-d)) 0;
+    }
+  }
+  :where(.mu-tab-panel:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+    border-radius: var(--mu-r-check);
+  }
+  @media (forced-colors: active) {
+    :where(.mu-tab-line)::after {
+      background: Highlight;
+    }
+    /* the canvas would take the needs-you dot: it is drawn in the text's colour */
+    :where(.mu-tab-dot) {
+      background: CanvasText;
+    }
+  }
+}
+
+@keyframes mu-tab-ring {
+  from {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.5);
+  }
+}

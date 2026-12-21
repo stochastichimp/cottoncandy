@@ -1,0 +1,286 @@
+"use client";
+// @mu-release 1.0.0
+
+/* ══ Sheet ═════════════════════════════════════════════════
+   A panel of work that slides over the page (run settings, a row opened
+   as a sheet, a phone's list of chats): the modal surface (the float
+   with the modal corner and shadow) over the scrim, pushing nothing.
+   `side` picks its edge: the end (a desktop's own), the start (a
+   drawer, which flips in a right-to-left page) or the bottom (a phone's
+   own). On a desktop it is a side
+   panel, 420 wide, 8 from the window's top, end and bottom; a header of
+   64 (the title 16/22 and a 28 × key), a body 24 in with 16 between
+   groups, a footer of 32 keys on a hairline. On a phone, to a finger, it
+   is a bottom sheet at 88% of the window: a grabber, a 44 ×, fields at
+   44 and its keys full width at the thumb, its foot clear of the home
+   indicator. It travels from its edge in --mu-sheet-in (340ms) and goes
+   back in --mu-sheet-out (170ms); it closes past about half, or on a
+   flick (Base UI). A bottom sheet is as tall as what it holds, up to
+   88%; a long one (`half`) opens at half the window and rests there or
+   at 88%, laid out at its rest, so its foot is always in sight. Under
+   reduced motion it only fades. Focus moves in (the first field, else
+   the ×), stays in, and goes back to what opened it (opened from state,
+   the last control used outside a layer), or the row after it, or the
+   heading. Its head takes keys before the × (`actions`) and a step back
+   before the title (`onBack`, which Esc takes first); a new `step`
+   slides in. `modal={false}` is a side panel beside the page: no scrim,
+   the page stays in use and focus may leave it (a phone keeps it modal). */
+
+import "../tokens.css";
+import "./sheet.css";
+import { Drawer as Base } from "@base-ui/react/drawer";
+import {
+  type ComponentPropsWithoutRef,
+  type CSSProperties,
+  forwardRef,
+  type ReactElement,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { cn } from "@/lib/utils";
+import { carry, giveBack, opener, useOpen, usePhone } from "../float";
+import { Icon } from "../icon/Icon";
+import { ChevronLeft, X } from "../icon/icons";
+import { focusBy, give } from "../input";
+import { Key } from "../key/Key";
+import { type SomeOf, useWords } from "../language";
+
+/** Where focus starts in a layer that holds a form: the first field marked wrong, the first field, a choice's picked
+ * option, then what the layer names (its ×). */
+export const FIELDS =
+  "input:not([type=hidden], [type=checkbox], [type=radio], :disabled), textarea:not(:disabled), select:not(:disabled), [role=combobox]:not([aria-disabled=true])";
+export const firstStop = (in_: Element | null, last?: HTMLElement | null) =>
+  // given: no tip opens on it, so the first Escape shuts the layer
+  give(
+    in_?.querySelector<HTMLElement>(`:is(${FIELDS})[aria-invalid=true]`) ??
+      in_?.querySelector<HTMLElement>(FIELDS) ??
+      in_?.querySelector<HTMLElement>(
+        "[role=radio][aria-checked=true], input[type=radio]:checked, [role=radio], [role=checkbox], [role=switch]",
+      ) ??
+      last ??
+      true,
+  );
+
+// a long bottom sheet's rests: half the window (where it opens), and 88%
+const HALF = [0.5, 0.88];
+
+/** The edge a sheet comes from: logical, so `start` is the left in a left-to-right page. */
+export type SheetSide = "end" | "start" | "bottom";
+
+/** Its own words: the ×'s name and the back key's. */
+export type SheetLabels = { close: string; back: string };
+export const SHEET_LABELS: SheetLabels = { close: "Close", back: "Back" };
+
+export type SheetProps = Omit<ComponentPropsWithoutRef<"div">, "title" | "children"> & {
+  /** What opens it: one element that takes a ref (a Key). Leave it out to open it from state. */
+  trigger?: ReactElement;
+  /** Its heading, read out as its name. */
+  title: ReactNode;
+  /** One line under the title, in ink-2. */
+  description?: ReactNode;
+  /** The body: fields, switches, groups. */
+  children?: ReactNode;
+  /** The keys at its foot (Cancel, Save): 32 on a hairline, full width at 44 on a phone. */
+  footer?: ReactNode;
+  /** Open, when you hold it (with onOpenChange). */
+  open?: boolean;
+  /** Open on first render, then it opens and closes on its own. */
+  defaultOpen?: boolean;
+  /** Called with the next open state: the trigger, the ×, Escape, a press on the scrim or a swipe. */
+  onOpenChange?: (open: boolean) => void;
+  /** Called once it has finished opening or closing (its motion done). */
+  onOpenChangeComplete?: (open: boolean) => void;
+  /** While true, Escape, the scrim and a swipe leave it open (a save in flight). */
+  held?: boolean;
+  /** The edge it comes from: `end` (a desktop's), `start` (a drawer; the left in a left-to-right page, the right in a
+   * right-to-left one) or `bottom` (a phone's, as tall as what it holds up to 88%). Left out, the end, or the bottom on
+   * a phone. */
+  side?: SheetSide;
+  /** A bottom sheet with a long list or record: it opens at half the window and rests there or at 88% (a drag moves
+   * it), laid out at its rest, so its foot stays in sight. */
+  half?: boolean;
+  /** `false`: a side panel beside the page (a record by its list): no scrim, the page stays in use, a press on it
+   * leaves the sheet open and Tab goes on to it. A bottom sheet (a phone's) stays modal. */
+  modal?: boolean;
+  /** Keys in the head before the × (28 quiet keys: a pager, Edit). */
+  actions?: ReactNode;
+  /** A step after the first: a back key before the title, and Escape steps back before it closes. */
+  onBack?: () => void;
+  /** The step on show, in a flow of steps: a change slides the next step's body in (a number counts forward). */
+  step?: string | number;
+  /** Its words: the ×'s name and the back key's. */
+  labels?: SomeOf<SheetLabels>;
+};
+
+export const Sheet = forwardRef<HTMLDivElement, SheetProps>(function Sheet(
+  {
+    trigger,
+    title,
+    description,
+    children,
+    footer,
+    open,
+    defaultOpen,
+    onOpenChange,
+    onOpenChangeComplete,
+    held,
+    side,
+    half,
+    modal = true,
+    actions,
+    onBack,
+    step,
+    labels,
+    className,
+    style,
+    ...rest
+  },
+  ref,
+) {
+  const L = useWords("core-sheet", SHEET_LABELS, labels);
+  const [shown, setShown] = useOpen(open, defaultOpen, onOpenChange);
+  const phone = usePhone();
+  const at = side ?? (phone ? "bottom" : "end");
+  // a side panel beside the page; a bottom sheet holds the page
+  const free = !modal && at !== "bottom";
+  const rests = half && at === "bottom";
+  // which way a new step slides: back (a lower number) from the start, else from the end
+  const [steps, setSteps] = useState({ at: step, back: false });
+  if (step !== steps.at)
+    setSteps({ at: step, back: typeof step === "number" && typeof steps.at === "number" && step < steps.at });
+  // the opener, kept through the close: the trigger's merged ref is new each render, so React clears it in the very
+  // commit that runs finalFocus; a deleted opener stays here, disconnected, for giveBack's fallback
+  const from = useRef<Element | null>(null);
+  // where it sits in the page when the opener is gone (a portal leaves it): the opener's parent, or, with no trigger, a
+  // <template> where the sheet is drawn (inert, valid in a table or a list, and never a trigger's sibling)
+  const near = useRef<Element | null>(null);
+  const here = useRef<HTMLTemplateElement>(null);
+  const seen = useRef<Element | null>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const x = useRef<HTMLButtonElement>(null);
+  // a swipe and a translate are physical: the start is the left in a left-to-right page, the end in a right-to-left one,
+  // read once per opening as the popup mounts, where the opener sits (else where the sheet sits), so the sheet never
+  // flips while open, and the popup takes that direction with it
+  const [rtl, setRtl] = useState(false);
+  const source = () =>
+    [from.current, opener(), near.current, here.current].find((e) => e?.isConnected) ?? document.body;
+  // a new step takes the place of the one focus was in: focus moves into it, as it did when the sheet opened
+  useEffect(() => {
+    const b = body.current;
+    if (steps.at === undefined || !b?.isConnected || b.closest("[data-mu-layer]")?.contains(document.activeElement))
+      return;
+    const to = firstStop(b, x.current);
+    if (to !== true) focusBy(to);
+  }, [steps.at]);
+  const mount = (el: HTMLDivElement | null) => {
+    const o = source();
+    carry(o, el);
+    if (el && el !== seen.current) {
+      seen.current = el;
+      setRtl(getComputedStyle(o).direction === "rtl");
+    }
+    if (typeof ref === "function") ref(el);
+    else if (ref) ref.current = el;
+  };
+  const left = at === (rtl ? "end" : "start");
+  const size = phone ? 40 : 28;
+  return (
+    <Base.Root
+      open={shown}
+      onOpenChange={(o, d) => {
+        if (!o && held) return;
+        // a later step: Escape steps back first
+        if (!o && onBack && d.reason === "escape-key") return onBack();
+        setShown(o);
+      }}
+      onOpenChangeComplete={onOpenChangeComplete}
+      modal={!free}
+      disablePointerDismissal={free || undefined}
+      swipeDirection={at === "bottom" ? "down" : left ? "left" : "right"}
+      snapPoints={rests ? HALF : undefined}
+      defaultSnapPoint={rests ? HALF[0] : undefined}
+    >
+      {trigger ? (
+        <Base.Trigger
+          ref={(el: Element | null) => {
+            if (el) {
+              from.current = el;
+              near.current = el.parentElement;
+            }
+          }}
+          render={trigger}
+          data-mu-layer-trigger="sheet"
+        />
+      ) : (
+        <template ref={here} />
+      )}
+      <Base.VirtualKeyboardProvider>
+        <Base.Portal>
+          {/* the scrim is drawn in the portal too: it carries the opener's night or day and its motion */}
+          {!free && (
+            <Base.Backdrop
+              ref={(el: HTMLDivElement | null) => carry(source(), el)}
+              data-mu-system="core"
+              data-mu-layer="sheet"
+              className="mu-scrim"
+            />
+          )}
+          <Base.Viewport data-mu-system="core" data-free={free || undefined} className="mu-sheet-port">
+            <Base.Popup
+              data-slot="sheet"
+              data-mu-layer="sheet"
+              dir={rtl ? "rtl" : undefined}
+              {...rest}
+              ref={mount}
+              initialFocus={() => firstStop(body.current, x.current)}
+              finalFocus={giveBack(from)}
+              data-mu-system="core"
+              data-side={at}
+              data-half={rests || undefined}
+              style={{ "--mu-sheet-x": left ? -1 : 1, ...style } as CSSProperties}
+              className={cn("mu-sheet", className)}
+            >
+              {at === "bottom" && <div className="mu-sheet-grab" aria-hidden="true" />}
+              <div className="mu-sheet-head">
+                {onBack && (
+                  <Key
+                    intent="ghost"
+                    size={size}
+                    icon={<Icon icon={ChevronLeft} size={phone ? 20 : 14} />}
+                    label={L.back}
+                    onClick={onBack}
+                    className="mu-sheet-back"
+                  />
+                )}
+                {/* the description sits directly under the title, never a group's gap away in the body */}
+                <div className="mu-sheet-words">
+                  <Base.Title className="mu-sheet-title">{title}</Base.Title>
+                  {description != null && <Base.Description className="mu-sheet-desc">{description}</Base.Description>}
+                </div>
+                {actions != null && <div className="mu-sheet-actions">{actions}</div>}
+                <Base.Close
+                  ref={x}
+                  render={
+                    <Key intent="ghost" size={size} icon={<Icon icon={X} size={phone ? 20 : 14} />} label={L.close} />
+                  }
+                />
+              </div>
+              <Base.Content ref={body} className="mu-sheet-body">
+                {step === undefined ? (
+                  children
+                ) : (
+                  <div key={String(step)} data-back={steps.back || undefined} className="mu-sheet-step">
+                    {children}
+                  </div>
+                )}
+              </Base.Content>
+              {footer != null && <div className="mu-sheet-foot">{footer}</div>}
+            </Base.Popup>
+          </Base.Viewport>
+        </Base.Portal>
+      </Base.VirtualKeyboardProvider>
+    </Base.Root>
+  );
+});

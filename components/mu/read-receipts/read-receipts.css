@@ -1,0 +1,282 @@
+/* ══ Read receipts: this item's art and layout ════════════════
+   Your message as one soft body in the family's mint wash, under one
+   light from the top left; a tick bead in its corner and a stack of
+   face beads under it, merged by the SVG filter on .rr-goo, which also
+   casts one shadow from the merged shape. By day a pale mint pill and a
+   soft ink shadow; by night smoked graphite tinted mint, a hairline lit
+   top edge drawn by the filter and a deeper black shadow. */
+
+@layer theme, base, components, utilities;
+
+@keyframes rr-arrive {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+@layer components {
+  .read-receipts {
+    /* ── art, by day ─────────────────────────────────────────── */
+    --read-receipts-body: color-mix(in oklab, color-mix(in oklab, var(--card) 70%, #fff) 86%, #2fb36b);
+    --read-receipts-bead: color-mix(in oklab, var(--card) 70%, #fff);
+    /* the one success light: the delivered ticks (3.6:1 on the bead) */
+    --read-receipts-ok: #1f9a57;
+    --read-receipts-alert: #d92d20;
+    --read-receipts-rim: transparent;
+    /* by day a short shadow: it ends inside the 16 gap and the tray's starts after it, so nothing of the
+       two (bubble and tray) joins at rest on a pale page; by night the long one is lost in the dark */
+    --read-receipts-drop: drop-shadow(0 2px 4px color-mix(in oklab, var(--mu-shadow) 80%, transparent))
+      drop-shadow(0 1px 2px color-mix(in oklab, var(--mu-shadow) 60%, transparent));
+    /* the receipt area under the message: 16 gap + 28 faces + 6 + a 16 line */
+    --read-receipts-gap: 16px; /* past the goo's reach at blur 8: a clean gap at rest */
+    --read-receipts-tail: 66px;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    width: fit-content;
+    max-width: 100%;
+    color: var(--card-foreground);
+  }
+  :where(.dark, [data-theme="dark"]) .read-receipts,
+  .read-receipts:where(.dark, [data-theme="dark"]) {
+    /* ── art, by night: smoked graphite, a lit top edge, a black shadow ── */
+    --read-receipts-body: color-mix(in oklab, color-mix(in oklab, var(--card) 94%, var(--foreground)) 86%, #5fd394);
+    --read-receipts-bead: color-mix(in oklab, var(--card) 90%, var(--foreground));
+    --read-receipts-ok: #6fdc9f;
+    --read-receipts-alert: #ff7b6e;
+    --read-receipts-rim: rgb(255 255 255 / 0.16);
+    --read-receipts-drop: drop-shadow(0 10px 16px var(--mu-shadow)) drop-shadow(0 2px 3px var(--mu-shadow));
+  }
+
+  .rr-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+  .rr-rim {
+    flood-color: var(--read-receipts-rim);
+  }
+
+  /* ── the message and its goo ─────────────────────────────────── */
+  .rr-bubble {
+    position: relative;
+    max-width: 100%;
+  }
+  .rr-goo {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .rr-body,
+  .rr-bead,
+  .rr-face {
+    position: absolute;
+    background: var(--read-receipts-bead);
+  }
+  .rr-body {
+    inset: 0;
+    border-radius: calc(var(--mu-control-md) / 2);
+    background: var(--read-receipts-body);
+  }
+  .read-receipts[data-state="sending"] .rr-body {
+    opacity: 0.55;
+  }
+  .rr-body {
+    transition: opacity var(--mu-morph) var(--mu-ease-out);
+  }
+  /* the tick bead: 24, in the receipt row where the first face sits (its centre on the faces' line,
+     16 + 14 under the body), 2 in from the end like a face's photo */
+  .rr-bead {
+    top: calc(100% + var(--read-receipts-gap) + 2px);
+    right: 2px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+  }
+  /* face beads: 28, 16 under the body (past the goo's reach: pinched off, a clean gap) */
+  .rr-face {
+    top: calc(100% + var(--read-receipts-gap));
+    right: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+  }
+  .rr-text {
+    position: relative;
+    box-sizing: border-box;
+    min-height: var(--mu-control-md);
+    padding: 12px 16px;
+    font-size: 15px;
+    line-height: 20px;
+    overflow-wrap: anywhere;
+  }
+  .rr-mark {
+    position: absolute;
+    top: calc(100% + var(--read-receipts-gap) + 6px);
+    right: 6px;
+    width: 16px;
+    height: 16px;
+    color: var(--muted-foreground);
+  }
+  .read-receipts[data-state="delivered"] .rr-mark {
+    color: var(--read-receipts-ok);
+  }
+  .read-receipts[data-state="failed"] .rr-mark {
+    color: var(--read-receipts-alert);
+  }
+  .rr-mark svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ── the receipt area, held in every state ──────────────────── */
+  /* as wide as the open stack (four beads 52 apart, the last 28: 184, +4 for the
+     names' overhang), whole pixels from its own edge however wide the words are */
+  .rr-receipt {
+    position: relative;
+    width: 188px;
+    height: var(--read-receipts-tail);
+  }
+  /* a face's photo sits 2 inside its 28 bead: a ring of the material */
+  .rr-photo {
+    position: absolute;
+    top: calc(var(--read-receipts-gap) + 2px);
+    right: 2px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    overflow: hidden;
+    border-radius: 50%;
+    font-size: 12px; /* never under 12px, on a phone too (DISPLAY-RULES) */
+    font-weight: 600;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+  .rr-photo:nth-child(1) {
+    z-index: 3;
+  }
+  .rr-photo:nth-child(2) {
+    z-index: 2;
+  }
+  .rr-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .rr-photo b {
+    font-weight: 600;
+  }
+  .rr-status,
+  .rr-names {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    height: 16px;
+    font-size: 13px;
+    line-height: 16px;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    transition:
+      opacity var(--mu-fast) var(--mu-ease-out),
+      filter var(--mu-fast) var(--mu-ease-out);
+  }
+  .rr-words {
+    display: block;
+    font-variant-numeric: tabular-nums;
+    animation: rr-arrive var(--mu-enter) var(--mu-ease-out);
+  }
+  .read-receipts[data-state="failed"] .rr-status {
+    color: var(--read-receipts-alert);
+  }
+  /* names under their faces: each centred on a 28 bead, 12px words (never under 12) */
+  .rr-names span {
+    position: absolute;
+    right: -10px;
+    bottom: 0;
+    width: 48px;
+    overflow: hidden;
+    font-size: 12px;
+    text-align: center;
+    text-overflow: ellipsis;
+  }
+  .rr-names {
+    left: 0;
+    opacity: 0;
+    filter: blur(3px);
+  }
+  .read-receipts[data-open] .rr-names {
+    opacity: 1;
+    filter: none;
+  }
+  .read-receipts[data-open] .rr-status {
+    opacity: 0;
+    filter: blur(3px);
+  }
+
+  /* the stack's key covers the whole receipt, so spreading never moves it */
+  .rr-stack {
+    position: absolute;
+    inset: 8px 0 0 auto;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .rr-stack:focus-visible,
+  .rr-retry:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  /* beside the cross bead (24, 2 in from the end; 8 clear), centred on its line, above the status line */
+  .rr-retry {
+    position: absolute;
+    top: calc(var(--read-receipts-gap) + 14px - var(--mu-control-sm) / 2);
+    right: 34px;
+    height: var(--mu-control-sm);
+    padding: 0 14px;
+    border: 0;
+    border-radius: calc(var(--mu-control-sm) / 2);
+    background: var(--mu-inlay);
+    color: var(--foreground);
+    font: inherit;
+    font-size: 13px;
+    line-height: 16px;
+    cursor: pointer;
+    transition: scale var(--mu-press) var(--mu-ease-out);
+  }
+  .rr-retry::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 100%;
+    height: var(--mu-hit);
+    translate: -50% -50%;
+  }
+  .rr-retry:active:not([aria-disabled="true"]) {
+    scale: var(--mu-press-scale);
+  }
+  .rr-retry[aria-disabled="true"] {
+    cursor: progress;
+    opacity: 0.5;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rr-words {
+      animation: none;
+    }
+  }
+}

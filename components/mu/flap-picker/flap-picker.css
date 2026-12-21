@@ -1,0 +1,208 @@
+/* ══ Flap picker: layout ═══════════════════════════════════════
+   The tiles are the flap counter's (its CSS draws them, in both rigs);
+   this file only sizes them and lays out the question, the row of names,
+   the line and the button. The cell reads its size from the counter's
+   geometry names, set here per tile (each marked mu-ok).
+
+   Photo tile 196 × 236, radius 16 in a 5px case (21 outside, concentric),
+   pins 6 × 36; under 440px of width 144 × 172, radius 12, a 4px case.
+   A photo is 512px square: enough for 236 at 2× and 172 at 3×.
+   Name tiles 34 × 46, radius 4 in a 2px case, pins 3 × 8, letters 28. */
+
+@layer theme, base, components, utilities;
+
+@keyframes fp-shake {
+  20% {
+    translate: -7px 0;
+  }
+  40% {
+    translate: 6px 0;
+  }
+  60% {
+    translate: -4px 0;
+  }
+  80% {
+    translate: 2px 0;
+  }
+}
+@keyframes fp-alarm {
+  from,
+  80% {
+    color: var(--destructive);
+  }
+}
+@keyframes fp-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+@layer components {
+  /* night: the finish's light and shade (more specific than the rig below, so it may come first) */
+  :is(.dark, [data-theme="dark"]) .flap-picker,
+  .flap-picker:is(.dark, [data-theme="dark"]) {
+    --flap-picker-key-lit: rgb(255 255 255 / 0.08);
+    --flap-picker-key-shade: rgb(0 0 0 / 0.25);
+  }
+  .flap-picker {
+    --flap-picker-beat: 70ms; /* a new line arrives this long after the old one goes (MOTION 12) */
+    /* the button's raised finish (POLISH, Finish): ring 13% ink, lit top, shaded foot; sink fast, release slower */
+    --flap-picker-key-ring: color-mix(in oklab, var(--foreground) 13%, transparent);
+    --flap-picker-key-lit: rgb(255 255 255 / 0.2);
+    --flap-picker-key-shade: rgb(0 0 0 / 0.1);
+    --flap-picker-sink: 120ms;
+    --flap-picker-release: 200ms;
+    /* a refusal: one shake, and the line in the danger colour */
+    --flap-picker-shake: 420ms;
+    --flap-picker-alarm: 1.8s;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    color: var(--foreground);
+    text-align: center;
+  }
+  .fp-title {
+    margin: 0 0 20px;
+    font-size: 20px;
+    line-height: 26px;
+    font-weight: 500;
+    letter-spacing: var(--mu-tracking-display);
+  }
+  .fp-photo {
+    --flap-counter-w: 196px; /* mu-ok: the counter's cell reads its size from these */
+    --flap-counter-h: 236px; /* mu-ok: the counter's cell */
+    --flap-counter-r: 16px; /* mu-ok: the counter's cell */
+    --flap-counter-case: 5px; /* mu-ok: the counter's cell */
+    --flap-counter-font: 120px; /* mu-ok: the counter's cell */
+    --flap-counter-pin-w: 6px; /* mu-ok: the counter's cell */
+    --flap-counter-pin-h: 36px; /* mu-ok: the counter's cell */
+    margin: 5px;
+  }
+  @container (max-width: 439px) {
+    .fp-photo {
+      --flap-counter-w: 144px; /* mu-ok: the counter's cell */
+      --flap-counter-h: 172px; /* mu-ok: the counter's cell */
+      --flap-counter-r: 12px; /* mu-ok: the counter's cell */
+      --flap-counter-case: 4px; /* mu-ok: the counter's cell */
+      --flap-counter-font: 88px; /* mu-ok: the counter's cell */
+      --flap-counter-pin-w: 4px; /* mu-ok: the counter's cell */
+      --flap-counter-pin-h: 28px; /* mu-ok: the counter's cell */
+    }
+  }
+  .fp-names {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+    padding: 2px;
+  }
+  .fp-name {
+    --flap-counter-w: 34px; /* mu-ok: the counter's cell */
+    --flap-counter-h: 46px; /* mu-ok: the counter's cell */
+    --flap-counter-r: 4px; /* mu-ok: the counter's cell */
+    --flap-counter-case: 2px; /* mu-ok: the counter's cell */
+    --flap-counter-font: 28px; /* mu-ok: the counter's cell */
+    --flap-counter-pin-w: 2px; /* mu-ok: the counter's cell; even, so half sits in the gap on a whole pixel */
+    --flap-counter-pin-h: 8px; /* mu-ok: the counter's cell */
+  }
+  .fp-line {
+    margin: 18px 0 0;
+    min-height: 20px;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--muted-foreground);
+  }
+  .fp-line > span {
+    display: inline-block;
+    animation: fp-in var(--mu-enter) var(--mu-ease-out) var(--flap-picker-beat) backwards;
+  }
+
+  /* a refused pick weighs what a landing does (POLISH, Finish): the landing gets its band of light; a refusal
+     shakes the tile once and holds its line in the danger colour for 1.8s */
+  [data-error] > .fp-photo {
+    animation: fp-shake var(--flap-picker-shake) var(--mu-ease-out);
+  }
+  [data-error] > .fp-line {
+    animation: fp-alarm var(--flap-picker-alarm) var(--mu-ease-out);
+  }
+
+  /* the button: a pill in the page's ink, words stacked in one cell */
+  .fp-spin {
+    position: relative;
+    display: grid;
+    width: 128px;
+    height: var(--mu-control-sm);
+    margin-top: 16px;
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--mu-control-sm) / 2);
+    background: var(--foreground);
+    color: var(--background);
+    font: inherit;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    cursor: pointer;
+    touch-action: manipulation;
+    /* the raised finish (POLISH, Finish): a 1px ring, a lit top edge, a shaded foot and a 1px contact shadow;
+       pressed, the light becomes a shade along the top and the contact shadow goes. Release is slower than press */
+    box-shadow:
+      0 0 0 1px var(--flap-picker-key-ring),
+      inset 0 2px 0 var(--flap-picker-key-lit),
+      inset 0 -1px 0 var(--flap-picker-key-shade),
+      0 1px 1px var(--flap-picker-key-shade);
+    transition: transform var(--flap-picker-release) var(--mu-ease-out);
+  }
+  @media (hover: hover) {
+    .fp-spin:hover:not(:active, [aria-disabled]) {
+      --flap-picker-key-ring: color-mix(in oklab, var(--foreground) 33%, transparent);
+    }
+  }
+  .fp-spin::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, var(--mu-hit));
+    height: max(100%, var(--mu-hit));
+    transform: translate(-50%, -50%);
+  }
+  /* the words crossfade through a 3px blur: the old leaves first, the new arrives on the beat */
+  .fp-spin > span {
+    grid-area: 1 / 1;
+    place-self: center;
+    opacity: 0;
+    filter: blur(3px);
+    transition:
+      opacity var(--mu-fast) var(--mu-ease-out),
+      filter var(--mu-fast) var(--mu-ease-out);
+  }
+  .fp-spin > span[data-on] {
+    opacity: 1;
+    filter: none;
+    transition-duration: var(--mu-enter);
+    transition-delay: var(--flap-picker-beat);
+  }
+  .fp-spin:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  .fp-spin:active:not([aria-disabled]) {
+    transform: scale(var(--mu-press-scale));
+    box-shadow:
+      0 0 0 1px var(--flap-picker-key-ring),
+      inset 0 2px 0 var(--flap-picker-key-shade);
+    transition-duration: var(--flap-picker-sink);
+  }
+  .fp-spin[aria-disabled] {
+    cursor: default;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fp-line > span,
+    [data-error] > .fp-photo {
+      animation: none;
+    }
+  }
+}

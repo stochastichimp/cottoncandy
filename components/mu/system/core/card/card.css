@@ -1,0 +1,70 @@
+/* @mu-release 1.0.0 */
+/* ══ Card ═══ the kit's surface and its state edge. Zero specificity (:where). */
+
+@layer theme, base, components, utilities;
+
+@property --mu-tone {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@layer components {
+  :where(.mu-card) {
+    --mu-tone: transparent;
+    position: relative;
+    box-sizing: border-box;
+    padding: var(--mu-inset);
+    border-radius: var(--mu-r-card);
+    background: var(--mu-card-paint);
+    /* no stacking layer of its own: what a host lets hang out of a card (a menu it draws in place) paints over the
+       next card, and the rim (below) stands at the card's own level, so it never paints over the page round it */
+    /* unseen, until forced colours clear the shadows: then it is the card's edge */
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+    color: var(--mu-ink);
+    font-variant-numeric: tabular-nums;
+    transition: --mu-tone var(--mu-morph) var(--mu-ease-out);
+  }
+  /* the rim, the lit top and the state edge: drawn after the card's content, so an opaque child edge to edge (a
+     well, a picked row's wash) never erases them; the state edge's colour fades and no shadow animates. A part that
+     stands on a layer of its own (a table's sticky head) sits inside the rim instead: inset="none", below. The edge
+     paints over the lit top: by day the lit line is solid white, so under it a white card on a white page keeps its
+     top edge (owner, 13 Dec); by night both are thin whites and read as before */
+  :where(.mu-card)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow:
+      inset 0 0 0 1px var(--mu-tone),
+      inset 0 0 0 1px var(--border, var(--mu-wash-edge)),
+      inset 0 1px 0 var(--mu-card-lit);
+  }
+  /* flush (inset="none"): what it holds sits inside the 1px rim, the first and last child (past a hidden one)
+     clipped to the rim's inner corners, so a table's head row or a picked row reaches the rim and never covers it */
+  :where(.mu-card[data-inset="none"]) {
+    --mu-card-in: calc(var(--mu-r-card) - var(--mu-space-0-5) / 2); /* the rim's inner corner */
+    padding: calc(var(--mu-space-0-5) / 2); /* the rim's 1 */
+  }
+  :where(.mu-card[data-inset="none"]) > :is(:first-child, [hidden]:first-child + *) {
+    border-start-start-radius: var(--mu-card-in);
+    border-start-end-radius: var(--mu-card-in);
+    overflow: clip;
+  }
+  :where(.mu-card[data-inset="none"]) > :is(:last-child, :has(+ [hidden]:last-child)) {
+    border-end-start-radius: var(--mu-card-in);
+    border-end-end-radius: var(--mu-card-in);
+    overflow: clip;
+  }
+  :where(.mu-card[data-tone="ok"]) {
+    --mu-tone: var(--mu-tone-ok);
+  }
+  :where(.mu-card[data-tone="fail"]) {
+    --mu-tone: var(--mu-tone-fail);
+  }
+  :where(.mu-card[data-tone="ask"]) {
+    --mu-tone: var(--mu-tone-ask);
+  }
+}

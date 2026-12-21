@@ -1,0 +1,180 @@
+/* ══ Daylight switch: the glass well ═══════════════════════
+   The scene is painted on canvases (DaylightSwitch.tsx); this
+   stacks them in the well, puts the glass on top, and drifts the
+   clouds on the compositor. The scene's colours are read by the
+   canvas, as sRGB colours; they are the same in both themes, as
+   the sky is the scene's own light. Only the glass (its edge ring,
+   the emboss under it and the lip of light inside) follows the
+   page's theme. */
+
+@layer theme, base, components, utilities;
+
+/* one lap of the cloud strip: half its width, which is two copies apart */
+@keyframes daylight-drift {
+  to {
+    translate: 50% 0;
+  }
+}
+
+@layer components {
+  .daylight {
+    /* the night sky, high and low */
+    --daylight-switch-night: #04060d;
+    --daylight-switch-night-low: #111a30;
+    /* the day sky: zenith, horizon, and the haze round the sun */
+    --daylight-switch-zenith: #2c69c4;
+    --daylight-switch-horizon: #7fb0e6;
+    --daylight-switch-haze: #e6f1fb;
+    /* the dusk band, high and low */
+    --daylight-switch-dusk: #18213f;
+    --daylight-switch-dusk-low: #c48a6c;
+    /* the light on the body: moonlight, sunlight, earthshine on the dark side */
+    --daylight-switch-moon: #f7f9ff;
+    --daylight-switch-sun: #ffeed3;
+    --daylight-switch-earthshine: #3b414f;
+    /* the sun's bloom in the sky, and the faint halo round the moon */
+    --daylight-switch-bloom: #fff1d6;
+    --daylight-switch-halo: #9fb4dc;
+    --daylight-switch-star: #edf3ff;
+    /* clouds: sunlight on them, the tint of their shadows, the flat
+       base, and the sky's fill light (neutral, never lavender) */
+    --daylight-switch-cloud: #fffaf1;
+    --daylight-switch-cloud-shade: #fbfdff;
+    --daylight-switch-cloud-base: #acb3bd;
+    --daylight-switch-cloud-fill: #98999b;
+    /* the well's shadows */
+    --daylight-switch-shadow: #000000;
+    /* the glass on a light page: a dark hairline, a white emboss below */
+    --daylight-switch-ring: rgb(0 0 0 / 0.17);
+    --daylight-switch-emboss: rgb(255 255 255 / 0.9);
+    --daylight-switch-lip: rgb(255 255 255 / 0.5);
+    /* a lap of the clouds: 2.2 heights at 1.8% of the height a second */
+    --daylight-switch-drift: 122s;
+    -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
+    box-shadow:
+      0 0 0 1px var(--daylight-switch-ring),
+      0 1px 0.5px 1px var(--daylight-switch-emboss);
+  }
+  /* on a dark page: a light hairline, no emboss, a quieter lip */
+  :where(.dark, [data-theme="dark"]) .daylight,
+  .daylight:where(.dark, [data-theme="dark"]) {
+    --daylight-switch-ring: rgb(255 255 255 / 0.13);
+    --daylight-switch-emboss: transparent;
+    --daylight-switch-lip: rgb(255 255 255 / 0.2);
+  }
+
+  .daylight-well {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    isolation: isolate;
+    background: var(--daylight-switch-night);
+  }
+  /* before the scene is painted (a server render), a day switch shows a day sky */
+  .daylight[aria-checked="true"] .daylight-well {
+    background: var(--daylight-switch-horizon);
+  }
+  .daylight-well canvas,
+  .daylight-drift {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+  .daylight canvas {
+    display: block;
+  }
+  /* the body fills its knob, also before the script sizes it */
+  .daylight-knob canvas {
+    width: 100%;
+    height: 100%;
+  }
+  /* under 44px tall, the hit area still reaches --mu-hit */
+  .daylight::after {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto;
+    height: max(100%, var(--mu-hit));
+    translate: 0 -50%;
+  }
+
+  /* the clouds drift only while it is day, at rest and on screen */
+  .daylight-drift {
+    height: 100%;
+    animation: daylight-drift var(--daylight-switch-drift) linear infinite paused;
+  }
+  .daylight[data-ambient="day"] .daylight-drift {
+    animation-play-state: running;
+  }
+
+  /* The well's shadows, black laid over the scene at the alpha that
+     multiplies its light (in linear light) by 1 − 0.42 under the body
+     at night, and by 1 − 0.5 under the upper rim. The contact shadow
+     is a disc a little below the body, soft from 0.12 of the height
+     inside its rim to 0.1 outside; the script fades it as the sun
+     comes up. */
+  .daylight-contact {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--daylight-switch-shadow) 21.9%, transparent) 56.9%,
+      color-mix(in srgb, var(--daylight-switch-shadow) 18%, transparent) 67.6%,
+      color-mix(in srgb, var(--daylight-switch-shadow) 10.1%, transparent) 78.4%,
+      color-mix(in srgb, var(--daylight-switch-shadow) 3%, transparent) 89.2%,
+      transparent
+    );
+    will-change: transform, opacity;
+  }
+  /* the shadow under the upper rim: the well's edge, 6% of the height
+     lower, 3.5% further in, and soft over 6% */
+  .daylight-rim {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 calc(var(--daylight-switch-h) * 0.06) calc(var(--daylight-switch-h) * 0.062)
+      calc(var(--daylight-switch-h) * 0.035) color-mix(in srgb, var(--daylight-switch-shadow) 27%, transparent);
+    will-change: opacity;
+  }
+
+  .daylight-knob {
+    position: absolute;
+    border-radius: 9999px;
+    will-change: transform;
+  }
+
+  /* the lip: light caught on the lower inside edge of the well */
+  .daylight-glass {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 -1px 0.5px var(--daylight-switch-lip);
+  }
+
+  .daylight:disabled {
+    cursor: not-allowed;
+  }
+
+  /* hover: the body leans a couple of px toward the side it would
+   go, an invitation to slide it. Not while dragging (the knob is
+   under the finger then), and not with reduced motion. */
+  .daylight-knob {
+    transition: translate var(--mu-fast) var(--mu-ease-out);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .daylight:not(:disabled, [data-drag]):hover .daylight-knob {
+      translate: var(--daylight-switch-lean) 0;
+    }
+    .daylight[aria-checked="true"]:not(:disabled, [data-drag]):hover .daylight-knob {
+      translate: calc(-1 * var(--daylight-switch-lean)) 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .daylight-drift {
+      animation: none;
+    }
+  }
+}

@@ -1,0 +1,376 @@
+/* ══ Record button: materials and the glass lamp ════════════
+   The body is the library's hardware (--mu-hw-*): pearl, or
+   graphite under .dark, for the key and the open pill alike.
+   The lamp is this item's own art: neutral smoky glass in a
+   thin turned ring, with the light inside it. The lens is
+   painted on a canvas from the colours below; the light that
+   leaves it (a ring on the well, a spill on the pill, a pool
+   on the floor) is CSS, driven by numbers the component writes:
+   --record-button-light (how bright), each frame on the three
+   layers themselves, and --record-button-tint-r/g/b (its colour,
+   linear sRGB), on the root when the state changes it. Each
+   layer is drawn once at its full extent and only fades, on its
+   own compositor layer, so a voice costs no restyle of the item
+   and no repaint of a gradient or a blur. */
+
+@layer theme, base, components, utilities;
+
+/* The light's three colours are registered, so the canvas reads
+   them resolved (color-mix() and oklch() arrive as colours it can
+   parse). The initial value is only a fallback; .rec sets all three. */
+@property --record-button-live {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --record-button-saved {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --record-button-failed {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@layer components {
+  .rec {
+    /* ── the light, by state: it tints only the light ─────────── */
+    /* recording: the lamp's blue, seen only in the bloom's falloff */
+    --record-button-live: #3f87ff;
+    /* saved: a cooled, pale success tint, not a saturated green */
+    --record-button-saved: #8fe0bd;
+    /* failed: the host's destructive red, warmed a touch towards amber
+       so it reads as light, not as a painted warning */
+    --record-button-failed: color-mix(in oklab, var(--destructive) 82%, #ff9b4a);
+    --record-button-white: #ffffff;
+
+    /* ── the glass and the ring (pearl rig) ─────────────────────
+       Each colour is a light level into the lens' tone curve,
+       written as the sRGB colour of that linear value. */
+    /* smoky glass: a mid grey by day (linear 0.08), very slightly cool */
+    --record-button-glass: #505153;
+    /* the room the dome reflects: ceiling, horizon, floor (0.75, 0.3, 0.08) */
+    --record-button-sky: #e1e1e1;
+    --record-button-horizon: #959595;
+    --record-button-ground: #505050;
+    /* the window: faint by day (0.34), with soft edges (0.03 lens units) */
+    --record-button-window: #9e9e9e;
+    --record-button-window-soft: 0.03;
+    /* the ring: pale turned metal (0.46), its grain's sheen (0.3), and
+       how much its outer quarter falls into shade */
+    --record-button-ring: #b5b4b2;
+    --record-button-ring-sheen: #959493;
+    --record-button-ring-shade: 0.18;
+
+    /* ── how strongly the light leaves the glass, per unit of light ── */
+    --record-button-caustic-k: 0.07;
+    --record-button-spill-k: 0.03;
+    --record-button-floor-k: 0.1;
+
+    /* written by the component (the light on each layer) */
+    --record-button-light: 0;
+    --record-button-tint-r: 0;
+    --record-button-tint-g: 0;
+    --record-button-tint-b: 0;
+    --record-button-tint: color(
+      srgb-linear var(--record-button-tint-r) var(--record-button-tint-g) var(--record-button-tint-b)
+    );
+    /* the light as it reaches a surface: a fifth of the way to white
+       on the pill and the floor, almost a third on the well */
+    --record-button-spill-colour: color-mix(in srgb-linear, var(--record-button-tint), var(--record-button-white) 20%);
+    --record-button-caustic-colour: color-mix(
+      in srgb-linear,
+      var(--record-button-tint),
+      var(--record-button-white) 30%
+    );
+    --record-button-raise: linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 55%);
+    /* the display size (the `size` prop writes it): every length below is
+       a multiple of this one unit, so lg and xl are the same drawing, larger */
+    --record-button-scale: 1;
+    --record-button-u: calc(1px * var(--record-button-scale));
+    position: relative;
+    display: inline-grid;
+    justify-items: center;
+    /* the open width from the start, so the host never reflows */
+    width: var(--record-button-open);
+    touch-action: manipulation;
+  }
+  /* the graphite rig: darker glass and room, a crisper window, a dark
+     ring whose grain still catches the light; the light leaving the
+     glass shows more against the dark */
+  :where(.dark, [data-theme="dark"]) .rec,
+  .rec:where(.dark, [data-theme="dark"]) {
+    --record-button-glass: #222326;
+    --record-button-sky: #595959;
+    --record-button-horizon: #272727;
+    --record-button-ground: #0d0d0d;
+    --record-button-window: #dadada;
+    --record-button-window-soft: 0.016;
+    --record-button-ring: #3b3b3c;
+    --record-button-ring-sheen: #797a7d;
+    --record-button-ring-shade: 0.35;
+    --record-button-caustic-k: 0.16;
+    --record-button-spill-k: 0.06;
+    --record-button-floor-k: 0.16;
+    --record-button-raise: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 55%);
+  }
+
+  /* ── the body: one pill, one material ─────────────────────── */
+  .rec-body {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+    background: var(--mu-hw-body);
+    box-shadow: var(--mu-hw-body-shadow);
+    transition: transform var(--mu-enter) var(--mu-ease-out);
+  }
+  /* pressed, the 64px key gives: a big physical part, so twice the
+     library's squeeze (0.94). The body squeezes, not the key, because
+     the body is what you see; motion owns the key's own transform. */
+  .rec-body:has(> .rec-key:active) {
+    transition-duration: var(--mu-press);
+    transform: scale(calc(1 - 2 * (1 - var(--mu-press-scale))));
+  }
+  /* the key's ring sits on the body, outside its overflow clip */
+  .rec-body:has(> .rec-key:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: var(--mu-focus-offset, 2px);
+  }
+  /* the key's raised light, which fades as it opens */
+  .rec-raise {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--record-button-raise);
+    pointer-events: none;
+    transition: opacity var(--mu-morph) var(--mu-ease-out);
+  }
+  .rec:not([data-phase="idle"]) .rec-raise {
+    opacity: 0;
+  }
+  /* both faces are pinned in place, so nothing stretches */
+  .rec-key,
+  .rec-recorder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* a face that is leaving takes no presses */
+  .rec[data-phase="idle"] .rec-recorder,
+  .rec:not([data-phase="idle"]) .rec-key {
+    pointer-events: none;
+  }
+  .rec-key {
+    width: 100%;
+    color: var(--mu-hw-ink);
+    border-radius: inherit;
+    cursor: pointer;
+  }
+  /* hover lays the library's inlay tint over the key: a touch darker
+     by day, lighter by night */
+  .rec-key::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--mu-inlay);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--mu-fast) var(--mu-ease-out);
+  }
+  @media (hover: hover) {
+    .rec-key:hover::before {
+      opacity: 1;
+    }
+  }
+  .rec-key:focus-visible {
+    outline: none;
+  }
+  .rec-mic {
+    /* positioned, so it paints above the hover light */
+    position: relative;
+    width: calc(24 * var(--record-button-u));
+    height: calc(24 * var(--record-button-u));
+    pointer-events: none;
+    filter: var(--mu-hw-key-emboss);
+  }
+  .rec-mic rect {
+    fill: currentColor;
+  }
+  .rec-mic path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+  .rec-lamp:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: var(--mu-focus-offset, 2px);
+  }
+
+  /* ── the recorder ─────────────────────────────────────────── */
+  .rec-recorder {
+    gap: calc(14 * var(--record-button-u));
+  }
+  /* the lamp's light on the pill: from the well's edge (26) fading out
+     by 56, halfway across the digits, so it reads as spill, not a halo */
+  .rec-spill {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      circle at 50% 50%,
+      var(--record-button-spill-colour) calc(26 * var(--record-button-u)),
+      transparent calc(56 * var(--record-button-u))
+    );
+    opacity: min(1, calc(var(--record-button-light) * var(--record-button-spill-k)));
+    pointer-events: none;
+  }
+  /* 24 + 4 + 12 = 40 tall, centred in 64 at a whole 12px */
+  .rec-digits {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: calc(4 * var(--record-button-u));
+    min-width: calc(34 * var(--record-button-u));
+  }
+  /* display tracking; 22px at the display leading (1.1) is 24.2, set
+     as a whole 24px so the slots and the label land on whole pixels */
+  .rec-num {
+    display: flex;
+    color: var(--mu-hw-ink);
+    font-size: calc(22 * var(--record-button-u));
+    font-weight: 300;
+    line-height: calc(24 * var(--record-button-u));
+    letter-spacing: var(--mu-tracking-display);
+    font-variant-numeric: tabular-nums;
+    text-shadow: var(--mu-hw-emboss);
+  }
+  .rec-slot {
+    position: relative;
+    display: inline-block;
+    width: 0.62em;
+    height: calc(24 * var(--record-button-u));
+    overflow: hidden;
+  }
+  .rec-d {
+    position: absolute;
+    inset: 0;
+    text-align: center;
+  }
+  /* small caps; the trailing tracking is taken back so the label
+     centres under the digits */
+  .rec-unit {
+    margin-inline-end: -0.12em;
+    color: var(--mu-hw-ink-2);
+    font-size: calc(9 * var(--record-button-u));
+    font-weight: 600;
+    line-height: calc(12 * var(--record-button-u));
+    letter-spacing: 0.12em;
+    text-shadow: var(--mu-hw-emboss);
+  }
+
+  /* the well is concentric with the pill: 32 − 6 = 26 */
+  .rec-well {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: calc(52 * var(--record-button-u));
+    height: calc(52 * var(--record-button-u));
+    border-radius: 50%;
+    background: var(--mu-hw-well);
+    box-shadow: var(--mu-hw-well-shadow);
+  }
+  /* light leaving the lens: a faint soft ring on the well floor, from
+     the lens' edge (21.5) to the well's (26), a pixel lower so it is a
+     little stronger below, as light falling. It is an element of its
+     own, not the well's ::before: a frame's light then restyles only
+     it, not the well, the lamp and the lens under it as well */
+  .rec-caustic {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 50% calc(50% + var(--record-button-u)),
+      var(--record-button-caustic-colour) calc(21.5 * var(--record-button-u)),
+      color-mix(in srgb-linear, var(--record-button-caustic-colour) 35%, transparent)
+        calc(23.75 * var(--record-button-u)),
+      transparent calc(26 * var(--record-button-u))
+    );
+    opacity: min(1, calc(var(--record-button-light) * var(--record-button-caustic-k)));
+    pointer-events: none;
+  }
+  /* on a dark ground the light is added as light */
+  :where(.dark, [data-theme="dark"]) .rec .rec-spill,
+  :where(.dark, [data-theme="dark"]) .rec .rec-caustic,
+  .rec:where(.dark, [data-theme="dark"]) .rec-spill,
+  .rec:where(.dark, [data-theme="dark"]) .rec-caustic {
+    mix-blend-mode: screen;
+  }
+
+  /* ── the lamp: the 44px stop target, ring and lens ────────── */
+  /* concentric with the well: 26 − 4 = 22 */
+  .rec-lamp {
+    position: relative;
+    display: block;
+    width: calc(44 * var(--record-button-u));
+    height: calc(44 * var(--record-button-u));
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform var(--mu-enter) var(--mu-ease-out);
+  }
+  .rec-lamp:active:not([aria-disabled="true"]) {
+    transition-duration: var(--mu-press);
+    transform: scale(var(--mu-press-scale));
+  }
+  .rec-lamp[aria-disabled="true"] {
+    cursor: default;
+  }
+  /* the lens fills the ring exactly; its pixels are the canvas' own */
+  .rec-lens {
+    position: absolute;
+    inset: 0;
+    width: calc(44 * var(--record-button-u));
+    height: calc(44 * var(--record-button-u));
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  /* ── the floor takes the lamp's light ─────────────────────── */
+  /* 140 wide (two thirds of the pill), from 18px above its bottom edge */
+  .rec-floor {
+    position: absolute;
+    top: calc(100% - calc(18 * var(--record-button-u)));
+    left: 50%;
+    width: calc(140 * var(--record-button-u));
+    height: calc(34 * var(--record-button-u));
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 0, var(--record-button-spill-colour), transparent 70%);
+    filter: blur(calc(8 * var(--record-button-u)));
+    opacity: min(1, calc(var(--record-button-light) * var(--record-button-floor-k)));
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  /* while the lamp can be lit, each light layer fades on its own
+     compositor layer, drawn once; the closed key keeps none */
+  .rec:not([data-phase="idle"]) :is(.rec-spill, .rec-caustic, .rec-floor) {
+    will-change: opacity;
+  }
+  /* on a dark ground the pool is added as light */
+  :where(.dark, [data-theme="dark"]) .rec-floor,
+  .rec:where(.dark, [data-theme="dark"]) .rec-floor {
+    mix-blend-mode: screen;
+  }
+  .rec-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

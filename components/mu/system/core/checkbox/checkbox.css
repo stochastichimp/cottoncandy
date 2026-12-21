@@ -1,0 +1,192 @@
+/* @mu-release 1.0.0 */
+/* ══ Checkbox ═══ a small well you fill with ink. Zero specificity (:where); every number is a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-check, .mu-check-box, .mu-check-kids) {
+    --mu-check-s: var(--mu-icon-md);
+  }
+  :where(.mu-check, .mu-check-box):where([data-size="20"]) {
+    --mu-check-s: var(--mu-icon-lg);
+  }
+  :where(.mu-check) {
+    position: relative;
+    flex: none;
+    display: inline-grid;
+    padding: 0;
+    border: 0;
+    border-radius: var(--mu-r-check);
+    background: none;
+    color: inherit;
+    /* the core target and press (tokens.css, mu-hit and mu-press): the box sinks twice a key's depth (0.94), small as
+       it is, under a pointer that hovers */
+    --mu-press-depth: 2;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: scale var(--mu-press-t) var(--mu-ease-out);
+  }
+  :where(.mu-check:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  :where(.mu-check:is([data-disabled], [aria-disabled="true"])) {
+    opacity: var(--mu-disabled);
+    cursor: not-allowed;
+  }
+  :where(.mu-check > span) {
+    display: contents;
+  }
+
+  /* the box: 16 (20 at size 20), the field's well and edge; on or mixed, ink with the solid key's words for the tick */
+  :where(.mu-check-box) {
+    box-sizing: border-box;
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: var(--mu-check-s);
+    height: var(--mu-check-s);
+    border-radius: var(--mu-r-check);
+    background: var(--mu-well);
+    box-shadow: inset 0 0 0 1px var(--mu-check-edge, var(--mu-field-edge));
+    color: var(--mu-on-solid);
+  }
+  :where(.mu-check-box:is([data-checked], [data-mixed])) {
+    background: var(--mu-ink);
+    box-shadow: none;
+  }
+  :where(.mu-check-box svg) {
+    width: var(--mu-icon-xs);
+    height: var(--mu-icon-xs);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: calc(var(--mu-icon-stroke) + 0.25); /* 2: a 12 tick reads at the weight of a 14 glyph */
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  :where(.mu-check-box[data-size="20"] svg) {
+    width: var(--mu-icon-sm);
+    height: var(--mu-icon-sm);
+  }
+  :where(.mu-check-box:is([data-checked], [data-mixed]) svg) {
+    stroke-dashoffset: 0;
+  }
+  /* the tick draws only after a change (data-ticked, set by the change, never by a mount) */
+  :where(.mu-check[data-ticked] .mu-check-box:is([data-checked], [data-mixed]) svg) {
+    animation: mu-check-draw var(--mu-hover) var(--mu-ease-out); /* 120ms, the hover's clock: 0 under reduced motion */
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(.mu-check:hover:not([aria-disabled="true"], [data-disabled])),
+    :where(label.mu-check-row:not([data-disabled]):hover) > :where(.mu-check:not([data-readonly])) {
+      --mu-check-edge: var(--mu-field-on);
+    }
+  }
+  /* read-only (data-readonly): full ink, the box flat (its edge at 3:1, --mu-readonly-edge), no hover and no press. Held
+     (off), it keeps the disabled look */
+  :where(.mu-check[data-readonly]:not([aria-disabled="true"])) {
+    --mu-check-edge: var(--mu-readonly-edge);
+    opacity: var(--mu-readonly);
+    cursor: default;
+  }
+  /* wrong: the red edge, after read-only, so a wrong read-only box keeps it */
+  :where(.mu-check[aria-invalid="true"]) {
+    --mu-check-edge: var(--mu-cherry);
+  }
+  @media (pointer: coarse) {
+    :where(.mu-check, .mu-check-box, .mu-check-kids) {
+      --mu-check-s: var(--mu-icon-lg);
+    }
+  }
+
+  /* a box with words: the box on the words' first line, 10 to their start; the hint and the error under them. With
+     words the row is the label: its target (the core's, under the box's own and the words) is 24 tall to a pointer
+     and 44 to a finger, stopped at half a stack's gap */
+  :where(.mu-check-row) {
+    --mu-check-under: -1; /* the row's target lies under the box and its words, which keep their own hover and press */
+    isolation: isolate;
+    cursor: pointer;
+    /* whole pixels wide, as the key is: a row sized to its words never puts the next part between device pixels */
+    width: calc-size(auto, round(up, size, 1px));
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--mu-space-2-5);
+    align-items: start;
+  }
+  :where(.mu-check-row)::after {
+    z-index: var(--mu-check-under);
+  }
+  /* a label row is as wide as what it says, so a press beside its words never ticks it */
+  :where(label.mu-check-row) {
+    width: calc-size(fit-content, round(up, size, 1px));
+    max-width: 100%;
+  }
+  :where(div.mu-check-row) {
+    cursor: auto;
+  }
+  :where(.mu-check-row > .mu-check) {
+    /* the row's target keeps the row's gap; the box's own reaches past the row on its words' side, never into a
+       neighbour's half (the gap a row names stops at the row) */
+    --mu-hit-gap-x: initial;
+    /* centred on the words' 20 line */
+    margin-top: calc((var(--mu-leading-md) - var(--mu-check-s)) / 2);
+  }
+  :where(.mu-check-words) {
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+    cursor: pointer;
+  }
+  :where(.mu-check-hint, .mu-check-error) {
+    grid-column: 2;
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    color: var(--mu-ink-3);
+  }
+  :where(.mu-check-error) {
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    color: var(--mu-fail-ink);
+  }
+  :where(.mu-check-row[data-disabled]) {
+    cursor: not-allowed;
+  }
+  :where(.mu-check-row[data-disabled]) > :where(.mu-check-words) {
+    opacity: var(--mu-disabled);
+  }
+  /* a parent's children, under its words: 26 in (the box and its gap) */
+  :where(.mu-check-kids) {
+    display: grid;
+    align-content: start; /* a stack: children keep their height in a taller box */
+    gap: var(--mu-space-2);
+    --mu-hit-gap-y: var(--mu-space-2);
+    padding-inline-start: calc(var(--mu-check-s) + var(--mu-space-2-5));
+  }
+  /* reduced motion: the tick is simply there (its clock is 0 too) */
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-check[data-ticked] .mu-check-box svg) {
+      animation: none;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts))
+    :where(.mu-check[data-ticked] .mu-check-box svg) {
+    animation: none;
+  }
+  @media (forced-colors: active) {
+    :where(.mu-check-box) {
+      border: 1px solid ButtonText;
+    }
+    :where(.mu-check-box:is([data-checked], [data-mixed])) {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+}
+
+@keyframes mu-check-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}

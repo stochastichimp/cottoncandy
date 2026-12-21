@@ -1,0 +1,24 @@
+/* @mu-release 1.0.0 */
+/* ══ Line chart: this item's own art and layout ══════════════
+   The shared chart look (the grid, the lines, the heads, the figures, the reading) is the base's
+   (core/chart.css); this sheet holds only the line chart's own: the limit band and the
+   empty plot. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* the wash under a line: a fifth of its colour at the line (--mu-chart-wash-line), so the washes of lines that
+     cross stay light */
+  :where(.mu-line-chart) {
+    --mu-wash-top: var(--mu-plot-wash-line);
+  }
+  /* a limit band: the amber of needs-you, as a flat wash at the chart band (10%) */
+  :where(.mu-line-chart-band) {
+    fill: color-mix(in oklab, var(--mu-amber) var(--mu-plot-band), transparent);
+  }
+  :where(.mu-line-chart-empty) {
+    display: grid;
+    place-items: center;
+    min-height: calc(var(--mu-size-md) * 4.25);
+  }
+}

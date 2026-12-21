@@ -1,0 +1,340 @@
+/* ══ Segment meter · Meter family: art and layout ════════════════
+   A pill groove pressed into the card, holding a row of lamps. One key
+   light from the top left: every lamp carries the same specular strip
+   (18% in from each end, 18% of its height, white at 32%), a hot core
+   that rolls off into its tone, a darker rim, and, by night, a glow on
+   the floor under the groove as wide as the light.
+
+   Two rigs from the same materials (ART-DIRECTION, "Day and night are
+   two lighting rigs"): by night the groove is a dark well with a lit
+   lower lip and the lamps are light (warm white cores, a floor glow);
+   by day the groove is a shallow well in the card shaded under its top
+   lip, and the lamps are lit glass in deeper inks that hold 3:1 against
+   the groove (amber #b8650f reads 4.0:1 on the groove's #e9e9eb), with
+   no floor glow: only night emits light onto the room.
+
+   Seeded imperfection: lamps vary ±8% in light by place (--segment-meter-seed), the
+   same on every render. */
+
+@layer theme, base, components, utilities;
+
+@property --segment-meter-lamp {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+/* light only may overshoot: a white flash over a lamp as it comes on */
+@keyframes sgm-flash {
+  30% {
+    opacity: 0.55;
+  }
+}
+
+@layer components {
+  .segment-meter {
+    /* day rig */
+    --segment-meter-ember: #c8461f;
+    --segment-meter-amber: #b8650f;
+    --segment-meter-high: #a8730f;
+    --segment-meter-mint: #1e8a5a;
+    --segment-meter-core: #fff4e0;
+    --segment-meter-core-mix: 42%; /* how much of the hot core a lamp shows: less by day, lit glass in ink */
+    --segment-meter-shade: #4a1f06; /* the rim, where the glass is thickest */
+    --segment-meter-spec: rgb(255 255 255 / 0.32);
+    --segment-meter-flash-light: #fffaf0;
+    --segment-meter-glass: color-mix(in oklab, var(--foreground) 5%, transparent);
+    --segment-meter-groove: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--foreground) 9%, transparent),
+      color-mix(in oklab, var(--foreground) 4%, transparent)
+    );
+    --segment-meter-lip: #ffffff;
+    --segment-meter-floor: 0;
+    --segment-meter-walk: calc(var(--mu-morph) * 2); /* the floor glow follows the lamps' walk */
+    --segment-meter-warm: calc(var(--mu-morph) * 1.3); /* one lamp's warm-up */
+    --segment-meter-flash: calc(var(--mu-morph) * 1.8);
+
+    --segment-meter-lamp: var(--segment-meter-amber);
+    --segment-meter-h: var(--mu-control-lg);
+    --segment-meter-i: 4px;
+    --segment-meter-ri: 6px; /* inner lamp corners */
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    color: var(--card-foreground);
+    transition: --segment-meter-lamp var(--mu-morph) var(--mu-ease-out);
+  }
+  :where(.dark, [data-theme="dark"]) .segment-meter,
+  .segment-meter:where(.dark, [data-theme="dark"]) {
+    /* night rig: the ramp sampled as light (ember 2,000 K up to warm white) */
+    --segment-meter-ember: #ff7846;
+    --segment-meter-amber: #ffc46e;
+    --segment-meter-high: #ffe9c8;
+    --segment-meter-mint: #78eca8;
+    --segment-meter-core: #fff6e2;
+    --segment-meter-core-mix: 78%;
+    --segment-meter-shade: #8a2c08;
+    --segment-meter-glass: rgb(255 255 255 / 0.03);
+    --segment-meter-groove: linear-gradient(180deg, rgb(0 0 0 / 0.42), rgb(255 255 255 / 0.03));
+    --segment-meter-lip: rgb(255 255 255 / 0.06);
+    --segment-meter-floor: 0.35;
+  }
+  .segment-meter[data-size="md"] {
+    --segment-meter-h: 16px;
+    --segment-meter-i: 2px;
+    --segment-meter-ri: 2px;
+  }
+  .segment-meter[data-size="sm"] {
+    --segment-meter-h: 8px;
+    --segment-meter-i: 2px;
+    --segment-meter-ri: 2px;
+  }
+  /* the tone's ramp, by band (under a third, partial, full) */
+  .segment-meter[data-band="0"]:not([data-tone="usage"]),
+  .segment-meter[data-tone="usage"][data-band="2"] {
+    --segment-meter-lamp: var(--segment-meter-ember);
+  }
+  .segment-meter[data-tone="heat"][data-band="2"] {
+    --segment-meter-lamp: var(--segment-meter-high);
+  }
+  .segment-meter[data-tone="status"][data-band="2"],
+  .segment-meter[data-tone="usage"][data-band="0"] {
+    --segment-meter-lamp: var(--segment-meter-mint);
+  }
+
+  /* ── the reading: label 13/16, figure 64/72 at 300, unit 24/32, status 14/20 ── */
+  .sgm-head {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 40px; /* room for a lamp's detail above the body */
+  }
+  .sgm-label {
+    font-size: 13px;
+    line-height: 16px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+  }
+  .sgm-reading {
+    display: flex;
+    align-items: flex-start;
+    margin-top: 4px;
+    margin-left: -4px; /* the 7's side bearing: the ink lines up with the label */
+  }
+  .sgm-fig {
+    display: flex;
+    height: 72px;
+    font-size: 64px;
+    line-height: 72px;
+    font-weight: 300;
+    letter-spacing: var(--mu-tracking-display);
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    mask-image: linear-gradient(180deg, transparent, currentcolor 10%, currentcolor 90%, transparent);
+  }
+  .sgm-place {
+    display: flex;
+  }
+  .sgm-place[hidden] {
+    display: none;
+  }
+  .sgm-strip {
+    display: flex;
+    flex-direction: column;
+    will-change: transform;
+  }
+  .sgm-unit {
+    margin: 8px 0 0 4px;
+    font-size: 24px;
+    line-height: 32px;
+    color: color-mix(in oklab, var(--card-foreground) 80%, transparent);
+  }
+  .sgm-status {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── the body ── */
+  .sgm-bar {
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: var(--segment-meter-i);
+    padding: var(--segment-meter-i);
+    height: var(--segment-meter-h);
+    box-sizing: border-box;
+  }
+  .sgm-groove {
+    position: absolute;
+    inset: 0;
+    border-radius: calc(var(--segment-meter-h) / 2);
+    background: var(--segment-meter-groove);
+    box-shadow:
+      inset 0 0 0 1px var(--mu-edge),
+      inset 0 calc(var(--segment-meter-h) / 10) calc(var(--segment-meter-h) / 5) var(--mu-shadow),
+      0 1px 0 var(--segment-meter-lip);
+  }
+  .sgm-floor {
+    position: absolute;
+    left: 4%;
+    width: 92%;
+    top: calc(var(--segment-meter-h) - 2px);
+    height: calc(var(--segment-meter-h) * 0.9);
+    background: radial-gradient(closest-side, var(--segment-meter-lamp), transparent);
+    opacity: var(--segment-meter-floor);
+    transform: scaleX(var(--f));
+    transform-origin: left;
+    transition: transform var(--segment-meter-walk) var(--mu-ease-out);
+    pointer-events: none;
+  }
+  .sgm-seg {
+    position: relative;
+    display: block;
+    padding: 0;
+    border: 0;
+    border-radius: var(--segment-meter-ri);
+    background:
+      radial-gradient(32% 13% at 50% 15%, var(--segment-meter-spec), transparent 100%), var(--segment-meter-glass);
+    box-shadow: inset 0 0 0 1px var(--mu-edge);
+    color: inherit;
+  }
+  .segment-meter[data-size="sm"] .sgm-seg,
+  .segment-meter[data-size="md"] .sgm-seg {
+    background: var(--segment-meter-glass);
+  }
+  /* the end lamps are concentric with the groove (R − inset) at their outer end; their inner corners
+     give way on a narrow lamp (min(ri, width − outer), across only), so the outer corner is never
+     scaled down below R − inset when the two would not fit */
+  .sgm-seg:is(:first-of-type, :last-of-type) {
+    --segment-meter-ro: calc(var(--segment-meter-h) / 2 - var(--segment-meter-i));
+    --segment-meter-rx: max(0px, min(var(--segment-meter-ri), 100% - var(--segment-meter-ro)));
+    --segment-meter-rox: min(var(--segment-meter-ro), 100%); /* a lamp narrower than R − inset is all corner */
+  }
+  .sgm-seg:first-of-type {
+    border-radius:
+      var(--segment-meter-rox) var(--segment-meter-rx) var(--segment-meter-rx) var(--segment-meter-rox) /
+      var(--segment-meter-ro) var(--segment-meter-ri) var(--segment-meter-ri) var(--segment-meter-ro);
+  }
+  .sgm-seg:last-of-type {
+    border-radius:
+      var(--segment-meter-rx) var(--segment-meter-rox) var(--segment-meter-rox) var(--segment-meter-rx) /
+      var(--segment-meter-ri) var(--segment-meter-ro) var(--segment-meter-ro) var(--segment-meter-ri);
+  }
+  .sgm-seg:nth-child(3n of .sgm-seg) {
+    --segment-meter-seed: 0.93;
+  }
+  .sgm-seg:nth-child(4n + 2 of .sgm-seg) {
+    --segment-meter-seed: 1.08;
+  }
+  /* the light: a hot core rolling off into the tone, a darker rim */
+  .sgm-seg::before,
+  .sgm-seg > i {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .sgm-seg::before {
+    background:
+      radial-gradient(32% 13% at 50% 15%, var(--segment-meter-spec), transparent 100%),
+      radial-gradient(
+        90% 70% at 50% 45%,
+        color-mix(in oklab, var(--segment-meter-core) var(--segment-meter-core-mix), var(--segment-meter-lamp)),
+        var(--segment-meter-lamp) 45%,
+        color-mix(in oklab, var(--segment-meter-lamp) 72%, var(--segment-meter-shade)) 92%
+      );
+    opacity: calc(var(--b) * var(--segment-meter-seed, 1));
+    transition:
+      opacity var(--segment-meter-warm) var(--mu-ease-out) var(--d),
+      filter var(--mu-fast) var(--mu-ease-out);
+  }
+  .segment-meter:not([data-size="lg"]) .sgm-seg::before {
+    background: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--segment-meter-core) 35%, var(--segment-meter-lamp)),
+      var(--segment-meter-lamp)
+    );
+  }
+  .sgm-seg > i {
+    background: var(--segment-meter-flash-light);
+    opacity: 0;
+  }
+  .sgm-seg[data-on] > i {
+    animation: sgm-flash var(--segment-meter-flash) var(--mu-ease-out) var(--d) both;
+  }
+  /* a lamp's detail is showing: the others dim, so it reads as the one */
+  .sgm-bar[data-active] .sgm-seg:not([data-pick])::before {
+    filter: brightness(0.62);
+  }
+  button.sgm-seg {
+    cursor: pointer;
+  }
+  /* the touch target: at least 44 × 44 through a centred ::after; on a narrow bar
+     neighbours overlap by a few px, and the nearer lamp's centre wins by order */
+  button.sgm-seg::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(calc(100% + var(--segment-meter-i)), var(--mu-hit));
+    height: max(100%, var(--mu-hit));
+    transform: translate(-50%, -50%);
+  }
+  button.sgm-seg:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+
+  /* a lamp's detail: an inverse chip over the body, its anchor sliding with the lamp so the ends stay inside */
+  .sgm-tip {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    transform: translateX(calc(var(--x) * -100%));
+    padding: 0 10px;
+    border-radius: calc(var(--radius) * 0.75);
+    background: var(--foreground);
+    color: var(--background);
+    font-size: 12px;
+    line-height: 28px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: sgm-in var(--mu-enter) var(--mu-ease-out);
+  }
+
+  /* the scale: 12/16 (no word under 12, live fix), 12 under the body, the ends flush with it */
+  .sgm-scale {
+    position: relative;
+    height: 16px;
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .sgm-scale span {
+    position: absolute;
+    left: calc(var(--s) * 100%);
+    transform: translateX(calc(var(--s) * -100%));
+  }
+}
+
+@keyframes sgm-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--x) * -100%)) translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sgm-seg[data-on] > i,
+  .sgm-tip {
+    animation: none;
+  }
+}

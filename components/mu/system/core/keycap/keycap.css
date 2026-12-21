@@ -1,0 +1,109 @@
+/* @mu-release 1.0.0 */
+/* ══ Keycap ═══ a named keyboard key. Zero specificity (:where); every number is a token.
+   A dark surface (a tooltip) sets the cap's own fill, edge, ink and corner on itself (--mu-keycap-fill, -edge, -ink,
+   -r): they pass down to its caps, whatever order the sheets load in. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-keycap) {
+    --mu-keycap-h: calc(var(--mu-leading-xs) + var(--mu-space-1)); /* 20 */
+    --mu-keycap-sign: var(--mu-icon-xs);
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    /* whole pixels wide, at least square */
+    min-width: var(--mu-keycap-h);
+    width: calc-size(fit-content, round(up, size, 1px));
+    /* 20, or the words' line if a reader's text is larger */
+    height: max(var(--mu-keycap-h), 1lh);
+    padding: 0 var(--mu-keycap-pad, var(--mu-space-1-5));
+    border-radius: var(--mu-keycap-r, var(--mu-keycap-corner, var(--mu-r-key-sm)));
+    background: var(--mu-keycap-fill, var(--mu-key-paint));
+    /* one painted edge, inside, and a deeper bottom */
+    box-shadow: var(--mu-keycap-edge, inset 0 0 0 1px var(--mu-key-rim), inset 0 -1px 0 var(--mu-key-rim));
+    color: var(--mu-keycap-ink, var(--mu-ink-2));
+    font-family: var(--mu-font-code);
+    font-size: var(--mu-keycap-text, var(--mu-text-xs));
+    line-height: var(--mu-keycap-lead, var(--mu-leading-xs));
+    font-weight: var(--mu-weight-regular);
+    white-space: nowrap;
+    vertical-align: middle;
+    /* the capitals on the cap's centre; a browser without text-box centres the line */
+    text-box: trim-both cap alphabetic;
+  }
+  /* larger caps (size): beside a 24 key at 13/18 with a 14 sign, beside a 28 key at 14/20 with a 16 sign, and a code
+     one character a cap at 40 (24/28, its own size) with a 20 sign and the larger key corner; a cap is at least
+     square at each */
+  :where(.mu-keycap[data-size="24"]) {
+    --mu-keycap-h: var(--mu-size-xs);
+    --mu-keycap-sign: var(--mu-icon-sm);
+    --mu-keycap-text: var(--mu-text-sm);
+    --mu-keycap-lead: var(--mu-leading-sm);
+  }
+  :where(.mu-keycap[data-size="28"]) {
+    --mu-keycap-h: var(--mu-size-sm);
+    --mu-keycap-sign: var(--mu-icon-md);
+    --mu-keycap-pad: var(--mu-space-2);
+    --mu-keycap-text: var(--mu-text-md);
+    --mu-keycap-lead: var(--mu-leading-md);
+  }
+  :where(.mu-keycap[data-size="40"]) {
+    --mu-keycap-h: var(--mu-size-xl);
+    --mu-keycap-sign: var(--mu-icon-lg);
+    --mu-keycap-pad: var(--mu-space-2);
+    --mu-keycap-text: var(--mu-text-xl);
+    --mu-keycap-lead: var(--mu-leading-xl);
+    --mu-keycap-corner: var(--mu-r-key-md);
+  }
+  /* a sign with words (⌘K): set from the start, so the sign's 12 box keeps whole pixels and the width's rounding falls
+     after the words */
+  :where(.mu-keycap:has(> .mu-keycap-sign)) {
+    justify-content: flex-start;
+    gap: calc(
+      var(--mu-space-0-5) /
+      2
+    ); /* 1px: the sign never touches the letter (⌘K): one pixel more than the letter's own side bearing */
+  }
+  /* at a field group's end: as far from the end as from top and bottom (the group's own 4, and the rest here), its
+     corner concentric with the field's */
+  :where(.mu-fbox > .mu-keycap:last-child) {
+    --mu-keycap-in: calc((var(--mu-field-h) - var(--mu-keycap-h)) / 2);
+    margin-inline-end: calc(var(--mu-keycap-in) - var(--mu-fbox-in));
+    border-radius: max(0px, var(--mu-field-r) - var(--mu-keycap-in));
+  }
+  /* a key's sign (↵ ⌘ ⌥ ⇧ ← → ↑ ↓), drawn as a mark in a 12 box (the chip's icon size, at the type floor) in the
+     cap's ink and the core icon's line at 12 (1.5 real pixels); the sign itself is said, not seen */
+  /* one sign alone: a square cap, the 12 box centred in the 20 */
+  :where(.mu-keycap[data-sign]) {
+    padding: 0 calc((var(--mu-keycap-h) - var(--mu-keycap-sign)) / 2);
+  }
+  :where(.mu-keycap-sign) {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: var(--mu-keycap-sign);
+    height: var(--mu-keycap-sign);
+  }
+  :where(.mu-keycap-sign > svg) {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: calc(var(--mu-icon-stroke) - 0.25);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  :where(.mu-keycap-sign path) {
+    vector-effect: non-scaling-stroke;
+  }
+  /* the sign in words: said, never seen (core Unseen), in the sign's own box */
+  /* a touch screen has no keys: a keycap there names nothing a finger can press (a code set at 40 is read, not
+     pressed, so it stays) */
+  @media (pointer: coarse) {
+    :where(.mu-keycap:not([data-size="40"])) {
+      display: none;
+    }
+  }
+}

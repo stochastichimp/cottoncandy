@@ -1,0 +1,327 @@
+/* @mu-release 1.0.0 */
+/* ══ Progress ═══ a 4 bar in a pill and a 16, 20 or 34 ring (round, or square round a mark). Zero specificity (:where); every number is a token or
+   made from one. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-progress, .mu-progress-ring) {
+    /* the front rides only while the value moves, and only at the expressive level */
+    --mu-progress-front: 0;
+    /* the way the bar fills: 1 left to right, -1 right to left */
+    --mu-progress-way: 1;
+    /* one pass of an indeterminate segment across the track */
+    --mu-progress-pass: 1400ms;
+  }
+  :where(.mu-progress) {
+    display: grid;
+    align-content: start; /* a stack: the track stays under its words in a taller cell */
+    gap: var(--mu-space-1-5);
+    min-width: 0;
+    color: var(--mu-ink-2);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  :where(.mu-progress:dir(rtl)) {
+    --mu-progress-way: -1;
+  }
+  :where(.mu-progress-head, .mu-progress-error) {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--mu-space-3);
+  }
+  /* the figures and, on a meter near or past its limit, its words before them */
+  :where(.mu-progress-end) {
+    flex: none;
+    display: flex;
+    align-items: baseline;
+    gap: var(--mu-space-2);
+  }
+  :where(.mu-progress-fig) {
+    flex: none;
+    color: var(--mu-ink);
+    font-weight: var(--mu-weight-medium);
+    font-variant-numeric: tabular-nums;
+  }
+  :where(.mu-progress-words) {
+    color: var(--mu-ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  :where(.mu-progress[data-meter="full"] .mu-progress-words) {
+    color: var(--mu-ask-ink);
+  }
+  :where(.mu-progress[data-meter="over"] .mu-progress-words) {
+    color: var(--mu-fail-ink);
+    font-weight: var(--mu-weight-medium);
+  }
+  :where(.mu-progress-track) {
+    position: relative;
+    height: var(--mu-space-1);
+    overflow: hidden;
+    border-radius: var(--mu-r-pill);
+    background: color-mix(in oklab, var(--mu-ink) 9%, transparent);
+  }
+  :where(:is(.mu-progress-track, .mu-progress-ring):is([data-moving], [data-move])) {
+    --mu-progress-front: var(--mu-loud);
+  }
+  /* the fill is the whole track slid back, so its end is a pill's end; the value lands exactly, no bounce */
+  :where(.mu-progress-fill) {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--mu-ink-2);
+    translate: calc((var(--mu-progress-v) - 1) * 100% * var(--mu-progress-way)) 0;
+    transition: translate var(--mu-morph) var(--mu-ease-out);
+  }
+  :where(.mu-progress[data-state="paused"] .mu-progress-fill) {
+    background: var(--mu-ink-3);
+  }
+  /* failed or stopped: the ink up to the break; only its last 2px turn cherry (its end the way it reads) */
+  :where(.mu-progress[data-state="failed"] .mu-progress-fill) {
+    background: linear-gradient(
+      calc(-90deg * var(--mu-progress-way)),
+      var(--mu-cherry) var(--mu-space-0-5),
+      var(--mu-ink-2) var(--mu-space-0-5)
+    );
+  }
+  /* a meter at its limit: an amber fill (a person must act), its word says Full; the amber of words, so it holds 3:1
+     on the track by day (the mark's amber reads 2.9) */
+  :where(.mu-progress[data-meter="full"] .mu-progress-fill) {
+    background: var(--mu-ask-ink);
+  }
+  /* past it: the fill stops square at the limit, 2 of track, then the excess in cherry to the track's end (which
+     the track's pill cuts); the scale is the whole amount */
+  :where(.mu-progress-over) {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(var(--mu-progress-v) * 100% + var(--mu-space-0-5)) 0;
+    background: var(--mu-cherry);
+  }
+  :where(.mu-progress[data-meter="over"] .mu-progress-fill) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  /* no limit: the track fades out at its end, the fill standing short of it */
+  :where(.mu-progress[data-meter="unlimited"] .mu-progress-track) {
+    mask-image: linear-gradient(
+      calc(90deg * var(--mu-progress-way)),
+      var(--mu-ink) calc(100% - var(--mu-space-6)),
+      transparent
+    );
+  }
+  /* the expressive front: a 2px lilac line with a 24px lilac tail behind it */
+  :where(.mu-progress-front) {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: calc(var(--mu-space-6) + var(--mu-space-0-5));
+    background: linear-gradient(
+      calc(90deg * var(--mu-progress-way)),
+      transparent,
+      color-mix(in oklab, var(--mu-lilac) 55%, transparent) calc(100% - var(--mu-space-0-5)),
+      var(--mu-lilac) calc(100% - var(--mu-space-0-5))
+    );
+    opacity: var(--mu-progress-front);
+    transition: opacity var(--mu-hover) var(--mu-ease-out);
+  }
+  :where(.mu-progress-track[data-indeterminate] .mu-progress-fill) {
+    width: 32%;
+    translate: none;
+    animation: mu-progress-travel var(--mu-progress-pass) linear infinite;
+  }
+  :where(.mu-progress-error) {
+    align-items: center;
+    color: var(--mu-fail-ink);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    text-wrap: pretty;
+  }
+  /* the Retry key keeps its words; the line wraps instead */
+  :where(.mu-progress-error > :nth-child(2)) {
+    flex: none;
+  }
+
+  /* the ring: stroke 2 on its own grid, round caps, from 12 o'clock */
+  :where(.mu-progress-ring) {
+    flex: none;
+    rotate: -90deg;
+    fill: none;
+    stroke-width: var(--mu-space-0-5);
+    stroke-linecap: round;
+  }
+  /* a ring round a mark (middle): both in one cell, the mark on the ring's centre (a 16 at 9 in the 34, a 20 at 7), still
+     while the ring turns */
+  :where(.mu-progress-ring-box) {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    vertical-align: middle;
+  }
+  :where(.mu-progress-ring-box > *) {
+    grid-area: 1 / 1;
+  }
+  :where(.mu-progress-ring-mid) {
+    display: inline-grid;
+    place-items: center;
+    color: var(--mu-ink-2);
+  }
+  :where(.mu-progress-ring-track) {
+    stroke: color-mix(in oklab, var(--mu-ink) 12%, transparent);
+  }
+  :where(.mu-progress-ring-arc) {
+    stroke: var(--mu-ink-2);
+    stroke-dasharray: calc(var(--mu-progress-v) * 100) 100;
+    /* nothing at 0: a round cap would draw a dot */
+    opacity: clamp(0, var(--mu-progress-v) * 1000, 1);
+    transition: stroke-dasharray var(--mu-morph) var(--mu-ease-out);
+  }
+  :where(.mu-progress-ring[data-state="paused"] .mu-progress-ring-arc) {
+    stroke: var(--mu-ink-3);
+  }
+  /* a meter near or at its limit (nearAt, opt-in): the arc in the amber of words, as the bar's Full, so it holds 3:1
+     on its track (the mark's amber reads 2.7) */
+  :where(.mu-progress-ring[data-meter="near"] .mu-progress-ring-arc) {
+    stroke: var(--mu-ask-ink);
+  }
+  /* the square (shape="square", opt-in): an upright rect at the tile's radius, its arc what is LEFT (1 - v). A rect's
+     outline starts after its top-left corner, so the dash is moved back to the top centre by that straight's half
+     (--mu-progress-o, of its 100); its gap closes the period at 100, so a dash past the start wraps round. With
+     nothing left the whole track turns cherry (out): the round ring stays amber at its max. Failed (signed out): the
+     track alone, the dot at the top centre. Its lilac head is the round ring's only. Known by its rect */
+  :where(.mu-progress-ring:has(> rect)) {
+    --mu-progress-front: 0; /* after the moving rule above: the lilac head is the round ring's only */
+    --mu-progress-left: calc(1 - var(--mu-progress-v));
+    --mu-progress-k: var(--mu-space-1-5);
+    --mu-progress-o: 4.86;
+    rotate: none;
+  }
+  :where(.mu-progress-ring:has(> rect)[data-size="34"]) {
+    --mu-progress-k: var(--mu-space-2);
+    --mu-progress-o: 7;
+  }
+  /* the rect 1 in from its box (the stroke's half), its corners at the tile's radius: 6, 8 at 34 */
+  :where(.mu-progress-ring:has(> rect) rect) {
+    x: calc(var(--mu-space-0-5) / 2);
+    y: calc(var(--mu-space-0-5) / 2);
+    width: calc(100% - var(--mu-space-0-5));
+    height: calc(100% - var(--mu-space-0-5));
+    rx: var(--mu-progress-k);
+  }
+  :where(.mu-progress-ring:has(> rect)[data-size="16"]) {
+    --mu-progress-o: 2.19;
+  }
+  :where(.mu-progress-ring:has(> rect) .mu-progress-ring-arc) {
+    /* in user units (px), scaled by its pathLength, as every engine reads a calc() there */
+    stroke-dasharray: calc(var(--mu-progress-left) * 100px) calc(100px - var(--mu-progress-left) * 100px);
+    stroke-dashoffset: calc(-1px * var(--mu-progress-o));
+    opacity: clamp(0, var(--mu-progress-left) * 1000, 1);
+  }
+  :where(.mu-progress-ring:has(> rect) .mu-progress-ring-track) {
+    stroke: color-mix(
+      in oklab,
+      var(--mu-cherry) calc(clamp(0, (var(--mu-progress-v) - 0.999) * 1000, 1) * 100%),
+      color-mix(in oklab, var(--mu-ink) 12%, transparent)
+    );
+  }
+  :where(.mu-progress-ring:has(> rect)[data-state="failed"] .mu-progress-ring-arc) {
+    opacity: 0;
+  }
+  :where(.mu-progress-ring:has(> rect) .mu-progress-ring-tick) {
+    display: none;
+  }
+  :where(.mu-progress-ring:has(> rect) .mu-progress-ring-fail) {
+    cx: 50%;
+    cy: calc(var(--mu-space-0-5) / 2);
+  }
+  /* its endings: done closes into the whole ring and its tick draws inside; failed holds the arc where it broke with
+     a cherry dot on its head. One that comes after the first render draws in (--mu-enter) */
+  :where(.mu-progress-ring-tick) {
+    stroke: var(--mu-ink-2);
+    stroke-width: calc(var(--mu-icon-stroke) - 0.25);
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+  }
+  :where(.mu-progress-ring[data-arrive] .mu-progress-ring-tick) {
+    animation: mu-progress-tick var(--mu-enter) var(--mu-ease-out) backwards;
+  }
+  :where(.mu-progress-ring-fail) {
+    fill: var(--mu-cherry);
+    stroke: none;
+  }
+  :where(.mu-progress-ring[data-arrive] .mu-progress-ring-fail) {
+    animation: mu-progress-dot var(--mu-enter) var(--mu-ease-out) backwards;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  /* the ring's head at the expressive level: a short lilac arc ending where the value does */
+  :where(.mu-progress-ring-front) {
+    stroke: var(--mu-lilac);
+    stroke-dasharray: 4 100;
+    stroke-dashoffset: calc(4 - var(--mu-progress-v) * 100);
+    opacity: var(--mu-progress-front);
+    transition:
+      stroke-dashoffset var(--mu-morph) var(--mu-ease-out),
+      opacity var(--mu-hover) var(--mu-ease-out);
+  }
+  :where(.mu-progress-ring[data-indeterminate]) {
+    animation: mu-progress-turn var(--mu-turn) linear infinite;
+  }
+  /* forced colours clear fills: the fill takes the system's Highlight, the excess and the failed dot the text's */
+  @media (forced-colors: active) {
+    :where(.mu-progress-fill) {
+      background: Highlight;
+    }
+    :where(.mu-progress-over) {
+      background: CanvasText;
+    }
+    :where(.mu-progress-ring-fail) {
+      fill: CanvasText;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-progress-track[data-indeterminate] .mu-progress-fill, .mu-progress-ring[data-indeterminate]) {
+      animation: none;
+    }
+    :where(.mu-progress-ring-tick, .mu-progress-ring-fail) {
+      animation: none;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts))
+    :where(
+      .mu-progress-track[data-indeterminate] .mu-progress-fill,
+      .mu-progress-ring[data-indeterminate],
+      .mu-progress-ring-tick,
+      .mu-progress-ring-fail
+    ) {
+    animation: none;
+  }
+}
+
+@keyframes mu-progress-travel {
+  from {
+    translate: calc(-100% * var(--mu-progress-way)) 0;
+  }
+  to {
+    translate: calc(100% / 0.32 * var(--mu-progress-way)) 0;
+  }
+}
+@keyframes mu-progress-tick {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes mu-progress-dot {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+@keyframes mu-progress-turn {
+  from {
+    rotate: -90deg;
+  }
+  to {
+    rotate: 270deg;
+  }
+}

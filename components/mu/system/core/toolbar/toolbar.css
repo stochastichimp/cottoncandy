@@ -1,0 +1,90 @@
+/* @mu-release 1.0.0 */
+/* ══ Toolbar ═══ quiet keys in a well, or bare on a title line. Zero specificity (:where); every number is a token.
+   Loaded after the key's own sheet, so these zero-weight rules win in the toolbar. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-toolbar) {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--mu-space-0-5);
+    height: var(--mu-size-lg);
+    padding: var(--mu-space-1);
+    border-radius: var(--mu-r-key);
+    background: var(--mu-well);
+    box-shadow: inset 0 0 0 1px var(--mu-well-rim);
+  }
+  :where(.mu-toolbar[data-variant="bare"]) {
+    height: var(--mu-size-sm);
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  :where(.mu-toolbar) :where(.mu-key[data-intent="ghost"]) {
+    flex: none;
+    color: var(--mu-ink-2);
+  }
+  /* in a well a key's corner is the well's less its inset: 6 = 10 − 4 */
+  :where(.mu-toolbar[data-variant="well"]) :where(.mu-key) {
+    border-radius: var(--mu-r-key-sm);
+  }
+  /* on, in a well: the raised key (the segmented thumb's), in place */
+  :where(.mu-toolbar[data-variant="well"])
+    :where(.mu-key[data-intent="ghost"]:is([data-pressed], [aria-checked="true"])) {
+    background: var(--mu-key-paint);
+    box-shadow:
+      inset 0 1px 0 var(--mu-key-lit),
+      0 0 0 1px var(--mu-key-rim),
+      0 1px 2px var(--mu-key-drop);
+    color: var(--mu-ink);
+  }
+  /* on, bare: a 10% wash */
+  :where(.mu-toolbar[data-variant="bare"])
+    :where(.mu-key[data-intent="ghost"]:is([data-pressed], [aria-checked="true"])) {
+    background: color-mix(in oklab, var(--mu-ink) 10%, transparent);
+    color: var(--mu-ink);
+  }
+  /* a pick among a few: its keys sit in the bar's own row, at its gap */
+  :where(.mu-toolbar) :where(.mu-toolbar-choice) {
+    display: flex;
+    align-items: center;
+    gap: inherit;
+  }
+  :where(.mu-toolbar) :where(.mu-toolbar-sep) {
+    align-self: center;
+    height: var(--mu-icon-md);
+    margin: 0 var(--mu-space-1);
+  }
+  /* a column at a panel's side: the well as wide as a key and its inset, the separators flat, 16 across */
+  :where(.mu-toolbar[aria-orientation="vertical"]) {
+    flex-direction: column;
+    width: var(--mu-size-lg);
+    height: auto;
+  }
+  :where(.mu-toolbar[aria-orientation="vertical"][data-variant="bare"]) {
+    width: var(--mu-size-sm);
+  }
+  :where(.mu-toolbar[aria-orientation="vertical"]) :where(.mu-toolbar-choice) {
+    flex-direction: column;
+  }
+  :where(.mu-toolbar[aria-orientation="vertical"]) :where(.mu-toolbar-sep) {
+    width: var(--mu-icon-md);
+    height: calc(var(--mu-space-0-5) / 2); /* a hairline: 1 */
+    margin: var(--mu-space-1) 0;
+  }
+  /* to a finger: 44 keys in a 52 well */
+  @media (pointer: coarse) {
+    :where(.mu-toolbar) {
+      height: auto;
+    }
+    :where(.mu-toolbar) :where(.mu-key) {
+      --mu-key-h: var(--mu-size-touch);
+    }
+    :where(.mu-toolbar[aria-orientation="vertical"]) {
+      width: auto;
+    }
+  }
+}

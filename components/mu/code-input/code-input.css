@@ -1,0 +1,353 @@
+/* ══ Code input: this item's art and layout ═══════════════════
+   Soft goo. By day near-white beads (the card nudged a step toward
+   white) under one soft two-layer shadow cast from the merged outline;
+   by night smoked graphite (the card mixed 6% toward the foreground)
+   with a lit hairline on the top edge and a black shadow. Wrong tints
+   the beads a little red and the digits red; right tints the pill mint
+   and draws a tick. Colour always comes with words and a mark.
+
+   Beads 52 or less (see the script's header), 12 apart; digits in the
+   mono face at 24 (a code). */
+
+@layer theme, base, components, utilities;
+
+/* the outcome's rim colour, registered so it turns with the tint (MOTION, Always 13) */
+@property --code-input-edge {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+/* the polish pass's failure shake: x 0, −7, 6, −4, 2, 0 over 420ms */
+@keyframes ci-shake {
+  20% {
+    transform: translateX(-7px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+@keyframes ci-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@layer components {
+  .code-input {
+    /* day rig */
+    --code-input-body: color-mix(in oklab, var(--card) 55%, #fff);
+    --code-input-rim: transparent;
+    --code-input-alert: #c4302b; /* digits and words: 5:1 on white */
+    --code-input-ok: #1e8a5a; /* words and tick: 4.6:1 on white */
+    --code-input-wrong: color-mix(in oklab, var(--code-input-body) 88%, #e5484d);
+    --code-input-right: color-mix(in oklab, var(--code-input-body) 80%, #2fb36b);
+    --code-input-gap: 12px;
+    --code-input-now: 0s; /* no delay */
+    --code-input-shake: 420ms; /* the polish pass's failure shake */
+    --code-input-max: 52px; /* the largest bead: the prototype's; a showcase may draw it bigger */
+    --code-input-merge: 0.64; /* the merged pill spans the middle 64% of the row */
+    --code-input-glow: 0.22; /* the outcome's light under the field: felt, never a halo */
+    --code-input-lit: color-mix(
+      in oklab,
+      var(--foreground) 24%,
+      transparent
+    ); /* the focused bead's hairline, a quiet step up: the caret says focus */
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    container-type: inline-size;
+    color: var(--foreground);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  :where(.dark, [data-theme="dark"]) .code-input,
+  .code-input:where(.dark, [data-theme="dark"]) {
+    /* night rig: graphite with a lit top edge */
+    --code-input-body: color-mix(in oklab, var(--card) 94%, var(--foreground));
+    --code-input-rim: color-mix(in oklab, var(--foreground) 16%, transparent);
+    --code-input-alert: #ff7b72;
+    --code-input-ok: #5fd08e;
+    --code-input-wrong: color-mix(in oklab, var(--code-input-body) 80%, #e5484d);
+    --code-input-right: color-mix(in oklab, var(--code-input-body) 78%, #2fb36b);
+    --code-input-glow: 0.3;
+  }
+  .code-input[data-accent] {
+    --code-input-right: color-mix(in oklab, var(--code-input-body) 78%, var(--mu-signal));
+  }
+
+  .ci-field {
+    --code-input-bead: round(
+      down,
+      min(var(--code-input-max), (100cqw - (var(--ci-n) - 1) * var(--code-input-gap)) / var(--ci-n) + 0.01px),
+      1px
+    );
+    --code-input-row: calc(var(--ci-n) * var(--code-input-bead) + (var(--ci-n) - 1) * var(--code-input-gap));
+    /* the digit keeps the prototype's 24 at 52 (0.46 of the bead), so a bigger bead keeps its proportions */
+    --code-input-digit: round(down, var(--code-input-bead) * 0.4616, 1px);
+    position: relative;
+    width: var(--code-input-row);
+    height: var(--code-input-bead);
+  }
+  .ci-defs {
+    position: absolute;
+  }
+  .ci-shake {
+    position: absolute;
+    inset: 0;
+    isolation: isolate; /* the outcome's light sits under the goo, inside the field */
+  }
+  .code-input[data-error] .ci-shake {
+    animation: ci-shake var(--code-input-shake) var(--mu-ease-out);
+  }
+  /* The state's light under the field, the same for both outcomes: a wrong
+     code glows red under the row, a right one mint under the pill. A blurred
+     layer that only fades, so no shadow is animated. */
+  .ci-shake::before,
+  .ci-shake::after {
+    content: "";
+    position: absolute;
+    top: 8px;
+    height: var(--code-input-bead);
+    border-radius: calc(var(--code-input-bead) / 2);
+    z-index: -1; /* under the beads and the pill, never washed over them: the pill reads as one body */
+    filter: blur(14px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--mu-morph) var(--mu-ease-out);
+  }
+  .ci-shake::before {
+    left: 0;
+    width: var(--code-input-row);
+    background: var(--code-input-alert);
+  }
+  .ci-shake::after {
+    left: calc(var(--code-input-row) * (1 - var(--code-input-merge)) / 2 - var(--code-input-bead) / 2);
+    width: calc(var(--code-input-row) * var(--code-input-merge) + var(--code-input-bead));
+    background: var(--code-input-ok);
+  }
+  .code-input[data-error] .ci-shake::before,
+  .code-input[data-state="verified"] .ci-shake::after {
+    opacity: var(--code-input-glow);
+  }
+  /* and a rim in the state's colour, turned with the tint: on every bead when
+     wrong, on the pill when right (the beads sit inside it then) */
+  .code-input[data-error] .ci-goo > .ci-bead {
+    --code-input-edge: color-mix(in oklab, var(--code-input-alert) 50%, transparent);
+  }
+  .code-input[data-state="verified"] .ci-goo > .ci-pill {
+    --code-input-edge: color-mix(in oklab, var(--code-input-ok) 50%, transparent);
+  }
+  .ci-goo {
+    position: absolute;
+    inset: -20px;
+    pointer-events: none;
+    filter: var(--ci-goo) drop-shadow(0 10px 14px var(--mu-shadow)) drop-shadow(0 2px 3px var(--mu-shadow));
+  }
+  .ci-goo > i {
+    position: absolute;
+    left: 20px;
+    top: 20px;
+    width: var(--code-input-bead);
+    height: var(--code-input-bead);
+    border-radius: calc(var(--code-input-bead) / 2);
+    background: var(--code-input-body);
+    box-shadow:
+      inset 0 1px 0 var(--code-input-rim),
+      inset 0 0 0 1.5px var(--code-input-edge);
+  }
+  /* place by --i here, where it is set (a variable resolves where it is declared) */
+  .ci-goo > .ci-bead,
+  .ci-cell {
+    transform: translateX(calc(var(--i) * (var(--code-input-bead) + var(--code-input-gap))));
+    transition:
+      transform var(--mu-morph) var(--mu-ease-out),
+      background-color var(--mu-morph) var(--mu-ease-out),
+      opacity var(--mu-fast) var(--mu-ease-out),
+      --code-input-edge var(--mu-morph) var(--mu-ease-out);
+  }
+  /* once the pill has filled in under them, the gathered beads go, so their
+     lit top edges never scallop the pill's one rim; split, they are back at once */
+  .code-input:is([data-state="checking"], [data-state="verified"]) .ci-goo > .ci-bead {
+    opacity: 0;
+    transition-delay: var(--code-input-now), var(--code-input-now), var(--mu-morph), var(--code-input-now);
+  }
+  .code-input:is([data-state="checking"], [data-state="verified"]) :is(.ci-bead, .ci-cell) {
+    transform: translateX(
+      calc(
+        var(--code-input-row) *
+        (1 - var(--code-input-merge)) /
+        2 +
+        var(--i) *
+        var(--code-input-row) *
+        var(--code-input-merge) /
+        (var(--ci-n) - 1) -
+        var(--code-input-bead) /
+        2
+      )
+    );
+  }
+  .ci-goo > .ci-pill {
+    width: calc(var(--code-input-row) * var(--code-input-merge) + var(--code-input-bead));
+    transform: translateX(calc(var(--code-input-row) * (1 - var(--code-input-merge)) / 2 - var(--code-input-bead) / 2));
+    opacity: 0;
+    transition:
+      opacity var(--mu-fast) var(--mu-ease-out),
+      background-color var(--mu-morph) var(--mu-ease-out),
+      --code-input-edge var(--mu-morph) var(--mu-ease-out);
+  }
+  .code-input:is([data-state="checking"], [data-state="verified"]) .ci-pill {
+    opacity: 1;
+    transition-delay: var(--mu-fast);
+  }
+  .code-input[data-error] .ci-goo > i {
+    background: var(--code-input-wrong);
+  }
+  .code-input[data-state="verified"] .ci-goo > i {
+    background: var(--code-input-right);
+  }
+
+  .ci-cell {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: var(--code-input-bead);
+    height: var(--code-input-bead);
+    font-family: var(--mu-font-mono);
+    font-size: var(--code-input-digit);
+    line-height: calc(var(--code-input-digit) + 8px);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .ci-cell > span {
+    animation: ci-rise var(--mu-enter) var(--mu-ease-out);
+    transition: opacity var(--mu-fast) var(--mu-ease-out);
+  }
+  .code-input[data-error] .ci-cell {
+    color: var(--code-input-alert);
+  }
+  .code-input[data-state="verified"] .ci-cell > span {
+    opacity: 0;
+  }
+  /* Focus is the caret and the field's own material, never a ring or a
+     coloured outline (a mouse click on a text field matches :focus-visible):
+     the bead the next digit goes into holds the caret and its hairline steps
+     up quietly. A wrong code is selected, so the first bead takes it. */
+  .ci-cell::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--code-input-lit);
+    opacity: 0;
+    transition: opacity var(--mu-fast) var(--mu-ease-out);
+  }
+  .ci-cell {
+    border-radius: calc(var(--code-input-bead) / 2);
+  }
+  .code-input:not([data-state="checking"], [data-state="verified"])
+    .ci-field:has(.ci-input:focus-visible)
+    .ci-cell[data-at]::before {
+    opacity: 1;
+  }
+  .code-input:not([data-full]) .ci-field:has(.ci-input:focus-visible) .ci-cell[data-at]::after {
+    content: "";
+    position: absolute;
+    left: round(down, 50% - 1px, 1px);
+    top: round(down, 50% - var(--code-input-digit) / 2, 1px);
+    width: 2px;
+    height: var(--code-input-digit);
+    border-radius: 1px;
+    background: currentColor;
+    opacity: 0.7;
+  }
+  .ci-tick {
+    --code-input-tick: round(down, var(--code-input-bead) * 0.54, 2px); /* 28 at 52 */
+    position: absolute;
+    left: calc(var(--code-input-row) / 2 - var(--code-input-tick) / 2);
+    top: round(down, 50% - var(--code-input-tick) / 2, 1px);
+    width: var(--code-input-tick);
+    height: var(--code-input-tick);
+    fill: none;
+    stroke: var(--code-input-ok);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset var(--mu-morph) var(--mu-ease-out);
+  }
+  .code-input[data-state="verified"] .ci-tick {
+    stroke-dashoffset: 0;
+    transition-delay: var(--mu-fast);
+  }
+
+  .ci-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--code-input-bead) / 2);
+    background: transparent;
+    color: transparent;
+    caret-color: transparent;
+    font-size: 16px;
+    line-height: 20px;
+    cursor: text;
+  }
+  .ci-input::selection {
+    background: transparent;
+  }
+  .ci-input:focus-visible {
+    outline: none;
+  }
+
+  .ci-say {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 20px;
+    margin: 0;
+    font-weight: 500;
+  }
+  .code-input[data-error] .ci-say {
+    color: var(--code-input-alert);
+  }
+  .code-input[data-state="verified"] .ci-say {
+    color: var(--code-input-ok);
+  }
+  .ci-mark {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3; /* 2px at 16 */
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ci-resend {
+    font-size: 13px;
+    line-height: 16px;
+    color: var(--muted-foreground);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .code-input[data-error] .ci-shake,
+    .ci-cell > span {
+      animation: none;
+    }
+  }
+}

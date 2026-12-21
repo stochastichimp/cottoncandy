@@ -1,0 +1,323 @@
+/* @mu-release 1.0.0 */
+/* ══ RadioGroup ═══ a dot in the field's well, a tile at the well's corner, or a chip of colour. Zero specificity (:where); every number
+   is a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-radio-group) {
+    --mu-radio-s: var(--mu-icon-md);
+    --mu-radio-d: var(--mu-space-1-5);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  @media (pointer: coarse) {
+    :where(.mu-radio-group) {
+      --mu-radio-s: var(--mu-icon-lg);
+      --mu-radio-d: var(--mu-space-2);
+    }
+  }
+  :where(.mu-radio-legend) {
+    float: inline-start;
+    width: 100%;
+    margin-bottom: var(--mu-space-2);
+    padding: 0;
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+  }
+  :where(.mu-radio-options) {
+    /* the rows' targets meet across their gap, a tall row's too, and stop at its middle */
+    --mu-hit-gap-y: var(--mu-space-3);
+    --mu-hit-y: calc(var(--mu-space-3) / 2);
+    display: grid;
+    align-content: start; /* a stack: options keep their height in a taller box */
+    justify-items: start; /* a row is as wide as what it says, so a press beside it never picks it */
+    gap: var(--mu-space-3);
+    clear: both;
+  }
+  /* the group's hint and error, under the options as a field's are (core/field) */
+  :where(.mu-radio-group) > :where(.mu-field-hint, .mu-field-error) {
+    margin-block-start: var(--mu-space-1-5);
+  }
+  :where(.mu-radio-group[data-invalid]) {
+    --mu-radio-edge: var(--mu-cherry);
+  }
+
+  /* the dot's well: 16 (20 at size 20 and to a finger); chosen, ink with a 6 (8) dot that grows in from .6 */
+  :where(.mu-radio-box) {
+    box-sizing: border-box;
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: var(--mu-radio-s);
+    height: var(--mu-radio-s);
+    padding: 0;
+    border: 0;
+    border-radius: var(--mu-r-pill);
+    background: var(--mu-well);
+    box-shadow: inset 0 0 0 1px var(--mu-radio-edge, var(--mu-field-edge));
+    color: inherit;
+  }
+  :where(.mu-radio-box[data-size="20"]) {
+    --mu-radio-s: var(--mu-icon-lg);
+    --mu-radio-d: var(--mu-space-2);
+  }
+  :where(.mu-radio-box:has(> [data-checked])) {
+    background: var(--mu-ink);
+    box-shadow: none;
+  }
+  :where(.mu-radio-dot) {
+    width: var(--mu-radio-d);
+    height: var(--mu-radio-d);
+    border-radius: var(--mu-r-pill);
+    background: var(--mu-on-solid);
+    opacity: 0;
+    scale: 0.6;
+    transition:
+      opacity var(--mu-hover) var(--mu-ease-out),
+      scale var(--mu-hover) var(--mu-ease-out);
+  }
+  :where(.mu-radio-dot[data-checked]) {
+    opacity: 1;
+    scale: 1;
+  }
+
+  /* the list: a row is the label, as the checkbox's is (a press on its words or its hint picks it), the dot on the
+     words' first line, 10 to their start, the hint under them; its target (the core's, under the dot's own and the
+     words) is 24 tall to a pointer and 44 to a finger */
+  :where(.mu-radio-row) {
+    --mu-radio-under: -1; /* the row's target lies under the dot and its words */
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--mu-space-2-5);
+    align-items: start;
+    /* whole pixels wide, as the key is: the next part never lands between device pixels */
+    width: calc-size(fit-content, round(up, size, 1px));
+    max-width: 100%;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :where(.mu-radio-row)::after {
+    z-index: var(--mu-radio-under);
+  }
+  :where(.mu-radio) {
+    /* the dot's own target is a whole 44 square to a finger, laid over its row's: the gaps the rows name stop at the
+       rows, whose targets meet across them */
+    --mu-hit-gap-x: initial;
+    --mu-hit-gap-y: initial;
+    margin-top: calc((var(--mu-leading-md) - var(--mu-radio-s)) / 2);
+    cursor: pointer;
+  }
+  :where(.mu-radio:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  :where(.mu-radio-row) :where(.mu-radio-label) {
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+    cursor: pointer;
+  }
+  :where(.mu-radio-hint) {
+    grid-column: 2;
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  :where(.mu-radio-row[data-disabled]) {
+    cursor: not-allowed;
+  }
+  :where(.mu-radio-row[data-disabled]) > :where(.mu-radio, .mu-radio-label) {
+    opacity: var(--mu-disabled);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(.mu-radio-row:not([data-disabled]):hover) > :where(.mu-radio) {
+      --mu-radio-edge: var(--mu-field-on);
+    }
+  }
+
+  /* cards: a tile at the well's 12 corner, 12 in; its edge a hairline, 30% under a pointer, ink when chosen */
+  /* one row of equal tiles, stacked when the group is narrower than 600: each tile's basis is (600 − the group's
+     width) × 999, nothing at 600 and over (they share the row) and more than the row under it (one a line). No
+     container query, so the group keeps a width of its own wherever it is placed (a flex row, a grid at its start) */
+  :where(.mu-radio-group[data-variant="cards"]) :where(.mu-radio-options) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mu-space-2);
+  }
+  :where(.mu-radio-group[data-variant="cards"]) :where(.mu-radio-tile) {
+    flex: 1 1 calc((var(--mu-width-lg) - 100%) * 999);
+    min-width: 0;
+  }
+  :where(.mu-radio-tile) {
+    --mu-radio-edge-at: var(--border, var(--mu-wash-edge));
+    position: relative;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--mu-space-2);
+    align-content: start;
+    padding: var(--mu-space-3);
+    border: 0;
+    border-radius: var(--mu-r-well);
+    background: var(--mu-card);
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* the edge on its own layer, so its colour can change (a shadow's can't, here) */
+  :where(.mu-radio-tile)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--mu-radio-edge-at);
+    border-radius: inherit;
+    pointer-events: none;
+    transition: border-color var(--mu-morph) var(--mu-ease-out);
+  }
+  :where(.mu-radio-tile[data-checked]) {
+    --mu-radio-edge-at: var(--mu-pick, var(--mu-ink));
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(.mu-radio-tile:not([data-checked], [data-disabled]):hover) {
+      --mu-radio-edge-at: color-mix(in oklab, var(--mu-ink) 30%, transparent);
+    }
+  }
+  :where(.mu-radio-tile:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  :where(.mu-radio-tile) :where(.mu-radio-label) {
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+  }
+  /* centred on the label's first line, and as far from the side as from the top: one inset at the corner */
+  :where(.mu-radio-tile) :where(.mu-radio-box) {
+    --mu-radio-in: calc((var(--mu-leading-md) - var(--mu-radio-s)) / 2);
+    margin-block-start: var(--mu-radio-in);
+    margin-inline-end: var(--mu-radio-in);
+  }
+  /* a lead: the glyph on a 40 tile at the card's start (the plate's fill and the well's rim, the well's corner), the
+     title beside it at 16/22, its first line on the tile's middle (a wrapped title runs down from there); the dot
+     keeps its corner; the hint stands under the title, beside the tile (from the title's edge). The card's inset is
+     at least its corner, so the two corners never crowd (a phone's rounder well) */
+  :where(.mu-radio-tile[data-lead]) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: max(var(--mu-space-3), var(--mu-r-well));
+  }
+  :where(.mu-radio-lead) {
+    display: inline-grid;
+    place-items: center;
+    width: var(--mu-size-xl);
+    height: var(--mu-size-xl);
+    margin-inline-end: var(--mu-space-1);
+    border-radius: var(--mu-r-well);
+    background: var(--mu-plate);
+    box-shadow: inset 0 0 0 1px var(--mu-well-rim);
+    color: var(--mu-ink-2);
+  }
+  :where(.mu-radio-tile[data-lead]) :where(.mu-radio-label) {
+    margin-block-start: calc((var(--mu-size-xl) - var(--mu-leading-lg)) / 2);
+    font-size: var(--mu-text-lg);
+    line-height: var(--mu-leading-lg);
+  }
+  :where(.mu-radio-tile) :where(.mu-radio-hint) {
+    grid-column: 1 / -1;
+    margin-top: var(--mu-space-0-5);
+  }
+  /* with a lead, the hint stands beside the tile, under the title (to the card's end), and the tile spans both lines */
+  :where(.mu-radio-tile[data-lead]) :where(.mu-radio-hint) {
+    grid-column: 2 / -1;
+  }
+  :where(.mu-radio-tile[data-lead]:has(> .mu-radio-hint)) :where(.mu-radio-lead) {
+    grid-row: span 2;
+    align-self: start;
+  }
+  :where(.mu-radio-tile[data-disabled]) {
+    cursor: not-allowed;
+  }
+  :where(.mu-radio-tile[data-disabled]) > :where(:not(.mu-radio-hint)) {
+    opacity: var(--mu-disabled);
+  }
+  /* swatches: a 20 chip of each option's colour (--mu-radio-swatch), round, its edge a 12% hairline, in a row that
+     wraps 8 apart, or a grid `columns` across; each target 28 to a pointer, 44 to a finger, stopped at half the gap.
+     The chosen one is ringed in ink round a card gap, on a layer of its own that fades in. A host sizes, rounds and
+     rings it through --mu-radio-swatch-size, -r and -ring, and lays them through --mu-radio-gap-x and -y, --mu-radio-reach
+     (how far a target reaches at the least), --mu-radio-col (a column's width) and --mu-radio-justify */
+  :where(.mu-radio-group[data-variant="swatches"]) :where(.mu-radio-options) {
+    --mu-hit-gap-x: var(--mu-radio-gap-x, var(--mu-space-2));
+    --mu-hit-gap-y: var(--mu-radio-gap-y, var(--mu-space-2));
+    --mu-hit-x: var(--mu-radio-reach, var(--mu-space-0-5));
+    --mu-hit-y: var(--mu-radio-reach, var(--mu-space-0-5));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mu-hit-gap-y) var(--mu-hit-gap-x);
+  }
+  :where(.mu-radio-group[data-columns]) :where(.mu-radio-options) {
+    display: grid;
+    grid-template-columns: repeat(var(--mu-radio-cols), var(--mu-radio-col, auto));
+    justify-content: var(--mu-radio-justify, start);
+  }
+  :where(.mu-radio-swatch) {
+    box-sizing: border-box;
+    inline-size: var(--mu-radio-swatch-size, var(--mu-icon-lg));
+    aspect-ratio: 1;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--mu-radio-swatch-r, var(--mu-r-pill));
+    background: var(--mu-radio-swatch, var(--mu-well));
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--mu-ink) 12%, transparent);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :where(.mu-radio-swatch)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--mu-radio-swatch-ring, 0 0 0 2px var(--mu-card), 0 0 0 3.5px var(--mu-ink));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--mu-fast) var(--mu-ease-out);
+  }
+  :where(.mu-radio-swatch[data-checked])::before {
+    opacity: 1;
+  }
+  :where(.mu-radio-swatch:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  :where(.mu-radio-swatch[data-disabled]) {
+    opacity: var(--mu-disabled);
+    cursor: not-allowed;
+  }
+  @media (forced-colors: active) {
+    /* a swatch keeps its colour inside a system edge; the chosen one rings in the system's highlight */
+    :where(.mu-radio-swatch) {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
+    }
+    :where(.mu-radio-swatch[data-checked]) {
+      outline: 2px solid Highlight;
+      outline-offset: 1px;
+    }
+    :where(.mu-radio-box) {
+      border: 1px solid ButtonText;
+    }
+    :where(.mu-radio-dot) {
+      background: Highlight;
+    }
+    :where(.mu-radio-tile[data-checked])::before {
+      border-color: Highlight;
+    }
+  }
+}

@@ -1,0 +1,220 @@
+/* @mu-release 1.0.0 */
+/* ══ Menu ═══ the menu and its rows, which every list in a float shares (the select's, the combobox's). Zero
+   specificity (:where); every number is a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* 200 to 288 wide (the board's menu), or the list's own width; never narrower than its opener. When any row has a
+     glyph, every row keeps the glyph's column, so the words start on one line */
+  :where(.mu-menu) {
+    --mu-menu-col: 0px;
+    min-width: max(200px, round(up, var(--anchor-width, 0px), 1px));
+    max-width: max(288px, round(up, var(--anchor-width, 0px), 1px));
+  }
+  :where(.mu-menu:has(.mu-menu-item > .mu-menu-words:not(:first-child))) {
+    --mu-menu-col: calc(var(--mu-icon-md) + var(--mu-space-2));
+  }
+  :where(.mu-menu-item > .mu-menu-words:first-child) {
+    margin-inline-start: var(--mu-menu-col, 0px);
+  }
+  /* a row: 32 (44 to a finger), corner 14 - 6, a 16 glyph in ink-2, words 14/20 at 500 */
+  :where(.mu-menu-item) {
+    --mu-menu-d: calc(var(--mu-i, 0) * var(--mu-stagger));
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+    min-height: var(--mu-row-sm);
+    padding: 0 var(--mu-space-2);
+    border-radius: var(--mu-r-row);
+    font-weight: var(--mu-weight-medium);
+    white-space: nowrap;
+    cursor: default;
+    outline: 0;
+    transition:
+      background-color var(--mu-hover) var(--mu-ease-out),
+      opacity var(--mu-row) var(--mu-ease-out) var(--mu-menu-d),
+      translate var(--mu-row) var(--mu-ease-travel) var(--mu-menu-d);
+  }
+  /* a row is a control (a menuitem or an option): a drag across it never selects its words */
+  :where(.mu-menu-item[role]) {
+    user-select: none;
+  }
+  /* as the float opens its rows rise 6, one after another; as it closes they stay and leave with it */
+  :where(.mu-float[data-starting-style] .mu-menu-item) {
+    opacity: 0;
+    translate: 0 var(--mu-space-1-5);
+  }
+  :where(.mu-float[data-ending-style] .mu-menu-item) {
+    --mu-menu-d: 0s;
+  }
+  @media (pointer: coarse) {
+    :where(.mu-menu-item) {
+      min-height: var(--mu-size-touch);
+    }
+  }
+  :where(.mu-menu-item svg:not(.mu-keycap *), .mu-menu-label svg) {
+    flex: none;
+    width: var(--mu-icon-md);
+    height: var(--mu-icon-md);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--mu-icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  :where(.mu-menu-item > svg) {
+    color: var(--mu-ink-2);
+  }
+  /* each row fades its own wash: 6% under the pointer or the keyboard and while its submenu is open, 10% pressed */
+  :where(.mu-menu-item:is([data-highlighted], [data-popup-open])) {
+    background: color-mix(in oklab, var(--mu-ink) 6%, transparent);
+  }
+  :where(.mu-menu-item[data-highlighted]:active) {
+    background: color-mix(in oklab, var(--mu-ink) 10%, transparent);
+  }
+  :where(.mu-menu-item[data-danger], .mu-menu-item[data-danger] > svg) {
+    color: var(--mu-cherry);
+  }
+  :where(.mu-menu-item[data-danger][data-highlighted]) {
+    background: color-mix(in oklab, var(--mu-cherry) 9%, transparent);
+  }
+  /* off: the row fades, and its reason stays readable */
+  :where(.mu-menu-item[data-disabled] > :not(.mu-menu-reason)) {
+    opacity: var(--mu-disabled);
+  }
+  /* an off row's reason, or a row's description (mu-menu-desc, the same line by its own name): a line of its own
+     under the words (in the words' column), wrapping, in ink-3 */
+  :where(.mu-menu-item:has(> :is(.mu-menu-reason, .mu-menu-desc))) {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-block: var(--mu-space-1-5);
+  }
+  :where(.mu-menu-reason, .mu-menu-desc) {
+    flex-basis: 100%;
+    padding-inline-start: var(--mu-menu-col, 0px);
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    font-weight: var(--mu-weight-regular);
+    white-space: normal;
+  }
+  :where(.mu-menu-words) {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* the end of a row: a keycap, a check, a submenu's chevron or a reason, 16 clear of the words */
+  :where(.mu-menu-end) {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--mu-space-1);
+    margin-inline-start: auto;
+    padding-inline-start: var(--mu-space-4);
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    font-weight: var(--mu-weight-regular);
+  }
+  :where(.mu-menu-end > svg) {
+    width: var(--mu-icon-sm);
+    height: var(--mu-icon-sm);
+  }
+  /* a keycap at a row's end: as far from the end as from top and bottom, its corner concentric with the row's (as
+     at a field group's end), so in the first and last rows it is concentric with the menu's corner too */
+  :where(.mu-menu-item > .mu-menu-end:last-child > .mu-keycap:last-child) {
+    --mu-keycap-in: calc((var(--mu-row-sm) - var(--mu-keycap-h)) / 2);
+    margin-inline-end: calc(var(--mu-keycap-in) - var(--mu-space-2));
+    border-radius: max(0px, var(--mu-r-row) - var(--mu-keycap-in));
+  }
+  /* to a finger a keycap is not drawn (a touch screen has no keys to press), and an end that holds only keycaps goes
+     with them: the row's words run to its end, never 16 short of an empty slot */
+  @media (pointer: coarse) {
+    :where(.mu-menu-end:has(> .mu-keycap):not(:has(> :not(.mu-keycap)))) {
+      display: none;
+    }
+  }
+  /* the tick, and the current value (selected): in ink, the value's words at 500 with the tick at their end */
+  :where(.mu-menu-check, .mu-menu-item[data-selected]) {
+    color: var(--mu-ink);
+  }
+  :where(.mu-menu-label) {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+    min-height: var(--mu-size-sm);
+    padding: 0 var(--mu-space-2);
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    font-weight: var(--mu-weight-medium);
+  }
+  /* the hairline between sets, as the core separator draws it: the host's border, 4 above and below */
+  :where(.mu-menu-sep) {
+    margin: var(--mu-space-1) 0;
+    border-block-start: 1px solid var(--border, var(--mu-wash-edge));
+  }
+  /* a hairline with nothing on one side never draws: first, last, or straight after another (rows that come and go
+     never leave a stray line) */
+  :where(.mu-menu-sep:is(:first-child, :last-child), .mu-menu-sep + .mu-menu-sep) {
+    display: none;
+  }
+  :where(.mu-menu-item[data-selected]) {
+    font-weight: var(--mu-weight-medium);
+  }
+  /* a phone: while a submenu drills in over it, the parent's rows step aside and its card with them, so the submenu
+     stands alone (zero specificity: the menu loads the float's sheet before its own, so this comes after its paint) */
+  :where(.mu-menu[data-drilled] > *) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  :where(.mu-menu.mu-float[data-drilled]) {
+    background: none;
+    box-shadow: none;
+  }
+
+  /* reduced motion: the rows are in place as the float fades in */
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-float[data-starting-style] .mu-menu-item) {
+      opacity: 1;
+      translate: none;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts))
+    :where(.mu-float[data-starting-style] .mu-menu-item) {
+    opacity: 1;
+    translate: none;
+  }
+  @media (forced-colors: active) {
+    /* a checked or picked row says so with its tick, never with the band the row under the hand or the keys takes */
+    :where(.mu-menu-item:is([aria-checked="true"], [aria-selected="true"])) {
+      background: none;
+      color: CanvasText;
+    }
+    /* that row draws its own band, so the system lays no Canvas plate behind its words (HighlightText on that plate
+       vanishes); an off row keeps GrayText on the plate, and a keycap its own plate */
+    :where(.mu-menu-item[data-highlighted]) {
+      background: Highlight;
+    }
+    :where(.mu-menu-item[data-highlighted]:not([data-disabled])) {
+      forced-color-adjust: none;
+      color: HighlightText;
+    }
+    :where(.mu-menu-item[data-highlighted]:not([data-disabled]) *) {
+      color: inherit;
+    }
+    :where(.mu-menu-item[data-highlighted] .mu-keycap) {
+      forced-color-adjust: auto;
+    }
+    /* an icon or tick takes its row's system colour (an <svg> keeps a colour set on it) */
+    :where(.mu-menu-item svg, .mu-menu-label svg) {
+      color: inherit;
+    }
+    :where(.mu-menu-sep) {
+      border-color: CanvasText;
+    }
+  }
+}

@@ -1,0 +1,35 @@
+/* @mu-release 1.0.0 */
+/* ══ Skip link: the core key at 32, unseen at rest, shown on keyboard focus 8 in from its holder's start and top
+   (board lock-3). The swap row of core/motion.md: in over --mu-enter on --mu-ease-out (nothing leaves first, so no
+   beat), out over --mu-swap-leave, the clip back after it; reduced motion takes both tokens to 0. Not zero specificity: the two classes must outweigh the core key's own
+   position and corner; a host overrides with its --mu-skip-link-top and --mu-skip-link-start, or two classes. ══ */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-skip-link.mu-key {
+    position: absolute;
+    z-index: var(--mu-layer-bar);
+    inset-block-start: var(--mu-skip-link-top, var(--mu-space-2));
+    inset-inline-start: var(--mu-skip-link-start, var(--mu-space-2));
+    white-space: nowrap;
+    /* concentric with the card it stands in: the card's corner less the inset (18 less 8 is 10 at the default corner; 16 less 8 is 8) */
+    border-radius: max(0px, var(--mu-r-card) - var(--mu-skip-link-top, var(--mu-space-2)));
+    transition: opacity var(--mu-enter) var(--mu-ease-out);
+  }
+  /* at rest: clipped to nothing and clear, still read and still a Tab stop; it stands absolute, so it takes no
+     room. The clip comes back in one step once the fade is done. */
+  .mu-skip-link.mu-key:not(:focus-visible) {
+    clip-path: inset(50%);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity var(--mu-swap-leave) var(--mu-ease-out),
+      clip-path var(--mu-swap-leave) steps(1, jump-end);
+  }
+  @media (forced-colors: active) {
+    .mu-skip-link.mu-key:focus-visible {
+      outline: var(--mu-focus-width) solid Highlight;
+    }
+  }
+}

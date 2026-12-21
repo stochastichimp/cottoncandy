@@ -1,0 +1,863 @@
+/* @mu-release 1.0.0 */
+/* ══ cottoncandy core: tokens ═════════════════════════════
+   Installed once, at components/mu/system/core/tokens.css, with any piece
+   built on the core. The values the agent kit's pieces share: the
+   meaning colours and pink, the surfaces with their rims and lit
+   edges, the three ink steps, the height ladder, the radius roles,
+   type steps, the material constants, the timings, and the light
+   level. Primitives and components read these names; they never
+   write a value of their own. Every number has one home: its line
+   here, with the comment beside it.
+
+   Three tiers (3.0):
+   0. Your theme: shadcn's roles (--background --foreground --card --popover --muted --muted-foreground --border
+      --ring --primary --primary-foreground --destructive --radius --sidebar, and --success --warning if you have
+      them). We read them and never define them.
+   1. The surface, ink and line roles (--mu-card, --mu-ink, --mu-well…): your roles when your theme has its core
+      (--card, --foreground and --background), else our own palette (--mu-ours-*), whole. One mode, nothing to set,
+      never invalid. Your night is your .dark or data-theme="dark"; a night set any other way (a media query alone)
+      is not seen unless you say it: data-mu-theme="dark" (or "light") on any root. data-mu-surface="ours" on a piece
+      or above it wears our palette whatever the theme (our site, showcases, the playground); data-mu-surface="host"
+      is the default said out loud; the nearest one wins.
+   2. Ours, not theme-driven: the ladder, space, type, timings, the light level, density, the meaning hues, and the
+      material, a recipe of mixes over the tier 1 roles, so a raised key stays raised in your theme.
+
+   Everything is zero specificity (:where) inside @layer base, so a
+   host's own :root, .dark or a utility class always wins, and only
+   --mu-* names are added. Override one in your own CSS
+   (`:root { --mu-ours-lilac: … }`, `.dark { … }`) and every piece follows.
+
+   Plain values sit on :root and .dark; values made from the host's
+   roles (tier 1, --radius, --primary), from the light level or from --mu-ink
+   are made again on each piece's root ([data-mu-system]), so a section that
+   changes any of them gets them right: override those on [data-mu-system].
+
+   Type is in rem and assumes a 16px root (a host that sets
+   html { font-size: 62.5% } shrinks it); every height that holds
+   words is max(step, 1lh), so a reader's larger text grows a control
+   instead of cutting it. */
+
+@layer theme, base, components, utilities;
+
+@layer base {
+  /* ── the day: what the night (below) sets again, on :root and on any root with data-mu-theme="light", which keeps
+     its part in day whatever is above it ── */
+  :where(:root, [data-mu-theme="light"]) {
+    /* ── meaning: mint done, cherry failed, lilac the model's own work, amber needs you, sky a file; pink. Mint,
+       cherry and amber are tier 1 (your --success, --destructive and --warning when you have them: [data-mu-system],
+       below); our own are --mu-ours-* ── */
+    --mu-ours-mint: #1c7f52;
+    --mu-ours-cherry: #c4283d;
+    --mu-ours-lilac: #6b4fd6;
+    --mu-ours-amber: #99590a; /* 5.1:1 on the well, 4.8 on the frame (1.2.0: was #a8620a, 4.38 on the well) */
+    --mu-ours-sky: #1f6fd1;
+    --mu-ours-pink: #bb3b79; /* 4.8:1 on the well (1.2.0: was #c2407f, 4.46) */
+    /* the same meanings set as words on the card, the well or the canvas, and on what a row lays over them: mint
+       4.5:1 or more on the plate (a file's +/− counts) and the frame, cherry and amber on a picked row's wash under
+       their own 5% tag tint (a tag on a picked row in a sidebar), hovered too (were #1c7f52, #c4283d and #99590a,
+       4.32, 4.33 and 4.31 there) */
+    --mu-ours-ok-ink: #147a4e;
+    --mu-ours-fail-ink: #bd1f37;
+    --mu-ours-ask-ink: #935300;
+    /* needs you as a dot or a mark only (a state mark, a pip, a ring), never words: brighter than the words' amber,
+       which reads brown at 10px (owner, 6 Dec; 3.6:1 on the card, 3.1 on the frame) */
+    --mu-ours-ask-mark: #c27400;
+    /* how far a role of yours is held, as oklch lightness (read inside oklch(from …), [data-mu-system]): words to
+       0.46 or less by day, a mark or a ring to 0.56 or less, so they keep 4.5:1 and 3:1 on a tinted well (oklch 0.89)
+       as well as a pale one; a deliberate floor for every theme (owner, 7 Dec: slightly darker) */
+    --mu-w: clamp(0, l, 0.46);
+    --mu-m: clamp(0, l, 0.56);
+    /* a chart's series held, as oklch lightness, to 0.58 or less by day, so every line, dot and part keeps 3:1 on the
+       card in any theme (vivid's legend dots on their tinted chip read 2.92:1 at 0.6) */
+    --mu-d: clamp(0, l, 0.58);
+    /* ── a chart's series, ours: the neon charts' own hues in their order (registry/mu/charts at ceb2c367: cyan,
+       violet, volt, magenta, yellow), by day the paper rig's; the first is the classic's blue, --charts-blue #3b82f6,
+       in both rigs (owner, 8 Dec: blue first everywhere) ── */
+    --mu-ours-chart-1: #3b82f6;
+    --mu-ours-chart-2: #a855f7;
+    --mu-ours-chart-3: #22c55e;
+    --mu-ours-chart-4: #d946ef;
+    --mu-ours-chart-5: #eab308;
+    /* ── ink: words; tier 1 (your --foreground); its tones (secondary words, meta, the rims and edges) are made
+       from it on [data-mu-system], below ── */
+    --mu-ours-ink: #16161a;
+    /* ── surfaces: by day white paper over pale wells. Tier 1: each is your role, or ours ([data-mu-system]) ── */
+    --mu-night: 0;
+    /* the scheme native parts (a caret, a scrollbar, autofill) draw in, on each piece's root */
+    --mu-scheme: light;
+    --mu-ours-card: #ffffff;
+    --mu-ours-well: #f6f5f7;
+    --mu-on-solid: #ffffff;
+    /* ── what floats (menu, popover, dialog): a raised surface, a hairline rim, a shadow; a scrim behind a modal ── */
+    --mu-ours-float: #ffffff;
+    --mu-shadow-float: 0 18px 40px -12px #16161a40;
+    /* a dialog or a sheet, and a row or card while a hand carries it (never at rest, never on hover) */
+    --mu-shadow-modal: 0 30px 70px -20px #16161a66;
+    --mu-shadow-lift: 0 4px 14px -6px #16161a29;
+    /* ── where a screen sits: the frame around it, the canvas cards rest on, the sidebar beside it, a raised part ── */
+    --mu-ours-frame: #efeef1;
+    --mu-ours-canvas: #f8f7f9;
+    /* Classic has no accent of its own: the ink and the well (Modern sets its rose below) */
+    --mu-accent: var(--mu-ours-ink);
+    --mu-accent-soft: var(--mu-ours-well);
+    /* a screen's one playful glow behind a centred card on the frame (sign-in); Classic has none */
+    --mu-screen-glow: none;
+  }
+  :where(:root) {
+    /* ── the light level: calm by default; a block, screen or showcase sets it for what it holds ── */
+    --mu-light: 0.6;
+    /* ── an agent's identity: eight two-hue pairs for its orb, lit side (-a) to shade (-b) at 140°, each end 19° or
+       more from every meaning hue, and the initial's ink, 4.7:1 or more at every point of every pair. The same in
+       both lights: an agent is one object day and night (owner, 6 Dec) ── */
+    --mu-id-ink: #17141f;
+    --mu-id-lemon-a: #ffe815;
+    --mu-id-lemon-b: #a2b801;
+    --mu-id-lime-a: #bbed26;
+    --mu-id-lime-b: #56aa14;
+    --mu-id-jade-a: #32f0d1;
+    --mu-id-jade-b: #02a296;
+    --mu-id-lagoon-a: #03e8e3;
+    --mu-id-lagoon-b: #0897a9;
+    --mu-id-azure-a: #61e6ff;
+    --mu-id-azure-b: #029ac4;
+    --mu-id-orchid-a: #e19fff;
+    --mu-id-orchid-b: #c955d4;
+    --mu-id-fuchsia-a: #fc91ee;
+    --mu-id-fuchsia-b: #e43bae;
+    --mu-id-opal-a: #d4ee40;
+    --mu-id-opal-b: #cc4ed2;
+    /* a menu's or a list float's inset round its rows */
+    --mu-menu-pad: 6px;
+    /* ── what lies over what: a sticky head, a panel beside the page, a bar over it; a modal, then a menu or
+       popover (one opened inside a modal sits above it), a toast, a tooltip ── */
+    --mu-layer-sticky: 10;
+    --mu-layer-panel: 20;
+    --mu-layer-bar: 30;
+    --mu-layer-modal: 40;
+    --mu-layer-menu: 60;
+    --mu-layer-popover: 60;
+    --mu-layer-toast: 120;
+    --mu-layer-tooltip: 140;
+    /* ── icons: 12 in a chip, 14 at 24–28, 16 at 32 and up, 20 in a heading; one stroke ── */
+    --mu-icon-xs: 12px;
+    --mu-icon-sm: 14px;
+    --mu-icon-md: 16px;
+    --mu-icon-lg: 20px;
+    --mu-icon-stroke: 1.75;
+    /* ── space: the 4px grid, with 2, 6 and 10 for the tight places; 20 to 64 for a page's rhythm ── */
+    --mu-space-0-5: 2px;
+    --mu-space-1: 4px;
+    --mu-space-1-5: 6px;
+    --mu-space-2: 8px;
+    --mu-space-2-5: 10px;
+    --mu-space-3: 12px;
+    --mu-space-4: 16px;
+    --mu-space-5: 20px;
+    --mu-space-6: 24px;
+    --mu-space-8: 32px;
+    --mu-space-10: 40px;
+    --mu-space-12: 48px;
+    --mu-space-16: 64px;
+    /* ── keyboard focus, the resting state of what cannot be used, and of what can only be read: its words at full
+       ink (its well goes flat: --mu-readonly-edge, on [data-mu-system]; no hover) ── */
+    --mu-focus-width: 2px;
+    --mu-disabled: 0.45;
+    --mu-readonly: 1;
+    /* ── rows: a marker line, a menu or list row, a trace or palette row, an agent row (two lines) ── */
+    --mu-row-xs: 24px;
+    --mu-row-sm: 32px;
+    --mu-row-md: 36px;
+    --mu-row-lg: 62px;
+    /* ── the ladder: an icon key in a message row, an action in a card, sm, md, lg; a finger ── */
+    --mu-size-xs: 24px;
+    --mu-size-sm: 28px;
+    --mu-size-md: 32px;
+    --mu-size-lg: 36px;
+    --mu-size-xl: 40px;
+    --mu-size-touch: 44px;
+    /* a bar a finger uses (an app's top row): the finger's step and one grid step, 48 */
+    --mu-size-bar: calc(var(--mu-size-touch) + var(--mu-space-1));
+    /* a hero mark (an empty state's orb): twice the md step, 64 */
+    --mu-size-hero: calc(var(--mu-size-md) * 2);
+    /* ── widths: a side panel, a chat or a sheet, a wide panel, a page column; the page's gutter ──
+       the folds are container thresholds, a closed list: 600, 960 and 1200, written in each @container (a var can't
+       sit in a query); a system sheet folds at no other width and never on the window (the rules check: folds) */
+    --mu-width-sm: 320px;
+    --mu-width-md: 460px;
+    --mu-width-lg: 600px;
+    --mu-width-xl: 760px;
+    /* the page's gutter: 24, and 16 where the room it sits in (its nearest container, else the window) is under the
+       600 fold; by width, never by the pointer, so a narrow desktop window gets 16 and a touch laptop 24. The room is
+       read where it is used, never on the element itself: a container root that pads itself with it gets the room
+       above it, so gutter a block by its own width on a part inside it */
+    --mu-gutter: clamp(16px, (100cqi - 599.5px) * 999, 24px);
+    /* ── an app's frame, by role: the rail 56, the sidebar 256, the top row 48, the page column 760 with its gutter
+       either side (24, 16 under the 600 fold), the side panel 320; on a phone the tab bar, 62 ── */
+    --mu-shell-rail: 56px;
+    --mu-shell-sidebar: 256px;
+    --mu-shell-top: var(--mu-size-bar);
+    --mu-shell-page: var(--mu-width-xl);
+    --mu-shell-gutter: var(--mu-gutter);
+    --mu-shell-panel: var(--mu-width-sm);
+    --mu-shell-tabbar: 62px;
+    /* ── space: header to body to footer in a card ── */
+    --mu-stack: 12px;
+    /* ── type, in rem (16px root): 12/16 the floor for words, 13/18 meta and a 24–28 control, 14/20 body and a
+       32–40 control, 16/22 a lead line (1.2.0: rem, were the same px) ── */
+    --mu-text-xs: 0.75rem;
+    --mu-leading-xs: 1rem;
+    --mu-text-sm: 0.8125rem;
+    --mu-leading-sm: 1.125rem;
+    --mu-text-md: 0.875rem;
+    --mu-leading-md: 1.25rem;
+    --mu-text-lg: 1rem;
+    --mu-leading-lg: 1.375rem;
+    /* the display step, a screen's title or an empty state's (24/28, set with --mu-tracking-title): 24 is the xs
+       step (--mu-size-xs, 1.5 × --mu-text-lg), its line the sm step (--mu-size-sm, 28) */
+    --mu-text-xl: 1.5rem;
+    --mu-leading-xl: 1.75rem;
+    /* the steps between 16 and 24, a section's heading (18/26) and a page's or a panel's (20/28), and one figure
+       step, a big number (32/36, with --mu-tracking-title and tabular figures) */
+    --mu-text-heading: 1.125rem;
+    --mu-leading-heading: 1.625rem;
+    --mu-text-heading-lg: 1.25rem;
+    --mu-leading-heading-lg: 1.75rem;
+    --mu-text-figure: 2rem;
+    --mu-leading-figure: 2.25rem;
+    /* the one size under the floor: an uppercase caps label (11/16, with --mu-tracking-caps); nothing else reads
+       smaller than --mu-text-xs */
+    --mu-text-caps: 0.6875rem;
+    --mu-leading-caps: 1rem;
+    /* what a person types: 14/20, and 16/22 to a finger so a phone never zooms into the field */
+    --mu-text-input: 0.875rem;
+    --mu-leading-input: 1.25rem;
+    /* 12px mono in a block of code (12/18), and 14px words a person reads through, a reply or a note (14/22) */
+    --mu-leading-code: 1.125rem;
+    --mu-leading-prose: 1.375rem;
+    --mu-weight-regular: 400;
+    --mu-weight-medium: 500;
+    --mu-weight-semibold: 600;
+    /* tracking: a control's or a 14–16 title's words; a title from 22 up; an uppercase caps label */
+    --mu-tracking: -0.011em;
+    --mu-tracking-title: -0.024em;
+    --mu-tracking-caps: 0.08em;
+    /* ── material (twins in light.ts): engraved 1px on a 3px pitch, pixel 3px on a 4px pitch, the 2px front,
+       the bloom held in 24–64 below the expressive level ── */
+    --mu-pitch: 3px;
+    --mu-cell: 3px;
+    --mu-cell-pitch: 4px;
+    --mu-front: 2px;
+    --mu-bloom-min: 24px;
+    --mu-bloom-max: 64px;
+    /* ── timings: a key down and back, a swap (the old leave, the new arrive a beat later), a row, a box ── */
+    --mu-key-down: 90ms;
+    --mu-key-up: 200ms;
+    --mu-hover: 120ms;
+    --mu-swap-leave: 90ms;
+    --mu-swap-arrive: 70ms;
+    --mu-row: 220ms;
+    --mu-grow: 420ms;
+    --mu-stagger: 22ms;
+    --mu-turn: 900ms; /* one turn of a spinner; none under reduced motion */
+    --mu-now: 0s; /* a switch that lands at once (visibility at the end of a fade) */
+    /* a busy face waits this long before it shows, so a quick answer never flashes (not motion: it stays under
+       reduced motion) */
+    --mu-wait: 400ms;
+    /* a loading shape (the core Skeleton) waits this long before it shows, and once shown stays at least this long,
+       so a fast load never flashes (not motion: they stay under reduced motion) */
+    --mu-wait-show: 150ms;
+    --mu-wait-hold: 300ms;
+    /* hold to confirm: a step with no undo, and the approval's shorter hold; a passing word (Keep holding) stays
+       this long. Not motion: they stay under reduced motion */
+    --mu-hold: 1000ms;
+    --mu-hold-short: 600ms;
+    --mu-dwell: 1400ms;
+    /* a step held open after it lands, before it folds: the passing word's time by its own name (no new duration) */
+    --mu-hold-open: var(--mu-dwell);
+    /* a layer arrives from its trigger and leaves in at most half the time; a toast takes longer to land */
+    --mu-float-in: 200ms;
+    --mu-float-out: 100ms;
+    --mu-toast-in: 340ms;
+    --mu-toast-out: 170ms;
+    /* a box's size or place (travel), and a final departure that speeds up as it goes (a dismiss, a float out) */
+    --mu-ease-travel: cubic-bezier(0.22, 1, 0.36, 1);
+    --mu-ease-exit: cubic-bezier(0.3, 0, 0.6, 0.6);
+    /* ── shared with the showpieces' foundation.css: the same names with the same values, so a page with both
+       gets the same declarations. A showpiece's hover, an arrival,
+       a change in place, the default curve, spring.glide's CSS twin (core/motion.ts), the pressed scale and the
+       gap between a part and its focus ring ── */
+    --mu-fast: 150ms;
+    --mu-enter: 200ms;
+    --mu-morph: 300ms;
+    --mu-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --mu-glide: 600ms;
+    --mu-ease-glide: linear(
+      0,
+      0.1061,
+      0.3018,
+      0.4922,
+      0.6466,
+      0.7613,
+      0.8422,
+      0.8975,
+      0.9342,
+      0.9582,
+      0.9737,
+      0.9836,
+      0.9898,
+      0.9937,
+      0.9961,
+      0.9976,
+      0.9985,
+      0.9991,
+      1,
+      1
+    );
+    --mu-press-scale: 0.97;
+    --mu-focus-offset: 2px;
+  }
+  /* by night: a near-black card with a 6% lit top, wells darker still, light added. Your .dark or data-theme="dark"
+     turns it on, or data-mu-theme="dark" on any root for its part; data-mu-theme="light" keeps its part in day (above),
+     even on the element that carries your .dark. The nearest one wins. Every name set here is set again in the day
+     block, to the day's own value, so a light island reads day in every part (the rules check: hooks). Under your
+     theme (surface host) the hook moves only these, our values: your roles are yours to switch there (tokens.md) */
+  :where(:is(.dark, [data-theme="dark"]):not([data-mu-theme="light"]), [data-mu-theme="dark"]) {
+    --mu-ours-mint: #78e8aa;
+    --mu-ours-cherry: #ff5c70;
+    --mu-ours-lilac: #b49cff;
+    --mu-ours-amber: #ffbe5c;
+    --mu-ours-sky: #7cc4ff;
+    --mu-ours-pink: #ff8fc8;
+    --mu-ours-ok-ink: #9ff0c2;
+    --mu-ours-fail-ink: #ff7a8c;
+    --mu-ours-ask-ink: #ffcf85;
+    --mu-ours-ask-mark: #ffbe5c; /* the night's amber */
+    /* by night words to 0.7 or more, a mark or a ring to 0.6 or more */
+    --mu-w: clamp(0.7, l, 1);
+    --mu-m: clamp(0.6, l, 1);
+    /* a chart's series to 0.66 or more by night (3:1 on the night card) */
+    --mu-d: clamp(0.66, l, 1);
+    /* the neon card's hues; the first the classic's blue (--charts-blue), which --mu-d lifts to 3:1 on the night card */
+    --mu-ours-chart-1: #3b82f6;
+    --mu-ours-chart-2: #a855f7;
+    --mu-ours-chart-3: #5cf08a;
+    --mu-ours-chart-4: #e05cf5;
+    --mu-ours-chart-5: #facc15;
+    --mu-ours-ink: #f2f0f3;
+    --mu-night: 1;
+    --mu-scheme: dark;
+    --mu-ours-card: #111113;
+    --mu-ours-well: #0a0a0c;
+    --mu-on-solid: #0e0e10;
+    --mu-ours-float: #1a1a1d;
+    --mu-shadow-float: 0 18px 40px -12px #000000a6;
+    --mu-shadow-modal: 0 30px 70px -20px #000000b3;
+    --mu-shadow-lift: 0 4px 14px -6px #00000080;
+    --mu-ours-frame: #050506;
+    --mu-ours-canvas: #0b0b0d;
+  }
+  /* rows tighten for dense tables and lists; controls keep the ladder. data-mu-density is the system's own name for
+     it; the plain data-density still works beside it */
+  :where([data-mu-density="compact"], [data-density="compact"]) {
+    --mu-row-sm: 28px;
+    --mu-row-md: 32px;
+    --mu-row-lg: 52px;
+  }
+  /* the levels by name: expressive for showcases and demos, still for none */
+  :where([data-mu-light="expressive"]) {
+    --mu-light: 1;
+  }
+  :where([data-mu-light="calm"]) {
+    --mu-light: 0.6;
+  }
+  :where([data-mu-light="still"]) {
+    --mu-light: 0;
+  }
+
+  /* ── made where the piece sits (tier 1 and the material on the page's root too, for a frame of your own) ── */
+  :where(:root, [data-mu-system]) {
+    /* tier 1: each surface, ink and line role is your shadcn role when your theme has its core (--card, --foreground
+       and --background, all three) and the piece wears your theme (--mu-host, below); else ours, whole (--mu-ours-*,
+       on :root and .dark), so a half theme never puts your ink on our card. --mu-h-card is the gate: it is invalid
+       when one of the four is missing, and every other --mu-h-* name mixes it in at 0% (--mu-hg: your colour
+       untouched), so each is invalid then too and falls back to ours. A theme without --popover floats on your card;
+       the well is your --muted (else your ink 5% over your card) 70% over the card (shadcn's muted words on muted
+       are 4.35:1); the frame your canvas 6% toward the ink; secondary words your ink
+       72% over the card; the rims your --border; a field's edge 52% of your ink (shadcn's --input is about 1.2:1 on
+       white). Your meta and your red, green and amber (--destructive, --success, --warning: words, marks and fills)
+       are held to 4.5:1 on a well (--mu-w; shadcn's stock meta lands at 6.7), and your amber as a dot or a mark,
+       like the ring, to 3:1 (--mu-m); a role already past it is yours untouched */
+    --mu-h-card: color-mix(
+      in oklab,
+      var(--card),
+      color-mix(in oklab, var(--foreground), color-mix(in oklab, var(--background), var(--mu-host))) 0%
+    );
+    --mu-hg: var(--mu-h-card) 0%;
+    --mu-h-fg: color-mix(in oklab, var(--foreground), var(--mu-hg));
+    --mu-h-bg: color-mix(in oklab, var(--background), var(--mu-hg));
+    --mu-h-side: color-mix(in oklab, var(--sidebar), var(--mu-hg));
+    --mu-h-pop: color-mix(in oklab, var(--popover, var(--card)), var(--mu-hg));
+    --mu-h-ink2: color-mix(in oklab, var(--mu-h-fg) 72%, var(--mu-card));
+    /* your meta by day to 0.42 or less, a step under the words' floor, so it keeps 4.5:1 on the "on" wash (12%) too:
+       a picked chip's count, an open key's (0.44 held 4.2 on a tinted frame) */
+    --mu-h-ink3: oklch(
+      from color-mix(in oklab, var(--muted-foreground), var(--mu-hg)) min(var(--mu-w), 0.42 + var(--mu-night)) c h
+    );
+    --mu-h-frame: color-mix(in oklab, var(--mu-h-bg) 94%, var(--mu-ink));
+    --mu-h-well: color-mix(
+      in oklab,
+      color-mix(in oklab, var(--muted, color-mix(in oklab, var(--foreground) 5%, var(--card))), var(--mu-hg)) 70%,
+      var(--mu-card)
+    );
+    --mu-h-rim: color-mix(in oklab, var(--border), var(--mu-hg));
+    /* a field's edge: 52% of your ink, so a warm or tinted canvas still holds 3:1 (48% read 2.92 there) */
+    --mu-h-edge: color-mix(in oklab, var(--mu-h-fg) 52%, transparent);
+    --mu-h-red: oklch(from color-mix(in oklab, var(--destructive), var(--mu-hg)) var(--mu-w) c h);
+    /* a role your theme lacks (and our lilac, sky and pink) is ours, held by the same floor on your surfaces */
+    --mu-h-mint: oklch(from color-mix(in oklab, var(--success, var(--mu-ours-mint)), var(--mu-hg)) var(--mu-w) c h);
+    --mu-h-amber: oklch(from color-mix(in oklab, var(--warning, var(--mu-ours-amber)), var(--mu-hg)) var(--mu-w) c h);
+    --mu-h-mark: oklch(from color-mix(in oklab, var(--warning, var(--mu-ours-ask-mark)), var(--mu-hg)) var(--mu-m) c h);
+    --mu-h-lilac: oklch(from color-mix(in oklab, var(--mu-ours-lilac), var(--mu-hg)) var(--mu-w) c h);
+    --mu-h-sky: oklch(from color-mix(in oklab, var(--mu-ours-sky), var(--mu-hg)) var(--mu-w) c h);
+    --mu-h-pink: oklch(from color-mix(in oklab, var(--mu-ours-pink), var(--mu-hg)) var(--mu-w) c h);
+    --mu-ink: var(--mu-h-fg, var(--mu-ours-ink));
+    --mu-canvas: var(--mu-h-bg, var(--mu-ours-canvas));
+    --mu-sidebar: var(--mu-h-side, var(--mu-canvas));
+    --mu-frame: var(--mu-h-frame, var(--mu-ours-frame));
+    --mu-card: var(--mu-h-card, var(--mu-ours-card));
+    --mu-float: var(--mu-h-pop, var(--mu-ours-float));
+    --mu-raised: var(--mu-float);
+    --mu-well: var(--mu-h-well, var(--mu-ours-well));
+    --mu-cherry: var(--mu-h-red, var(--mu-ours-cherry));
+    --mu-fail-ink: var(--mu-h-red, var(--mu-ours-fail-ink));
+    --mu-mint: var(--mu-h-mint, var(--mu-ours-mint));
+    --mu-ok-ink: var(--mu-h-mint, var(--mu-ours-ok-ink));
+    --mu-amber: var(--mu-h-amber, var(--mu-ours-amber));
+    --mu-ask-ink: var(--mu-h-amber, var(--mu-ours-ask-ink));
+    --mu-ask-mark: var(--mu-h-mark, var(--mu-ours-ask-mark));
+    --mu-lilac: var(--mu-h-lilac, var(--mu-ours-lilac));
+    --mu-sky: var(--mu-h-sky, var(--mu-ours-sky));
+    --mu-pink: var(--mu-h-pink, var(--mu-ours-pink));
+    /* tier 2, the material: a recipe over the card and the ink, never a hex, so a raised key stays raised in your
+       theme. By day the key's top is the card and its foot 2.8% toward the ink; by night (ink is light) its top
+       6.5% and its foot 2.05% toward it. The key as one colour (a mix, a canvas) 1.35% by day, 4.3% by night. A lit
+       edge is white (8% by night on a key, 6% on a card); a key's drop is 10.2% ink by day, 50.2% black by night.
+       The night's card is lit 0.9% toward the ink at its top and 6.55% toward black at its foot; by day it is flat.
+       At our palette each lands within 1 of the 2.0 hex */
+    --mu-key: color-mix(in oklab, var(--mu-ink) calc(1.35% + 2.95% * var(--mu-night)), var(--mu-card));
+    --mu-key-paint: linear-gradient(
+      color-mix(in oklab, var(--mu-ink) calc(6.5% * var(--mu-night)), var(--mu-card)),
+      color-mix(in oklab, var(--mu-ink) calc(2.8% - 0.75% * var(--mu-night)), var(--mu-card))
+    );
+    --mu-key-lit: color-mix(in oklab, white calc(100% - 92.16% * var(--mu-night)), transparent);
+    --mu-key-drop: color-mix(
+      in oklab,
+      color-mix(in oklab, black calc(100% * var(--mu-night)), var(--mu-ink)) calc(10.2% + 40% * var(--mu-night)),
+      transparent
+    );
+    --mu-card-paint: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--mu-ink) calc(0.9% * var(--mu-night)), var(--mu-card)),
+      color-mix(in oklab, black calc(6.55% * var(--mu-night)), var(--mu-card))
+    );
+    --mu-card-lit: color-mix(in oklab, white calc(100% - 94.12% * var(--mu-night)), transparent);
+  }
+  :where([data-mu-system]) {
+    /* 0 at calm and below, 1 at expressive: how much of the showcase light a value keeps */
+    --mu-loud: clamp(0, (var(--mu-light) - 0.6) / 0.4, 1);
+    /* the live light's bloom inside a row (a 16px line): a quarter of --mu-bloom-min at the level, 3.6 at calm and 6
+       at expressive, so it never floods the row the 24–64 bloom would */
+    --mu-bloom-row: calc(var(--mu-bloom-min) / 4 * var(--mu-light));
+    /* a live mark's light anywhere (a chart's newest reading, the chat's live light): the same quarter of
+       --mu-bloom-min at the level, 3.6 at calm and 6 at expressive. One name for both; --mu-bloom-row stays for its
+       readers */
+    --mu-bloom: calc(var(--mu-bloom-min) / 4 * var(--mu-light));
+    /* radius roles from the host's --radius. One that rounds more than the host is the least of a multiple, the
+       host's plus a step, and a cap, so --radius: 0 squares it and a pill theme never swells a card's padding; one
+       that rounds less is the host's minus a step, never below 0. At shadcn's 10px: key 10, field 10, chip 8,
+       well 12, card 16; a key's own corner 6 at 24 and 28 and 8 above (capped at 10 and 12, so a round host never
+       makes a 28 key a pill); float 14, modal 20, a menu's row 8; a pill's (a switch, a count) half its height, and
+       square at --radius: 0; a checkbox 4 */
+    --mu-r: var(--radius, 0.625rem);
+    --mu-r-key: min(var(--mu-r), 14px); /* a row, a fold, the control role */
+    --mu-r-field: min(var(--mu-r), 14px); /* a field and a textarea */
+    --mu-r-chip: max(0px, var(--mu-r) - 2px);
+    --mu-r-well: min(var(--mu-r) * 1.2, var(--mu-r) + 2px, 20px);
+    --mu-r-card: min(var(--mu-r) * 1.6, var(--mu-r) + 6px, 24px);
+    --mu-r-key-sm: max(0px, min(var(--mu-r) - 4px, 10px));
+    --mu-r-key-md: max(0px, min(var(--mu-r) - 2px, 12px));
+    --mu-r-float: min(var(--mu-r) * 1.4, var(--mu-r) + 4px, 20px);
+    --mu-r-modal: min(var(--mu-r) * 2, var(--mu-r) + 10px, 28px);
+    --mu-r-row: max(0px, var(--mu-r-float) - var(--mu-menu-pad));
+    --mu-r-pill: calc(var(--mu-r) * 100);
+    /* a checkbox's corner: the host's radius less 6, never below 0 (4 at 10px; no other role gives 4) */
+    --mu-r-check: max(0px, var(--mu-r) - 6px);
+    /* a card's padding: 16, or its radius if more (at most 24), so a part at a corner sits at an inset of the radius */
+    --mu-inset: max(16px, var(--mu-r-card));
+    /* keyboard focus: the host's ring, or one colour for every control, the page's ink at 80% (danger re-colours it).
+       Held to 3:1 on the card as a mark is: oklch lightness 0.56 or less by day, 0.6 or more by night (shadcn's stock
+       ring, 0.708 by day, reads 2.6:1; it lands at 4.7), its hue and chroma kept */
+    --mu-ring: oklch(from var(--ring, color-mix(in oklab, var(--mu-ink) 80%, transparent)) var(--mu-m) c h / alpha);
+    /* a raised key's rim under a pointer */
+    --mu-key-rim-on: color-mix(in oklab, var(--mu-ink) 24%, transparent);
+    /* the least target: 24 to a pointer, 44 to a finger */
+    --mu-hit-min: 24px;
+    /* a field's height at 32, 36 and 40: the ladder, and 44 to a finger (a key keeps its step; its hit area grows) */
+    --mu-step-md: max(var(--mu-size-md), var(--mu-hit-min));
+    --mu-step-lg: max(var(--mu-size-lg), var(--mu-hit-min));
+    --mu-step-xl: max(var(--mu-size-xl), var(--mu-hit-min));
+    /* a state's edge: needs you and failed always; done only at the showcase level */
+    --mu-tone-ok: color-mix(in oklab, var(--mu-mint) calc(30% * var(--mu-loud)), transparent);
+    --mu-tone-fail: color-mix(in oklab, var(--mu-cherry) calc(35% + 15% * var(--mu-loud)), transparent);
+    --mu-tone-ask: color-mix(in oklab, var(--mu-amber) calc(30% + 10% * var(--mu-loud)), transparent);
+    /* the faces: Geist for words and display, Geist Mono for code only (a key, a path, an id, a timecode); found
+       by next/font's variable or fontsource's name, then the system face. A core part never sets one: it takes the
+       host's font; a component or a showcase reads these */
+    --mu-font-body:
+      var(--font-geist-sans, "Geist"), "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
+      sans-serif;
+    --mu-font-code:
+      var(--font-geist-mono, "Geist Mono"), "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    /* display lines and hero numbers: the same Geist, set with --mu-tracking-display (−0.03em) and
+       --mu-leading-display (1.1), or --mu-tracking-title from 22 up */
+    --mu-font-display: var(--mu-font-body);
+    /* ink tones, mixed from --mu-ink, so a host that sets its ink moves them all: secondary words 70%, meta 64%
+       (5.4:1 on white, 4.6 on the "on" wash over the frame), a well's rim 5%, a plate 4%, a chip 5%, a key's rim 12%, a mark's ring 35%, a field's edge
+       50% (3.1:1 or more on the well and on card, float, frame and canvas round it; 48% read 2.94 on the frame), a field in focus 70%, a float's rim 8%, the scrim 32%. By default each
+       equals the plain value on :root to the byte. By night (--mu-night, so the nearest night or day above a piece
+       wins) words 62% and 56% (meta 5.8:1 on the card, 4.7 on the "on" wash over the float), a mark's ring 25%; the rims and edges are light, not ink
+       (--mu-rim-ink: white 5, 6, 6, 7, 9%; a field's edge 38%, 3.5:1 on the well, and 66% in focus), the scrim black
+       64% */
+    --mu-rim-ink: color-mix(in oklab, white calc(100% * var(--mu-night)), var(--mu-ink));
+    --mu-ink-2: var(--mu-h-ink2, color-mix(in oklab, var(--mu-ink) calc(70.2% - 8.24% * var(--mu-night)), transparent));
+    --mu-ink-3: var(--mu-h-ink3, color-mix(in oklab, var(--mu-ink) calc(64% - 8% * var(--mu-night)), transparent));
+    --mu-well-rim: color-mix(in oklab, var(--mu-rim-ink) 5.1%, transparent);
+    --mu-plate: color-mix(in oklab, var(--mu-rim-ink) calc(3.92% + 1.96% * var(--mu-night)), transparent);
+    --mu-chip: color-mix(in oklab, var(--mu-rim-ink) calc(5.1% + 0.78% * var(--mu-night)), transparent);
+    --mu-key-rim: var(
+      --mu-h-rim,
+      color-mix(in oklab, var(--mu-rim-ink) calc(12.16% - 5.1% * var(--mu-night)), transparent)
+    );
+    --mu-dot: color-mix(in oklab, var(--mu-ink) calc(34.9% - 9.8% * var(--mu-night)), transparent);
+    --mu-field-edge: var(
+      --mu-h-edge,
+      color-mix(in oklab, var(--mu-rim-ink) calc(50.2% - 12.16% * var(--mu-night)), transparent)
+    );
+    --mu-field-on: color-mix(in oklab, var(--mu-rim-ink) calc(70.2% - 4.32% * var(--mu-night)), transparent);
+    --mu-float-rim: var(
+      --mu-h-rim,
+      color-mix(in oklab, var(--mu-rim-ink) calc(7.84% + 1.18% * var(--mu-night)), transparent)
+    );
+    --mu-backdrop: color-mix(
+      in oklab,
+      color-mix(in oklab, black calc(100% * var(--mu-night)), var(--mu-ink)) calc(32.16% + 31.76% * var(--mu-night)),
+      transparent
+    );
+    /* read-only: the well stays flat (no hover, no press) and its edge holds 3:1 against the well and every surface
+       round it, card, frame, float and canvas, ours and yours (49% by day, 38% by night; the well's 5% rim read 1.1);
+       --mu-readonly, on :root, keeps its words at full ink */
+    --mu-readonly-edge: color-mix(in oklab, var(--mu-rim-ink) calc(49% - 11% * var(--mu-night)), transparent);
+    /* a state's wash: under a pointer 8%; what is on (pressed, selected, checked, the current page) 12%, with its
+       14% hairline. Menus, lists, tabs and segments read these too */
+    --mu-wash-hover: color-mix(in oklab, var(--mu-ink) 8%, transparent);
+    --mu-wash-on: color-mix(in oklab, var(--mu-ink) 12%, transparent);
+    --mu-wash-edge: color-mix(in oklab, var(--mu-ink) 14%, transparent);
+    /* a row that holds coloured words (a file's +/− counts): its hover and its open take the plate's 4%, not the
+       8/12% washes, so the ok ink keeps 4.5:1 by day on the card (a 12% wash drops it to 3.65) */
+    --mu-wash-tint: var(--mu-plate);
+    /* the one solid step reads the host's primary (near-black by day and near-white by night in shadcn's default,
+       so the look holds); its words the primary's own, and under a pointer 12% toward them */
+    --mu-solid: var(--primary, var(--mu-ink));
+    --mu-solid-ink: var(--primary-foreground, var(--mu-on-solid));
+    --mu-solid-hover: color-mix(in oklab, var(--mu-solid) 88%, var(--mu-solid-ink));
+    /* a group's line in a menu or a sheet: 18% ink on the float, 1.5:1 */
+    --mu-rule: color-mix(in oklab, var(--mu-ink) 18%, var(--mu-float));
+    /* a link in running words: ink, its underline the meta ink (ink under a pointer) */
+    --mu-link: var(--mu-ink);
+    --mu-link-line: var(--mu-ink-3);
+    /* a scroller's thin thumb, on no track */
+    --mu-scrollbar: var(--mu-dot);
+    /* ── a chart ("neon colours, calm card"). Each series' source is ours (above); a
+       buyer's shadcn --chart-1..5 only with data-mu-charts="host" (below), since stock shadcn always sets them. The
+       series is the source held to 3:1 (--mu-d) in every light, so a line or a mark holds 3:1 on a white card by day:
+       each keeps its own hue and chroma ── */
+    --mu-chart-s1: var(--mu-ours-chart-1);
+    --mu-chart-s2: var(--mu-ours-chart-2);
+    --mu-chart-s3: var(--mu-ours-chart-3);
+    --mu-chart-s4: var(--mu-ours-chart-4);
+    --mu-chart-s5: var(--mu-ours-chart-5);
+    --mu-chart-1: oklch(from var(--mu-chart-s1) var(--mu-d) c h);
+    --mu-chart-2: oklch(from var(--mu-chart-s2) var(--mu-d) c h);
+    --mu-chart-3: oklch(from var(--mu-chart-s3) var(--mu-d) c h);
+    --mu-chart-4: oklch(from var(--mu-chart-s4) var(--mu-d) c h);
+    --mu-chart-5: oklch(from var(--mu-chart-s5) var(--mu-d) c h);
+    /* the heat steps above none (the well and its rim): ours step through the series as the neon ramp does, a faint second
+       (35% over the card), the second, the first, the third; a buyer's (below) step their first from 35% to 100% */
+    --mu-heat-1: color-mix(in oklab, var(--mu-chart-2) 35%, var(--mu-card));
+    --mu-heat-2: var(--mu-chart-2);
+    --mu-heat-3: var(--mu-chart-1);
+    --mu-heat-4: var(--mu-chart-3);
+    /* a plot's hairline: the well's rim (5% ink), named for a grid; a bar's or a cell's corner, the checkbox's (4 at
+       shadcn's 10). The fills' soft gradients, one look in every light (owner, 7 Dec): a band's wash 26% of its colour
+       under its line and a line's 20% (lines that cross stay light), each fading to none at the base; a bar's body full
+       at its top to its colour mixed 28% toward the ink at its foot, and an arc from its colour 28% toward the ink at
+       its start to full at its head (owner, 7 Dec: the shine fades toward the ink, darker by day and brighter by night,
+       so every stop holds 3:1 on the card and rises above its series' 3:1); a ribbon 14% of its colours; a limit band
+       a flat 10% of the amber */
+    --mu-grid: var(--mu-well-rim);
+    --mu-chart-wash-top: 26%;
+    --mu-chart-wash-line: 20%;
+    --mu-chart-bar-ink: 28%;
+    --mu-chart-arc-ink: 28%;
+    --mu-chart-ribbon: 14%;
+    --mu-chart-band: 10%;
+    --mu-r-mark: var(--mu-r-check);
+    /* native parts (a caret, a scrollbar, autofill) draw in the piece's own scheme */
+    color-scheme: var(--mu-scheme);
+    /* shared with foundation.css (above): Geist Mono for readouts, and the same smoothing on every piece's root */
+    --mu-font-mono:
+      var(--font-geist-mono, "Geist Mono"), "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  /* a buyer's chart colours, only when the page opts in (data-mu-charts="host" on the piece or above it): their
+     --chart-1..5, ours where one is unset; the heat steps their first from 35% to 100%, so the steps stay a ramp */
+  :where([data-mu-charts="host"] [data-mu-system], [data-mu-system][data-mu-charts="host"]) {
+    --mu-chart-s1: var(--chart-1, var(--mu-ours-chart-1));
+    --mu-chart-s2: var(--chart-2, var(--mu-ours-chart-2));
+    --mu-chart-s3: var(--chart-3, var(--mu-ours-chart-3));
+    --mu-chart-s4: var(--chart-4, var(--mu-ours-chart-4));
+    --mu-chart-s5: var(--chart-5, var(--mu-ours-chart-5));
+    --mu-heat-1: color-mix(in oklab, var(--mu-chart-1) 35%, var(--mu-card));
+    --mu-heat-2: color-mix(in oklab, var(--mu-chart-1) 57%, var(--mu-card));
+    --mu-heat-3: color-mix(in oklab, var(--mu-chart-1) 78%, var(--mu-card));
+    --mu-heat-4: var(--mu-chart-1);
+  }
+  /* whose palette a piece wears: the nearest data-mu-surface above it, by inheritance (--mu-host, read by the gate,
+     above). "ours" wears our palette whatever the theme (our site, showcases, the playground); "host", the default
+     said out loud, brings your theme back inside an ours region, and "ours" inside that wins again. The radius, the
+     ring and the solid step read --radius, --ring and --primary in both */
+  :where(:root, [data-mu-surface="host"]) {
+    --mu-host: #0000;
+  }
+  :where([data-mu-surface="ours"]) {
+    --mu-host: initial;
+  }
+  /* ── Modern, the second theme (data-mu-look="modern" on the page's root or any ancestor; Classic, the default,
+     sets nothing). Tokens only: the same parts, layouts, sizes, spacing, type sizes and weights. It moves our
+     palette (a dark frame, warm paper, a warmer ink), the radius, key and chip corners (pills), the shadows, the
+     title tracking and the accent (CottonCandy's rose: the focus ring and a chosen option's edge, --mu-pick). The
+     canvas stays light, so words drawn straight on it stay readable. Each block follows the Classic one it answers,
+     so at zero specificity it wins by order. Under your theme (surface host) your roles still win, as in Classic ── */
+  :where([data-mu-look="modern"], [data-mu-look="modern"] [data-mu-theme="light"]) {
+    --mu-ours-ink: #120f14;
+    --mu-ours-card: #ffffff;
+    --mu-ours-float: #ffffff;
+    --mu-ours-well: #f6f4f7;
+    --mu-ours-canvas: #f7f5f8;
+    --mu-ours-frame: #100d12; /* dark by day too: the work floats on it as paper */
+    --mu-shadow-lift: 0 1px 2px #120f140f, 0 6px 16px -8px #120f141f;
+    --mu-shadow-float: 0 1px 2px #120f140f, 0 20px 44px -14px #120f1438;
+    --mu-shadow-modal: 0 2px 4px #120f1414, 0 36px 80px -24px #120f1459;
+    --mu-accent: #b92273; /* 5.9:1 on the card, 5.4 on the well */
+    --mu-accent-soft: #fceaf3;
+    /* the sign-in glow: the accent at 22%, fading out before the frame's edge; only words on paper sit over it */
+    --mu-screen-glow: radial-gradient(60% 50% at 50% 40%, #b9227338, #b9227300 70%);
+  }
+  :where(
+    [data-mu-look="modern"]:is(.dark, [data-theme="dark"]):not([data-mu-theme="light"]),
+    [data-mu-look="modern"] :is(.dark, [data-theme="dark"]):not([data-mu-theme="light"]),
+    [data-mu-look="modern"] [data-mu-theme="dark"]
+  ) {
+    --mu-ours-ink: #f1eef3;
+    --mu-ours-card: #1d1b20;
+    --mu-ours-float: #26232a;
+    --mu-ours-well: #252229;
+    --mu-ours-canvas: #0e0c10;
+    --mu-ours-frame: #0b090d;
+    --mu-shadow-float: 0 18px 40px -12px #000000a6; /* Classic's night drops */
+    --mu-shadow-modal: 0 30px 70px -20px #000000b3;
+    --mu-shadow-lift: 0 4px 14px -6px #00000080;
+    --mu-accent: #ff8fc8;
+    --mu-accent-soft: #3a1f2e;
+    --mu-screen-glow: radial-gradient(60% 50% at 50% 40%, #ff8fc824, #ff8fc800 70%);
+  }
+  /* the chrome: the frame's own parts (the top bar, the rail, the phone's tab bar) are system roots, so their
+     palette is made again there by the tiers below, light ink on the dark frame, day and night */
+  :where(
+    [data-mu-look="modern"]
+      :is([data-slot="top-bar-block"], [data-slot="nav-rail-block"], [data-slot="tab-bar"], [data-mu-chrome])
+  ) {
+    --mu-night: 1;
+    --mu-scheme: dark;
+    --mu-ours-ink: #ede9f0;
+    --mu-ours-card: #221d26;
+    --mu-ours-float: #2a2430;
+    --mu-ours-well: #1a161d;
+    --mu-ours-frame: #100d12;
+    --mu-on-solid: #100d12;
+    color-scheme: dark;
+  }
+  :where(
+    [data-mu-look="modern"]:is(.dark, [data-theme="dark"])
+      :is([data-slot="top-bar-block"], [data-slot="nav-rail-block"], [data-slot="tab-bar"], [data-mu-chrome])
+  ) {
+    --mu-ours-frame: #0b090d;
+  }
+  /* made where the piece sits: a 12 radius (card 18, well 14, float 16, modal 22, field 12), keys and chips as
+     pills at every height, titles a little tighter, the ring and a chosen option's edge in the accent */
+  :where([data-mu-look="modern"] [data-mu-system], [data-mu-look="modern"][data-mu-system]) {
+    --mu-r: 0.75rem;
+    --mu-r-key-sm: 999px;
+    --mu-r-key-md: 999px;
+    --mu-r-chip: 999px;
+    --mu-tracking-title: -0.032em;
+    --mu-ring: var(--mu-accent);
+    --mu-pick: var(--mu-accent);
+  }
+  @media (pointer: coarse) {
+    :where(:root) {
+      --mu-text-input: 1rem;
+      --mu-leading-input: 1.375rem;
+    }
+    :where([data-mu-system]) {
+      --mu-hit-min: 44px;
+    }
+  }
+  /* the target (mu-hit, on every core control a person presses): a centred ::after round the drawn control, never
+     its look: 24 to a pointer, 44 to a finger (--mu-hit-min). Each side grows toward it and stops at half the gap a
+     row or a stack names (--mu-hit-gap-x, --mu-hit-gap-y), so two targets never overlap. A part that reaches further
+     than the least sets --mu-hit-x or --mu-hit-y (how far out each side goes at the least) */
+  :where(.mu-hit) {
+    position: relative;
+  }
+  :where(.mu-hit)::after {
+    content: "";
+    position: absolute;
+    inset: max(
+        calc(var(--mu-hit-gap-y, 999px) / -2),
+        min(calc(-1 * var(--mu-hit-y, 0px)), calc(50% - var(--mu-hit-min) / 2))
+      )
+      max(
+        calc(var(--mu-hit-gap-x, 999px) / -2),
+        min(calc(-1 * var(--mu-hit-x, 0px)), calc(50% - var(--mu-hit-min) / 2))
+      );
+  }
+  /* the press (mu-press, on every core control that sinks): to --mu-press-scale in --mu-key-down, back over
+     --mu-key-up (the part's transition reads --mu-press-t). Only where a pointer hovers: on touch :active holds once
+     a scroll starts on the control, so a finger gets the part's other answer alone. Never off, busy, read-only, held
+     in a drag, or opening a popup (it answers with colour, so the popup measures true). --mu-press-depth: 2 sinks
+     a small box twice as deep; 0 keeps the body still for a part that answers with --mu-pressed (0 or 1) */
+  :where(.mu-press) {
+    --mu-pressed: 0;
+    --mu-press-t: var(--mu-key-up);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(
+        .mu-press:active:not(
+          :disabled,
+          [aria-disabled="true"],
+          [data-disabled],
+          [data-readonly],
+          [aria-busy="true"],
+          [data-dragging],
+          [aria-haspopup]:not([aria-haspopup="false"]),
+          [aria-expanded]
+        )
+      ) {
+      --mu-pressed: 1;
+      --mu-press-t: var(--mu-key-down);
+      scale: calc(1 - (1 - var(--mu-press-scale)) * var(--mu-press-depth, 1));
+    }
+  }
+  /* forced colours (a high-contrast theme): the system clears every fill and shadow, so what a person steers by is
+     drawn again in its colours, at no specificity so a part's own rule still wins (every focus ring is an outline,
+     which the system keeps and colours itself): every control keeps a 1px edge in ButtonText, drawn inside so
+     nothing moves; what is on (pressed, selected, checked, current) is Highlight with HighlightText; what can't be
+     used is GrayText */
+  @media (forced-colors: active) {
+    :where(
+        :is([data-mu-system], [data-mu-system] *):is(button, a, input, textarea, select, [role="button"]):not(
+          :focus-visible
+        )
+      ) {
+      outline: 1px solid ButtonText;
+      outline-offset: -1px;
+    }
+    :where(:is([data-mu-system], [data-mu-system] *):is(:disabled, [aria-disabled="true"])) {
+      color: GrayText;
+      outline-color: GrayText;
+    }
+    :where(
+        :is([data-mu-system], [data-mu-system] *):is(
+          [aria-pressed="true"],
+          [data-pressed],
+          [aria-selected="true"],
+          [aria-checked="true"],
+          [aria-current]:not([aria-current="false"])
+        )
+      ) {
+      background-color: Highlight;
+      color: HighlightText;
+      /* a part paints its own "on" (its layer comes later, so it wins): the system colour reaches it through the
+         tokens it is painted with, a pick's wash and a pressed key's well */
+      --mu-wash-on: Highlight;
+      --mu-well: Highlight;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(:root) {
+      --mu-key-down: 0ms;
+      --mu-key-up: 0ms;
+      --mu-swap-leave: 0ms;
+      --mu-swap-arrive: 0ms;
+      --mu-row: 0ms;
+      --mu-grow: 0ms;
+      --mu-turn: 0ms;
+      --mu-hover: 0ms;
+      --mu-stagger: 0ms;
+      --mu-float-in: 0ms;
+      --mu-float-out: 0ms;
+      --mu-toast-in: 0ms;
+      --mu-toast-out: 0ms;
+      /* the names shared with foundation.css, stilled as it stills them */
+      --mu-fast: 0ms;
+      --mu-enter: 0ms;
+      --mu-morph: 0ms;
+      --mu-glide: 0ms;
+      --mu-press-scale: 1;
+    }
+  }
+  /* an app's own "reduce motion" setting: data-mu-motion="reduce" on <html> or on the screen root (core-screen), and
+     on a float carried from one (a [data-mu-layer] popup, the toast stack), stills the same names for its part; on any
+     other element it does nothing, as useStill() (core/motion.ts) reads it only there. Keep the two lists equal (the
+     rules check holds them); the waits (--mu-wait, --mu-wait-show, --mu-wait-hold) are not motion and stay */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) {
+    --mu-key-down: 0ms;
+    --mu-key-up: 0ms;
+    --mu-swap-leave: 0ms;
+    --mu-swap-arrive: 0ms;
+    --mu-row: 0ms;
+    --mu-grow: 0ms;
+    --mu-turn: 0ms;
+    --mu-hover: 0ms;
+    --mu-stagger: 0ms;
+    --mu-float-in: 0ms;
+    --mu-float-out: 0ms;
+    --mu-toast-in: 0ms;
+    --mu-toast-out: 0ms;
+    --mu-fast: 0ms;
+    --mu-enter: 0ms;
+    --mu-morph: 0ms;
+    --mu-glide: 0ms;
+    --mu-press-scale: 1;
+  }
+}
+
+/* a word arrives from a small blur (filled backwards: no filter stays once it lands): a status, a note, a new line */
+@keyframes mu-arrive {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+}

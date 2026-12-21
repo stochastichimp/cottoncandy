@@ -1,0 +1,186 @@
+/* @mu-release 1.0.0 */
+/* ══ Orb: an agent's face, a soft field of colour in a disc (Orb.tsx says the look) ══ */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-orb) {
+    --mu-orb-size: var(--mu-size-md);
+    --mu-orb-dot: var(--mu-space-2-5);
+    /* listening's ring: under the field and the face, inside the orb's own layer */
+    --mu-orb-ring-z: -1;
+    /* the pearl (no tint): the room's own neutrals, a breath of sky and lilac */
+    --mu-orb-a: color-mix(in oklab, var(--mu-ink) calc(4% + 30% * var(--mu-night)), var(--mu-card));
+    --mu-orb-b: color-mix(in oklab, var(--mu-ink) 16%, var(--mu-card));
+    --mu-orb-hi: color-mix(in oklab, var(--mu-card-lit) calc(100% - 40% * var(--mu-night)), var(--mu-orb-a));
+    --mu-orb-m: color-mix(in oklab, var(--mu-sky) 30%, var(--mu-orb-a));
+    --mu-orb-c: color-mix(in oklab, var(--mu-lilac) 40%, var(--mu-orb-b));
+    --mu-orb-d: color-mix(in oklab, var(--mu-ink) calc(22% - 12% * var(--mu-night)), var(--mu-card));
+    position: relative;
+    flex: none;
+    display: inline-block;
+    inline-size: var(--mu-orb-size);
+    block-size: var(--mu-orb-size);
+    border-radius: 50%;
+    background: var(--mu-orb-b);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    font-weight: var(--mu-weight-semibold);
+    color: var(--mu-ink-2);
+  }
+  /* the field: a lit pool high on the far side, the counter-hue's mist at the near edge, the turned hue low, all
+     blurred by 7% of the size and cut back to the disc */
+  :where(.mu-orb)::before {
+    content: "";
+    position: absolute;
+    inset: -14%;
+    border-radius: 50%;
+    background:
+      radial-gradient(34% 30% at 64% 30%, var(--mu-orb-hi), transparent),
+      radial-gradient(30% 44% at 18% 40%, var(--mu-orb-m), transparent),
+      radial-gradient(48% 40% at 34% 76%, var(--mu-orb-d), transparent),
+      radial-gradient(50% 50% at 82% 78%, var(--mu-orb-c), transparent),
+      linear-gradient(150deg, var(--mu-orb-a) 20%, var(--mu-orb-b) 80%);
+    filter: blur(calc(var(--mu-orb-size) * 0.07));
+    clip-path: circle(calc(50% / 1.28));
+  }
+  /* the face, over the field in tree order: a breath of shade to the edge, a hairline lip, the lit lip low on the
+     far side, and the initial */
+  :where(.mu-orb-face) {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 40% 34%,
+      transparent 56%,
+      oklch(from var(--mu-orb-d) calc(l * 0.62) c h / 0.3)
+    );
+    box-shadow:
+      inset 0 0 0 1px oklch(from var(--mu-orb-hi) l c h / 0.3),
+      inset calc(var(--mu-orb-size) * -0.03) calc(var(--mu-orb-size) * -0.04) calc(var(--mu-orb-size) * 0.05)
+      oklch(from var(--mu-orb-hi) l c h / 0.6);
+  }
+  :where(.mu-orb[data-size="28"]) {
+    --mu-orb-size: var(--mu-size-sm);
+    --mu-orb-dot: var(--mu-space-2);
+  }
+  :where(.mu-orb[data-size="36"]) {
+    --mu-orb-size: var(--mu-size-lg);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  :where(.mu-orb[data-size="hero"]) {
+    --mu-orb-size: var(--mu-size-hero);
+    font-size: var(--mu-text-lg);
+    line-height: var(--mu-leading-lg);
+  }
+
+  /* a tint: the identity's pair, its hue turned for a third, and the pale counter-hue */
+  :where(.mu-orb[data-tint]) {
+    --mu-orb-hi: oklch(from var(--mu-orb-a) calc(l + (1 - l) * 0.55) calc(c * 0.7) h);
+    --mu-orb-m: oklch(from var(--mu-orb-a) calc(0.9 - 0.16 * var(--mu-night)) 0.07 calc(h + 180) / 0.7);
+    --mu-orb-c: oklch(from var(--mu-orb-b) l calc(c * 1.1) calc(h + var(--mu-orb-turn, 40)));
+    --mu-orb-d: oklch(from var(--mu-orb-a) calc(l * 0.78) calc(c * 1.1) calc(h + var(--mu-orb-turn, 40)));
+    color: var(--mu-id-ink);
+  }
+  /* turned the other way where the near hue muddies: lemon toward gold, orchid toward blue-violet */
+  :where(.mu-orb[data-tint="lemon"]) {
+    --mu-orb-turn: -40;
+  }
+  :where(.mu-orb[data-tint="orchid"]) {
+    --mu-orb-turn: -45;
+  }
+
+  :where(.mu-orb-mark) {
+    position: absolute;
+    inline-size: var(--mu-orb-dot);
+    block-size: var(--mu-orb-dot);
+    border-radius: 50%;
+    inset-block-start: round(calc(0.854 * var(--mu-orb-size) - var(--mu-orb-dot) / 2), 1px);
+    inset-inline-start: round(calc(0.854 * var(--mu-orb-size) - var(--mu-orb-dot) / 2), 1px);
+    box-shadow: 0 0 0 var(--mu-space-0-5) var(--mu-orb-cut, var(--mu-card));
+  }
+  :where(.mu-orb-mark[data-mark="done"]) {
+    background: var(--mu-mint);
+  }
+  :where(.mu-orb-mark[data-mark="asking"]) {
+    background: var(--mu-ask-mark);
+  }
+  :where(.mu-orb-mark[data-mark="running"]) {
+    background: var(--mu-lilac);
+  }
+  :where(.mu-orb-mark[data-mark="failed"]) {
+    background: var(--mu-cherry);
+  }
+
+  /* a voice turn's moods: listening rings the disc by your voice's level (a disc of the lit hue behind it, scaled: a
+     ring of a sixteenth of the size, and up to a quarter more); thinking turns the field; speaking swells it by its
+     own voice's level, or breathes */
+  :where(.mu-orb[data-mood]) {
+    --mu-orb-turn-t: 9s;
+    --mu-orb-breath-t: 1.6s;
+    isolation: isolate;
+  }
+  :where(.mu-orb[data-mood])::before,
+  :where(.mu-orb[data-mood="listening"])::after {
+    transition: scale var(--mu-hover) var(--mu-ease-out);
+  }
+  :where(.mu-orb[data-mood="listening"])::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: var(--mu-orb-ring-z);
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--mu-orb-a) 45%, transparent);
+    scale: calc(1.125 + var(--mu-orb-level, 0.25) * 0.25);
+  }
+  :where(.mu-orb[data-mood="thinking"])::before {
+    animation: mu-orb-turn var(--mu-orb-turn-t) linear infinite;
+  }
+  :where(.mu-orb[data-mood="speaking"][data-level])::before {
+    scale: calc(1 + var(--mu-orb-level) * 0.12);
+  }
+  :where(.mu-orb[data-mood="speaking"]:not([data-level]))::before {
+    animation: mu-orb-breathe var(--mu-orb-breath-t) var(--mu-ease-out) infinite alternate;
+  }
+  :where(.mu-orb[data-away])::before {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-orb[data-mood])::before {
+      animation: none;
+      scale: none;
+    }
+  }
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts))
+    :where(.mu-orb[data-mood])::before {
+    animation: none;
+    scale: none;
+  }
+
+  @media (forced-colors: active) {
+    :where(.mu-orb) {
+      box-sizing: border-box;
+      border: 1px solid CanvasText;
+    }
+    :where(.mu-orb)::before {
+      display: none;
+    }
+    :where(.mu-orb-mark) {
+      background: CanvasText;
+    }
+  }
+}
+
+@keyframes mu-orb-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes mu-orb-breathe {
+  to {
+    scale: 1.08;
+  }
+}

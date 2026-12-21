@@ -1,0 +1,270 @@
+/* @mu-release 1.0.0 */
+/* ══ Dialog ═══ the modal surface in the window's middle, over the float's scrim; the alert's plate, keys and failed line.
+   Zero specificity (:where); every number is a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* 420 wide (560, 720), 24 in, the modal corner, the float paint with its rim, lit top and the modal shadow; kept 16
+     from the window's edges. Taller than the room, its form scrolls between the head and the keys, which stay */
+  :where(.mu-modal) {
+    --mu-modal-in: var(--mu-space-6);
+    position: fixed;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    z-index: var(--mu-layer-modal);
+    box-sizing: border-box;
+    display: flex;
+    flex-flow: column;
+    width: min(calc(var(--mu-width-sm) * 1.3125), calc(100% - 2 * var(--mu-space-4)));
+    max-height: calc(100% - 2 * var(--mu-space-4));
+    overflow: hidden;
+    padding: var(--mu-modal-in);
+    border-radius: var(--mu-r-modal);
+    background: var(--mu-float);
+    color: var(--mu-ink);
+    box-shadow:
+      inset 0 1px 0 var(--mu-float-lit),
+      0 0 0 1px var(--mu-float-rim),
+      var(--mu-shadow-modal);
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    outline: 1px solid transparent;
+    translate: -50% -50%;
+    /* it grows from the control that opened it (set when it mounts), else from its middle */
+    transform-origin: var(--mu-modal-origin, 50% 50%);
+    transition:
+      opacity var(--mu-float-in) var(--mu-ease-out),
+      scale var(--mu-float-in) var(--mu-ease-travel);
+  }
+  :where(.mu-modal[data-size="lg"]) {
+    width: min(calc(var(--mu-width-sm) * 1.75), calc(100% - 2 * var(--mu-space-4)));
+  }
+  :where(.mu-modal[data-size="xl"]) {
+    width: min(calc(var(--mu-width-lg) * 1.2), calc(100% - 2 * var(--mu-space-4)));
+  }
+  :where(.mu-modal[data-starting-style]) {
+    opacity: 0;
+    scale: 0.95;
+  }
+  /* it leaves in half the time to .97, speeding up as it goes */
+  :where(.mu-modal[data-ending-style]) {
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.97;
+    transition:
+      opacity var(--mu-float-out) var(--mu-ease-exit),
+      scale var(--mu-float-out) var(--mu-ease-exit);
+  }
+  /* the head row owns its slots: the title 16/22 at 500, then the × (a 28 quiet key) in the end slot, centred on the
+     title's line and as far from the top as from the end: 24 + 11 − 14 = 21 in both ways (it reaches 3 past the
+     line, so the row stays the title's 22). A row, not a placed key: no sheet order can move it */
+  :where(.mu-modal-head) {
+    --mu-modal-out: calc((var(--mu-size-sm) - var(--mu-leading-lg)) / 2);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: var(--mu-space-2);
+  }
+  :where(.mu-modal-title) {
+    margin: 0;
+    font-size: var(--mu-text-lg);
+    line-height: var(--mu-leading-lg);
+    font-weight: var(--mu-weight-medium);
+  }
+  /* the row reaches 3 into the end inset, so the × keeps its own 28 there */
+  :where(.mu-modal-head:has(> .mu-modal-x)) {
+    margin-inline-end: calc(-1 * var(--mu-modal-out));
+  }
+  :where(.mu-modal-head > .mu-modal-x) {
+    margin-block: calc(-1 * var(--mu-modal-out));
+  }
+  :where(.mu-modal-desc) {
+    margin: var(--mu-space-2) 0 0;
+    color: var(--mu-ink-2);
+  }
+  /* the form: 16 under the words, its fields 6 apart as a field's label and line are. It scrolls between the head
+     and the keys, edge to edge, so its fields keep the modal's inset and their rings 4 of room (its margins give the
+     4 and the hairline back); a hairline shows on an edge only while there is more that way */
+  :where(.mu-modal-form) {
+    display: grid;
+    align-content: start;
+    gap: var(--mu-space-1-5);
+    margin-block-start: var(--mu-space-4);
+  }
+  :where(.mu-modal > .mu-modal-form) {
+    flex: 0 1 auto;
+    min-height: 0;
+    margin: calc(var(--mu-space-3) - 1px) calc(-1 * var(--mu-modal-in)) calc(-1 * var(--mu-space-1) - 1px);
+    padding: var(--mu-space-1) var(--mu-modal-in);
+    border-block: 1px solid transparent;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    outline: 0;
+    transition: border-color var(--mu-hover) var(--mu-ease-out);
+  }
+  :where(.mu-modal > .mu-modal-form[data-above]) {
+    border-block-start-color: var(--border, var(--mu-wash-edge));
+  }
+  :where(.mu-modal > .mu-modal-form[data-below]) {
+    border-block-end-color: var(--border, var(--mu-wash-edge));
+  }
+  :where(.mu-modal-form:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: calc(-1 * var(--mu-focus-width));
+  }
+  :where(.mu-modal-foot) {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--mu-space-2);
+    margin-block-start: var(--mu-space-6);
+  }
+  /* the keys' start: a step back (a quiet key, its glyph on the inset) and a note in ink-3 */
+  :where(.mu-modal-start) {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+    min-width: 0;
+    margin-inline-end: auto;
+  }
+  :where(.mu-modal-back) {
+    margin-inline-start: calc(-1 * var(--mu-key-pad-q, 0px));
+  }
+  :where(.mu-modal-note) {
+    min-width: 0;
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    color: var(--mu-ink-3);
+  }
+  /* why the verb failed: one line in the fail ink 16 over the keys (24 less 8, the margins meeting), shaking once as it
+     lands */
+  :where(.mu-modal-error) {
+    margin: var(--mu-space-4) 0 calc(-1 * var(--mu-space-2));
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    color: var(--mu-fail-ink);
+    --mu-modal-shake: 420ms;
+    animation: mu-modal-shake var(--mu-modal-shake) var(--mu-ease-out);
+  }
+
+  /* bare: the surface alone (a command bar), no inset (its field and list keep their own), 96 from the window's top
+     so it grows down as its list does, never jumping round its middle; it scrolls inside the room under that */
+  :where(.mu-modal[data-bare]) {
+    --mu-modal-in: 0px;
+    inset-block-start: calc(2 * var(--mu-space-12));
+    max-height: calc(100% - 2 * var(--mu-space-12) - var(--mu-space-4));
+    translate: -50% 0;
+  }
+  /* fullOnPhone: a phone's whole window, square, as its own search is */
+  :where(.mu-modal[data-bare][data-full]) {
+    inset: 0;
+    width: 100%;
+    max-height: 100%;
+    border-radius: 0;
+    translate: none;
+    /* clear of a notch and the home bar, where a page lets the window run under them (the sides are the screen's own,
+       so they stay physical) */
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  :where(.mu-modal[data-bare]) > :where(.mu-modal-form) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  /* the alert: the 32 plate at the start, the title on its line and the words under the title, beside it */
+  :where(.mu-modal-lead) {
+    flex: none;
+    display: flex;
+    gap: var(--mu-space-4);
+  }
+  /* what the confirm needs sits under its words, past the plate */
+  :where(.mu-modal[data-alert] > .mu-modal-form) {
+    padding-inline-start: calc(var(--mu-modal-in) + var(--mu-space-8) + var(--mu-space-4));
+  }
+  :where(.mu-modal[data-alert] .mu-modal-title) {
+    padding: 0;
+    line-height: var(--mu-space-8);
+  }
+  :where(.mu-modal[data-alert] .mu-modal-desc) {
+    margin-block-start: var(--mu-space-1);
+  }
+  /* ⌘↵ deletes: 12/16 in ink-3 at the keys' start */
+  :where(.mu-modal-hint) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mu-space-1);
+    margin-inline-end: auto;
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    color: var(--mu-ink-3);
+  }
+
+  /* a phone, to a finger: the alert stays centred, 24 from the sides; the plate over the title, the keys stacked full
+     width with the verb first */
+  @media (pointer: coarse) and (width < 600px) {
+    :where(.mu-modal[data-alert]) {
+      width: calc(100% - 2 * var(--mu-space-6));
+    }
+    :where(.mu-modal-lead) {
+      flex-flow: column;
+    }
+    :where(.mu-modal[data-alert] > .mu-modal-form) {
+      padding-inline-start: var(--mu-modal-in);
+    }
+    :where(.mu-modal[data-alert] .mu-modal-title) {
+      line-height: var(--mu-leading-lg);
+    }
+    :where(.mu-modal[data-alert] .mu-modal-foot) {
+      display: grid;
+      justify-content: stretch;
+    }
+    :where(.mu-modal[data-alert] .mu-modal-foot > *) {
+      min-width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-modal) {
+      transition: opacity var(--mu-fade) var(--mu-ease-out);
+    }
+    :where(.mu-modal:is([data-starting-style], [data-ending-style])) {
+      scale: none;
+    }
+    :where(.mu-modal-error) {
+      animation: none;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) :where(.mu-modal),
+  :where(.mu-modal):where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) {
+    transition: opacity var(--mu-fade) var(--mu-ease-out);
+  }
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts))
+    :where(.mu-modal:is([data-starting-style], [data-ending-style])) {
+    scale: none;
+  }
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) :where(.mu-modal-error) {
+    animation: none;
+  }
+  /* forced colours: its own 1px outline, transparent to the eye, takes the system's edge colour where the shadow
+     clears (its own, so no order of stylesheets can drop it) */
+}
+
+/* failure: x 0, -7, 6, -4, 2, 0 over 420ms */
+@keyframes mu-modal-shake {
+  20% {
+    translate: -7px 0;
+  }
+  40% {
+    translate: 6px 0;
+  }
+  60% {
+    translate: -4px 0;
+  }
+  80% {
+    translate: 2px 0;
+  }
+}

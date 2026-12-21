@@ -1,0 +1,68 @@
+/* @mu-release 1.0.0 */
+/* ══ Section head ══════════════════════════════════════════
+   One line: the fold key, a 12 glyph, the name in the caps face, the
+   count beside it, and the end slot at the head's end. 8 above, 4 below, 6 between its parts. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-section-head) {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-1-5);
+    box-sizing: border-box;
+    min-inline-size: 0;
+    min-block-size: var(--mu-size-xs);
+    padding: var(--mu-space-2) var(--mu-space-2) var(--mu-space-1);
+    color: var(--mu-ink-3);
+  }
+  /* to a finger a head that folds stands 10 above and below its 24 key, open or folded, so the key's target reaches
+     44 inside the head and never over the rows; the key keeps its size */
+  @media (pointer: coarse) {
+    :where(.mu-section-head:has(> .mu-section-head-h > [aria-expanded])) {
+      --mu-hit-gap-y: calc(var(--mu-hit-min) - var(--mu-size-xs));
+      padding-block: calc((var(--mu-hit-min) - var(--mu-size-xs)) / 2);
+    }
+  }
+  :where(.mu-section-head-h) {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--mu-space-1-5);
+    min-inline-size: 0;
+    margin: 0;
+    font-size: var(--mu-text-caps);
+    line-height: var(--mu-leading-caps);
+    font-weight: var(--mu-weight-medium);
+    letter-spacing: var(--mu-tracking-caps);
+    text-transform: uppercase;
+  }
+  /* the fold key's box sits 4 into the head's inset, so its chevron lines up with the rows' faces */
+  :where(.mu-section-head-h > .mu-key:first-child) {
+    flex: none;
+    margin-inline-start: calc(var(--mu-space-1) * -1);
+  }
+  /* closed, the chevron points the reading way */
+  :where(.mu-section-head-fold):dir(rtl) {
+    scale: -1 1;
+  }
+  :where(.mu-section-head-icon) {
+    display: inline-flex;
+    flex: none;
+  }
+  :where(.mu-section-head-name) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* the count right after the name, as the board draws it; the end slot keeps the head's end */
+  :where(.mu-section-head-count) {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+  }
+  :where(.mu-section-head-end) {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+  }
+}

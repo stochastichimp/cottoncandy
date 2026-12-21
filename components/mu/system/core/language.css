@@ -1,0 +1,34 @@
+/* @mu-release 1.0.0 */
+/* ══ cottoncandy core: the language's sheet ════════════════
+   Installed with language.tsx. Japanese and Chinese words keep their own
+   rules wherever the page or a part names the language (lang="ja",
+   lang="zh-Hans"): a line breaks by the strict rules, never inside a
+   word's run of letters, and a long Latin name or address inside them
+   still wraps; the tokens that track Latin words go to 0, the caps step
+   rises to xs (no 11px kanji) and reading text gets a taller line. A
+   variable override at zero specificity, so a host's own rule wins. A
+   sheet, menu or toast drawn outside the app needs the same lang on the
+   page's <html> (language.md, "Japanese and Chinese"). */
+
+@layer base {
+  /* on the element that names the language (and the page's root), never on every element inside: each property here
+     is inherited, so a part's own overflow-wrap and a host's token on a wrapper still reach what is inside them */
+  :where(:root, [lang]):where(:lang(ja), :lang(zh)) {
+    line-break: strict;
+    word-break: normal;
+    overflow-wrap: break-word;
+    --mu-tracking: 0;
+    --mu-tracking-title: 0;
+    --mu-tracking-caps: 0;
+    --mu-text-caps: var(--mu-text-xs);
+    --mu-leading-prose: 1.625rem;
+  }
+  /* a Japanese heading breaks between phrases where the engine can; elsewhere it falls back to the rules above */
+  :where(:lang(ja)) :where(h1, h2, h3, [data-mu-phrase]) {
+    word-break: auto-phrase;
+  }
+  /* code, keys and ids keep their grid: no space added between scripts */
+  :where(:lang(ja), :lang(zh)) :where(code, kbd, [data-mu-id]) {
+    text-autospace: no-autospace;
+  }
+}

@@ -1,0 +1,255 @@
+/* @mu-release 1.0.0 */
+/* ══ Segmented ═══ a well at a 2 inset, the raised key travelling inside it. Zero specificity (:where); every number
+   is a token. The thumb is layers the size of the track, each clipped to the chosen option's box (--mu-seg-l and
+   --mu-seg-r, measured): the drop (blurred), the rim, the key's top light and its paint. A choice moves the clips on
+   spring.glide: paint only, nothing lays out again. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-seg) {
+    --mu-seg-in: var(--mu-space-0-5);
+    --mu-seg-rad: var(--mu-r-key-sm);
+    --mu-seg-l: 0px;
+    --mu-seg-r: 100%;
+    --mu-seg-h: var(--mu-size-md);
+    --mu-seg-lh: var(--mu-leading-sm); /* the words' line: a reader's larger text grows the track round it */
+    position: relative;
+    box-sizing: border-box;
+    display: inline-flex;
+    max-width: 100%;
+    /* the options' row is a public hook, --mu-segmented-h (set on the track or round it); unset, the size's own */
+    height: max(
+      calc(var(--mu-segmented-h, var(--mu-seg-h) - 2 * var(--mu-seg-in)) + 2 * var(--mu-seg-in)),
+      var(--mu-hit-min),
+      calc(var(--mu-seg-lh) + 2 * var(--mu-seg-in))
+    );
+    padding: var(--mu-seg-in);
+    /* the options' targets (the core's mu-hit) touch side to side and reach over the track's inset above and below,
+       so the track's whole height is theirs */
+    --mu-hit-gap-x: 0px;
+    --mu-hit-y: var(--mu-seg-in);
+    border-radius: var(--mu-r-key-md);
+    background: var(--mu-well);
+    box-shadow: inset 0 0 0 1px var(--mu-well-rim);
+    vertical-align: middle;
+  }
+  :where(.mu-seg[data-size="28"]) {
+    --mu-seg-h: var(--mu-size-sm);
+    --mu-seg-lh: var(--mu-leading-xs);
+  }
+  :where(.mu-seg[data-size="36"]) {
+    --mu-seg-rad: var(--mu-r-key-md);
+    --mu-seg-h: var(--mu-step-lg);
+    --mu-seg-lh: var(--mu-leading-md);
+    border-radius: var(--mu-r-key);
+  }
+
+  /* the options: as wide as their words, 13 at 500. In a narrow track they give way by their width, so a long one
+     cuts its words with an ellipsis and the track never runs past its column */
+  :where(.mu-seg-opt) {
+    --mu-press-depth: 0;
+    position: relative;
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: 0 1 auto;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 0 var(--mu-space-3);
+    /* whole pixels wide, as the key is, so the next one never lands between device pixels */
+    width: calc-size(fit-content, round(up, size, 1px));
+    border: 0;
+    border-radius: var(--mu-seg-rad);
+    background: none;
+    color: var(--mu-ink-3);
+    font: inherit;
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    font-weight: var(--mu-weight-medium);
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--mu-hover) var(--mu-ease-out);
+  }
+  :where(.mu-seg[data-size="28"] .mu-seg-opt) {
+    padding: 0 var(--mu-space-2-5);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+  }
+  :where(.mu-seg[data-size="36"] .mu-seg-opt) {
+    padding: 0 var(--mu-space-4);
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+  }
+  :where(.mu-seg-opt[data-icon]) {
+    flex: none;
+    width: var(--mu-size-sm);
+    padding: 0;
+  }
+  :where(.mu-seg-words) {
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mu-space-1-5);
+    /* the core press keeps the option still (depth 0); its words sink 1px while it is pressed */
+    translate: 0 calc(var(--mu-pressed, 0) * 1px);
+    transition: translate var(--mu-press-t) var(--mu-ease-out);
+  }
+  /* the words and their count on one baseline: the words cut, the figure never does (as the key's) */
+  :where(.mu-seg-said) {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--mu-space-1-5);
+    min-width: 0;
+  }
+  :where(.mu-seg-count) {
+    flex: none;
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    font-weight: var(--mu-weight-regular);
+    font-variant-numeric: tabular-nums;
+    /* its whole line box on the words' baseline, its margins taking it out of the row's height (as the key's) */
+    margin-block: calc(-1 * var(--mu-leading-xs));
+  }
+  /* trimmed to the capitals, so the words sit on the centre at any size of text (as the key's do) */
+  :where(.mu-seg-text) {
+    min-width: 0;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    text-box: trim-both cap alphabetic;
+  }
+  :where(.mu-seg-words > svg) {
+    flex: none;
+    width: var(--mu-icon-sm);
+    height: var(--mu-icon-sm);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--mu-icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  :where(.mu-seg-opt[data-checked]) {
+    color: var(--mu-ink);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(.mu-seg-opt:not([data-checked], [data-disabled]):hover) {
+      color: var(--mu-ink-2);
+    }
+  }
+  /* the options touch inside the track, so the ring is inset (as rows edge to edge) and never lies over the next */
+  :where(.mu-seg-opt:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: calc(-1 * var(--mu-focus-width));
+  }
+  :where(.mu-seg-opt[data-disabled]) {
+    opacity: var(--mu-disabled);
+    cursor: not-allowed;
+  }
+
+  /* the thumb: layers the track's size, clipped to the chosen option */
+  :where(.mu-seg-thumb) {
+    --mu-seg-clip: inset(var(--mu-seg-in) var(--mu-seg-r) var(--mu-seg-in) var(--mu-seg-l) round var(--mu-seg-rad));
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  /* every fill is a pseudo-element of a bare layer: the layers carry the clips (and the drop its blur), their
+     ::before and ::after the paint, so nothing with a background of its own is the size of the track */
+  :where(.mu-seg-drop, .mu-seg-drop > span, .mu-seg-key, .mu-seg-key > span),
+  :where(.mu-seg-drop > span, .mu-seg-key, .mu-seg-key > span)::before,
+  :where(.mu-seg-key > span)::after {
+    position: absolute;
+    inset: 0;
+  }
+  :where(.mu-seg-drop > span, .mu-seg-key, .mu-seg-key > span)::before,
+  :where(.mu-seg-key > span)::after {
+    content: "";
+  }
+  /* the drop: 1 down, blurred 1 (the key's 0 1px 2px) */
+  :where(.mu-seg-drop) {
+    filter: blur(1px);
+  }
+  :where(.mu-seg-drop > span) {
+    clip-path: inset(
+      calc(var(--mu-seg-in) + 1px) var(--mu-seg-r) calc(var(--mu-seg-in) - 1px) var(--mu-seg-l) round var(--mu-seg-rad)
+    );
+  }
+  :where(.mu-seg-drop > span)::before {
+    background: var(--mu-key-drop);
+  }
+  /* the rim: 1 outside the paint, in the field's edge, so the choice reads at 3:1 on the well (M16); the paint
+     alone can't */
+  :where(.mu-seg-key) {
+    clip-path: inset(
+      calc(var(--mu-seg-in) - 1px) calc(var(--mu-seg-r) - 1px) calc(var(--mu-seg-in) - 1px) calc(var(--mu-seg-l) - 1px)
+        round calc(var(--mu-seg-rad) + 1px)
+    );
+  }
+  :where(.mu-seg-key)::before {
+    background: var(--mu-field-edge);
+  }
+  /* the key's top light, then its paint 1 below it */
+  :where(.mu-seg-key > span)::before {
+    background: linear-gradient(var(--mu-key-lit), var(--mu-key-lit)), var(--mu-key-paint);
+    clip-path: var(--mu-seg-clip);
+  }
+  :where(.mu-seg-key > span)::after {
+    background: var(--mu-key-paint);
+    clip-path: inset(
+      calc(var(--mu-seg-in) + 1px) var(--mu-seg-r) var(--mu-seg-in) var(--mu-seg-l) round var(--mu-seg-rad)
+    );
+  }
+  /* placed at first show; after that it travels */
+  :where([data-ready]) > :where(.mu-seg-thumb) :where(.mu-seg-drop > span, .mu-seg-key),
+  :where([data-ready]) > :where(.mu-seg-thumb) :where(.mu-seg-key > span)::before,
+  :where([data-ready]) > :where(.mu-seg-thumb) :where(.mu-seg-key > span)::after {
+    transition: clip-path var(--mu-glide) var(--mu-ease-glide, var(--mu-ease-out));
+  }
+
+  /* to a finger: 44, the full width, the options sharing it */
+  @media (pointer: coarse) {
+    :where(.mu-seg) {
+      --mu-seg-rad: var(--mu-r-key-md);
+      --mu-seg-h: var(--mu-size-touch);
+      --mu-seg-lh: var(--mu-leading-md);
+      display: flex;
+      width: 100%;
+      border-radius: var(--mu-r-key);
+    }
+    :where(.mu-seg-opt) {
+      flex: 1 1 0;
+      font-size: var(--mu-text-md);
+      line-height: var(--mu-leading-md);
+    }
+  }
+  /* fill (after the finger's rule, so it holds there too): the track takes its column, the options share it evenly
+     and never give way below their words; with more words than room the track grows past its column, whole, so the
+     thumb still covers every option, and the host's scroller carries it */
+  :where(.mu-seg[data-fill]) {
+    display: flex;
+    width: max-content;
+    min-width: 100%;
+    max-width: none;
+  }
+  :where(.mu-seg[data-fill] > .mu-seg-opt) {
+    flex: 1 0 0;
+    /* its words' width, never cut */
+    min-width: max-content;
+  }
+  /* up to a whole pixel where calc-size is there, so options laid at their words (more words than room) stay on the
+     grid */
+  @supports (min-width: calc-size(max-content, size)) {
+    :where(.mu-seg[data-fill] > .mu-seg-opt) {
+      min-width: calc-size(max-content, round(up, size, 1px));
+    }
+  }
+  @media (forced-colors: active) {
+    :where(.mu-seg-opt[data-checked]) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}

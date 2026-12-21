@@ -1,0 +1,260 @@
+/* @mu-release 1.0.0 */
+/* ══ List ═══ rows on the row ladder, washes that fade in place. Zero specificity (:where); every number is a
+   token. The washes are the board's: 6% for the current or picked-and-focused row, 3% under a pointer and for a
+   picked row (a menu's row reads the same); the core's 8 / 12 are for a key's wash, which is louder. */
+
+/* the words' cap height, in px on the row, so the quieter words after them can sit on the same baseline */
+@property --mu-list-cap {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-list) {
+    display: grid;
+    align-content: start; /* a stack: rows keep the row ladder's height in a taller box */
+    gap: var(--mu-space-0-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* tiles along a line that wraps (the keys go by where each is drawn); a tile's size and look are the host's */
+  :where(.mu-list[data-wrapped]) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  /* a row never widens its list: its tracks fit the list. The lead and the end never shrink; the sub gives way
+     first, then the words cut with an ellipsis, and a long end is capped at half the row and cut too */
+  :where(.mu-list, .mu-list-li, .mu-list-item, .mu-list-sub, .mu-list-end) {
+    min-width: 0;
+  }
+  :where(.mu-list-li) {
+    display: grid;
+  }
+  /* a row with something after its press (`after`): the grip, the row and it side by side, only the row's words
+     giving way */
+  :where(.mu-list-li[data-after]) {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-1);
+  }
+  :where(.mu-list-li[data-after] > .mu-list-item) {
+    flex: 1 1 0;
+  }
+  :where(.mu-list-item) {
+    --mu-list-h: var(--mu-row-md);
+    --mu-list-cap: 1cap;
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+    /* the row (44 to a finger, below), or the words' line if a reader's text is larger */
+    height: max(var(--mu-list-h), 1lh);
+    /* the lead at one inset on every side: (row − lead) / 2, by the row's ladder */
+    padding: 0 calc((var(--mu-list-h) - var(--mu-list-lead, var(--mu-size-xs))) / 2);
+    border: 0;
+    border-radius: var(--mu-r-row);
+    background: transparent;
+    color: var(--mu-ink);
+    font: inherit;
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+    letter-spacing: var(--mu-tracking);
+    text-align: start;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--mu-hover) var(--mu-ease-out);
+  }
+  :where(.mu-list-item[data-size="32"]) {
+    --mu-list-lead: var(--mu-icon-md);
+    --mu-list-h: var(--mu-row-sm);
+    gap: var(--mu-space-1-5); /* a 32 row's glyph sits 6 from its words, as a 32 key's does */
+  }
+  /* a second line under the words (`line`): the ladder's 62 (52 compact), the lead on a 36 row's inset */
+  :where(.mu-list-item[data-line]) {
+    --mu-list-h: var(--mu-row-lg);
+    height: auto;
+    min-height: var(--mu-row-lg); /* the 62 floor holds on touch too, where --mu-list-h turns 44 */
+    padding-block: var(--mu-space-2);
+    padding-inline: calc((var(--mu-row-md) - var(--mu-list-lead, var(--mu-size-xs))) / 2);
+  }
+  /* grown past 62 by wrapped words (trimmed to their capitals, so a fraction tall), up to a whole pixel where
+     calc-size is there, so the rows under it stay on the grid */
+  @supports (block-size: calc-size(auto, size)) {
+    :where(.mu-list-item[data-line]) {
+      block-size: calc-size(auto, round(up, size, 1px));
+    }
+  }
+  /* the line is trimmed to its capitals as the words are, so the pair's ink (the words' cap to the line's baseline)
+     sits on the row's centre; 8 between the words' baseline and the line's capitals */
+  :where(.mu-list-two) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-2);
+    min-width: 0;
+  }
+  :where(.mu-list-line) {
+    min-width: 0;
+    overflow-x: clip;
+    text-box: trim-both cap alphabetic;
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    font-weight: var(--mu-weight-regular);
+    letter-spacing: 0;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  /* a pick row: its box leads at the row's radius from every edge (36 at any density), on the straight edge, where
+     its corner is concentric */
+  :where(.mu-list-item[data-pick]) {
+    --mu-list-lead: var(--mu-icon-md);
+    --mu-list-h: calc(var(--mu-list-lead) + 2 * var(--mu-r-row));
+  }
+  @media (pointer: coarse) {
+    :where(.mu-list-item) {
+      --mu-list-h: var(--mu-size-touch);
+    }
+    :where(.mu-list-item[data-pick]) {
+      --mu-list-lead: var(--mu-icon-lg);
+    }
+  }
+  /* what leads (a glyph, an avatar, a pick box) and what ends never shrink: only the words give way */
+  :where(.mu-list-item > *) {
+    flex: none;
+  }
+  /* but the two lines are words: they take the row's room and give way too (after the rule above), and wrap whole
+     (below); a quieter word after them keeps its place beside them */
+  :where(.mu-list-item > .mu-list-two) {
+    flex: 1 1 auto;
+  }
+  :where(.mu-list-item > .mu-list-two:has(+ .mu-list-sub)) {
+    flex: 0 1 auto;
+  }
+  /* a two-line row's words and line wrap rather than cut, whole as a control's words are: the row grows past 62 */
+  :where(.mu-list-two > .mu-list-words, .mu-list-two > .mu-list-line) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  :where(.mu-list-item > svg, .mu-list-end > svg) {
+    flex: none;
+    width: var(--mu-icon-md);
+    height: var(--mu-icon-md);
+    color: var(--mu-ink-2);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--mu-icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* trimmed to the capitals so they sit on the row's centre, as a key's words do (clipped across only) */
+  :where(.mu-list-words) {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    text-box: trim-both cap alphabetic;
+  }
+  /* the quieter words after them, the end and the empty list's hint: 13 at 400 in ink-3 */
+  :where(.mu-list-sub, .mu-list-end, .mu-list-empty-hint) {
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    font-weight: var(--mu-weight-regular);
+    letter-spacing: 0;
+  }
+  /* the sub fills what is left from nothing; a reason in the end is one too. Trimmed to its capitals as the words
+     are, and lowered by the difference of the two cap heights, so it sits on the words' baseline */
+  :where(.mu-list-sub) {
+    flex: 1 1 0;
+    margin-block-start: calc(var(--mu-list-cap) - 1cap);
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    text-box: trim-both cap alphabetic;
+  }
+  :where(.mu-list-end) {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-1-5);
+    box-sizing: border-box;
+    max-width: 50%;
+    margin-inline-start: auto;
+    padding-inline-start: var(--mu-space-3);
+    font-variant: tabular-nums;
+  }
+  /* a keycap at a row's end: as far from the end as from top and foot, its corner concentric with the row's (as the
+     core menu's) */
+  :where(.mu-list-item > .mu-list-end:last-child > .mu-keycap:last-child) {
+    --mu-keycap-in: calc((var(--mu-list-h) - var(--mu-keycap-h)) / 2);
+    margin-inline-end: calc(var(--mu-keycap-in) - (var(--mu-list-h) - var(--mu-list-lead, var(--mu-size-xs))) / 2);
+    border-radius: max(0px, var(--mu-r-row) - var(--mu-keycap-in));
+  }
+  /* the end's words (a reason, a time) take its shrinking, so a long one cuts inside the cap */
+  :where(.mu-list-end > .mu-list-sub) {
+    flex: 0 1 auto;
+  }
+  :where(.mu-list-end > svg) {
+    width: var(--mu-icon-sm);
+    height: var(--mu-icon-sm);
+    color: inherit;
+  }
+  /* states: picked 3%, current 6% (after it, so a current pick reads current); keys an inset ring */
+  :where(.mu-list-item[aria-selected="true"]) {
+    background: color-mix(in oklab, var(--mu-ink) 3%, transparent);
+  }
+  :where(.mu-list-item[data-current]) {
+    background: color-mix(in oklab, var(--mu-ink) 6%, transparent);
+  }
+  /* the row a field drives (with `field`): the menu's 6% under the keys, as a menu's highlighted row */
+  :where(.mu-list-item[data-active]) {
+    background: color-mix(in oklab, var(--mu-ink) 6%, transparent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(.mu-list-item:hover:not([aria-disabled="true"], [data-current], [data-active])) {
+      background: color-mix(in oklab, var(--mu-ink) 3%, transparent);
+    }
+  }
+  :where(.mu-list-item:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  :where(.mu-list-item[aria-disabled="true"]) {
+    cursor: not-allowed;
+  }
+  :where(.mu-list-item[aria-disabled="true"] > :not(.mu-list-end)) {
+    opacity: var(--mu-disabled);
+  }
+  /* empty: what to do, centred, with one key */
+  :where(.mu-list-empty) {
+    display: grid;
+    align-content: start;
+    gap: var(--mu-space-1);
+    padding: var(--mu-space-6) var(--mu-space-4);
+    text-align: center;
+  }
+  :where(.mu-list-empty-title) {
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+  }
+  :where(.mu-list-empty-hint) {
+    line-height: var(--mu-leading-sm);
+  }
+  /* the key's own box, centred: it starts on a whole pixel of its box, as a key does */
+  :where(.mu-list-empty-key) {
+    margin: var(--mu-space-3) auto 0;
+  }
+  @media (forced-colors: active) {
+    :where(.mu-list-item[data-current], .mu-list-item[aria-selected="true"], .mu-list-item[data-active]) {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+    :where(.mu-list-item svg) {
+      color: inherit;
+    }
+  }
+}

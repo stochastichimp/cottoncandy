@@ -1,0 +1,230 @@
+/* @mu-release 1.0.0 */
+/* ══ Avatar ═══ a face on a circle, its state mark at 45°, and a stack. Zero specificity (:where); every size is
+   a token or made from one. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-avatar) {
+    /* its size, its mark's (--mu-avatar-m), its glyph's (-g) and its initials' type (-t) come from the component */
+    --mu-avatar-cut-in: var(--mu-avatar-cut, var(--mu-card));
+    /* the body spring (ratio 0.45: stiffness 500, damping 18, mass 0.8), sampled every 40ms of its 480ms settle */
+    --mu-avatar-land-ease: linear(0, 0.35, 0.89, 1.17, 1.19, 1.08, 0.99, 0.96, 0.97, 1, 1.01, 1.01, 1);
+    --mu-avatar-land-t: 480ms;
+    /* the online dot: over the face that sits on its own, inside the stack's layer */
+    --mu-avatar-online-z: 1;
+    position: relative;
+    box-sizing: border-box;
+    flex: none;
+    display: inline-grid;
+    /* one cell the face's own size, so a picture's height never grows it */
+    grid-template: 100% / 100%;
+    place-items: center;
+    width: var(--mu-avatar-s);
+    height: var(--mu-avatar-s);
+    border-radius: 50%;
+    /* calm: an ink plate (7%); expressive: the identity tint (16%); laid over the surface, so a face is opaque */
+    background: color-mix(
+      in oklab,
+      color-mix(in oklab, var(--mu-avatar-tint) calc(100% * var(--mu-loud)), var(--mu-ink))
+        calc(7% + 9% * var(--mu-loud)),
+      var(--mu-avatar-cut-in)
+    );
+    color: color-mix(in oklab, var(--mu-ink) calc(70% + 30% * var(--mu-loud)), transparent);
+    font-size: var(--mu-avatar-t);
+    line-height: var(--mu-leading-xs);
+    font-weight: var(--mu-weight-medium);
+    font-variant-numeric: tabular-nums;
+    /* a face is a picture: a long press neither selects it nor offers to save it */
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  :where(.mu-avatar > img) {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+  }
+  /* a hairline inside every face, so a dark picture keeps its edge on a dark surface */
+  :where(.mu-avatar)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--mu-ink) 8%, transparent);
+    pointer-events: none;
+  }
+  /* the agent's glyph in its tint: 12, 14, 16, 20 by size */
+  :where(.mu-avatar[data-kind="agent"]) {
+    color: var(--mu-avatar-tint);
+  }
+  :where(.mu-avatar[data-kind="agent"] > svg) {
+    width: var(--mu-avatar-g);
+    height: var(--mu-avatar-g);
+  }
+  :where(.mu-avatar[data-kind="dot"]) {
+    background: color-mix(in oklab, var(--mu-avatar-tint) calc(40% + 30% * var(--mu-loud)), var(--mu-avatar-cut-in));
+  }
+  /* loading: a still bone circle */
+  :where(.mu-avatar[data-kind="bone"]) {
+    background: color-mix(in oklab, var(--mu-ink) 7%, var(--mu-avatar-cut-in));
+  }
+  :where(.mu-avatar[data-kind="bone"])::before {
+    content: none;
+  }
+  :where(.mu-avatar:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+
+  /* the state mark: centred at 45° on the circle, cut out by 2px of the surface */
+  :where(.mu-avatar-mark) {
+    /* on whole pixels: the circle's 45° point (r·cos 45°) lands between them */
+    --mu-avatar-at: round(0.854 * var(--mu-avatar-s) - var(--mu-avatar-m) / 2, 1px);
+    position: absolute;
+    inset-block-start: var(--mu-avatar-at);
+    inset-inline-start: var(--mu-avatar-at);
+    display: grid;
+    place-items: center;
+    width: var(--mu-avatar-m);
+    height: var(--mu-avatar-m);
+    border-radius: 50%;
+    background: var(--mu-avatar-tone);
+    box-shadow: 0 0 0 var(--mu-space-0-5) var(--mu-avatar-cut-in);
+    color: var(--mu-avatar-tone);
+  }
+  /* waiting, under 40: a hollow ring, so it never reads as asking's solid dot */
+  :where(.mu-avatar-mark[data-mark="waiting"]:not([data-big])) {
+    background: var(--mu-avatar-cut-in);
+    box-shadow:
+      0 0 0 var(--mu-space-0-5) var(--mu-avatar-cut-in),
+      inset 0 0 0 calc(var(--mu-avatar-m) / 4) var(--mu-avatar-tone);
+  }
+  /* at 40 and up: the glyph (12 at 40, 14 at 46) on a disc of the surface with a faint rim */
+  :where(.mu-avatar-mark[data-big]) {
+    background: var(--mu-avatar-cut-in);
+    box-shadow:
+      0 0 0 var(--mu-space-0-5) var(--mu-avatar-cut-in),
+      inset 0 0 0 1px color-mix(in oklab, var(--mu-ink) 10%, transparent);
+  }
+  :where(.mu-avatar[data-size="40"] .mu-avatar-mark .mu-mark) {
+    --mu-mark-s: var(--mu-icon-xs);
+  }
+  /* unread at 40 and up is a count: the badge centred on the same point, its own cut */
+  :where(.mu-avatar-mark[data-big][data-mark="unread"]) {
+    --mu-avatar-m: var(--mu-icon-md);
+    background: none;
+    box-shadow: none;
+    --mu-badge-cut: var(--mu-avatar-cut-in);
+  }
+
+  /* the stack: a quarter overlap, each face cut out by 2px and sitting on the one before it */
+  :where(.mu-avatar-stack) {
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+  }
+  :where(.mu-avatar-stack > .mu-avatar) {
+    box-shadow: 0 0 0 var(--mu-space-0-5) var(--mu-avatar-cut-in);
+  }
+  :where(.mu-avatar-stack > .mu-avatar ~ .mu-avatar) {
+    margin-inline-start: calc(var(--mu-avatar-s) / -4);
+  }
+  :where(.mu-avatar-stack > [data-arrive]) {
+    animation: mu-avatar-land var(--mu-avatar-land-t) var(--mu-avatar-land-ease) both;
+  }
+  /* here now: a mint dot where a mark sits (45° on the circle), cut out by 2px, above the face that sits on it */
+  :where(.mu-avatar[data-online])::after {
+    content: "";
+    position: absolute;
+    z-index: var(--mu-avatar-online-z);
+    inset-block-start: round(0.854 * var(--mu-avatar-s) - var(--mu-avatar-m) / 2, 1px);
+    inset-inline-start: round(0.854 * var(--mu-avatar-s) - var(--mu-avatar-m) / 2, 1px);
+    width: var(--mu-avatar-m);
+    height: var(--mu-avatar-m);
+    border-radius: 50%;
+    background: var(--mu-mint);
+    box-shadow: 0 0 0 var(--mu-space-0-5) var(--mu-avatar-cut-in);
+  }
+  /* "+N" as a key (names): it opens the rest; its target is 24 to a pointer and 44 to a finger */
+  :where(button.mu-avatar) {
+    padding-block: 0;
+    border: 0;
+    font: inherit;
+    font-size: var(--mu-avatar-t);
+    font-weight: var(--mu-weight-medium);
+    cursor: pointer;
+  }
+  :where(button.mu-avatar)::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc(50% - var(--mu-hit-min) / 2));
+  }
+  /* the rest, by name: a face of 20 and its name on each 28 row */
+  :where(.mu-avatar-rest) {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  :where(.mu-avatar-rest > li) {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+    min-height: var(--mu-size-sm);
+    min-width: 0;
+  }
+  :where(.mu-avatar-rest-name) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :where(.mu-avatar-rest-more) {
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-xs);
+  }
+  /* the "+N": the face's calm ink plate at both levels (set through the face's own level, so the order the two
+     stylesheets load in never matters) */
+  :where(.mu-avatar-stack > [data-kind="more"]) {
+    --mu-loud: 0;
+  }
+  /* the "+N" keeps 4 either side of its figures: a disc while they fit, a pill as wide as they need past that ("99+"
+     at 24), never words to its rim */
+  :where(.mu-avatar[data-kind="more"]) {
+    grid-template-columns: auto;
+    width: auto;
+    min-width: var(--mu-avatar-s);
+    padding-inline: var(--mu-space-1);
+    border-radius: calc(var(--mu-avatar-s) / 2);
+  }
+  /* a state dot and the online dot keep their fill, which forced colours would take */
+  @media (forced-colors: active) {
+    :where(.mu-avatar[data-online])::after,
+    :where(.mu-avatar-mark:not([data-big])) {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+    :where(.mu-avatar-mark[data-mark="waiting"]:not([data-big])) {
+      background: Canvas;
+      box-shadow: inset 0 0 0 calc(var(--mu-avatar-m) / 4) CanvasText;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-avatar-stack > [data-arrive]) {
+      animation: none;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts))
+    :where(.mu-avatar-stack > [data-arrive]) {
+    animation: none;
+  }
+}
+
+@keyframes mu-avatar-land {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}

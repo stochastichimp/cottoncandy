@@ -1,0 +1,234 @@
+/* @mu-release 1.0.0 */
+/* ══ Chip ═══ a 24px label on an ink plate; colour on its mark only. Zero specificity (:where); every number is a
+   token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-chip) {
+    position: relative;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mu-space-1-5);
+    max-width: 100%;
+    /* whole pixels wide, so a row of chips stays on the device grid */
+    width: calc-size(fit-content, round(up, size, 1px));
+    /* 24, or the words' line if a reader's text is larger */
+    height: max(var(--mu-size-xs), 1lh);
+    padding: 0 var(--mu-space-2);
+    border: 0;
+    border-radius: var(--mu-r-chip);
+    background: var(--mu-chip);
+    color: var(--mu-ink-2);
+    font: inherit;
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    font-weight: var(--mu-weight-medium);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    transition:
+      background-color var(--mu-hover) var(--mu-ease-out),
+      color var(--mu-hover) var(--mu-ease-out),
+      scale var(--mu-hover) var(--mu-ease-out);
+  }
+  /* leaving: it folds inside its own box, and takes no more presses */
+  :where(.mu-chip[data-leaving]) {
+    overflow: clip;
+    pointer-events: none;
+  }
+  /* the words cut at their end (the full words on hover), trimmed to the capitals so they sit on the centre */
+  :where(.mu-chip-words) {
+    min-width: 0;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    text-box: trim-both cap alphabetic;
+  }
+  /* the mark (a tone colours it, from the prop: --mu-chip-tone), a count after the words (tabular), the ×: quiet */
+  :where(.mu-chip-mark, .mu-chip-count, .mu-chip-x) {
+    color: var(--mu-chip-tone, var(--mu-ink-3));
+  }
+  /* a filter's field, quiet, before its value in ink */
+  :where(.mu-chip-label) {
+    color: var(--mu-ink-3);
+    font-weight: var(--mu-weight-regular);
+  }
+  :where(.mu-chip-value) {
+    color: var(--mu-ink);
+  }
+  /* a glyph in the words: 12, unless it is a core icon, which brings its own size; the words then sit in a row with
+     it on the chip's centre, on whole pixels (their own line, untrimmed, so the glyph never lands between them) */
+  :where(.mu-chip-words:has(> svg)) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mu-space-1);
+    text-box: normal;
+  }
+  :where(.mu-chip-words > svg:not(.mu-icon)) {
+    flex: none;
+    width: var(--mu-icon-xs);
+    height: var(--mu-icon-xs);
+  }
+  /* the words that reopen what set it: the chip's own row, pressable, its corner concentric with the chip's */
+  :where(.mu-chip-open) {
+    position: relative;
+    display: inline-flex;
+    /* whole pixels wide, so the × after it stays on the device grid */
+    width: calc-size(fit-content, round(up, size, 1px));
+    align-items: center;
+    align-self: stretch;
+    gap: inherit;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: max(0px, var(--mu-r-chip) - var(--mu-space-1));
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  :where(.mu-chip-mark) {
+    flex: none;
+    display: grid;
+    place-items: center;
+  }
+  :where(.mu-chip-mark, .mu-chip-mark svg, .mu-chip-tick svg, .mu-chip-x svg) {
+    width: var(--mu-icon-xs);
+    height: var(--mu-icon-xs);
+  }
+  :where(.mu-chip-mark svg, .mu-chip-tick svg, .mu-chip-x svg) {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--mu-icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  :where(.mu-chip-dot) {
+    width: var(--mu-space-1-5);
+    height: var(--mu-space-1-5);
+    border-radius: 50%;
+    background: currentColor;
+  }
+  /* a chip that is a button (a pick, a filter), and a removable chip's ×: a target of 24 to a pointer and 44 to a
+     finger, stopped at half the gap a row names (--mu-hit-gap-y); the ×'s is the core's (mu-hit), on both axes,
+     stopped at half the gaps a row names */
+  :where(button.mu-chip, .mu-chip-x) {
+    cursor: pointer;
+  }
+  /* the ×'s own target is the core's (mu-hit); a chip that is a button and its open part take this one */
+  :where(button.mu-chip, .mu-chip-open)::after {
+    content: "";
+    position: absolute;
+    inset: max(calc(var(--mu-hit-gap-y, 999px) / -2), min(0px, calc(50% - var(--mu-hit-min) / 2))) 0;
+  }
+  /* pressed: the "on" wash, its hairline, and a tick in a slot that opens (it reads without colour); a quiet pick keeps
+     its plate */
+  :where(button.mu-chip[aria-pressed="true"]:not([data-quiet])) {
+    background: var(--mu-wash-on);
+    box-shadow: inset 0 0 0 1px var(--mu-wash-edge);
+    color: var(--mu-ink);
+  }
+  :where(.mu-chip-tick) {
+    display: grid;
+    grid-template-columns: 0fr;
+    margin-inline-end: calc(-1 * var(--mu-space-1-5));
+    overflow: hidden;
+    transition: grid-template-columns var(--mu-row) var(--mu-ease-travel);
+  }
+  :where(.mu-chip-tick > span) {
+    display: flex;
+    min-width: 0;
+    padding-inline-end: var(--mu-space-1-5);
+  }
+  :where(.mu-chip[aria-pressed="true"] .mu-chip-tick) {
+    grid-template-columns: 1fr;
+  }
+  /* a quiet pick (a legend's key) off: its words in meta ink struck through and its mark dimmed (it reads without
+     colour) */
+  :where(.mu-chip[data-quiet][aria-pressed="false"]) {
+    color: var(--mu-ink-3);
+    text-decoration: line-through;
+  }
+  :where(.mu-chip[data-quiet][aria-pressed="false"] .mu-chip-mark) {
+    opacity: var(--mu-disabled);
+  }
+  :where(.mu-chip:is(:disabled, [aria-disabled="true"])) {
+    opacity: var(--mu-disabled);
+  }
+  /* the ×: 16 square at the chip's end, 4 in, its corner concentric with the chip's */
+  :where(.mu-chip-x) {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--mu-space-4);
+    height: var(--mu-space-4);
+    /* at the chip's end, which is whole pixels wide: words of any width leave their part-pixel before it, so the ×
+       always sits on the device grid */
+    margin-inline-start: auto;
+    margin-inline-end: calc(-1 * var(--mu-space-1));
+    padding: 0;
+    border: 0;
+    border-radius: max(0px, var(--mu-r-chip) - var(--mu-space-1));
+    background: none;
+  }
+  :where(:is(button.mu-chip, .mu-chip-open, .mu-chip-x):focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(:is(button.mu-chip:is(:not([aria-pressed="true"]), [data-quiet]), .mu-chip-x):hover) {
+      background: var(--mu-wash-hover);
+      color: var(--mu-ink);
+    }
+    :where(.mu-chip:has(> .mu-chip-open:hover)) {
+      background: var(--mu-wash-hover);
+      color: var(--mu-ink);
+    }
+    /* a press sinks it, to a pointer only: on a finger :active sticks once a scroll starts on it */
+    :where(button.mu-chip:active:not(:disabled, [aria-disabled="true"]), .mu-chip:has(> .mu-chip-open:active)) {
+      scale: var(--mu-press-scale);
+      transition-duration: var(--mu-key-down);
+    }
+  }
+  /* a finger has no hover to read cut words: they wrap and the chip grows down */
+  @media (pointer: coarse) {
+    :where(.mu-chip) {
+      height: auto;
+      min-height: max(var(--mu-size-xs), 1lh);
+      padding-block: var(--mu-space-1);
+      white-space: normal;
+    }
+    /* whole lines, untrimmed, so a chip of any number of them is whole pixels tall */
+    :where(.mu-chip-words) {
+      overflow-x: visible;
+      overflow-wrap: anywhere;
+      text-box: normal;
+    }
+    /* the mark, the tick and the × stay on the first line, where a one-line chip has them */
+    :where(.mu-chip-mark, .mu-chip-tick) {
+      align-self: flex-start;
+      margin-block-start: calc((1lh - var(--mu-icon-xs)) / 2);
+    }
+    :where(.mu-chip-x) {
+      align-self: flex-start;
+      margin-block-start: calc((1lh - var(--mu-space-4)) / 2);
+    }
+    /* a removable chip's words press nothing, so the ×'s target reaches back over them until it is a finger's 44
+       wide, never past the chip's start nor its end (a row's next chip, drawn over it, would cut it there); its box
+       is the chip's, so it is 44 tall on the chip's centre as it was on the ×'s (Platform 2b) */
+    :where(.mu-chip:not(:has(> .mu-chip-open)) > .mu-chip-x) {
+      position: static;
+    }
+    :where(.mu-chip:not(:has(> .mu-chip-open)) > .mu-chip-x)::after {
+      inset-inline: max(0px, calc(100% - var(--mu-hit-min))) 0;
+    }
+  }
+  /* the tone's dot keeps its fill, which forced colours would take */
+  @media (forced-colors: active) {
+    :where(.mu-chip-dot) {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+}

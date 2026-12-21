@@ -1,0 +1,284 @@
+/* ══ Plasma slider · the meter family's soft-rubber slider ══════════
+   One material, two rigs. The groove and the nub are moulded
+   soft-touch graphite rubber in both themes (the material does not
+   change with the room); the room's light does. By night (the locked
+   look) the rubber is near black, lit only by the insert: its light
+   bleeds into the walls, haloes the insert and throws a floor glow.
+   By day a soft key from above lights the rubber itself: a lighter
+   graphite with a lit far wall and a white lip on the page under the
+   groove, the nub's top catches the room, and the insert's glow on a
+   lit desk is weaker (--plasma-slider-glow).
+
+   Geometry by data-size (h, inset, nub, overhang): lg 50 · 4 · 20 · 6,
+   md 16 · 2 · 10 · 3, sm 8 · 2 · 10 · 3. The box is at least --mu-hit
+   tall (the input is the target); a label row sits 12px under the
+   groove, 16 tall. The ramp's stops are read by the script once per
+   theme. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .plasma-slider {
+    /* the light ramp (both rigs: light is light) */
+    --plasma-slider-ember: rgb(255 74 48);
+    --plasma-slider-amber: rgb(255 162 60);
+    --plasma-slider-straw: rgb(236 236 150);
+    --plasma-slider-mint: rgb(120 240 170);
+    --plasma-slider-sea: rgb(90 236 190);
+    --plasma-slider-cream: rgb(255 214 150);
+    --plasma-slider-white: rgb(255 246 226);
+    --plasma-slider-smoke: rgb(40 40 20 / 0.3); /* the turbulence's darker eddies */
+    --plasma-slider-shine: rgb(255 255 255); /* edge and specular */
+    /* ── by day ── graphite rubber lit from above */
+    --plasma-slider-rubber: linear-gradient(180deg, #2a2a2e, #3d3d42);
+    --plasma-slider-wall:
+      inset 0 calc(var(--plasma-slider-h) / 10) calc(var(--plasma-slider-h) / 6) rgb(0 0 0 / 0.6),
+      inset 0 -1px 1px rgb(255 255 255 / 0.16), 0 1px 0 #fff, 0 -1px 0 rgb(0 0 0 / 0.05);
+    --plasma-slider-milk: linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.26),
+      rgb(255 255 255 / 0.04) 45%,
+      rgb(0 0 0 / 0.14)
+    );
+    --plasma-slider-nub: linear-gradient(160deg, #74747b, #404046 70%);
+    --plasma-slider-nub-edge: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 -2px 3px rgb(0 0 0 / 0.35);
+    --plasma-slider-nub-shadow: 0 1px 1px rgb(0 0 0 / 0.3), 0 4px 8px rgb(0 0 0 / 0.28);
+    --plasma-slider-nub-lit: linear-gradient(180deg, rgb(255 255 255 / 0.16), transparent 45%);
+    --plasma-slider-grip: rgb(0 0 0 / 0.45);
+    --plasma-slider-glow: 0.6;
+    --plasma-slider-dot: rgb(255 255 255 / 0.45);
+    /* marks' labels on hover: an entry delay and an exit guard, so a passing pointer shows nothing */
+    --plasma-slider-wait: 150ms;
+    --plasma-slider-guard: 200ms;
+
+    --plasma-slider-h: 50px;
+    --plasma-slider-i: 4px;
+    --plasma-slider-n: 20px;
+    --plasma-slider-o: 6px;
+    --plasma-slider-box: max(var(--mu-hit), calc(var(--plasma-slider-h) + 2 * var(--plasma-slider-o)));
+    --plasma-slider-top: calc((var(--plasma-slider-box) - var(--plasma-slider-h)) / 2);
+    position: relative;
+    display: block;
+    height: var(--plasma-slider-box);
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    cursor: grab;
+    color: var(--muted-foreground);
+  }
+  :where(.dark, [data-theme="dark"]) .plasma-slider,
+  .plasma-slider:where(.dark, [data-theme="dark"]) {
+    /* ── by night ── the locked look: near-black rubber lit only by its light */
+    --plasma-slider-rubber: linear-gradient(180deg, #161618, #1f1f22);
+    --plasma-slider-wall:
+      inset 0 calc(var(--plasma-slider-h) / 10) calc(var(--plasma-slider-h) / 6) rgb(0 0 0 / 0.75),
+      inset 0 -1px 2px rgb(255 255 255 / 0.05), 0 1px 0 rgb(255 255 255 / 0.06);
+    --plasma-slider-nub: linear-gradient(160deg, #5c5c63, #2c2c30 70%);
+    --plasma-slider-nub-edge: inset 0 1px 1px rgb(255 255 255 / 0.18), inset 0 -2px 4px rgb(0 0 0 / 0.4);
+    --plasma-slider-nub-shadow: 0 4px 10px rgb(0 0 0 / 0.65);
+    --plasma-slider-glow: 1;
+    --plasma-slider-dot: rgb(255 255 255 / 0.4);
+    /* the moulding's lit lip: near-black rubber on a near-black page needs an edge at 3:1 (white 36% over the
+       night page is #626262, 3.2:1), so the empty groove still reads as a part */
+    --plasma-slider-lip: 0 0 0 1px rgb(255 255 255 / 0.36);
+  }
+  .plasma-slider:is([data-size="md"], [data-size="sm"]) {
+    --plasma-slider-h: 16px;
+    --plasma-slider-i: 2px;
+    --plasma-slider-n: 10px;
+    --plasma-slider-o: 3px;
+  }
+  .plasma-slider[data-size="sm"] {
+    --plasma-slider-h: 8px;
+  }
+  /* a label row 12 under the groove, 16 tall */
+  .plasma-slider[data-row] {
+    height: calc(var(--plasma-slider-top) + var(--plasma-slider-h) + 28px);
+  }
+  .plasma-slider[data-held] {
+    cursor: grabbing;
+  }
+  .plasma-slider[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  /* ── the groove: rubber, then the light, then the walls' shade over it ── */
+  .ps-body {
+    position: absolute;
+    inset-inline: 0;
+    top: var(--plasma-slider-top);
+    height: var(--plasma-slider-h);
+    border-radius: calc(var(--plasma-slider-h) / 2);
+    background: var(--plasma-slider-rubber);
+    box-shadow: var(--plasma-slider-lip, none);
+  }
+  .ps-body > * {
+    position: absolute;
+    pointer-events: none;
+  }
+  /* h above and below: the halo and the floor light; never wider than the item, or a page scrolls sideways */
+  .ps-glow {
+    left: 0;
+    top: calc(-1 * var(--plasma-slider-h));
+    width: 100%;
+    height: calc(100% + 2 * var(--plasma-slider-h));
+    opacity: var(--plasma-slider-glow);
+  }
+  .ps-shade {
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--plasma-slider-wall);
+  }
+  /* the insert: inset, concentric; the window slides over it, the light slides back */
+  .ps-track {
+    inset: var(--plasma-slider-i);
+    border-radius: calc(var(--plasma-slider-h) / 2 - var(--plasma-slider-i));
+    overflow: hidden;
+  }
+  .ps-win,
+  .ps-plasma {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    will-change: transform;
+  }
+  .ps-win {
+    overflow: hidden;
+  }
+  /* milky silicone over the light: a soft top sheen, a little body shade below */
+  .ps-win::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--plasma-slider-milk);
+  }
+  .ps-dot {
+    top: calc(var(--plasma-slider-h) / 2 - 1px);
+    width: 2px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--plasma-slider-dot);
+  }
+
+  /* ── the nub rides a carriage as wide as the travel, its centre on the carriage's end ── */
+  /* the nub stays inside the item's box at both ends: its centre travels from half its width */
+  .ps-rail {
+    inset: 0 max(var(--plasma-slider-i), var(--plasma-slider-n) / 2);
+  }
+  .ps-car {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+  }
+  .ps-nub {
+    position: absolute;
+    top: calc(-1 * var(--plasma-slider-o));
+    bottom: calc(-1 * var(--plasma-slider-o));
+    right: calc(var(--plasma-slider-n) / -2);
+    width: var(--plasma-slider-n);
+    border-radius: calc(var(--plasma-slider-n) / 2);
+  }
+  /* its shadow on the groove, dimmed while it is pressed down (never an animated box-shadow) */
+  .ps-nub::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--plasma-slider-nub-shadow);
+    transition: opacity var(--mu-press) var(--mu-ease-out);
+  }
+  [data-held] .ps-nub::before {
+    opacity: 0.45;
+  }
+  .ps-rub {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    transform-origin: 50% 100%;
+    background: var(--plasma-slider-nub);
+    box-shadow: var(--plasma-slider-nub-edge);
+  }
+  /* the moulded grip line, lg only */
+  [data-size="lg"] .ps-rub::after {
+    content: "";
+    position: absolute;
+    inset: 30% calc(50% - 1px);
+    border-radius: 1px;
+    background: var(--plasma-slider-grip);
+  }
+  /* hover lights the nub's top, a child, never the box */
+  .ps-rub::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--plasma-slider-nub-lit);
+    opacity: 0;
+    transition: opacity var(--mu-fast) var(--mu-ease-out);
+  }
+  @media (hover: hover) {
+    .plasma-slider:hover .ps-rub::before {
+      opacity: 1;
+    }
+  }
+  /* keyboard focus only: [data-hand] marks a focus the hand gave (a pointer press) */
+  .plasma-slider:has(.ps-input:focus-visible:not([data-hand])) .ps-nub {
+    outline: 2px solid var(--ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+
+  /* ── the scale: 12/16 (never under 12px, on a phone too), 12 under the groove; marks' labels wait on hover, show at once on focus or touch ── */
+  .ps-row {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(var(--plasma-slider-top) + var(--plasma-slider-h) + 12px);
+    height: 16px;
+    font-size: 12px;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .ps-row > span {
+    position: absolute;
+    transform: translateX(-50%);
+  }
+  .ps-row > span:first-child {
+    transform: none;
+  }
+  .ps-row > span:last-child {
+    transform: translateX(-100%);
+  }
+  [data-row="marks"] .ps-row {
+    opacity: 0;
+    transition: opacity var(--mu-fast) var(--mu-ease-out) var(--plasma-slider-guard);
+  }
+  @media (hover: hover) {
+    [data-row="marks"]:hover .ps-row {
+      opacity: 1;
+      transition-delay: var(--plasma-slider-wait);
+    }
+  }
+  [data-row="marks"]:is([data-held], :has(.ps-input:focus-visible:not([data-hand]))) .ps-row {
+    opacity: 1;
+    transition: opacity var(--mu-fast) var(--mu-ease-out);
+  }
+
+  /* the hand's pad, and the native input under it: the 44px target, keys and the form value */
+  .ps-pad,
+  .ps-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+  .ps-input {
+    opacity: 0;
+    pointer-events: none;
+  }
+}

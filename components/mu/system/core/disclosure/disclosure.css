@@ -1,0 +1,234 @@
+/* @mu-release 1.0.0 */
+/* ══ Disclosure ═══ a 28 fold row, its body growing 0fr → 1fr. Zero specificity (:where); every number is a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-fold) {
+    --mu-grow: var(--mu-enter); /* 200ms: the row's body and the chevron's turn on one clock */
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start; /* the row, then its body: neither grows in a taller box */
+    min-width: 0;
+  }
+  /* the row: 28, 8 in, standing 8 out so its words sit on the column's edge. The title, the subject and the time sit
+     on one baseline in the line's box, centred in the row; the mark and the chevron centre on that line */
+  :where(.mu-fold-head) {
+    box-sizing: border-box;
+    display: flex;
+    align-items: baseline;
+    gap: var(--mu-space-2);
+    width: calc(100% + 2 * var(--mu-fold-out, var(--mu-space-2)));
+    --mu-fold-h: max(var(--mu-size-sm), 1lh);
+    height: var(--mu-fold-h);
+    margin: 0 calc(-1 * var(--mu-fold-out, var(--mu-space-2)));
+    padding: calc((var(--mu-fold-h) - 1lh) / 2) var(--mu-space-2); /* the line's box centred: its words on one baseline */
+    border: 0;
+    border-radius: var(--mu-fold-r, var(--mu-r-key-sm));
+    background: transparent;
+    color: var(--mu-ink);
+    font: inherit;
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    text-align: start;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--mu-hover) var(--mu-ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(.mu-fold-head:not([data-empty], [aria-disabled="true"]):hover) {
+      background: color-mix(in oklab, var(--mu-ink) 3%, transparent);
+    }
+  }
+  /* nothing to open (empty): the same line, still: no chevron, no wash, no hand */
+  :where(.mu-fold-head[data-empty]) {
+    cursor: default;
+  }
+  :where(.mu-fold-head:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  /* the mark in its meaning's colour: done mint, asking amber, failed cherry (running keeps its lilac arc) */
+  :where(.mu-fold-head) > :where(.mu-mark, .mu-fold-chevron) {
+    flex: none;
+    align-self: center;
+  }
+  /* the mark centred in a wider lead (--mu-fold-lead, opt in: a fold among rows with a 16 lead); left out, its own */
+  :where(.mu-fold-head) > :where(.mu-mark) {
+    margin-inline: calc((var(--mu-fold-lead, var(--mu-icon-sm)) - var(--mu-icon-sm)) / 2);
+  }
+  :where(.mu-fold[data-state="done"]) > :where(.mu-fold-head, .mu-fold-h) :where(.mu-mark) {
+    color: var(--mu-mint);
+  }
+  :where(.mu-fold[data-state="asking"]) > :where(.mu-fold-head, .mu-fold-h) :where(.mu-mark) {
+    color: var(--mu-amber);
+  }
+  :where(.mu-fold[data-state="failed"]) > :where(.mu-fold-head, .mu-fold-h) :where(.mu-mark) {
+    color: var(--mu-cherry);
+  }
+  /* the title gives way before the time and chevron do: a long one cuts, never pushes them past the head */
+  :where(.mu-fold-title) {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: var(--mu-weight-medium);
+  }
+  :where(.mu-fold[data-state="asking"] .mu-fold-title) {
+    color: var(--mu-ask-ink);
+  }
+  :where(.mu-fold[data-state="failed"] .mu-fold-title) {
+    color: var(--mu-fail-ink);
+  }
+  /* the subject gives way first; the title cuts only once the subject is gone */
+  :where(.mu-fold-subject) {
+    flex-shrink: 9999;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--mu-ink-3);
+    font-family: var(--mu-font-mono);
+    font-size: var(--mu-text-xs);
+  }
+  /* squeezed under 4em it is hidden, still in the head's name (Disclosure.tsx measures it) */
+  :where(.mu-fold-time) {
+    flex: none;
+    margin-inline-start: auto;
+    padding-inline-start: var(--mu-space-2);
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  :where(.mu-fold-chevron) {
+    flex: none;
+    width: var(--mu-icon-sm);
+    height: var(--mu-icon-sm);
+    margin-inline-start: auto;
+    color: var(--mu-ink-3);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--mu-icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: rotate var(--mu-grow) var(--mu-ease-travel);
+  }
+  :where(.mu-fold-time) + :where(.mu-fold-chevron) {
+    margin-inline-start: 0;
+  }
+  :where(.mu-fold[data-open]) > :where(.mu-fold-head, .mu-fold-h) :where(.mu-fold-chevron) {
+    rotate: 180deg;
+  }
+  /* the body: on the title's edge (14 mark + 8 = 22 in), 13/18 */
+  :where(.mu-fold-body) {
+    display: grid;
+    align-content: start;
+    gap: var(--mu-space-0-5);
+    /* set from the start, so right to left the indent is on the right */
+    padding-block: var(--mu-space-0-5) var(--mu-fold-foot, var(--mu-space-2));
+    padding-inline: var(--mu-fold-indent, calc(var(--mu-icon-sm) + var(--mu-space-2))) 0;
+    color: var(--mu-ink-2);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  :where(.mu-fold:not([data-state])) :where(.mu-fold-body) {
+    padding-inline-start: var(--mu-fold-indent, 0px);
+  }
+  /* flush (opt in): it heads a card, its wash 4 inside the card's edge, so its corner is the card's less that 4
+     (concentric) and its body has no foot, the card's padding is the foot. --mu-fold-r and --mu-fold-foot still win */
+  :where(.mu-fold[data-flush]) > :where(.mu-fold-head),
+  :where(.mu-fold[data-flush]) > :where(.mu-fold-h) > :where(.mu-fold-head) {
+    border-radius: var(--mu-fold-r, max(0px, var(--mu-r-card) - var(--mu-space-1)));
+  }
+  :where(.mu-fold[data-flush]) > :where(.mu-fold-grow) > * > :where(.mu-fold-body) {
+    padding-block-end: var(--mu-fold-foot, 0px);
+  }
+  /* the foot form: the body first, always shown, and the head under it, the body's own gap above it */
+  :where(.mu-fold[data-foot]) > :where(.mu-fold-body) {
+    padding-block: 0 var(--mu-space-0-5);
+  }
+
+  /* in a heading (headingLevel): the heading is the head's box, nothing of its own */
+  :where(.mu-fold-h) {
+    display: grid;
+    min-width: 0;
+    margin: 0;
+    font: inherit;
+  }
+  /* off (disabled): at 0.45, no wash, a not-allowed hand; it never opens */
+  :where(.mu-fold-head[aria-disabled="true"]) {
+    cursor: not-allowed;
+  }
+  :where(.mu-fold-head[aria-disabled="true"]) > * {
+    opacity: var(--mu-disabled);
+  }
+  /* quiet: the chevron first, pointing along the line (down when open), then 13 words in ink-2; the body on their edge */
+  :where(.mu-fold[data-variant="quiet"]) > :where(.mu-fold-head),
+  :where(.mu-fold[data-variant="quiet"]) > :where(.mu-fold-h) > :where(.mu-fold-head) {
+    gap: var(--mu-space-1-5);
+    color: var(--mu-ink-2);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  :where(.mu-fold[data-variant="quiet"]) > :where(.mu-fold-head, .mu-fold-h) :where(.mu-fold-title) {
+    font-weight: var(--mu-weight-regular);
+  }
+  :where(.mu-fold[data-variant="quiet"]) > :where(.mu-fold-head, .mu-fold-h) :where(.mu-fold-chevron) {
+    margin-inline-start: 0;
+    rotate: -90deg;
+  }
+  :where(.mu-fold[data-variant="quiet"]:dir(rtl)) > :where(.mu-fold-head, .mu-fold-h) :where(.mu-fold-chevron) {
+    rotate: 90deg;
+  }
+  :where(.mu-fold[data-variant="quiet"][data-open]) > :where(.mu-fold-head, .mu-fold-h) :where(.mu-fold-chevron) {
+    rotate: 0deg;
+  }
+  :where(.mu-fold[data-variant="quiet"]) > :where(.mu-fold-grow) > * > :where(.mu-fold-body) {
+    padding-inline-start: calc(var(--mu-icon-sm) + var(--mu-space-1-5));
+  }
+
+  /* the accordion: sections of 40 on hairlines, the title taking the row */
+  :where(.mu-fold-group) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start; /* a stack: sections keep their height in a taller box */
+  }
+  :where(.mu-fold-group) > :where(.mu-fold:not(:last-child)) {
+    box-shadow: inset 0 -1px 0 var(--border, var(--mu-wash-edge));
+  }
+  :where(.mu-fold-group) :where(.mu-fold-head) {
+    width: 100%;
+    --mu-fold-h: max(var(--mu-size-xl), 1lh);
+    margin: 0;
+    padding-inline: 0;
+    border-radius: 0;
+  }
+  :where(.mu-fold-group) :where(.mu-fold-title) {
+    flex: 1;
+  }
+  :where(.mu-fold-group) :where(.mu-fold-body) {
+    padding: 0 0 var(--mu-space-4);
+  }
+  @media (pointer: coarse) {
+    :where(.mu-fold-head) {
+      --mu-fold-h: max(var(--mu-size-touch), 1lh);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-fold-chevron) {
+      transition: none;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) :where(.mu-fold-chevron) {
+    transition: none;
+  }
+  /* forced colours: the chevron keeps a colour set on it (an svg's forced colours take only what it inherits), so
+     it takes the head's */
+  @media (forced-colors: active) {
+    :where(.mu-fold-chevron) {
+      color: inherit;
+    }
+  }
+}

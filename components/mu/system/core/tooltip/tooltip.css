@@ -1,0 +1,96 @@
+/* @mu-release 1.0.0 */
+/* ══ Tooltip ═══ 24 high (28 with a key), 4/8 in, 12/16 at 500, the key's small corner, at most 240 wide, 6 from its
+   trigger, no arrow; ink by day, a raised grey by night (7.5% ink over the float: #2a2a2d). A key inside is a cap in
+   the tip's own ink: 16% fill, a 10% edge and a 2 skirt at 14%, its corner concentric with the tip's. Zero
+   specificity (:where); every number is a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-tip-pos) {
+    z-index: var(--mu-layer-tooltip);
+  }
+  :where(.mu-tip-pos[data-anchor-hidden]) {
+    visibility: hidden;
+  }
+  :where(.mu-tip) {
+    --mu-tip: color-mix(in oklab, var(--mu-ink) calc(100% - 92.5% * var(--mu-night)), var(--mu-float));
+    --mu-tip-ink: color-mix(in oklab, var(--mu-ink) calc(100% * var(--mu-night)), var(--mu-on-solid));
+    /* the cap inside, in the tip's ink (the keycap reads these, so they hold whatever order the sheets load in) */
+    --mu-keycap-fill: color-mix(in oklab, var(--mu-tip-ink) 16%, transparent);
+    --mu-keycap-edge:
+      inset 0 0 0 1px color-mix(in oklab, var(--mu-tip-ink) 10%, transparent),
+      0 var(--mu-space-0-5) 0 color-mix(in oklab, var(--mu-tip-ink) 14%, transparent);
+    --mu-keycap-ink: color-mix(in oklab, var(--mu-tip-ink) 82%, transparent);
+    --mu-keycap-r: max(0px, var(--mu-r-key-sm) - var(--mu-space-1));
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+    min-height: var(--mu-size-xs);
+    max-width: min(calc(var(--mu-width-sm) * 0.75), var(--available-width));
+    padding: var(--mu-space-1) var(--mu-space-2);
+    border-radius: var(--mu-r-key-sm);
+    background: var(--mu-tip);
+    color: var(--mu-tip-ink);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    font-weight: var(--mu-weight-medium);
+    /* a hairline by night, so the grey holds its edge on a dark page */
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--mu-ink) calc(9% * var(--mu-night)), transparent),
+      0 4px 12px -4px color-mix(in oklab, var(--mu-shade) 30%, transparent);
+    transform-origin: var(--transform-origin);
+    transition:
+      opacity var(--mu-fade) var(--mu-ease-out),
+      translate var(--mu-fade) var(--mu-ease-out);
+  }
+  :where(.mu-tip[data-starting-style]) {
+    opacity: 0;
+    translate: 0 var(--mu-space-0-5);
+  }
+  :where(.mu-tip[data-side="bottom"][data-starting-style]) {
+    translate: 0 calc(-1 * var(--mu-space-0-5));
+  }
+  /* it closes at once (after its grace), and a hand-off shows with no fade */
+  :where(.mu-tip[data-ending-style]) {
+    opacity: 0;
+    transition: none;
+  }
+  :where(.mu-tip[data-handoff]) {
+    transition: none;
+  }
+  :where(.mu-tip-words) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  /* the key inside keeps the keycap's own 20 step (its paint is set on the tip, above) */
+  :where(.mu-tip-key) {
+    --mu-keycap-h: calc(var(--mu-leading-xs) + var(--mu-space-1));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-tip) {
+      transition: opacity var(--mu-fade) var(--mu-ease-out);
+    }
+    :where(.mu-tip[data-starting-style]) {
+      translate: none;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) :where(.mu-tip),
+  :where(.mu-tip):where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) {
+    transition: opacity var(--mu-fade) var(--mu-ease-out);
+  }
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts))
+    :where(.mu-tip[data-starting-style]),
+  :where(.mu-tip[data-starting-style]):where(
+    [data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)
+  ) {
+    translate: none;
+  }
+  @media (forced-colors: active) {
+    :where(.mu-tip) {
+      outline: 1px solid CanvasText;
+    }
+  }
+}

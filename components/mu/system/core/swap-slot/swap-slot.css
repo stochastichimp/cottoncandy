@@ -1,0 +1,29 @@
+/* @mu-release 1.0.0 */
+/* ══ Swap slot ═══ parts take turns in one cell. Zero specificity (:where). */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-slot) {
+    display: grid;
+  }
+  :where(.mu-slot) > :where(*) {
+    grid-area: 1 / 1;
+    align-self: start;
+    min-width: 0;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity var(--mu-swap-leave) var(--mu-ease-out),
+      visibility var(--mu-now) linear var(--mu-swap-leave);
+  }
+  /* the part that is on follows the slot's own visibility (inherit, not visible), so a slot in a hidden row stays
+     hidden and takes no press */
+  :where(.mu-slot) > :where([data-on]) {
+    visibility: inherit;
+    opacity: 1;
+    transition:
+      opacity var(--mu-enter) var(--mu-ease-out) var(--mu-swap-arrive),
+      visibility var(--mu-now) linear;
+  }
+}

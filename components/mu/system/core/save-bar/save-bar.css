@@ -1,0 +1,131 @@
+/* @mu-release 1.0.0 */
+/* ══ Save bar ═══ the count, Discard and Save, on the float's surface; at its column's foot or in the flow. Zero
+   specificity (:where); every number is a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* its place: held at the column's foot (24 above it) while the column scrolls, and always as tall as the bar, so the
+     form never jumps as it comes and goes; only the bar takes a press */
+  :where(.mu-save-bar) {
+    position: sticky;
+    bottom: var(--mu-space-6);
+    z-index: var(--mu-layer-sticky);
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    outline: none;
+  }
+  :where(.mu-save-bar[data-variant="inline"]) {
+    position: static;
+    display: block;
+    margin-block-start: var(--mu-space-4);
+  }
+  /* words too long for one line beside the keys (a phone, a long language) take a line of their own, the keys the
+     next, at its end */
+  :where(.mu-save-bar-bar) {
+    pointer-events: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mu-space-2);
+    box-sizing: border-box;
+    width: var(--mu-width-lg);
+    max-width: 100%;
+    /* 16 before the words and 8 round the keys, by the line's own sides, so right to left mirrors it */
+    padding-block: var(--mu-space-2);
+    padding-inline: var(--mu-space-4) var(--mu-space-2);
+    background: var(--mu-float);
+    border-radius: calc(var(--mu-r-key-md) + var(--mu-space-2)); /* concentric round the 32 keys, 8 in */
+    box-shadow: var(--mu-shadow-float);
+    /* arriving, as a float does: its opacity, and a rise of 8 into place */
+    transition:
+      opacity var(--mu-float-in) var(--mu-ease-out),
+      translate var(--mu-float-in) var(--mu-ease-travel),
+      visibility var(--mu-now) linear;
+  }
+  :where(.mu-save-bar[data-variant="inline"]) > :where(.mu-save-bar-bar) {
+    width: auto;
+  }
+  /* away: unseen, unread and out of the Tab order, 8 below where it sits; it leaves on the float's shorter exit and
+     stays seen until it has */
+  :where(.mu-save-bar[data-away]) > :where(.mu-save-bar-bar) {
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 var(--mu-space-2);
+    transition:
+      opacity var(--mu-float-out) var(--mu-ease-exit),
+      translate var(--mu-float-out) var(--mu-ease-exit),
+      visibility var(--mu-now) linear var(--mu-float-out);
+  }
+
+  /* the words: the count, why a save was refused, or the saved tick; never cut, they wrap where they run out */
+  :where(.mu-save-bar-slot) {
+    flex: 1 1 auto;
+    min-width: 0;
+    /* a line of its own is as tall as the keys' line, the words in its middle */
+    min-height: var(--mu-size-md);
+    align-content: center;
+  }
+  :where(.mu-save-bar-words) {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+    min-width: 0;
+    color: var(--mu-ink);
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+  }
+  :where(.mu-save-bar-line) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  :where(.mu-save-bar-words[data-face="failed"]) {
+    color: var(--mu-fail-ink);
+  }
+  :where(.mu-save-bar-words[data-face="saved"]) > :where(svg) {
+    flex: none;
+    color: var(--mu-ok-ink);
+  }
+  :where(.mu-save-bar-keys) {
+    display: flex;
+    flex: none;
+    gap: var(--mu-space-2);
+    margin-inline-start: auto;
+  }
+
+  /* less motion: a fade over 120ms, in its place */
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-save-bar-bar, .mu-save-bar[data-away] > .mu-save-bar-bar) {
+      translate: none;
+      transition:
+        opacity var(--mu-fade) var(--mu-ease-out),
+        visibility var(--mu-now) linear;
+    }
+    :where(.mu-save-bar[data-away]) > :where(.mu-save-bar-bar) {
+      transition:
+        opacity var(--mu-fade) var(--mu-ease-out),
+        visibility var(--mu-now) linear var(--mu-fade);
+    }
+  }
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) :where(.mu-save-bar-bar) {
+    translate: none;
+    transition:
+      opacity var(--mu-fade) var(--mu-ease-out),
+      visibility var(--mu-now) linear;
+  }
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts))
+    :where(.mu-save-bar[data-away] > .mu-save-bar-bar) {
+    transition:
+      opacity var(--mu-fade) var(--mu-ease-out),
+      visibility var(--mu-now) linear var(--mu-fade);
+  }
+
+  /* forced colours clear the shadow: the bar keeps an edge, as every float does */
+  @media (forced-colors: active) {
+    :where(.mu-save-bar-bar) {
+      outline: 1px solid CanvasText;
+    }
+  }
+}

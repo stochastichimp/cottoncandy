@@ -1,0 +1,307 @@
+/* ══ Court button: this item's art and layout ═════════════
+   Art colours are --court-button-* variables, named once here, by
+   day and by night; everything else reads roles and --mu-* tokens.
+   The canvas groups are space-separated lists, read once a theme. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  [data-mu].court-button {
+    /* the ball's leather, centre to limb: lit orange to its shade */
+    --court-button-ball: #eb9256 #cf6a2c #9e4618 #5e250b;
+    /* seam, seam lip, pebble, pebble fleck, scuff, sheen, rim light */
+    --court-button-leather: #1a0c06 #ffbe8c #501a00 #ffd6af #461905 #ffecd7 #d7deeb;
+    /* the ball darkens with depth as it sinks into the net */
+    --court-button-depth: #140800;
+    /* maple top to bottom, a light board, a dark board, joint, varnish, key stain, shade */
+    --court-button-wood: #ecc995 #ddb174 #c99653 #fff4de #6e3c14 #643714 #fffaee #783e18 #000000;
+    /* the channel's wall: the upper wall in shade, the floor, the lower wall in the key */
+    --court-button-wall: #a9a59e #cfccc6 #ecebe7;
+    /* the rim's paint (lit, mid, shade, its edge), its glint, the net cord, the hole, the sparkle */
+    --court-button-hoop: #f59a5e #d8601f #8c340c #a83c0e #fff0e1 #faf9f5 #000000 #fff8ec;
+    /* painted court lines, a touch worn; the lettering's walnut paint */
+    --court-button-line: rgb(250 248 242 / 0.9);
+    --court-button-paint: #4a2509;
+    /* the satin's broad sheen from the key; under it, by night, the rim light */
+    --court-button-satin: rgb(255 255 255 / 0.55);
+    --court-button-under: rgb(220 226 238 / 0);
+    /* the cut's seat, its machined lower lip, the cover's chamfer and ring */
+    --court-button-seat: rgb(0 0 0 / 0.4);
+    --court-button-lip: #ffffff;
+    --court-button-chamfer: #ffffff;
+    --court-button-ring: rgb(30 25 10 / 0.18);
+    /* 0 by day, 1 by night: the canvas picks the night rig's strengths */
+    --court-button-rig: 0;
+    /* the one fade reduced motion keeps is --mu-enter's length (which it
+       zeroes); the beat is swap.arrive's delay */
+    --court-button-beat: 70ms;
+
+    position: relative;
+    display: inline-block;
+    flex: none;
+    vertical-align: middle;
+    width: 264px;
+    height: 64px;
+    padding: 0;
+    border: 0;
+    border-radius: 32px;
+    color: var(--mu-hw-ink);
+    background:
+      linear-gradient(0deg, var(--court-button-under), transparent 6px),
+      radial-gradient(198px circle at 30% -13px, var(--court-button-satin), transparent), var(--mu-hw-body);
+    box-shadow: var(--mu-hw-body-shadow);
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: scale var(--mu-press) var(--mu-ease-out);
+  }
+  :where(.dark, [data-theme="dark"]) [data-mu].court-button,
+  [data-mu].court-button:where(.dark, [data-theme="dark"]) {
+    --court-button-ball: #d27a3e #b2531f #7c3311 #4a1d08;
+    --court-button-wood: #c99d63 #b98a4f #9c7038 #fff4de #6e3c14 #643714 #fffaee #783e18 #000000;
+    --court-button-wall: #050506 #141518 #2a2c30;
+    --court-button-hoop: #e8814a #c4531b #8c340c #a83c0e #fff0e1 #e4e4e0 #000000 #fff8ec;
+    --court-button-line: rgb(250 248 242 / 0.72);
+    --court-button-paint: #231003; /* 4.5:1 or more across the maple grain under the lettering (5th percentile) */
+    --court-button-satin: rgb(255 255 255 / 0.22);
+    --court-button-under: rgb(220 226 238 / 0.28);
+    --court-button-lip: rgb(255 255 255 / 0.12);
+    --court-button-chamfer: rgb(255 255 255 / 0.2);
+    --court-button-ring: rgb(0 0 0 / 0.8);
+    --court-button-rig: 1;
+  }
+  /* a wide plate (264px) gives about 0.985, half the library's squeeze */
+  .court-button:active:not([aria-disabled="true"], :disabled) {
+    scale: calc(1 - (1 - var(--mu-press-scale)) / 2);
+  }
+  .court-button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  .court-button[aria-busy="true"] {
+    cursor: progress;
+  }
+  .court-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .cb-art,
+  .cb-art > *,
+  .cb-channel > *,
+  .cb-covers > *,
+  .cb-cover > *,
+  .cb-print > *,
+  .cb-ball > *,
+  .cb-mid::before,
+  .cb-mid::after {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+  }
+  .cb-art {
+    inset: 0;
+  }
+  /* the cut: 12px in from a 32px cap, so its 20px ends stay concentric */
+  .cb-channel {
+    left: 12px;
+    top: 12px;
+    width: 240px;
+    height: 40px;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 1px var(--court-button-seat),
+      0 1px 0 1px var(--court-button-lip);
+  }
+  .cb-court,
+  .cb-covers {
+    width: 240px;
+    height: 40px;
+  }
+  /* the centre line and circle (x 109, r 6), on the court's middle */
+  .cb-mid::before {
+    content: "";
+    left: 109px;
+    top: 11px;
+    width: 1px;
+    height: 20px;
+    background: var(--court-button-line);
+  }
+  .cb-mid::after {
+    content: "";
+    left: 103px;
+    top: 15px;
+    width: 13px;
+    height: 13px;
+    box-sizing: border-box;
+    border: 1px solid var(--court-button-line);
+    border-radius: 50%;
+  }
+  /* the court's lettering is art: walnut paint, centred between the ball and the rim */
+  .cb-word {
+    left: 52px;
+    top: 16px;
+    width: 149px;
+    padding-left: 0.12em;
+    font-size: 9px;
+    line-height: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-align: center;
+    white-space: nowrap;
+    color: var(--court-button-paint);
+  }
+  /* once faded out, hidden too, so a word not on show isn't the button's
+     visible text (the name follows the word on show, WCAG 2.5.3) */
+  .cb-mid,
+  .cb-word,
+  .cb-print > * {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--mu-fast) var(--mu-ease-out),
+      visibility var(--mu-fast) var(--mu-ease-out);
+  }
+  [data-court="play"] .cb-mid,
+  [data-court="rest"] [data-w="rest"],
+  [data-court="wait"] [data-w="wait"],
+  [data-court="missed"] [data-w="missed"],
+  [data-label="sending"] .cb-sending,
+  [data-label="sent"] .cb-sent {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--mu-enter) var(--mu-ease-out) var(--court-button-beat);
+  }
+  /* "Sending" waits on the cover from the first load, closed under the ball until it plays */
+  .court-button:not([data-court="play"]) .cb-sending {
+    visibility: hidden;
+  }
+  /* the body's own material (.cb-print) lines the well and stays put, so
+     its inset ring rounds the whole cut in every frame; only this window
+     onto it travels (the lining rides back against it), its edge at the
+     ball's centre. 1px past the lining each end, so in "Sent" only the
+     lining's own edge shows, never two edges' antialiasing. Inside the
+     well, it casts nothing. */
+  .cb-cover {
+    left: -1px;
+    width: 242px;
+    height: 40px;
+    border-radius: 20px;
+    overflow: hidden;
+    will-change: transform;
+    /* the window is the lining's length; held 20px back, its edge sits at the ball's centre */
+    translate: -20px 0;
+    transition: translate var(--mu-fast) var(--mu-ease-out);
+  }
+  /* sent (until it rolls back): the net has settled, the hoop dissolves and the window closes the
+     last 20px, so the lining is one pill 12px in from the plate all round, its right end the ball's
+     seat (owner, 1 Dec: no rim crossing the ball, no line stopping short of it). The lining rides
+     the other way on the same clock, so it holds still */
+  [data-state="sent"][data-label="sent"] :is(.cb-cover, .cb-print) {
+    translate: 0 0;
+    transition: translate var(--mu-enter) var(--mu-ease-out);
+  }
+  .cb-hoop {
+    transition: opacity var(--mu-fast) var(--mu-ease-out);
+  }
+  [data-state="sent"][data-label="sent"] .cb-hoop {
+    opacity: 0;
+    transition: opacity var(--mu-enter) var(--mu-ease-out);
+  }
+  /* the lining is the channel's full length and holds still: the window only shows more or less of it */
+  .cb-print {
+    left: 1px;
+    width: 240px;
+    height: 40px;
+    translate: 20px 0;
+    transition: translate var(--mu-fast) var(--mu-ease-out);
+    border-radius: 20px;
+    background: radial-gradient(165px circle at 30% -8px, var(--court-button-satin), transparent), var(--mu-hw-body);
+    box-shadow:
+      inset 0 0 0 1px var(--court-button-ring),
+      inset 0 2px 0 var(--court-button-chamfer);
+  }
+  .cb-print > * {
+    top: 10px;
+    display: flex;
+    gap: 2px;
+    padding-left: 20px;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .cb-print > .cb-sent {
+    padding-left: 18px;
+  }
+  .cb-sent svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* the hoop: 80px round its centre (x 232), so the rim's shadow and the sparkle fit */
+  .cb-hoop {
+    left: 192px;
+    top: -8px;
+    width: 80px;
+    height: 80px;
+  }
+  .cb-front {
+    z-index: 1;
+  }
+  .cb-ball,
+  .cb-ball > *,
+  .cb-skin,
+  .cb-skin > * {
+    width: 64px;
+    height: 64px;
+  }
+  /* the turning leather between its still colour and its still light,
+     cut to the ball, so a seam's round cap never overhangs the limb */
+  .cb-skin {
+    display: block;
+    clip-path: circle(32px);
+  }
+  .cb-skin > * {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  .cb-depth {
+    border-radius: 50%;
+    background: var(--court-button-depth);
+    opacity: 0;
+  }
+  .cb-ball {
+    z-index: 2;
+    will-change: transform;
+  }
+  .cb-ball > * {
+    transition: translate var(--mu-fast) var(--mu-ease-out);
+  }
+  /* lifted, so it casts two soft layers: a contact and a drop */
+  .cb-shade {
+    border-radius: 50%;
+    box-shadow:
+      0 2px 3px var(--mu-shadow),
+      0 7px 12px -4px var(--mu-shadow);
+  }
+  /* hover: the ball leans toward the court, ready to roll */
+  @media (hover: hover) {
+    .court-button:not([aria-disabled="true"], :disabled):hover .cb-ball > * {
+      translate: 2px 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-mu].court-button {
+      --court-button-beat: 0ms;
+    }
+  }
+}

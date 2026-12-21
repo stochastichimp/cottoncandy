@@ -1,0 +1,220 @@
+/* @mu-release 1.0.0 */
+/* ══ Toast ═══ the float's paint (core-float) at 320 in a stack at the desk's top end (the top right; the top left
+   right to left), a phone's top; a mark in a 28
+   cell, a key of 28, a tone on the mark and edge. Zero specificity (:where); every number is a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* the stack: no height of its own, so a toast sits at its edge (the top, or the foot) and grows away from it; 16 in
+     from the corner, or centred. Placed by logical sides, so a right-to-left page mirrors it: a corner named right is
+     the end, left the start */
+  :where(.mu-toasts) {
+    --mu-toast-d: 1;
+    position: fixed;
+    /* 16 from the edge, or the inset an app with a top row gives (the Toaster's inset) */
+    inset-block-start: var(--mu-toast-inset, var(--mu-space-4));
+    inset-inline-end: var(--mu-space-4);
+    z-index: var(--mu-layer-toast);
+    width: var(--mu-width-sm);
+    height: 0;
+  }
+  :where(.mu-toasts[data-position^="bottom"]) {
+    --mu-toast-d: -1;
+    inset-block: auto var(--mu-toast-inset, var(--mu-space-4));
+  }
+  :where(.mu-toasts[data-position$="left"]) {
+    inset-inline: var(--mu-space-4) auto;
+  }
+  :where(.mu-toasts[data-position$="center"]) {
+    inset-inline: 0;
+    margin-inline: auto;
+  }
+  /* newest in front; the ones behind peek 14 below it, 5% smaller a step, at its height with their words hidden; hover
+     or focus fans them out 8 apart. It moves as a float does (its enter and exit, a fade alone under reduced motion)
+     on the toast's timings: in from 24 off at .95, out 60 toward the edge at .97 */
+  :where(.mu-toast) {
+    --mu-float-t-in: var(--mu-toast-in);
+    --mu-float-t-out: var(--mu-toast-out);
+    --mu-float-from: 0 calc(var(--mu-toast-d) * -24px);
+    --mu-toast-y: calc(var(--mu-toast-d) * var(--toast-index) * 14px);
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: calc(9 - var(--toast-index));
+    height: var(--toast-frontmost-height);
+    overflow: visible;
+    translate: 0 var(--mu-toast-y);
+    scale: calc(1 - var(--toast-index) / 20);
+    transform-origin: bottom;
+    /* the tone's edge (ok's only at expressive) */
+    outline: 1px solid var(--mu-toast-t);
+    outline-offset: -1px;
+  }
+  /* at the foot: a toast sits on it and the ones behind peek above */
+  :where(.mu-toasts[data-position^="bottom"] .mu-toast) {
+    inset: auto 0 0;
+    transform-origin: top;
+  }
+  :where(.mu-toast[data-expanded]) {
+    --mu-toast-y: calc(var(--mu-toast-d) * (var(--toast-offset-y) + var(--toast-index) * var(--mu-space-2)));
+    height: auto;
+    scale: 1;
+  }
+  /* the ring when the keys bring focus to a toast */
+  :where(.mu-toast:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  /* a bridge, so the pointer crosses the 8 between two toasts without leaving the stack */
+  :where(.mu-toast)::before {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: var(--mu-space-2);
+  }
+  :where(.mu-toast[data-ending-style]) {
+    translate: var(--toast-swipe-movement-x)
+      calc(var(--mu-toast-y) + var(--toast-swipe-movement-y) - var(--mu-toast-d) * 60px);
+  }
+  :where(.mu-toast[data-limited]) {
+    opacity: 0;
+  }
+  :where(.mu-toast-body) {
+    display: flex;
+    /* 4 between, 8 either side of the words */
+    gap: var(--mu-space-1);
+    align-items: start;
+    /* 8 in all, with the float's own 6 */
+    padding: var(--mu-space-0-5);
+  }
+  :where(.mu-toast-body[data-behind]:not([data-expanded])) {
+    visibility: hidden;
+  }
+  /* a buried toast hides its work bar too, so no line runs across the deck's lips */
+  :where(.mu-toast:has(> .mu-toast-body[data-behind]:not([data-expanded]))) > :where(.mu-toast-bar) {
+    visibility: hidden;
+  }
+  /* the tone: the mark's colour (work's running arc is lilac of itself) and the edge */
+  :where(.mu-toast-mark) {
+    --mu-icon-sm: var(--mu-icon-md);
+    display: grid;
+    padding: var(--mu-space-1-5);
+    color: var(--mu-toast-c);
+  }
+  :where(.mu-toast[data-tone="ok"]) {
+    --mu-toast-c: var(--mu-mint);
+    --mu-toast-t: var(--mu-tone-ok);
+  }
+  :where(.mu-toast[data-tone="fail"]) {
+    --mu-toast-c: var(--mu-cherry);
+    --mu-toast-t: var(--mu-tone-fail);
+  }
+  :where(.mu-toast[data-tone="ask"]) {
+    --mu-toast-c: var(--mu-amber);
+    --mu-toast-t: var(--mu-tone-ask);
+  }
+  :where(.mu-toast-words) {
+    flex: 1;
+    padding: var(--mu-space-1);
+  }
+  :where(.mu-toast-title) {
+    font-weight: var(--mu-weight-medium);
+  }
+  :where(.mu-toast-detail) {
+    margin-top: var(--mu-space-0-5);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    color: var(--mu-ink-3);
+  }
+  :where(.mu-toast-detail code) {
+    font: var(--mu-text-xs) / 1 var(--mu-font-mono);
+  }
+  /* the × shows to the keys and on hover; out of sight it is still there to a reader and the keys (it is shown on
+     demand, not spoken-only, so it fades rather than taking core Unseen's clip), and a finger can't press it unseen.
+     Its place stays kept, so the words and the action key never move as the pointer arrives: only its ink fades */
+  :where(.mu-toast:not(:focus-within) .mu-toast-x) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    :where(.mu-toast:hover .mu-toast-x) {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+  /* work: a 2px line on a faint track along the foot (8 in, where the corners turn), its front a plain lilac point
+     at calm with a 10px bloom at expressive */
+  :where(.mu-toast-bar) {
+    position: absolute;
+    inset: auto var(--mu-space-2) 0;
+    height: var(--mu-space-0-5);
+    background: var(--mu-wash-hover);
+  }
+  /* the share done (--mu-toast-done, 0 to 1), on whole pixels where the browser rounds (round()), so its end and its
+     front land on the device grid */
+  :where(.mu-toast-bar i) {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 0 auto;
+    width: calc(var(--mu-toast-done, 0) * 100%);
+    background: color-mix(in oklab, var(--mu-ink) 32%, transparent);
+  }
+  @supports (width: round(nearest, 1%, 1px)) {
+    :where(.mu-toast-bar i) {
+      width: round(nearest, calc(var(--mu-toast-done, 0) * 100%), 1px);
+    }
+  }
+  :where(.mu-toast-bar i)::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline: auto 0;
+    width: var(--mu-space-0-5);
+    background: var(--mu-lilac);
+    box-shadow: 0 0 calc(10px * var(--mu-loud)) var(--mu-lilac);
+  }
+  /* a countdown: the whole line drains from its end (the right; the left right to left) over its window, at an even pace. It is the time left, not
+     a flourish, so it drains under reduced motion too (its time is set inline, not by a --mu-* timing) */
+  :where(.mu-toast-bar[data-drain] i) {
+    inset: 0;
+    width: auto;
+    transform-origin: left;
+    animation: mu-toast-drain linear forwards;
+  }
+  :where(.mu-toast-bar[data-drain] i:dir(rtl)) {
+    transform-origin: right;
+  }
+  :where(.mu-toast-bar[data-drain] i)::after {
+    content: none;
+  }
+  /* reduced motion keeps the drain, said here so no later rule stops it: it reads as a clock, and nothing travels */
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-toast-bar[data-drain] i) {
+      animation-name: mu-toast-drain;
+    }
+  }
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts))
+    :where(.mu-toast-bar[data-drain] i) {
+    animation-name: mu-toast-drain;
+  }
+  /* a phone: the top, under the status bar (8, or the app's inset), 12 from each side, wherever the desk's is; the ones behind peek below */
+  @media (pointer: coarse) and (width < 600px) {
+    :where(.mu-toasts) {
+      --mu-toast-d: 1;
+      /* an app's own inset holds here too, so a toast never lies over its top row */
+      inset: calc(env(safe-area-inset-top) + var(--mu-toast-inset, var(--mu-space-2))) var(--mu-space-3) auto;
+      width: auto;
+      margin-inline: 0;
+    }
+    :where(.mu-toast) {
+      inset: 0 0 auto;
+      transform-origin: bottom;
+    }
+  }
+}
+
+@keyframes mu-toast-drain {
+  to {
+    transform: scaleX(0);
+  }
+}

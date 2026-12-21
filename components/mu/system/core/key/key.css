@@ -1,0 +1,434 @@
+/* @mu-release 1.0.0 */
+/* ══ Key ═══ the raised key on the ladder. Every rule is zero specificity
+   (:where), so a piece's own class or a buyer's utility always wins. Every
+   number is a token; the ladder's per-step values are core/ladder.json. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-key) {
+    --mu-key-h: var(--mu-size-sm);
+    --mu-key-pad: var(--mu-space-2-5);
+    --mu-key-r: var(--mu-r-key-sm);
+    --mu-key-fill: var(--mu-solid);
+    --mu-key-on: var(--mu-solid-ink);
+    --mu-key-wait: var(--mu-now);
+    position: relative;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--mu-key-gap, var(--mu-space-1-5));
+    max-width: 100%;
+    /* whole pixels wide, so a key never lands between device pixels (its own width where calc-size is missing) */
+    width: calc-size(fit-content, round(up, size, 1px));
+    /* the step, or the words' line if a reader's text is larger: it grows, never cuts */
+    height: max(var(--mu-key-h), 1lh);
+    padding: 0 var(--mu-key-pad);
+    border: 0;
+    border-radius: var(--mu-key-r);
+    background: var(--mu-key-paint);
+    /* one painted edge, drawn inside: a key and a field of a step are the same size to the pixel. Its lit top is 2
+       by day (white on the white paint, a sheen) and 1 at night, where it shows: a 2 band there reads as a thicker
+       top edge, pinched into the corners, and the key looks lopsided */
+    box-shadow:
+      inset 0 0 0 1px var(--mu-key-rim),
+      inset 0 calc(2px - var(--mu-night) * 1px) 0 var(--mu-key-lit),
+      0 2px 4px var(--mu-key-drop);
+    color: var(--mu-ink);
+    font: inherit;
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    font-weight: var(--mu-weight-medium);
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    /* the core target (mu-hit) reaches 2 past each side at the least */
+    --mu-hit-x: var(--mu-space-0-5);
+    transition:
+      scale var(--mu-press-t) var(--mu-ease-out),
+      background-color var(--mu-hover) var(--mu-ease-out),
+      --mu-hold-p var(--mu-key-up) var(--mu-ease-out);
+  }
+  /* the ladder: the drawn step at a desk and to a finger alike (a finger's 44 is the hit area round it, below);
+     words 13/18 at 24–28 and 14/20 above, glyphs 14 and 16 (20 on a square 36 or 40), gaps 6 and 8;
+     padding 8, 10, 12, 16, 24; corners 6 at 24–28 and 8 above */
+  :where(.mu-key[data-size="24"]) {
+    --mu-key-h: var(--mu-size-xs);
+    --mu-key-pad: var(--mu-space-2);
+  }
+  :where(.mu-key:is([data-size="32"], [data-size="36"], [data-size="40"])) {
+    --mu-key-h: var(--mu-size-md);
+    --mu-key-pad: var(--mu-space-3);
+    --mu-key-r: var(--mu-r-key-md);
+    --mu-key-glyph: var(--mu-icon-md);
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    letter-spacing: var(--mu-tracking);
+  }
+  :where(.mu-key[data-size="36"]) {
+    --mu-key-h: var(--mu-size-lg);
+    --mu-key-pad: var(--mu-space-4);
+    --mu-key-gap: var(--mu-space-2);
+  }
+  :where(.mu-key[data-size="40"]) {
+    --mu-key-h: var(--mu-size-xl);
+    --mu-key-pad: var(--mu-space-6);
+    --mu-key-gap: var(--mu-space-2);
+  }
+  /* quiet: words on the surface, 4 in from the step's padding; danger rests as red words */
+  :where(.mu-key[data-quiet]) {
+    --mu-key-pad-q: calc(var(--mu-key-pad) - var(--mu-space-1));
+    padding: 0 var(--mu-key-pad-q);
+    background: none;
+    box-shadow: none;
+    color: var(--mu-ink-2);
+  }
+  :where(.mu-key:is([data-intent="danger"], [data-confirm="twice"])) {
+    --mu-key-fill: var(--mu-cherry);
+    --mu-key-on: var(--mu-on-solid);
+    /* its hover leans to the ink, away from its words (toward them, the day's red falls under 4.5:1) */
+    --mu-key-toward: var(--mu-ink);
+    --mu-key-wash: color-mix(in oklab, var(--mu-cherry) 8%, transparent);
+    /* a danger key's ring is the danger colour, unless the host sets one ring for all; held to 3:1 as the root ring is
+       (unheld under a tokens file older than 3.0, which has no --mu-m) */
+    --mu-ring: oklch(
+      from var(--ring, color-mix(in oklab, var(--mu-cherry) 80%, transparent)) var(--mu-m, l) c h /
+      alpha
+    );
+    color: var(--mu-cherry);
+  }
+  :where(.mu-key[data-square]) {
+    width: var(--mu-key-h);
+    padding: 0;
+  }
+  :where(.mu-key[data-square]:is([data-size="36"], [data-size="40"])) {
+    --mu-key-glyph: var(--mu-icon-lg);
+  }
+  /* solid: the one primary step, in the host's primary; danger's confirming step is drawn solid, in cherry */
+  :where(.mu-key[data-intent="solid"]) {
+    background: var(--mu-key-fill);
+    box-shadow: 0 2px 4px var(--mu-key-drop);
+    color: var(--mu-key-on);
+  }
+  /* the target and the press are the core's (tokens.css, mu-hit and mu-press): 24 to a pointer, 44 to a finger,
+     stopped at half the gap a row names; the press only under a hovering pointer, never on a popup's opener, and
+     never on a hold (it answers with its fill) */
+  :where(.mu-key:is(:disabled, [aria-disabled="true"]):not([aria-busy])) {
+    opacity: var(--mu-disabled);
+    cursor: not-allowed;
+  }
+  /* busy: presses wait at once; the busy face shows only after --mu-wait, so a quick answer never flashes */
+  :where(.mu-key[aria-busy]) {
+    --mu-key-wait: var(--mu-wait);
+    cursor: progress;
+  }
+  :where(.mu-key:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(.mu-key[data-intent="raised"]:hover:not([aria-disabled="true"])) {
+      --mu-key-rim: var(--mu-key-rim-on);
+    }
+    :where(.mu-key[data-quiet]:hover:not([aria-disabled="true"])) {
+      background: var(--mu-key-wash, var(--mu-wash-hover));
+    }
+    :where(.mu-key[data-intent="solid"]:hover:not([aria-disabled="true"])) {
+      background: color-mix(in oklab, var(--mu-key-fill) 88%, var(--mu-key-toward, var(--mu-key-on)));
+    }
+  }
+
+  /* pressed (a toggle that is on; data-pressed, from the prop): a raised key sinks into the well's colour with a
+     top shade; a ghost key, or the current page's, holds the "on" wash (after hover, so it wins) */
+  :where(.mu-key[data-intent="raised"][data-pressed]) {
+    background: var(--mu-well);
+    box-shadow:
+      inset 0 0 0 1px var(--mu-key-rim),
+      inset 0 2px 2px var(--mu-wash-hover);
+  }
+  :where(.mu-key[data-intent="ghost"]:is([data-pressed], [aria-current]:not([aria-current="false"]))) {
+    background: var(--mu-wash-on);
+    color: var(--mu-ink);
+  }
+  /* the words: cut at their end with an ellipsis (the full words on hover), trimmed to the capitals so they sit
+     on the key's centre; a browser without text-box centres the line instead */
+  :where(.mu-key-words) {
+    min-width: 0;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    text-box: trim-both cap alphabetic;
+  }
+  /* a count in the words' line: 12 tabular in ink-3 on their baseline; a second line: 12 in ink-3 */
+  :where(.mu-key-count, .mu-key-sub) {
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    font-weight: var(--mu-weight-regular);
+    letter-spacing: 0;
+  }
+  /* the words and their count on one baseline: the words cut, the figure never does */
+  :where(.mu-key-said) {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--mu-key-gap, var(--mu-space-1-5));
+    min-width: 0;
+  }
+  /* the figure keeps its whole line box, on the words' baseline; its margins take that box out of the row's height,
+     so the words alone centre the key */
+  :where(.mu-key-said > .mu-key-count) {
+    flex: none;
+    margin-block: calc(-1 * var(--mu-leading-xs));
+  }
+  /* on an icon-only key: a 16 pill centred on the glyph's top-end corner, cut out of the surface as the dot is */
+  :where(.mu-key[data-square] .mu-key-count) {
+    --mu-key-at: calc(50% - var(--mu-key-glyph, var(--mu-icon-sm)) / 2 - var(--mu-space-2));
+    position: absolute;
+    top: var(--mu-key-at);
+    inset-inline-start: calc(100% - var(--mu-key-at) - var(--mu-space-4));
+    min-width: var(--mu-space-4);
+    margin: 0;
+    padding: 0 var(--mu-space-1);
+    border-radius: var(--mu-space-2);
+    background: color-mix(in oklab, var(--mu-ink) 9%, var(--mu-key-cut, var(--mu-card)));
+    box-shadow: 0 0 0 var(--mu-space-0-5) var(--mu-key-cut, var(--mu-card));
+    color: var(--mu-ink-2);
+    line-height: var(--mu-space-4);
+  }
+  /* a second line under the words: the two stacked at the start, each cut on its own, in their whole line boxes (20
+     and 16), so the key grows to 44 on whole pixels. The one column may shrink below the longest line (minmax 0), and
+     each line is held to it, so a long word is cut inside the key, never run over the end glyph */
+  :where(.mu-key:has(.mu-key-sub)) {
+    height: auto;
+    padding-block: var(--mu-space-1);
+    justify-content: start;
+  }
+  :where(.mu-key-lines) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    justify-items: start;
+  }
+  :where(.mu-key-lines > *, .mu-key-lines > .mu-key-said > *) {
+    max-width: 100%;
+    text-box: none;
+  }
+  /* in a key wider than its two lines the end glyph keeps to the key's end */
+  :where(.mu-key:has(.mu-key-sub) .mu-key-end) {
+    margin-inline-start: auto;
+  }
+  :where(.mu-key-sub) {
+    overflow-x: clip;
+    text-overflow: ellipsis;
+  }
+  /* more words after the words (opt in): the words hold their width, up to the key's, then cut; the more takes what
+     is left and cuts first, down to nothing. Both keep their spaces as written and cut and trim as the words do */
+  :where(.mu-key-pair) {
+    display: flex;
+    min-width: 0;
+  }
+  :where(.mu-key-pair > .mu-key-words) {
+    flex: none;
+    max-width: 100%;
+    white-space: pre;
+  }
+  :where(.mu-key-more) {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    white-space: pre;
+    text-box: trim-both cap alphabetic;
+  }
+  /* the faces (words, busy, keep holding, again) share one cell, so the widest sets the width */
+  :where(.mu-key-faces) {
+    display: grid;
+    min-width: 0;
+  }
+  :where(.mu-key-face) {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--mu-key-gap, var(--mu-space-1-5));
+    min-width: 0;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity var(--mu-swap-leave) var(--mu-ease-out) var(--mu-key-wait),
+      visibility var(--mu-now) linear calc(var(--mu-swap-leave) + var(--mu-key-wait));
+  }
+  /* the face that is on follows the key's own visibility (inherit, not visible), so a key in a hidden row stays
+     hidden and takes no press. Its visibility turns at once, as the swap slot's part does; only its opacity waits,
+     so a row that hides takes a busy face with it at once */
+  :where(.mu-key-face[data-on]) {
+    visibility: inherit;
+    opacity: 1;
+    transition:
+      opacity var(--mu-enter) var(--mu-ease-out) calc(var(--mu-swap-arrive) + var(--mu-key-wait)),
+      visibility var(--mu-now) linear;
+  }
+  /* fill (opt in): the words take the room between the glyphs, at the start, so the key's whole-pixel width leaves
+     its part of a pixel after the words and the glyphs sit on whole pixels at the key's padding (after the faces, so
+     it wins over their centring) */
+  :where(.mu-key[data-fill]) {
+    justify-content: space-between;
+  }
+  :where(.mu-key[data-fill] > :is(.mu-key-faces, .mu-key-words, .mu-key-said, .mu-key-pair, .mu-key-lines)) {
+    flex: 1;
+    min-width: 0;
+  }
+  :where(.mu-key[data-fill] .mu-key-face) {
+    justify-content: flex-start;
+  }
+  :where(.mu-key svg:not(:is(.mu-keycap, .mu-avatar, .mu-badge, .mu-mark, .mu-chip) *)) {
+    flex: none;
+    width: var(--mu-key-glyph, var(--mu-icon-sm));
+    height: var(--mu-key-glyph, var(--mu-icon-sm));
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--mu-icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* the end glyph: an opener's chevron turns when open */
+  :where(.mu-key-end) {
+    display: flex;
+    transition: rotate var(--mu-morph) var(--mu-ease-travel);
+  }
+  :where(.mu-key[aria-expanded="true"] .mu-key-end) {
+    rotate: 180deg;
+  }
+  /* the spinner: a quarter on a faint ring, turning while busy */
+  /* the spinner keeps its 12 in a face whose words are cut (they give way, it never does) */
+  :where(.mu-key-spin) {
+    flex: none;
+    box-sizing: border-box;
+    width: var(--mu-icon-xs);
+    height: var(--mu-icon-xs);
+    border-radius: 50%;
+    border: 1.5px solid var(--mu-dot);
+    border-top-color: currentColor;
+  }
+  /* it turns only while the key is busy: the busy face is kept in the page hidden, and a loop there would run for as
+     long as the key is drawn */
+  :where(.mu-key[aria-busy] .mu-key-spin) {
+    animation: mu-key-turn var(--mu-turn) linear infinite;
+  }
+
+  /* the notice dot, 8 with a 2px cut of the surface: on the corner arc of a drawn box (the 45° point); on a quiet
+     key it follows the words like a superscript, in a 12 slot the key always keeps, so a nav row never moves; on a
+     quiet square key, the glyph's corner. It fades in and out in place; its tone is ink, or amber, red or blue
+     (--mu-key-dot, set by the prop) */
+  :where(.mu-key-dot) {
+    --mu-key-at: calc(var(--mu-key-r) * 0.293 - var(--mu-space-1));
+    position: absolute;
+    inset-block-start: var(--mu-key-at);
+    inset-inline-end: var(--mu-key-at);
+    width: var(--mu-space-2);
+    height: var(--mu-space-2);
+    border-radius: 50%;
+    background: var(--mu-key-dot, var(--mu-ink));
+    box-shadow: 0 0 0 var(--mu-space-0-5) var(--mu-key-cut, var(--mu-card));
+    pointer-events: none;
+    transition: opacity var(--mu-enter) var(--mu-ease-out);
+  }
+  :where(.mu-key[data-quiet]:not([data-square]):has(> .mu-key-dot)) {
+    padding-inline-end: calc(var(--mu-key-pad-q) + var(--mu-space-3));
+  }
+  :where(.mu-key[data-quiet] > .mu-key-dot) {
+    --mu-key-at: var(--mu-key-pad-q);
+    inset-block-start: calc(50% - 0.5cap);
+  }
+  /* on a quiet square key the dot is centred on the glyph's top-end corner, so it never covers the glyph's middle;
+     its top is the same inset (the quiet rule's line above sets the property, not just the variable) */
+  :where(.mu-key[data-quiet][data-square] > .mu-key-dot) {
+    --mu-key-at: calc(50% - var(--mu-key-glyph, var(--mu-icon-sm)) / 2 - var(--mu-space-1));
+    inset-block-start: var(--mu-key-at);
+  }
+  :where(.mu-key-dot[data-off]) {
+    opacity: 0;
+  }
+
+  /* a result (data-state): done says it with a tick in the ok ink (a solid step's own words on its fill); failed
+     takes the fail edge, a faint cherry and the fail ink over any intent, until it is cleared. After hover, so they
+     hold under a pointer */
+  :where(.mu-key-tick) {
+    color: var(--mu-ok-ink);
+  }
+  :where(.mu-key[data-intent="solid"] .mu-key-tick) {
+    color: inherit;
+  }
+  :where(.mu-key[data-state="failed"]) {
+    --mu-key-fail: color-mix(in oklab, var(--mu-cherry) 8%, transparent);
+    background: var(--mu-key-fail);
+    box-shadow: inset 0 0 0 1px var(--mu-tone-fail);
+    color: var(--mu-fail-ink);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(.mu-key[data-state="failed"]:hover:not([aria-disabled="true"])) {
+      --mu-key-fail: color-mix(in oklab, var(--mu-cherry) 12%, transparent);
+    }
+  }
+
+  /* hold to confirm: a flat fill in the key's intent colour runs from the start edge over the hold (--mu-hold-p, 0
+     to 1, linear), with the words again over it in their own contrast; let go early and it springs back. Nothing
+     shows at rest */
+  /* a long press holds; it never selects the words or opens a callout */
+  :where(.mu-key[data-confirm="hold"]) {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  :where(.mu-key[data-holding]) {
+    --mu-hold-p: 1;
+    --mu-key-hold: var(--mu-hold); /* holdMs, inline, wins */
+    transition: --mu-hold-p var(--mu-key-hold) linear;
+  }
+  :where(.mu-key[data-held]) {
+    --mu-hold-p: 1;
+  }
+  :where(.mu-key-fill) {
+    position: absolute;
+    inset: 0;
+    display: inherit;
+    align-items: inherit;
+    justify-content: inherit;
+    gap: inherit;
+    padding: inherit;
+    border-radius: inherit;
+    background: var(--mu-key-fill);
+    color: var(--mu-key-on);
+    clip-path: inset(0 calc(100% - var(--mu-hold-p) * 100%) 0 0);
+    pointer-events: none;
+  }
+  :where(.mu-key-fill:dir(rtl)) {
+    clip-path: inset(0 0 0 calc(100% - var(--mu-hold-p) * 100%));
+  }
+  /* reduced motion: no edge travels; the whole fill comes up over the hold instead */
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-key-fill) {
+      clip-path: none;
+      opacity: var(--mu-hold-p);
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) :where(.mu-key-fill) {
+    clip-path: none;
+    opacity: var(--mu-hold-p);
+  }
+}
+
+@property --mu-hold-p {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@keyframes mu-key-turn {
+  to {
+    rotate: 1turn;
+  }
+}

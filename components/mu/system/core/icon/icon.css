@@ -1,0 +1,33 @@
+/* @mu-release 1.0.0 */
+/* ══ Icon ═══ one glyph, 1.75 real pixels at every size (1.5 at 12). Zero specificity (:where); its size is the
+   svg's own attribute, so a part that sizes glyphs with CSS (a key, a chip) wins. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-icon) {
+    /* at 12 the 1.75 line fills a glyph's counters: a quarter less there */
+    --mu-icon-thin: calc(var(--mu-icon-stroke) - 0.25);
+    /* in running words it stays in the line (a reset's svg { display: block } would break it out) */
+    display: inline-block;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--mu-icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  :where(.mu-icon[data-size="12"]) {
+    stroke-width: var(--mu-icon-thin);
+  }
+  /* real pixels, not units of the 24 grid (which draw 0.9–1.5px and look thinner than the marks) */
+  :where(.mu-icon *) {
+    vector-effect: non-scaling-stroke;
+  }
+  /* a glyph that points the way you read (back and forward, a panel's side, reply, send, log in and out, undo and
+     redo; Icon marks it data-mirror) turns in right-to-left words; every other glyph keeps its drawing. On `scale`,
+     the property a part that turns its own glyph sets (link, pagination, breadcrumb), so none turns twice */
+  :where(.mu-icon[data-mirror]:dir(rtl)) {
+    scale: -1 1;
+  }
+}

@@ -1,0 +1,52 @@
+/* @mu-release 1.0.0 */
+/* ══ Grow row ═══ 0fr to 1fr, and the rows inside rising in turn. Zero specificity (:where); every number is a
+   token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-grow) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 0fr;
+  }
+  :where(.mu-grow[data-ready]) {
+    transition: grid-template-rows var(--mu-grow) var(--mu-ease-travel);
+  }
+  :where(.mu-grow[data-open]) {
+    grid-template-rows: 1fr;
+  }
+  :where(.mu-grow-in) {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    /* what grows or folds is never a scroll anchor: the scroller keeps the reader where they are */
+    overflow-anchor: none;
+  }
+  :where(.mu-grow[data-bleed]) > :where(.mu-grow-in) {
+    overflow: visible;
+    clip-path: inset(0 calc(-1 * var(--mu-space-2)) calc(-1 * var(--mu-space-2)));
+  }
+  :where(.mu-grow-row) {
+    translate: 0 var(--mu-space-1-5);
+    opacity: 0;
+  }
+  :where(.mu-grow[data-open] .mu-grow-row) {
+    translate: 0 0;
+    opacity: 1;
+  }
+  :where(.mu-grow[data-open][data-ready] .mu-grow-row) {
+    transition:
+      translate var(--mu-row) var(--mu-ease-travel) calc(var(--mu-swap-arrive) + var(--i, 0) * var(--mu-stagger)),
+      opacity var(--mu-row) var(--mu-ease-out) calc(var(--mu-swap-arrive) + var(--i, 0) * var(--mu-stagger));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-grow[data-ready]) {
+      transition: none;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) :where(.mu-grow[data-ready]) {
+    transition: none;
+  }
+}

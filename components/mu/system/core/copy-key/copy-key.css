@@ -1,0 +1,104 @@
+/* @mu-release 1.0.0 */
+/* ══ Copy key ═══ a code in mono with its 24 quiet copy key 4 after it. Zero specificity (:where); every number is a
+   token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-copy-key) {
+    display: inline-flex;
+    flex: none;
+    vertical-align: middle;
+  }
+  /* its faces (a glyph, or a glyph and its word) share one cell, as wide as the widest, so the key keeps its width as
+     it answers; the one on shows and the others are neither seen nor read. One that goes fades into a small blur and
+     stays seen until it has (--mu-enter); one that comes shows at once and clears from it */
+  :where(.mu-copy-key-faces) {
+    display: inline-grid;
+    place-items: center;
+  }
+  /* a quiet key with words: each face at the cell's end, so at rest its word lands where the row draws it (a ghost
+     key paints no box until hover) */
+  :where(.mu-key[data-intent="ghost"] .mu-copy-key-faces) {
+    justify-items: end;
+  }
+  /* visibility holds a face visible through its whole fade, in or out */
+  :where(.mu-copy-key-face) {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mu-key-gap, var(--mu-space-1-5));
+    transition:
+      opacity var(--mu-enter) var(--mu-ease-out),
+      filter var(--mu-enter) var(--mu-ease-out),
+      visibility var(--mu-enter) var(--mu-ease-out);
+  }
+  :where(.mu-copy-key-face > svg) {
+    transition: scale var(--mu-enter) var(--mu-ease-out);
+  }
+  :where(.mu-copy-key-face:not([data-on])) {
+    visibility: hidden;
+    opacity: 0;
+    filter: blur(2px);
+  }
+  :where(.mu-copy-key-face:not([data-on]) > svg) {
+    scale: 0.7;
+  }
+  /* copied: the tick in mint; refused: the cross in the fail ink (the key's name and tip say "Couldn't copy") */
+  :where(.mu-copy-key-face[data-is="ok"] > svg) {
+    color: var(--mu-mint);
+  }
+  :where(.mu-copy-key-face[data-is="fail"] > svg) {
+    color: var(--mu-fail-ink);
+  }
+  /* on a solid key the tick and the cross take the key's own ink, which holds its contrast on the fill */
+  :where(.mu-key[data-intent="solid"] .mu-copy-key-face > svg) {
+    color: inherit;
+  }
+  @media (forced-colors: active) {
+    :where(.mu-copy-key-face > svg) {
+      color: inherit;
+    }
+  }
+  /* the code gives way (cut at its end), the key never does; the pair sits on the line it is put in */
+  :where(.mu-copy-code) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mu-space-1);
+    min-width: 0;
+    max-width: 100%;
+    vertical-align: middle;
+  }
+  :where(.mu-copy-code-text) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--mu-font-code);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-code);
+    color: var(--mu-ink-2);
+  }
+  /* the code's words run to a fraction of a pixel; its box takes the next whole one, so the key after it lands on the
+     device grid (where the browser sizes by content: calc-size) */
+  @supports (width: calc-size(fit-content, size)) {
+    :where(.mu-copy-code-text) {
+      width: calc-size(fit-content, round(up, size, 1px));
+    }
+  }
+  /* wrap (an opt-in): a value a person must copy in full wraps whole, broken anywhere (a key has no words to break
+     at), never cut; the key stays 4 after it, on the first line (the code's 18 line centred on the key's 24) */
+  :where(.mu-copy-code[data-wrap]) {
+    display: flex;
+    align-items: flex-start;
+  }
+  :where(.mu-copy-code[data-wrap] .mu-copy-code-text) {
+    flex: 0 1 auto;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+    padding-block: calc((var(--mu-size-xs) - var(--mu-leading-code)) / 2);
+  }
+}

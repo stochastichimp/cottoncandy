@@ -1,0 +1,299 @@
+/* ══ Reactions: this item's art and layout ═════════════════════
+   A message as one near-white soft body under one light from the top
+   left. Held, it buds reaction beads on an arc above it and hangs its
+   counts as small pills from its lower corner; all of them are shapes in
+   .rb-goo, merged by its SVG filter, which also casts one shadow from
+   the merged shape. The emoji, counts and words ride the layer above.
+   By day near-white on a pale page with a soft ink shadow; by night
+   smoked graphite with a hairline lit top edge and a black shadow. Your
+   own reaction's pill takes the family's mint wash. */
+
+@layer theme, base, components, utilities;
+
+@keyframes rb-arrive {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+@keyframes rb-land {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+
+@layer components {
+  .react-bubble {
+    /* ── art, by day ─────────────────────────────────────────── */
+    --react-bubble-body: color-mix(in oklab, var(--card) 70%, #fff);
+    --react-bubble-mine: color-mix(in oklab, var(--react-bubble-body) 82%, #2fb36b);
+    --react-bubble-alert: #d92d20;
+    --react-bubble-rim: transparent;
+    --react-bubble-drop: drop-shadow(0 10px 14px color-mix(in oklab, var(--mu-shadow) 80%, transparent))
+      drop-shadow(0 2px 3px color-mix(in oklab, var(--mu-shadow) 60%, transparent));
+    /* a new pill shows as its drip lands (DRIP's 0.45s, less its last tenth) */
+    --react-bubble-landing: 380ms;
+    /* hover waits before the React key shows, and stays a moment after */
+    --react-bubble-wait: 320ms;
+    --react-bubble-guard: 160ms;
+    --react-bubble-now: 0s;
+    /* --react-bubble-scale, the display size (set on it or any ancestor): 1 in a thread, unset; a
+       showcase may draw it bigger (2 on the stage). Every length below is a scale-1 length times it,
+       rounded to whole pixels (a bead, a line and the body even, so their halves are whole) */
+    --react-bubble-h: round(var(--mu-control-md) * var(--react-bubble-scale, 1), 2px);
+    --react-bubble-bead: round(44px * var(--react-bubble-scale, 1), 2px);
+    --react-bubble-chip: round(28px * var(--react-bubble-scale, 1), 2px);
+    --react-bubble-opener: round(var(--mu-control-sm) * var(--react-bubble-scale, 1), 2px);
+    --react-bubble-type: round(15px * var(--react-bubble-scale, 1), 1px);
+    --react-bubble-line: round(20px * var(--react-bubble-scale, 1), 2px);
+    --react-bubble-small: round(13px * var(--react-bubble-scale, 1), 1px);
+    --react-bubble-small-line: round(16px * var(--react-bubble-scale, 1), 2px);
+    --react-bubble-col: round(16px * var(--react-bubble-scale, 1), 1px); /* the words' column */
+    --react-bubble-hang: round(20px * var(--react-bubble-scale, 1), 1px); /* the chips hang below the body */
+    --react-bubble-apart: round(8px * var(--react-bubble-scale, 1), 1px);
+
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    width: fit-content;
+    max-width: 100%;
+    color: var(--card-foreground);
+  }
+  :where(.dark, [data-theme="dark"]) .react-bubble,
+  .react-bubble:where(.dark, [data-theme="dark"]) {
+    /* ── art, by night: smoked graphite, a lit top edge, a black shadow ── */
+    --react-bubble-body: color-mix(in oklab, var(--card) 94%, var(--foreground));
+    --react-bubble-mine: color-mix(in oklab, var(--react-bubble-body) 78%, #5fd394);
+    --react-bubble-alert: #ff7b6e;
+    --react-bubble-rim: rgb(255 255 255 / 0.16);
+    --react-bubble-drop: drop-shadow(0 10px 16px var(--mu-shadow)) drop-shadow(0 2px 3px var(--mu-shadow));
+  }
+  .react-bubble[data-disabled] {
+    opacity: 0.5;
+  }
+
+  .rb-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+  .rb-rim {
+    flood-color: var(--react-bubble-rim);
+  }
+
+  /* ── the body, its beads and its pills ───────────────────────── */
+  .rb-bubble {
+    position: relative;
+    /* the chips hang 20 below the body */
+    margin-bottom: var(--react-bubble-hang);
+  }
+  .rb-goo {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .rb-body,
+  .rb-bead {
+    position: absolute;
+    background: var(--react-bubble-body);
+  }
+  .rb-body {
+    inset: 0;
+    border-radius: calc(var(--react-bubble-h) / 2);
+  }
+  /* a bead starts hidden inside the body's top; the open writes its place */
+  .rb-bead {
+    top: 0;
+    left: 0;
+    width: var(--react-bubble-bead);
+    height: var(--react-bubble-bead);
+    border-radius: 50%;
+    opacity: 0;
+    will-change: transform;
+  }
+  .rb-text {
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    min-height: var(--react-bubble-h);
+    max-width: 100%;
+    padding: calc((var(--react-bubble-h) - var(--react-bubble-line)) / 2) var(--react-bubble-col);
+    font-size: var(--react-bubble-type);
+    line-height: var(--react-bubble-line);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .react-bubble[data-disabled] .rb-text {
+    cursor: not-allowed;
+  }
+
+  /* the keyboard's way in: a bead beside the message, shown on focus at
+     once and on hover after a short wait; never in the way of a tap */
+  .rb-open {
+    position: absolute;
+    top: calc(50% - var(--react-bubble-opener) / 2); /* on the message's vertical centre, however many lines */
+    left: calc(100% + var(--react-bubble-apart));
+    display: grid;
+    place-items: center;
+    width: var(--react-bubble-opener);
+    height: var(--react-bubble-opener);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--react-bubble-body);
+    color: var(--muted-foreground);
+    box-shadow:
+      0 0 0 1px var(--mu-edge),
+      0 2px 6px var(--mu-shadow);
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--mu-fast) var(--mu-ease-out) var(--react-bubble-guard);
+  }
+  .rb-open::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: var(--mu-hit);
+    height: var(--mu-hit);
+    translate: -50% -50%;
+  }
+  .rb-open svg {
+    width: round(18px * var(--react-bubble-scale, 1), 2px);
+    height: round(18px * var(--react-bubble-scale, 1), 2px);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .react-bubble:focus-within .rb-open,
+  .react-bubble[data-open] .rb-open {
+    opacity: 1;
+    pointer-events: auto;
+    transition-delay: var(--react-bubble-now);
+  }
+  @media (hover: hover) {
+    /* a pointer finds it where it will be: resting there is hovering the item */
+    .rb-open {
+      pointer-events: auto;
+    }
+    .react-bubble:hover .rb-open {
+      opacity: 1;
+      pointer-events: auto;
+      transition-delay: var(--react-bubble-wait);
+    }
+    .rb-open:hover {
+      color: var(--foreground);
+    }
+  }
+  .rb-open[aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  /* the reaction keys ride their beads; hidden until the arc opens */
+  .rb-menu {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+  .rb-key {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: var(--react-bubble-bead);
+    height: var(--react-bubble-bead);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    font-size: round(21px * var(--react-bubble-scale, 1), 1px);
+    line-height: 1;
+    cursor: pointer;
+    visibility: hidden;
+  }
+  .rb-key:focus-visible,
+  .rb-open:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+
+  /* the counts: one row of chips 28 tall (radius 14), 8 apart, on the words' column (16 in),
+     lapping the body's bottom edge by 8 (4 clear of the words' last line) and hanging 20 below it */
+  .rb-pills {
+    position: absolute;
+    left: var(--react-bubble-col);
+    bottom: calc(var(--react-bubble-hang) * -1);
+    display: flex;
+    gap: var(--react-bubble-apart);
+  }
+  .rb-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: round(4px * var(--react-bubble-scale, 1), 1px);
+    height: var(--react-bubble-chip);
+    padding: 0 round(9px * var(--react-bubble-scale, 1), 1px) 0 var(--react-bubble-apart);
+    border-radius: calc(var(--react-bubble-chip) / 2);
+    font-size: var(--react-bubble-small);
+    font-weight: 600;
+    line-height: var(--react-bubble-small-line);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  /* the body's material with a hairline edge, and a 2px cut of the page round it, so the lap
+     over the message reads as placed */
+  .rb-pill {
+    background: var(--react-bubble-body);
+    box-shadow:
+      0 0 0 1px var(--mu-edge),
+      0 0 0 3px var(--background);
+    transition: background-color var(--mu-morph) var(--mu-ease-out);
+  }
+  .rb-pill[data-mine] {
+    background: var(--react-bubble-mine);
+  }
+  .rb-pills .rb-pill[data-fresh] {
+    animation: rb-land var(--mu-enter) var(--mu-ease-out) var(--react-bubble-landing) both;
+  }
+  .rb-emoji {
+    font-size: var(--react-bubble-type);
+  }
+  .rb-n {
+    animation: rb-arrive var(--mu-enter) var(--mu-ease-out);
+  }
+
+  /* one line of words under it, held from the start */
+  .rb-status {
+    height: var(--react-bubble-small-line);
+    margin-top: var(--react-bubble-apart);
+    padding-left: var(--react-bubble-col); /* on the words' column, under the chips */
+    font-size: var(--react-bubble-small);
+    line-height: var(--react-bubble-small-line);
+    color: var(--muted-foreground);
+    white-space: nowrap;
+  }
+  .rb-words {
+    display: block;
+    animation: rb-arrive var(--mu-enter) var(--mu-ease-out);
+  }
+  .react-bubble[data-error] .rb-status {
+    color: var(--react-bubble-alert);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rb-words,
+    .rb-n,
+    .rb-pills .rb-pill[data-fresh] {
+      animation: none;
+    }
+  }
+}

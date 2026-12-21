@@ -1,0 +1,133 @@
+/* @mu-release 1.0.0 */
+/* ══ Popover ═══ the float as a panel of content: 320 wide, 16 in (at least its corner), 12 between parts; or, with no
+   trap, as a list. Zero specificity (:where); every number is a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-pop) {
+    display: grid;
+    align-content: start;
+    gap: var(--mu-stack);
+    width: var(--mu-width-sm);
+    max-width: var(--available-width);
+    padding: max(var(--mu-space-4), var(--mu-r-float));
+  }
+  :where(.mu-pop-title) {
+    margin: 0;
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+    color: var(--mu-ink);
+  }
+  /* the description sits 4 under its title, not a full part's 12 */
+  :where(.mu-pop-desc) {
+    margin: calc(var(--mu-space-1) - var(--mu-stack)) 0 0;
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    color: var(--mu-ink-2);
+  }
+  :where(.mu-pop-desc:first-child) {
+    margin-block-start: 0;
+  }
+  /* the list mode (trap={false}): the float's own 6 in, as the menu's rows want, at least 320 and its anchor's width */
+  :where(.mu-pop-list) {
+    width: max(var(--anchor-width), var(--mu-width-sm));
+    max-width: var(--available-width);
+  }
+  /* the list form's drawn head: the title 14/20 at 500 at the rows' inset, one quiet key or count at the same inset at its
+     end, 4 over the rows */
+  :where(.mu-pop-head) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mu-space-2);
+    min-height: var(--mu-size-sm);
+    margin-block-end: var(--mu-space-1);
+    padding-inline: var(--mu-space-2);
+  }
+  :where(.mu-pop-head) > :where(.mu-pop-title) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  :where(.mu-pop-head) > :where(:not(.mu-pop-title)) {
+    flex: none;
+  }
+  /* a quiet key there keeps its words, not its wash, on that inset */
+  :where(.mu-pop-head) > :where(.mu-key[data-intent="ghost"]) {
+    margin-inline-end: calc(-1 * var(--mu-key-pad-q, 0px));
+  }
+  /* the notch (notch): beside the float in its positioner (the float scrolls, and would clip it), on the trigger's
+     centre. Its box is the part past the float's edge only, 18 along it and 9 out (drawn for a float under its
+     trigger); in it a 12 square turned to point out, in the float's fill, its two outer edges in the rim, its tip
+     rounded 2. Sides are physical, as Base UI placed them; Base UI sets the cross axis inline, and a top or bottom
+     set as well loses to it. It comes and goes with the float: from the same 8, over the same time; with less motion
+     the float only fades, over --mu-fade, so the max() and the sum below take that fade once --mu-float-in and -out
+     read 0 */
+  :where(.mu-float-notch) {
+    position: absolute;
+    bottom: 100%;
+    overflow: hidden;
+    width: calc(var(--mu-space-3) * 1.5);
+    height: calc(var(--mu-space-3) * 0.75);
+    pointer-events: none;
+    transition:
+      opacity max(var(--mu-float-in), var(--mu-fade)) var(--mu-ease-out),
+      translate var(--mu-float-in) var(--mu-ease-travel);
+  }
+  :where(.mu-float-notch)::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: var(--mu-space-3);
+    height: var(--mu-space-3);
+    border-top-left-radius: var(--mu-space-0-5);
+    background: var(--mu-float);
+    box-shadow: inset 1px 1px 0 var(--mu-float-rim);
+    translate: -50% -50%;
+    rotate: 45deg;
+  }
+  /* on the other sides the same box turns on its centre: Base UI centres it by its unturned size, so a side box
+     stands a quarter of its length further out, and its turned 9 meet the float's edge */
+  :where(.mu-float-notch[data-side="top"]) {
+    --mu-notch-from: 0 var(--mu-space-2);
+    top: 100%;
+    rotate: 180deg;
+  }
+  :where(.mu-float-notch:not([data-side="top"], [data-side="bottom"])) {
+    --mu-notch-from: calc(-1 * var(--mu-space-2)) 0;
+    right: calc(100% - var(--mu-space-3) * 0.375);
+    rotate: -90deg;
+  }
+  :where(
+    .mu-float-notch:is([data-side="left"], [data-side="inline-start"]:dir(ltr), [data-side="inline-end"]:dir(rtl))
+  ) {
+    left: calc(100% - var(--mu-space-3) * 0.375);
+    right: auto;
+    rotate: 90deg;
+  }
+  /* the float's own travel, by its side name */
+  :where(.mu-float-notch:is([data-side="left"], [data-side="inline-start"])) {
+    --mu-notch-from: var(--mu-space-2) 0;
+  }
+  /* an app's "reduce motion", carried onto the float before it */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) ~ :where(.mu-float-notch) {
+    --mu-float-in: 0ms;
+    --mu-float-out: 0ms;
+  }
+  :where(.mu-float[data-starting-style]) ~ :where(.mu-float-notch) {
+    opacity: 0;
+    translate: var(--mu-notch-from, 0 calc(-1 * var(--mu-space-2)));
+  }
+  :where(.mu-float[data-ending-style]) ~ :where(.mu-float-notch) {
+    opacity: 0;
+    transition: opacity max(var(--mu-float-out), var(--mu-fade) - var(--mu-float-in)) var(--mu-ease-exit);
+  }
+  /* forced colours clear its edges: the float's outline stands alone */
+  @media (forced-colors: active) {
+    :where(.mu-float-notch) {
+      display: none;
+    }
+  }
+}

@@ -1,0 +1,24 @@
+/* @mu-release 1.0.0 */
+/* ══ Well ═══ a recess in a card. Zero specificity (:where). */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-well) {
+    display: block;
+    box-sizing: border-box;
+    border-radius: var(--mu-r-well);
+    background: var(--mu-well);
+    box-shadow: inset 0 0 0 1px var(--mu-well-rim);
+    /* unseen, until forced colours clear the shadows: then it is the well's edge */
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+  }
+  /* flush (inset="none"): the rim is its border, and what it holds is clipped inside it, to the inner corner, so a
+     line's fill or a trace reaches the rim and never covers it */
+  :where(.mu-well[data-inset="none"]) {
+    border: 1px solid var(--mu-well-rim);
+    box-shadow: none;
+    overflow: clip;
+  }
+}

@@ -1,0 +1,176 @@
+/* @mu-release 1.0.0 */
+/* ══ Skeleton ═══ bones in one reserved cell with the content; one band crosses the region. Zero specificity
+   (:where); every size is a token or made from one. */
+
+@layer theme, base, components, utilities;
+
+/* where the band is, 0 to 1 across the region: animated on the region, read by every bone */
+@property --mu-skeleton-x {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@layer components {
+  :where(.mu-skeleton) {
+    /* one pass of the band: 1.8s at calm, 1.4s at the expressive level */
+    --mu-skeleton-pass: calc(1800ms - 400ms * var(--mu-loud));
+    /* the band: ink +4% at calm, +8% expressive, a quarter more by night, none at the still level */
+    --mu-skeleton-lit: calc(
+      clamp(0, var(--mu-light) / 0.6, 1) *
+      (4% + 4% * var(--mu-loud)) *
+      (1 + 0.25 * var(--mu-night))
+    );
+    display: grid;
+  }
+  :where(.mu-skeleton > *) {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+  :where(.mu-skeleton[data-phase="wait"] > *),
+  :where(.mu-skeleton[data-phase="shape"] > .mu-skeleton-content) {
+    visibility: hidden;
+  }
+  :where(.mu-skeleton[data-phase="shape"] > .mu-skeleton-shape) {
+    animation: mu-skeleton-pass var(--mu-skeleton-pass) linear infinite;
+  }
+  :where(.mu-skeleton[data-away] > .mu-skeleton-shape) {
+    animation-play-state: paused;
+  }
+  /* failed: the shape holds its box, still and stepped back; the content stays hidden; one line on its centre */
+  :where(.mu-skeleton[data-failed] > .mu-skeleton-shape) {
+    visibility: visible;
+    opacity: 0.55;
+    animation: none;
+  }
+  :where(.mu-skeleton[data-failed] > .mu-skeleton-content) {
+    visibility: hidden;
+  }
+  :where(.mu-skeleton-failed) {
+    display: grid;
+    place-items: center;
+    padding: var(--mu-space-2);
+  }
+  /* the line: 13/18 ink-2 on the card's surface with the card's hairline, 12 before the words and 4 round the key,
+     its corner the key's and those 4 (concentric) */
+  :where(.mu-skeleton-failed-line) {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+    max-width: 100%;
+    min-height: calc(var(--mu-size-xs) + var(--mu-space-1) * 2);
+    margin: 0;
+    padding-block: var(--mu-space-1);
+    padding-inline: var(--mu-space-3) var(--mu-space-1);
+    border-radius: calc(var(--mu-r-key-sm) + var(--mu-space-1));
+    background: var(--mu-card);
+    box-shadow: inset 0 0 0 1px var(--border, var(--mu-wash-edge));
+    color: var(--mu-ink-2);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    text-wrap: pretty;
+  }
+  /* with no key, as far in at its end as at its start */
+  :where(.mu-skeleton-failed-line:not(:has(.mu-key))) {
+    padding-inline-end: var(--mu-space-3);
+  }
+  /* the key keeps 4 to the line's end and foot when the words wrap, so its near insets stay equal */
+  :where(.mu-skeleton-failed-line > .mu-key) {
+    flex: none;
+    align-self: flex-end;
+  }
+  /* landed: the content's rows rise 3px and fade in, 22ms apart */
+  :where(.mu-skeleton[data-phase="landed"] > .mu-skeleton-content > *) {
+    animation: mu-skeleton-land var(--mu-row) var(--mu-ease-out) calc(var(--mu-skeleton-i, 0) * var(--mu-stagger)) both;
+  }
+
+  /* a bone: a line's box with its pill in it, or a shape */
+  :where(.mu-bone) {
+    display: flex;
+    align-items: center;
+    width: var(--mu-bone-w, 100%);
+    height: 1lh;
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+  }
+  :where(.mu-bone > i) {
+    --mu-bone: color-mix(in oklab, var(--mu-ink) calc(7% + 1% * var(--mu-night)), transparent);
+    --mu-bone-band: calc(var(--mu-skeleton-w, 0px) / 2);
+    display: block;
+    width: 100%;
+    height: var(--mu-space-2-5);
+    border-radius: var(--mu-r-pill);
+    background:
+      linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in oklab, var(--mu-ink) var(--mu-skeleton-lit, 0%), transparent),
+        transparent
+      )
+      calc(
+        var(--mu-skeleton-x) *
+        (var(--mu-skeleton-w, 0px) + var(--mu-bone-band)) -
+        var(--mu-bone-band) -
+        var(--mu-bone-x, 0px)
+      )
+      0 / var(--mu-bone-band) 100% no-repeat,
+      var(--mu-bone);
+  }
+  :where(.mu-bone[data-kind="line-sm"]) {
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  :where(.mu-bone[data-kind="line-sm"] > i) {
+    height: var(--mu-space-2);
+  }
+  :where(.mu-bone:is([data-kind="circle"], [data-kind="plate"], [data-kind="key"], [data-kind="block"])) {
+    width: var(--mu-bone-w, var(--mu-size-md));
+    height: var(--mu-bone-h, var(--mu-bone-w, var(--mu-size-md)));
+  }
+  :where(.mu-bone:is([data-kind="circle"], [data-kind="plate"], [data-kind="key"], [data-kind="block"]) > i) {
+    height: 100%;
+  }
+  :where(.mu-bone[data-kind="circle"] > i) {
+    border-radius: 50%;
+  }
+  :where(.mu-bone[data-kind="plate"] > i) {
+    border-radius: var(--mu-r-key);
+  }
+  :where(.mu-bone[data-kind="key"] > i) {
+    border-radius: var(--mu-r-key-md);
+  }
+  :where(.mu-bone[data-kind="block"] > i) {
+    border-radius: var(--mu-r-row);
+  }
+  /* forced colours clear fills: a bone keeps its shape in the system's grey */
+  @media (forced-colors: active) {
+    :where(.mu-bone > i) {
+      background: GrayText;
+    }
+    :where(.mu-skeleton-failed-line) {
+      border: 1px solid CanvasText;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-skeleton[data-phase] > *) {
+      animation: none;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts))
+    :where(.mu-skeleton[data-phase] > *) {
+    animation: none;
+  }
+}
+
+@keyframes mu-skeleton-pass {
+  to {
+    --mu-skeleton-x: 1;
+  }
+}
+@keyframes mu-skeleton-land {
+  from {
+    opacity: 0;
+    translate: 0 3px;
+  }
+}

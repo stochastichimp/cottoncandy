@@ -1,0 +1,256 @@
+/* ══ Swipe reply: this item's art and layout ══════════════════
+   One soft body under one light from the top left. The shapes live in
+   .sr-goo, whose SVG filter merges them and casts one shadow from the
+   merged silhouette; the words, the arrow and the Reply key sit above.
+   By day the body is the host's card a step lighter on a pale page with
+   a soft ink shadow; by night it is smoked graphite (the card mixed 6%
+   toward the ink) with a hairline lit top edge drawn by the filter and a
+   deeper black shadow. Your own messages (side end) take the mint wash. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .swipe-reply {
+    /* ── art, by day ─────────────────────────────────────────── */
+    --swipe-reply-body: color-mix(in oklab, var(--card) 70%, #fff);
+    --swipe-reply-mine: color-mix(in oklab, var(--swipe-reply-body) 86%, #2fb36b);
+    /* the one success light: the armed bud's wash and its arrow (3.4:1 on the wash) */
+    --swipe-reply-ok: #1f9a57;
+    --swipe-reply-wash: color-mix(in oklab, var(--swipe-reply-body) 82%, #2fb36b);
+    --swipe-reply-rim: transparent;
+    /* one shadow from the merged shape, two layers (0 10 14 and 0 2 3) */
+    --swipe-reply-drop: drop-shadow(0 10px 14px color-mix(in oklab, var(--mu-shadow) 80%, transparent))
+      drop-shadow(0 2px 3px color-mix(in oklab, var(--mu-shadow) 60%, transparent));
+    /* hover waits before the Reply key shows, and stays a moment after */
+    --swipe-reply-wait: 320ms;
+    --swipe-reply-guard: 160ms;
+    --swipe-reply-now: 0s;
+
+    position: relative;
+    display: inline-block;
+    width: fit-content;
+    max-width: 100%;
+    vertical-align: top;
+    color: var(--card-foreground);
+  }
+  :where(.dark, [data-theme="dark"]) .swipe-reply,
+  .swipe-reply:where(.dark, [data-theme="dark"]) {
+    /* ── art, by night: smoked graphite, a lit top edge, a black shadow ── */
+    --swipe-reply-body: color-mix(in oklab, var(--card) 94%, var(--foreground));
+    --swipe-reply-mine: color-mix(in oklab, var(--swipe-reply-body) 86%, #5fd394);
+    --swipe-reply-ok: #6fdc9f;
+    --swipe-reply-wash: color-mix(in oklab, var(--swipe-reply-body) 78%, #5fd394);
+    --swipe-reply-rim: rgb(255 255 255 / 0.16);
+    --swipe-reply-drop: drop-shadow(0 10px 16px var(--mu-shadow)) drop-shadow(0 2px 3px var(--mu-shadow));
+  }
+  .swipe-reply[data-state="carrying"] {
+    z-index: 1;
+  }
+  .swipe-reply[data-disabled] {
+    opacity: 0.5;
+  }
+
+  /* the filter is defined here and drawn nowhere */
+  .sr-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+  .sr-rim {
+    flood-color: var(--swipe-reply-rim);
+  }
+
+  /* ── the goo: plain shapes moved by transform (the filter is set inline: its id is per copy) ── */
+  .sr-goo {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .sr-body,
+  .sr-bud,
+  .sr-neck,
+  .sr-drop,
+  .sr-strand {
+    position: absolute;
+    background: var(--swipe-reply-body);
+  }
+  /* radius by role: a pill while it is one line (44 / 2), a soft card when it wraps */
+  .sr-body {
+    inset: 0;
+    border-radius: calc(var(--mu-control-md) / 2);
+    transform-origin: 0 50%;
+  }
+  .swipe-reply[data-side="end"] .sr-body {
+    transform-origin: 100% 50%;
+  }
+  .swipe-reply[data-side="end"] :is(.sr-body, .sr-bud, .sr-neck, .sr-drop, .sr-strand) {
+    background: var(--swipe-reply-mine);
+  }
+  /* the bud sits in the tail, centred on the last line (44 tall: 6 + 32 + 6) */
+  .sr-bud,
+  .sr-arrow {
+    bottom: 6px;
+    inset-inline-start: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+  }
+  .sr-neck {
+    bottom: 16px;
+    inset-inline-start: 2px;
+    width: 28px;
+    height: 12px;
+    border-radius: 6px;
+  }
+  .swipe-reply[data-side="end"] :is(.sr-bud, .sr-arrow) {
+    inset-inline: auto 0;
+  }
+  .swipe-reply[data-side="end"] .sr-neck {
+    inset-inline: auto 2px;
+  }
+  .swipe-reply:is([data-state="armed"], [data-state="carrying"]) :is(.sr-bud, .sr-neck) {
+    background: var(--swipe-reply-wash);
+  }
+  .sr-bud,
+  .sr-neck {
+    transition: background-color var(--mu-fast) var(--mu-ease-out);
+  }
+  /* the reply leaves as a mint drop (the armed bud's wash), so the hand-off reads as the reply */
+  .swipe-reply[data-state="carrying"] :is(.sr-drop, .sr-strand) {
+    background: var(--swipe-reply-wash);
+  }
+  .sr-drop {
+    top: 0;
+    left: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+  }
+  .sr-strand {
+    left: 13px;
+    width: 14px;
+    border-radius: 7px;
+    transform-origin: 50% 0;
+  }
+
+  /* ── the layer above: words, arrow, key ─────────────────────── */
+  .sr-text {
+    position: relative;
+    box-sizing: border-box;
+    min-height: var(--mu-control-md);
+    padding: 12px 16px;
+    font-size: 15px;
+    line-height: 20px;
+    overflow-wrap: anywhere;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .swipe-reply:is([data-state="dragging"], [data-state="armed"]) .sr-text {
+    cursor: grabbing;
+  }
+  .sr-arrow {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    color: var(--muted-foreground);
+    transition: color var(--mu-fast) var(--mu-ease-out);
+  }
+  .swipe-reply:is([data-state="armed"], [data-state="carrying"]) .sr-arrow {
+    color: var(--swipe-reply-ok);
+  }
+  /* once the drop leaves, its arrow is the one the eye follows: the bud's own steps out */
+  .swipe-reply[data-state="carrying"] .sr-arrow:not(.sr-ride) {
+    visibility: hidden;
+  }
+  /* the arrow that rides the drop: placed like the drop (40, from the top left) and moved with it */
+  .sr-arrow.sr-ride {
+    top: 0;
+    bottom: auto;
+    inset-inline: auto;
+    left: 0;
+    width: 40px;
+    height: 40px;
+  }
+  .sr-arrow svg,
+  .sr-key svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  /* the keyboard and pointer path: a bead beside the message, shown on
+     focus at once, on hover after a short wait; never in the way of a tap */
+  .sr-key {
+    position: absolute;
+    bottom: calc((var(--mu-control-md) - var(--mu-control-sm)) / 2);
+    inset-inline-start: calc(100% + 8px);
+    display: grid;
+    place-items: center;
+    width: var(--mu-control-sm);
+    height: var(--mu-control-sm);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--swipe-reply-body);
+    color: var(--muted-foreground);
+    box-shadow:
+      0 0 0 1px var(--mu-edge),
+      0 2px 6px var(--mu-shadow);
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity var(--mu-fast) var(--mu-ease-out) var(--swipe-reply-guard),
+      scale var(--mu-press) var(--mu-ease-out);
+  }
+  .swipe-reply[data-side="end"] .sr-key {
+    inset-inline: auto calc(100% + 8px);
+  }
+  .sr-key::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: var(--mu-hit);
+    height: var(--mu-hit);
+    translate: -50% -50%;
+  }
+  .swipe-reply:focus-within .sr-key {
+    opacity: 1;
+    pointer-events: auto;
+    transition-delay: var(--swipe-reply-now);
+  }
+  @media (hover: hover) {
+    .swipe-reply:hover .sr-key {
+      opacity: 1;
+      pointer-events: auto;
+      transition-delay: var(--swipe-reply-wait), var(--swipe-reply-now);
+    }
+    .sr-key:hover {
+      color: var(--foreground);
+    }
+  }
+  /* it steps aside (keeping focus) while the message itself moves over it */
+  .swipe-reply:not([data-state="rest"]) .sr-key {
+    opacity: 0;
+    transition-delay: var(--swipe-reply-now);
+  }
+  .sr-key:active:not([aria-disabled="true"]) {
+    scale: var(--mu-press-scale);
+  }
+  .sr-key:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  .sr-key[aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}

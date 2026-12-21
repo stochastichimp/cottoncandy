@@ -1,0 +1,206 @@
+/* @mu-release 1.0.0 */
+/* ══ Slider ═══ a 4 track, an ink fill, a raised round thumb. Zero specificity (:where); every number is a token.
+   The fill is the track's width clipped to the value; the thumb moves by translate across the track's own width
+   (a size container, 100cqi), each from a variable on itself, so nothing lays out as they move. A key's move and
+   a let-go glide the thumb and the clip on spring.glide; held, they follow the hand with no glide. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-slider) {
+    /* the rail and the thumb's rim (M16): a 4 rail is all edge (ringed, it read as a hollow tube), so the edge's ink
+       fills it. The least ink where the rail reads at 3:1 on card, well and float and the thumb's lit face reads at
+       3:1 on the rail: 49% by day, 41% by night (the field's edge, 48% and 38%, left the thumb at 2.96 and 2.77) */
+    --mu-sl-edge: color-mix(in oklab, var(--mu-ink) calc(49% - 8% * var(--mu-night)), transparent);
+    --mu-sl-glide: var(--mu-glide);
+    --mu-sl-dir: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start; /* a stack: a taller cell never pulls the track from its label */
+    gap: var(--mu-space-2);
+    min-width: 0;
+  }
+  :where(.mu-slider[data-held]) {
+    --mu-sl-glide: 0ms; /* the hand moves it: no glide */
+  }
+  :where(.mu-slider:dir(rtl)) {
+    --mu-sl-dir: -1;
+  }
+  :where(.mu-sl-top) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--mu-space-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  :where(.mu-sl-label) {
+    font-weight: var(--mu-weight-medium);
+  }
+  :where(.mu-sl-value) {
+    color: var(--mu-ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  /* the band a pointer catches: 24, 44 to a finger */
+  :where(.mu-sl-control) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: var(--mu-hit-min);
+    touch-action: none;
+    cursor: pointer;
+  }
+  :where(.mu-sl-track) {
+    position: relative;
+    container-type: inline-size; /* the thumb's travel, 100cqi */
+    width: 100%;
+    /* a part that paints its own rail (a colour track): its size, paint and edge, the edge's line by default */
+    height: var(--mu-sl-rail-size, var(--mu-space-1));
+    border-radius: var(--mu-r-pill);
+    background: var(--mu-sl-rail, var(--mu-sl-edge));
+    box-shadow: var(--mu-sl-rail-ring, none);
+    forced-color-adjust: var(--mu-sl-rail-forced, auto);
+  }
+  :where(.mu-sl-fill) {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--mu-sl-fill-paint, var(--mu-ink)); /* transparent over a rail that shows the value itself */
+    --mu-sl-a: var(--mu-sl-hand-from, var(--mu-sl-from, 0%));
+    --mu-sl-b: var(--mu-sl-hand-to, var(--mu-sl-to, 0%));
+    clip-path: inset(0 calc(100% - var(--mu-sl-b)) 0 var(--mu-sl-a) round var(--mu-r-pill));
+    transition: clip-path var(--mu-sl-glide) var(--mu-ease-glide, var(--mu-ease-out));
+  }
+  :where(.mu-slider:dir(rtl) .mu-sl-fill) {
+    clip-path: inset(0 var(--mu-sl-a) 0 calc(100% - var(--mu-sl-b)) round var(--mu-r-pill));
+  }
+  /* ticks: 1 × 6, 4 under the track */
+  :where(.mu-sl-tick) {
+    position: absolute;
+    inset-block-start: calc(100% + var(--mu-space-1));
+    /* its place on the line, centred on its value and held to a whole pixel (a hairline between pixels blurs) */
+    inset-inline-start: round(nearest, calc(var(--mu-sl-at) - 0.5px), 1px);
+    width: 1px;
+    height: var(--mu-space-1-5);
+    background: color-mix(in oklab, var(--mu-ink) 24%, transparent);
+  }
+  :where(.mu-sl-marks) {
+    position: relative;
+    height: var(--mu-leading-xs);
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  /* each label centred on its tick, the first from the start and the last to the end: placed on a logical inset, so
+     the translate turns with the direction (--mu-sl-dir), or right to left each sat a label-width off */
+  :where(.mu-sl-marks > span) {
+    position: absolute;
+    translate: calc(-50% * var(--mu-sl-dir)) 0;
+    white-space: nowrap;
+  }
+  :where(.mu-sl-marks > span:first-child) {
+    translate: 0 0;
+  }
+  :where(.mu-sl-marks > span:last-child) {
+    translate: calc(-100% * var(--mu-sl-dir)) 0;
+  }
+
+  /* the thumb: 16, the key's paint, rim and drop; its move glides when a key moves it */
+  :where(.mu-sl-thumb) {
+    /* its place: the hand's fraction while held, else its value's, across the track, centred on it */
+    --mu-sl-move: calc(var(--mu-sl-dir) * (var(--mu-sl-hand, var(--mu-sl-p, 0)) * 100cqi - 50%)) -50%;
+    box-sizing: border-box;
+    width: var(--mu-icon-md);
+    height: var(--mu-icon-md);
+    border-radius: var(--mu-r-pill);
+    background: var(--mu-key-paint);
+    box-shadow:
+      inset 0 1px 0 var(--mu-key-lit),
+      0 0 0 1px var(--mu-sl-rim, var(--mu-sl-edge)),
+      0 1px 3px var(--mu-key-drop);
+    transition:
+      translate var(--mu-sl-glide) var(--mu-ease-glide, var(--mu-ease-out)),
+      scale var(--mu-key-up) var(--mu-ease-out);
+  }
+  /* the target is the core's (mu-hit), 24 and 44 to a finger, round */
+  :where(.mu-sl-thumb)::after {
+    border-radius: var(--mu-r-pill);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(.mu-slider:not([data-disabled], [data-readonly]) .mu-sl-thumb:hover) {
+      --mu-sl-rim: var(--mu-field-on);
+    }
+  }
+  :where(.mu-sl-thumb[data-held]) {
+    --mu-sl-rim: var(--mu-field-on);
+    scale: 1.12;
+    box-shadow:
+      inset 0 1px 0 var(--mu-key-lit),
+      0 0 0 1px var(--mu-sl-rim),
+      0 2px 6px var(--mu-key-drop);
+    transition-duration: var(--mu-sl-glide), var(--mu-key-down);
+  }
+  :where(.mu-sl-thumb:has(:focus-visible)) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  /* the value rides above the thumb while it is dragged or a keyboard's focus is on it (the tip's ink until the core
+     names one); centred on a logical inset, so its translate turns with the direction */
+  :where(.mu-sl-tip) {
+    position: absolute;
+    inset-block-end: calc(100% + var(--mu-space-2));
+    inset-inline-start: 50%;
+    translate: calc(-50% * var(--mu-sl-dir)) 0;
+    padding: var(--mu-space-0-5) var(--mu-space-1-5);
+    border-radius: var(--mu-r-key-sm);
+    background: var(--mu-tip, color-mix(in oklab, var(--mu-ink) calc(100% - 90% * var(--mu-night)), var(--mu-float)));
+    color: var(--mu-tip-ink, color-mix(in oklab, var(--mu-ink) calc(100% * var(--mu-night)), var(--mu-card)));
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    font-weight: var(--mu-weight-medium);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--mu-hover) var(--mu-ease-out);
+  }
+  :where(.mu-sl-thumb:is([data-held], :has(:focus-visible))) > :where(.mu-sl-tip) {
+    opacity: 1;
+  }
+  :where(.mu-slider[data-disabled]) > :where(.mu-sl-top, .mu-sl-control, .mu-sl-marks) {
+    opacity: var(--mu-disabled);
+  }
+  :where(.mu-slider[data-disabled]) :where(.mu-sl-control) {
+    cursor: not-allowed;
+  }
+  /* read-only (data-readonly): full ink, the thumb flat on the rail with the read-only edge (3:1, as every read-only
+     control's edge: tokens.md "Read-only"), no hover, and an arrow under a pointer */
+  :where(.mu-slider[data-readonly]:not([data-disabled])) {
+    --mu-sl-rim: var(--mu-readonly-edge);
+    opacity: var(--mu-readonly);
+  }
+  :where(.mu-slider[data-readonly]) :where(.mu-sl-control) {
+    cursor: default;
+  }
+  :where(.mu-sl-why) {
+    margin: 0;
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-sl-thumb[data-held]) {
+      scale: none;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) :where(.mu-sl-thumb[data-held]) {
+    scale: none;
+  }
+  @media (forced-colors: active) {
+    :where(.mu-sl-fill, .mu-sl-thumb) {
+      background: Highlight;
+    }
+  }
+}

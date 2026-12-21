@@ -1,0 +1,52 @@
+/* @mu-release 1.0.0 */
+/* ══ Progress ring: this item's own art and layout ═══════════
+   The shared chart look (the card, the head, the figure's type) is the base's (core/chart.css); this sheet holds the
+   ring's own (its classes mu-ring-chart-*: the core's progress owns mu-progress-ring): the dial, its track and arc, the share in its middle and the rows under it. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* the dial spans the card's inner width (its edges on the card's inset), the ring centred in it */
+  :where(.mu-ring-chart-dial) {
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+  :where(.mu-ring-chart-dial svg) {
+    display: block;
+  }
+  /* the track: the chip's 5% ink, under the arc's 8 stroke */
+  :where(.mu-ring-chart-track) {
+    fill: none;
+    stroke: var(--mu-chip);
+    stroke-width: var(--mu-space-2);
+  }
+  /* the arc: its colour mixed --mu-chart-arc-ink (28%) toward the ink at its start to full at its head, each segment
+     by its place along it (--mu-t, 0 to 1); opaque, so the segments' overlaps never show */
+  :where(.mu-ring-chart-arc) {
+    fill: none;
+    stroke: color-mix(in oklab, var(--mu-c), var(--mu-ink) calc(var(--mu-plot-arc-ink) * (1 - var(--mu-t))));
+    stroke-width: var(--mu-space-2);
+    stroke-linecap: butt;
+  }
+  :where(.mu-ring-chart-arc[data-end]) {
+    stroke-linecap: round;
+  }
+  /* the share over its caps word, in the ring's middle */
+  :where(.mu-ring-chart-mid) {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+  }
+  :where(.mu-ring-chart-cap) {
+    font-size: var(--mu-text-caps);
+    line-height: var(--mu-leading-caps);
+    letter-spacing: var(--mu-tracking-caps);
+    text-transform: uppercase;
+    color: var(--mu-ink-3);
+  }
+  /* the rows are the core's (core/chart.css "the rows of figures"): 32 tall on a hairline, the name in meta ink cut
+     with an ellipsis, the value in ink on one line, tabular */
+}

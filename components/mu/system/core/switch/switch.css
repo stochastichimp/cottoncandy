@@ -1,0 +1,226 @@
+/* @mu-release 1.0.0 */
+/* ══ Switch ═══ a pill track, a raised round thumb. Zero specificity (:where); every number is a token.
+   The geometry comes from the track's width and height alone: the thumb is a plain circle h − 2 × 2 square, 2 in from
+   all four sides, on and off, at every size and zoom (no scale at rest, so no side rounds apart from another). A press
+   lets it out 4 wider toward where it goes: a scale from the side it stands on, its corners drawn narrower by the same
+   factor so the stretched circle is a pill (paint only). A flip moves it (translate) and the side it grows from, both
+   on spring.glide, so a held thumb never jumps at the flip; its paint and the track ride --mu-morph. --mu-sw-on is 0 or 1, and the track's ink, the thumb's place and its on-solid paint all
+   follow it. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-switch) {
+    /* the track and the thumb: 16 (28 × 16), 20 (36 × 20), 24 (40 × 24); the thumb sits 2 in */
+    --mu-sw-w: var(--mu-size-lg);
+    --mu-sw-h: var(--mu-icon-lg);
+    --mu-sw-on: 0;
+    --mu-sw-ink: calc(14% + 86% * var(--mu-sw-on));
+    --mu-sw-in: var(--mu-space-0-5); /* the thumb's inset, the same on all four sides */
+    --mu-sw-t: calc(var(--mu-sw-h) - 2 * var(--mu-sw-in));
+    --mu-sw-k: 1.25; /* the press's stretch: (t + 4) / t, 20 / 16 */
+    /* the core press (mu-press) keeps the track still and lets the thumb out: --mu-pressed is 1 while pressed under a
+       pointer that hovers, and the stretch comes in --mu-key-down and goes back on the glide */
+    --mu-press-depth: 0;
+    --mu-sw-scale: calc(1 + (var(--mu-sw-k) - 1) * var(--mu-pressed, 0));
+    --mu-sw-dir: 1;
+    --mu-sw-x: calc((var(--mu-sw-w) - var(--mu-sw-h)) * var(--mu-sw-on));
+    --mu-sw-press: calc(var(--mu-glide) + (var(--mu-key-down) - var(--mu-glide)) * var(--mu-pressed, 0));
+    box-sizing: border-box;
+    position: relative;
+    flex: none;
+    width: var(--mu-sw-w);
+    height: var(--mu-sw-h);
+    padding: 0;
+    border: 0;
+    border-radius: var(--mu-r-pill);
+    background: color-mix(in oklab, var(--mu-ink) var(--mu-sw-ink), transparent);
+    /* a fine inner edge in its own ink, the field's 3:1 edge: the off track shows itself (M16). The solid track has
+       none (by night it ringed the light track); it goes at once, under the fill's crossfade */
+    box-shadow: inset 0 0 0 1px
+      color-mix(in oklab, var(--mu-field-edge) calc(100% - 100% * var(--mu-sw-on)), transparent);
+    cursor: pointer;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--mu-morph) var(--mu-ease-out);
+  }
+  :where(.mu-switch[data-size="16"]) {
+    --mu-sw-w: var(--mu-size-sm);
+    --mu-sw-h: var(--mu-icon-md);
+    --mu-sw-k: 1.3333; /* 16 / 12 */
+  }
+  /* 24, and every size to a finger */
+  :where(.mu-switch[data-size="24"]) {
+    --mu-sw-w: var(--mu-size-xl);
+    --mu-sw-h: var(--mu-size-xs);
+    --mu-sw-k: 1.2; /* 24 / 20 */
+  }
+  @media (pointer: coarse) {
+    :where(.mu-switch) {
+      --mu-sw-w: var(--mu-size-xl);
+      --mu-sw-h: var(--mu-size-xs);
+      --mu-sw-k: 1.2;
+    }
+  }
+  :where(.mu-switch:dir(rtl)) {
+    --mu-sw-dir: -1;
+  }
+  /* the target is the core's (mu-hit): 24 to a pointer, 44 to a finger */
+  :where(.mu-switch[data-checked]) {
+    --mu-sw-on: 1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(.mu-switch:hover:not([data-disabled], [aria-disabled="true"], [data-readonly])) {
+      --mu-sw-ink: calc(22% + 64% * var(--mu-sw-on)); /* off 22%, on 86% */
+    }
+  }
+  /* a drag carries the thumb under the hand */
+  :where(.mu-switch[data-dragging]) {
+    --mu-sw-x: var(--mu-switch-x);
+  }
+  :where(.mu-switch:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  :where(.mu-switch:is([data-disabled], [aria-disabled="true"])) {
+    opacity: var(--mu-disabled);
+    cursor: not-allowed;
+  }
+  /* read-only (data-readonly): full ink, the off track flat (its edge at 3:1, --mu-readonly-edge), no hover or press
+     (above). Held (off) it keeps the disabled look, and busy (read-only while it waits) its own */
+  :where(.mu-switch[data-readonly]:not([aria-disabled="true"], [aria-busy="true"])) {
+    --mu-field-edge: var(--mu-readonly-edge);
+    opacity: var(--mu-readonly);
+    cursor: default;
+  }
+
+  /* the thumb: the key's paint, rim and drop (night lifts it to 72% ink so it reads on a dark track);
+     on-solid and its drop alone when on */
+  :where(.mu-switch-thumb) {
+    position: absolute;
+    inset-block-start: var(--mu-sw-in);
+    inset-inline-start: var(--mu-sw-in);
+    box-sizing: border-box;
+    width: var(--mu-sw-t);
+    height: var(--mu-sw-t);
+    /* round at rest; held, its corners narrower by the stretch, so scaled they are a pill's */
+    border-radius: calc(var(--mu-sw-t) / 2 / var(--mu-sw-scale)) / calc(var(--mu-sw-t) / 2);
+    background:
+      linear-gradient(color-mix(in oklab, var(--mu-ink) calc(72% * var(--mu-night)), transparent) 0 0),
+      var(--mu-key-paint);
+    box-shadow:
+      inset 0 1px 0 var(--mu-key-lit),
+      0 0 0 0.5px var(--mu-key-rim),
+      0 1px 2px var(--mu-key-drop);
+    translate: calc(var(--mu-sw-x) * var(--mu-sw-dir));
+    scale: var(--mu-sw-scale) 1;
+    /* it grows from the side it stands on: its start off, its end on */
+    transform-origin: calc(50% - 50% * var(--mu-sw-dir) + 100% * var(--mu-sw-on) * var(--mu-sw-dir)) 50%;
+    pointer-events: none;
+    transition:
+      translate var(--mu-glide) var(--mu-ease-glide, var(--mu-ease-out)),
+      scale var(--mu-sw-press) var(--mu-ease-glide, var(--mu-ease-out)),
+      border-radius var(--mu-sw-press) var(--mu-ease-glide, var(--mu-ease-out)),
+      transform-origin var(--mu-glide) var(--mu-ease-glide, var(--mu-ease-out));
+  }
+  :where(.mu-switch[data-dragging] .mu-switch-thumb) {
+    transition: none;
+  }
+  :where(.mu-switch-thumb)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--mu-on-solid);
+    opacity: var(--mu-sw-on);
+    transition: opacity var(--mu-morph) var(--mu-ease-out);
+  }
+  /* busy: a quarter on a faint ring turning in the thumb's middle */
+  :where(.mu-switch-spin) {
+    position: absolute;
+    inset: 0;
+    width: var(--mu-space-2-5);
+    height: var(--mu-space-2-5);
+    margin: auto;
+  }
+  /* the turning ring is an element, not a pseudo-element, so a page that pauses what it can't see pauses it too */
+  :where(.mu-switch-spin) > :where(i) {
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid color-mix(in oklab, var(--mu-ink) 22%, transparent);
+    border-block-start-color: var(--mu-ink);
+    border-radius: var(--mu-r-pill);
+    animation: mu-switch-turn var(--mu-turn) linear infinite;
+  }
+
+  /* a settings row: the words, then the switch at the row's end; the whole row flips. The track stands on the title's
+     first line (its middle on the line's), never across a wrapped title or the note under it. The taller of the two
+     takes the row's top: a 24 track (a finger's) stays inside the row's inset and the words step down to it */
+  :where(.mu-switch-row) {
+    --mu-sw-row-h: var(--mu-icon-lg);
+    --mu-sw-row-d: calc((var(--mu-leading-md) - var(--mu-sw-row-h)) / 2);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: var(--mu-space-4);
+  }
+  :where(.mu-switch-row:has(> .mu-switch[data-size="16"])) {
+    --mu-sw-row-h: var(--mu-icon-md);
+  }
+  :where(.mu-switch-row:has(> .mu-switch[data-size="24"])) {
+    --mu-sw-row-h: var(--mu-size-xs);
+  }
+  @media (pointer: coarse) {
+    :where(.mu-switch-row) {
+      --mu-sw-row-h: var(--mu-size-xs);
+    }
+  }
+  :where(.mu-switch-row) > :where(.mu-switch) {
+    margin-block-start: max(0px, var(--mu-sw-row-d));
+  }
+  :where(.mu-switch-words) {
+    padding-block-start: max(0px, -1 * var(--mu-sw-row-d));
+    display: grid;
+    align-content: start; /* a stack: the hint stays under the label in a taller row */
+    gap: var(--mu-space-0-5);
+    cursor: pointer;
+  }
+  :where(.mu-switch-label) {
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+  }
+  :where(.mu-switch-hint) {
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  :where(.mu-switch-row[data-disabled] > .mu-switch-words) {
+    cursor: not-allowed;
+  }
+  :where(.mu-switch-row[data-disabled] .mu-switch-label) {
+    opacity: var(--mu-disabled);
+  }
+  /* forced colours: the tokens' floor draws its edge; here the thumb is ButtonText on its own, and on fills the
+     track Highlight under a HighlightText thumb (the system clears the paint and the rim the thumb is drawn with) */
+  @media (forced-colors: active) {
+    :where(.mu-switch[data-checked]) {
+      background: Highlight;
+    }
+    :where(.mu-switch-thumb) {
+      background: ButtonText;
+    }
+    :where(.mu-switch[data-checked] .mu-switch-thumb) {
+      background: HighlightText;
+    }
+    :where(.mu-switch-thumb)::before {
+      content: none;
+    }
+  }
+}
+
+@keyframes mu-switch-turn {
+  to {
+    rotate: 1turn;
+  }
+}

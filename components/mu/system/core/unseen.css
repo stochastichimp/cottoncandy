@@ -1,0 +1,19 @@
+/* @mu-release 1.0.0 */
+/* ══ Unseen ═══ words a screen reader says and the eye never sees: one pixel, clipped to nothing, off the layout.
+   The one home of this recipe in the system: a part that needs it takes the class (UNSEEN), never a copy. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-unseen) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

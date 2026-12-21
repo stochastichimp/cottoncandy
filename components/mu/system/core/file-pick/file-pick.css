@@ -1,0 +1,89 @@
+/* @mu-release 1.0.0 */
+/* ══ File pick ═══ the key in a well that takes dropped files, or the key alone. Zero specificity (:where); every
+   number is a token. The well's edge is broken until files are held over it, then whole, in the ring's colour. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-file-pick) {
+    display: grid;
+    /* one column no wider than the box, so the words cut instead of pushing it */
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: center;
+    min-width: 0;
+    color: var(--mu-ink);
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    letter-spacing: var(--mu-tracking);
+    text-align: center;
+  }
+  /* the well: one 1px edge, no shadow; the key sits under the words */
+  :where(.mu-file-pick[data-face="zone"]) {
+    gap: var(--mu-space-1);
+    padding: var(--mu-space-6) var(--mu-space-4);
+    border: 1px dashed var(--mu-wash-edge);
+    border-radius: var(--mu-r-well);
+    background: var(--mu-well);
+    transition:
+      background-color var(--mu-hover) var(--mu-ease-out),
+      border-color var(--mu-hover) var(--mu-ease-out);
+  }
+  :where(.mu-file-pick[data-face="key"]) {
+    display: inline-grid;
+    justify-items: start;
+    text-align: start;
+  }
+  /* bare: nothing of its own drawn, so what it holds lays itself out; held over, the host draws the change */
+  :where(.mu-file-pick[data-face="bare"]) {
+    display: block;
+    text-align: start;
+  }
+  :where(.mu-file-pick[data-over]:not([data-face="bare"])) {
+    border-style: solid;
+    border-color: var(--mu-ring);
+    background: var(--mu-wash-tint);
+  }
+  :where(.mu-file-pick-icon) {
+    color: var(--mu-ink-2);
+  }
+  /* the words never wrap: cut with an ellipsis */
+  :where(.mu-file-pick-words) {
+    max-width: 100%;
+    overflow-x: clip;
+    font-weight: var(--mu-weight-medium);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  :where(.mu-file-pick-hint, .mu-file-pick-note) {
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+  :where(.mu-file-pick-hint) {
+    margin-block-end: var(--mu-space-2);
+  }
+  /* what it refused, in words; empty, it takes no room (it stays, so a reader has met it before it speaks) */
+  :where(.mu-file-pick-note) {
+    margin: 0;
+    color: var(--mu-fail-ink);
+  }
+  :where(.mu-file-pick-note:not(:empty)) {
+    margin-block-start: var(--mu-space-2);
+  }
+  /* off: the glyph at 0.45, the words in the quiet ink (still read: faded words fall under the text contrast); the
+     reason (the hint's place) stays readable */
+  :where(.mu-file-pick[data-disabled]) > :where(.mu-file-pick-icon) {
+    opacity: var(--mu-disabled);
+  }
+  :where(.mu-file-pick[data-disabled]) > :where(.mu-file-pick-words) {
+    color: var(--mu-ink-3);
+  }
+  @media (forced-colors: active) {
+    :where(.mu-file-pick[data-over]) {
+      border-color: Highlight;
+    }
+  }
+}

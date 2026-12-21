@@ -1,0 +1,469 @@
+/* @mu-release 1.0.0 */
+/* ══ Chart ═══ the system charts' shared look, on the core card: one look in every light (owner, 7 Dec). Zero
+   specificity (:where) but for a part styled through its root class. Calm words, numbers, flat lines and small head
+   dots, with a soft gradient on fills only (the stops are tokens, --mu-chart-*); the live mark's light is the one part
+   that follows the light level. No plate, no glow on a line. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* the names the core tokens added at 3.1, each read here once, with its 3.1 value as the fallback, so a chart on an
+     older tokens file still draws (a name added after launch is read with a fallback). Every chart reads
+     these. A series falls back to our set held by the mark's hold (--mu-m), the rest to the values they name.
+     The head's radius is the board's (CALM, "Head dot": 3.5) */
+  :where(.mu-chart) {
+    --mu-plot-1: var(--mu-chart-1, oklch(from #3b82f6 var(--mu-m) c h));
+    --mu-plot-2: var(--mu-chart-2, oklch(from #a855f7 var(--mu-m) c h));
+    --mu-plot-3: var(--mu-chart-3, oklch(from #22c55e var(--mu-m) c h));
+    --mu-plot-4: var(--mu-chart-4, oklch(from #d946ef var(--mu-m) c h));
+    --mu-plot-5: var(--mu-chart-5, oklch(from #eab308 var(--mu-m) c h));
+    --mu-plot-heat-1: var(--mu-heat-1, color-mix(in oklab, var(--mu-plot-2) 35%, var(--mu-card)));
+    --mu-plot-heat-2: var(--mu-heat-2, var(--mu-plot-2));
+    --mu-plot-heat-3: var(--mu-heat-3, var(--mu-plot-1));
+    --mu-plot-heat-4: var(--mu-heat-4, var(--mu-plot-3));
+    --mu-plot-grid: var(--mu-grid, var(--mu-well-rim));
+    --mu-plot-corner: var(--mu-r-mark, var(--mu-r-check));
+    --mu-plot-wash: var(--mu-chart-wash-top, 26%);
+    --mu-plot-wash-line: var(--mu-chart-wash-line, 20%);
+    --mu-plot-bar-ink: var(--mu-chart-bar-ink, 28%);
+    --mu-plot-arc-ink: var(--mu-chart-arc-ink, 28%);
+    --mu-plot-ribbon: var(--mu-chart-ribbon, 14%);
+    --mu-plot-band: var(--mu-chart-band, 10%);
+    --mu-plot-head: 3.5px;
+    --mu-plot-bloom: var(--mu-bloom, calc(var(--mu-bloom-min) / 4 * var(--mu-light)));
+    display: block;
+    margin: 0;
+    min-width: 0;
+  }
+  /* where a browser lacks relative colour (oklch(from …)): the series at their sources, unheld, the heat steps from
+     them, and words on a fill in ink (the floor is stated in core/tokens.md) */
+  @supports not (color: oklch(from transparent l c h)) {
+    :where(.mu-chart) {
+      --mu-plot-1: var(--mu-chart-s1, #3b82f6);
+      --mu-plot-2: var(--mu-chart-s2, #a855f7);
+      --mu-plot-3: var(--mu-chart-s3, #22c55e);
+      --mu-plot-4: var(--mu-chart-s4, #d946ef);
+      --mu-plot-5: var(--mu-chart-s5, #eab308);
+      --mu-plot-heat-1: color-mix(in oklab, var(--mu-plot-2) 35%, var(--mu-card));
+      --mu-plot-heat-2: var(--mu-plot-2);
+      --mu-plot-heat-3: var(--mu-plot-1);
+      --mu-plot-heat-4: var(--mu-plot-3);
+    }
+  }
+  .mu-chart .mu-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-4);
+    min-width: 0;
+  }
+  /* the title and the range share a row where both fit whole; where they can't, the range drops under the title, and
+     the title is cut only where even its own row can't hold it (never a letter short beside the range) */
+  .mu-chart .mu-chart-head {
+    flex-wrap: wrap;
+    gap: var(--mu-space-2) var(--mu-space-3);
+  }
+  .mu-chart .mu-chart-head .mu-head-say {
+    flex: 1 1 auto;
+  }
+  /* a title longer than its own row wraps to a second line, cut at that line's end */
+  .mu-chart .mu-chart-head .mu-head-st {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .mu-chart .mu-chart-head .mu-seg {
+    flex: none;
+    margin-inline-start: auto;
+  }
+  :where(.mu-chart-plot) {
+    position: relative;
+  }
+  /* a plot drawn in its svg's own coordinates runs left to right, so it holds that way right to left too: its axis
+     words, keys and reading stay on the marks they name, and the frame round it mirrors (a plot of cells, or a
+     meter's track, mirrors with the page) */
+  :where(.mu-chart-plot:has(> svg)) {
+    direction: ltr;
+  }
+  :where(.mu-chart-plot svg) {
+    display: block;
+    overflow: visible;
+  }
+  /* axis words: 12/16 meta ink, tabular */
+  :where(.mu-chart-plot text, .mu-chart-xs) {
+    font-family: inherit;
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  :where(.mu-chart-plot text) {
+    fill: var(--mu-ink-3);
+  }
+  /* the x words: each at its part's x, centred on it; a word at an end held to it */
+  :where(.mu-chart-x) {
+    margin-top: var(--mu-space-1-5);
+  }
+  :where(.mu-chart-xs) {
+    position: relative;
+    height: var(--mu-leading-xs);
+    color: var(--mu-ink-3);
+  }
+  :where(.mu-chart-xs > span) {
+    position: absolute;
+    inset-block-start: 0;
+    translate: -50%;
+    white-space: nowrap;
+  }
+  :where(.mu-chart-xs > [data-end="start"]) {
+    translate: 0;
+  }
+  :where(.mu-chart-xs > [data-end="end"]) {
+    translate: -100%;
+  }
+  /* a step's word: cut with an ellipsis to its slot (AxisX sets each one's room), never hidden while a cut one fits */
+  :where(.mu-chart-x[data-steps] .mu-chart-xs > span) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* the y axis's two places take turns on a new scale, as the swap slot's parts do: the old leaves, the new arrives a
+     beat later; the first is on from the first paint, so nothing arrives then */
+  :where(.mu-chart-axis) {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--mu-swap-leave) var(--mu-ease-out),
+      visibility var(--mu-now) linear var(--mu-swap-leave);
+  }
+  :where(.mu-chart-axis[data-on]) {
+    opacity: 1;
+    visibility: inherit;
+    transition:
+      opacity var(--mu-enter) var(--mu-ease-out) var(--mu-swap-arrive),
+      visibility var(--mu-now) linear;
+  }
+  /* a word under the reading's pill hides while it reads */
+  :where(.mu-chart [data-covered]) {
+    opacity: 0;
+  }
+
+  /* the grid: a hairline (half the 2px front); the base line the key's rim */
+  :where(.mu-chart-grid line) {
+    stroke: var(--mu-plot-grid);
+    stroke-width: calc(var(--mu-front) / 2);
+    shape-rendering: crispEdges;
+  }
+  :where(.mu-chart-grid line[data-base]) {
+    stroke: var(--mu-key-rim);
+  }
+
+  /* a line: 1.75 (the icon stroke), flat, round ends */
+  :where(.mu-chart-line) {
+    fill: none;
+    stroke: var(--mu-c);
+    stroke-width: var(--mu-icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* a fill's wash, its gradient's two stops: its colour at the band's wash (26%; a line chart's 20%, through
+     --mu-wash-top) under its line, to nothing at the base. One look in every light */
+  :where(.mu-chart-wash-top, .mu-chart-wash-end) {
+    stop-color: var(--mu-c);
+  }
+  :where(.mu-chart-wash-top) {
+    stop-opacity: var(--mu-wash-top, var(--mu-plot-wash));
+  }
+  :where(.mu-chart-wash-end) {
+    stop-opacity: 0;
+  }
+  /* the head: a filled dot in a 2px card ring */
+  :where(.mu-chart-dot) {
+    r: var(--mu-plot-head);
+    fill: var(--mu-c);
+    stroke: var(--mu-card);
+    stroke-width: var(--mu-front);
+  }
+  /* the one live mark's light, the board's: 60% of its colour behind the head, as wide as 1.25 --mu-bloom, the live
+     light's one name (the head and its ring at calm, 4.5; 7.5 at expressive; none when still), blurred by a fifth of
+     its width (the svg filter's, 1.8 at calm), so the blur grows with it */
+  :where(.mu-chart-live) {
+    r: calc(var(--mu-plot-bloom) * 1.25);
+    fill: var(--mu-c);
+    opacity: 0.6;
+  }
+
+  /* the figures: a key, the number on the ladder, the change as a chip, a quiet line */
+  :where(.mu-chart-stats) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: var(--mu-space-3) var(--mu-space-4);
+  }
+  :where(.mu-chart-stat) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--mu-space-1);
+    min-width: 0;
+  }
+  :where(.mu-chart-label, .mu-chart-note) {
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    color: var(--mu-ink-3);
+  }
+  /* a legend under the figures: the series' keys in a row (or a list of keys that name), 12 between two keys: three
+     times a dot's 4 to its words (the one set of key gaps, below), so each dot reads as its own word's. Where they
+     can't share a line, balanced rows (measured: data-rows, the columns in --mu-chart-legend-cols), never a key alone */
+  :where(.mu-chart-legend) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mu-space-2) var(--mu-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  :where(.mu-chart-legend[data-rows]) {
+    display: grid;
+    grid-template-columns: repeat(var(--mu-chart-legend-cols, 2), minmax(0, max-content));
+  }
+  /* a key's row in a list is the chip's own box (a flex row, not a line box that adds the font's descent), so every
+     row is whole pixels in every engine */
+  :where(.mu-chart-legend > li) {
+    display: flex;
+    min-width: 0;
+  }
+  /* the one set of key gaps, every key of every chart (a legend's, a figure's, a ring's row's): the dot's slot its own
+     6 (so a bare key's dot sits flush with the number under it) and 4 from the dot to its words */
+  .mu-chart .mu-chart-key {
+    --mu-icon-xs: var(--mu-space-1-5);
+    gap: var(--mu-space-1);
+  }
+  /* to a finger the range takes its own row under the title, full width, its options 44 tall (the segmented control's
+     public hook, --mu-segmented-h); a key's target is 44 tall, so the legend's rows stand far enough apart that two
+     never overlap */
+  @media (pointer: coarse) {
+    .mu-chart .mu-chart-head {
+      --mu-segmented-h: var(--mu-size-touch);
+      flex-wrap: wrap;
+    }
+    .mu-chart .mu-chart-head .mu-seg {
+      flex: 1 0 100%;
+      margin-inline-start: 0;
+    }
+    :where(.mu-chart-legend) {
+      row-gap: calc(var(--mu-hit-min) - var(--mu-size-xs));
+    }
+  }
+  /* a series' key in a figure is the chip's dot and words, bare: no plate (the board's). Only its sides lose their
+     padding: to a finger the chip's 4 above and below hold its words on the line its dot stands on */
+  .mu-chart .mu-chart-stat .mu-chart-key {
+    background: none;
+    padding-inline: 0;
+    color: var(--mu-ink-3);
+  }
+  /* in the legend the key is the chip's quiet pick, its plate on or off; off, the chip greys it out struck through.
+     Its target: 44 across to a finger as the chip's is 44 tall; the figure row under it takes no pointer, so the
+     target's overhang onto it stays the key's (no layer needed) */
+  :where(.mu-chart-figs) {
+    pointer-events: none;
+  }
+  .mu-chart .mu-chart-key::after {
+    inset-inline: min(0px, calc(50% - var(--mu-hit-min) / 2));
+  }
+  /* a figure is one height with or without its change: the chip's 24 at least, so two figures side by side keep one
+     baseline and their notes one line */
+  :where(.mu-chart-fig) {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+    min-height: var(--mu-size-xs);
+  }
+  :where(.mu-chart-n) {
+    font-size: var(--mu-text-lg);
+    line-height: var(--mu-leading-lg);
+    font-weight: var(--mu-weight-semibold);
+    letter-spacing: var(--mu-tracking);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* a tile's one row (the spark, bar and progress tiles): its figures' words, then its plot at the foot, 12 apart. The
+     plot is 120 wide at most and 45% of the row, so the words always keep the larger share; where the words would
+     keep less than 8rem beside it (a tile about 260 wide: a 260 screen, or four tiles across a laptop) the row wraps
+     and the plot sits under them at its end. No plot is a fixed width beside words that must give way */
+  :where(.mu-chart-tile-row) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--mu-space-3);
+  }
+  :where(.mu-chart-tile-row > .mu-chart-stats) {
+    flex: 1 1 8rem;
+    min-width: 0;
+  }
+  :where(.mu-chart-tile-plot) {
+    flex: 0 0 min(calc(var(--mu-space-6) * 5), 45%);
+    min-width: 0;
+    margin-inline-start: auto;
+  }
+  /* on whole pixels where the browser rounds: the plot's hit and its marks never land between them */
+  @supports (width: round(down, 45%, 1px)) {
+    :where(.mu-chart-tile-plot) {
+      flex-basis: min(calc(var(--mu-space-6) * 5), round(down, 45%, 1px));
+    }
+  }
+  /* the rows of figures under a ring: 32 tall on a hairline, tabular; the value holds its line (never wraps) and the
+     name gives way first, cut with an ellipsis (a key in it cuts its own words) */
+  :where(.mu-chart-rows) {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+  }
+  :where(.mu-chart-row) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--mu-space-3);
+    min-height: var(--mu-row-sm);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    box-shadow: inset 0 calc(var(--mu-front) / 2) 0 var(--mu-plot-grid);
+    font-variant-numeric: tabular-nums;
+  }
+  :where(.mu-chart-row > dt) {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  :where(.mu-chart-row-name) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--mu-ink-3);
+  }
+  .mu-chart .mu-chart-row .mu-chip {
+    max-width: 100%;
+  }
+  /* on whole pixels where the browser rounds (round()): a cut key's width never lands between them */
+  @supports (max-width: round(down, 100%, 1px)) {
+    .mu-chart .mu-chart-row .mu-chip {
+      max-width: round(down, 100%, 1px);
+    }
+  }
+  /* the value on one line at its own width, never squeezed under it; a value of words (a reset date) keeps the name
+     four tenths of the row, cut with an ellipsis past that */
+  :where(.mu-chart-row > dd) {
+    flex: none;
+    min-width: 0;
+    max-width: 60%;
+    margin: 0;
+    text-align: end;
+    white-space: nowrap;
+  }
+  :where(.mu-chart-row-value > span) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* the reading: the core chip on the float surface, over a hairline at its category. Its words wrap inside the
+     plot's width (the chip's own max-width, its words inheriting white-space), so a long reading is never cut; one
+     line keeps the chip's 24. It stands over the plot's marks and words by its place, last in the plot (no layer).
+     Closed, it is hidden once it has faded: no box of it stays in the plot */
+  .mu-chart .mu-chart-read {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    height: auto;
+    min-height: var(--mu-size-xs);
+    padding-block: var(--mu-space-1-5);
+    white-space: normal;
+    pointer-events: none;
+    background: var(--mu-float);
+    color: var(--mu-ink);
+    box-shadow:
+      inset 0 0 0 calc(var(--mu-front) / 2) var(--mu-float-rim),
+      var(--mu-shadow-float);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--mu-float-out) var(--mu-ease-out),
+      visibility var(--mu-now) linear var(--mu-float-out);
+  }
+  .mu-chart .mu-chart-read[data-open] {
+    opacity: 1;
+    visibility: inherit;
+    transition-duration: var(--mu-float-in), var(--mu-now);
+    transition-delay: var(--mu-now);
+  }
+  :where(.mu-chart-read b) {
+    font-weight: var(--mu-weight-semibold);
+  }
+  :where(.mu-chart-rule) {
+    position: absolute;
+    inset-block: 0 var(--mu-space-6);
+    inset-inline-start: 0;
+    width: calc(var(--mu-front) / 2);
+    background: var(--mu-key-rim);
+    pointer-events: none;
+  }
+  /* the reading surface: one tab stop over the plot, the core's one ring */
+  :where(.mu-chart-hit) {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--mu-r-check);
+    touch-action: pan-y;
+  }
+  :where(.mu-chart-hit:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  :where(.mu-chart-empty) {
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    color: var(--mu-ink-3);
+  }
+
+  /* words on a filled cell: black or white, whichever has more contrast (contrast-color()); where a browser lacks it,
+     by the fill's own luminance, as contrast-color() decides: white under 0.179, where black and white tie (dates on
+     heat cells read 4.5:1 on every step, in any theme and any hue) */
+  :where(.mu-chart-on-fill) {
+    background: var(--mu-fill);
+    color: color(
+      from var(--mu-fill) srgb-linear clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000, 1)
+        clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000, 1)
+        clamp(0, (0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1000, 1)
+    );
+  }
+  @supports (color: contrast-color(currentColor)) {
+    :where(.mu-chart-on-fill) {
+      color: contrast-color(var(--mu-fill));
+    }
+  }
+  /* below the floor (no relative colour): black, which holds on more of the steps than white, in both lights */
+  @supports not (color: oklch(from transparent l c h)) {
+    :where(.mu-chart-on-fill) {
+      color: color(srgb 0 0 0);
+    }
+  }
+
+  /* forced colours: the plot keeps its own colours (a series is its colour), its words and hairlines the system's;
+     a key's dot keeps its series' colour */
+  @media (forced-colors: active) {
+    :where(.mu-chart-plot svg) {
+      forced-color-adjust: none;
+    }
+    :where(.mu-chart-plot text) {
+      fill: CanvasText;
+    }
+    :where(.mu-chart-grid line) {
+      stroke: GrayText;
+    }
+    :where(.mu-chart-key .mu-chip-mark) {
+      forced-color-adjust: none;
+    }
+    :where(.mu-chart-rule) {
+      background: CanvasText;
+    }
+  }
+}

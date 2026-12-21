@@ -1,0 +1,364 @@
+/* @mu-release 1.0.0 */
+/* ══ Figure ═══ the figures' one look, soft matter (owner, 10 Dec): faces filled by how they meet the light, a crisp
+   silhouette darker than the inner edges, small made parts, one dashed ghost, one soft shadow. Every colour is a mix of
+   the ink, the ground and one accent, written by ./tones.ts (one table for this file and for an exported SVG; this
+   file's tone blocks are made from it, never edited by hand). Zero specificity (:where). */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* the colours named once as hex: the Christmas three (a live accent may be one), plain black (the hole's and the
+     shadow's base), and what a static export is written in, since a picture carries no tokens: our day and night ink,
+     ground and status colours and the presets' day colours (svg.ts exportColours reads them off a figure) */
+  :where(.mu-figure) {
+    --mu-figure-pine: #2f7d4f;
+    --mu-figure-gold: #dbb879;
+    --mu-figure-red: #c3253b;
+    --mu-figure-black: #000;
+    --mu-figure-x-ink: #16161a;
+    --mu-figure-x-card: #fff;
+    --mu-figure-x-ok: #1c7f52;
+    --mu-figure-x-fail: #c4283d;
+    --mu-figure-x-ask: #c27400;
+    --mu-figure-x-work: #6b4fd6;
+    --mu-figure-x-info: #1f6fd1;
+    --mu-figure-x-night-ink: #f2f0f3;
+    --mu-figure-x-night-card: #111113;
+    --mu-figure-x-night-ok: #78e8aa;
+    --mu-figure-x-night-fail: #ff5c70;
+    --mu-figure-x-night-ask: #ffbe5c;
+    --mu-figure-x-night-work: #b49cff;
+    --mu-figure-x-night-info: #7cc4ff;
+    --mu-figure-x-blue: #3b82f6;
+    --mu-figure-x-lilac: #6b4fd6;
+    --mu-figure-x-violet: #a855f7;
+    --mu-figure-x-mint: #1c7f52;
+    --mu-figure-x-magenta: #d946ef;
+    --mu-figure-x-graphite: #55555b;
+  }
+
+  /* the numbers of each tone (tones.ts cssNumbers): by day, moved toward the night's by --mu-night (0 by day, 1 by
+     night, the nearest theme's), so a data-mu-theme island gets its own */
+  :where(.mu-figure) {
+    --mu-figure-k-top0-0: 0%;
+    --mu-figure-k-top0-1: calc(0% + 24% * var(--mu-night));
+    --mu-figure-k-top1-0: 0%;
+    --mu-figure-k-top1-1: calc(3% + 16% * var(--mu-night));
+    --mu-figure-k-l0-0: 0%;
+    --mu-figure-k-l0-1: calc(7% + 6% * var(--mu-night));
+    --mu-figure-k-l1-0: 0%;
+    --mu-figure-k-l1-1: calc(11% - 1% * var(--mu-night));
+    --mu-figure-k-r0-0: 0%;
+    --mu-figure-k-r0-1: calc(15% - 8% * var(--mu-night));
+    --mu-figure-k-r1-0: 0%;
+    --mu-figure-k-r1-1: calc(20% - 15% * var(--mu-night));
+    --mu-figure-k-atop0-0: calc(52% + 20% * var(--mu-night));
+    --mu-figure-k-atop0-1: calc(0% + 100% * var(--mu-night));
+    --mu-figure-k-atop1-0: calc(68% + 17% * var(--mu-night));
+    --mu-figure-k-atop1-1: calc(0% + 100% * var(--mu-night));
+    --mu-figure-k-al0-0: calc(88% + 12% * var(--mu-night));
+    --mu-figure-k-al0-1: 0%;
+    --mu-figure-k-al1-0: calc(100% - 12% * var(--mu-night));
+    --mu-figure-k-al1-1: 0%;
+    --mu-figure-k-ar0-0: calc(84% - 14% * var(--mu-night));
+    --mu-figure-k-ar0-1: calc(100% - 100% * var(--mu-night));
+    --mu-figure-k-ar1-0: calc(72% - 12% * var(--mu-night));
+    --mu-figure-k-ar1-1: calc(100% - 100% * var(--mu-night));
+    --mu-figure-k-ptop0-0: 0%;
+    --mu-figure-k-ptop0-1: calc(0% + 36% * var(--mu-night));
+    --mu-figure-k-ptop1-0: 0%;
+    --mu-figure-k-ptop1-1: calc(3% + 28% * var(--mu-night));
+    --mu-figure-k-pl0-0: 0%;
+    --mu-figure-k-pl0-1: calc(7% + 18% * var(--mu-night));
+    --mu-figure-k-pl1-0: 0%;
+    --mu-figure-k-pl1-1: calc(11% + 10% * var(--mu-night));
+    --mu-figure-k-pr0-0: 0%;
+    --mu-figure-k-pr0-1: calc(15% + 3% * var(--mu-night));
+    --mu-figure-k-pr1-0: 0%;
+    --mu-figure-k-pr1-1: calc(20% - 5% * var(--mu-night));
+    --mu-figure-k-sil-0: calc(78% + 4% * var(--mu-night));
+    --mu-figure-k-inner-0: calc(30% - 6% * var(--mu-night));
+    --mu-figure-k-asil-0: calc(45% - 5% * var(--mu-night));
+    --mu-figure-k-ainner-0: calc(55% - 5% * var(--mu-night));
+    --mu-figure-k-hole-0: calc(0% + 55% * var(--mu-night));
+    --mu-figure-k-hole-1: calc(55% - 55% * var(--mu-night));
+    --mu-figure-k-led-0: calc(18% - 4% * var(--mu-night));
+    --mu-figure-k-shadow-0: calc(0% + 55% * var(--mu-night));
+    --mu-figure-k-shadow-1: calc(9% - 9% * var(--mu-night));
+    --mu-figure-k-ghost-0: 80%;
+    --mu-figure-k-xtop0-0: calc(52% + 20% * var(--mu-night));
+    --mu-figure-k-xtop0-1: calc(0% + 100% * var(--mu-night));
+    --mu-figure-k-xtop1-0: calc(68% + 17% * var(--mu-night));
+    --mu-figure-k-xtop1-1: calc(0% + 100% * var(--mu-night));
+    --mu-figure-k-xl0-0: calc(88% + 12% * var(--mu-night));
+    --mu-figure-k-xl0-1: 0%;
+    --mu-figure-k-xl1-0: calc(100% - 12% * var(--mu-night));
+    --mu-figure-k-xl1-1: 0%;
+    --mu-figure-k-xr0-0: calc(84% - 14% * var(--mu-night));
+    --mu-figure-k-xr0-1: calc(100% - 100% * var(--mu-night));
+    --mu-figure-k-xr1-0: calc(72% - 12% * var(--mu-night));
+    --mu-figure-k-xr1-1: calc(100% - 100% * var(--mu-night));
+    --mu-figure-k-xsil-0: calc(88% + 4% * var(--mu-night));
+    --mu-figure-k-xinner-0: calc(80% + 5% * var(--mu-night));
+    --mu-figure-k-xghost-0: 80%;
+  }
+
+  /* how far the accent is held, as oklch lightness (read inside oklch(from …)): as a chart series is (--mu-d), except
+     that by day a gold or yellow (hue 72 to 112, eased in over 8 degrees at each end) may rise to 0.74, since held at
+     0.58 it reads khaki, not gold; its silhouette, mixed with the ink, keeps the edge. Amber (hue 65) is not lifted.
+     By night the top is 1 or more, so the hold is --mu-d's. */
+  :where(.mu-figure) {
+    --mu-figure-hold: clamp(
+      var(--mu-d),
+      l,
+      calc(0.58 + 0.16 * clamp(0, (h - 72) / 8, 1) * clamp(0, (112 - h) / 8, 1) + var(--mu-night))
+    );
+  }
+
+  :where(.mu-figure) {
+    /* the ground the figure stands on: the card by default; in a well or on the canvas, set this to that surface */
+    --mu-figure-ground: var(--mu-card);
+    /* the accent, held like a chart series (0.58 or under by day, a gold 0.74; 0.66 or over by night: --mu-figure-hold)
+       so any colour reads on the card; set --mu-figure-accent (or the accent prop) to any CSS colour */
+    --mu-figure-lit: oklch(
+      from var(--mu-figure-accent, var(--mu-chart-s1, var(--mu-ink))) var(--mu-figure-hold, var(--mu-d)) c h
+    );
+    /* the second accent, for a figure with a real second part (its def's `second`): the accent itself when none is
+       given, so a figure stays one colour unless a second is chosen; set --mu-figure-accent-2 (or the accent2 prop) */
+    --mu-figure-lit-2: oklch(
+      from var(--mu-figure-accent-2, var(--mu-figure-accent, var(--mu-chart-s1, var(--mu-ink))))
+        var(--mu-figure-hold, var(--mu-d)) c h
+    );
+    /* the tones (tones.ts cssRoles) */
+    --mu-figure-top0: color-mix(
+      in oklab,
+      var(--mu-figure-lit) var(--mu-figure-k-top0-0),
+      color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-top0-1), var(--mu-figure-ground))
+    );
+    --mu-figure-top1: color-mix(
+      in oklab,
+      var(--mu-figure-lit) var(--mu-figure-k-top1-0),
+      color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-top1-1), var(--mu-figure-ground))
+    );
+    --mu-figure-l0: color-mix(
+      in oklab,
+      var(--mu-figure-lit) var(--mu-figure-k-l0-0),
+      color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-l0-1), var(--mu-figure-ground))
+    );
+    --mu-figure-l1: color-mix(
+      in oklab,
+      var(--mu-figure-lit) var(--mu-figure-k-l1-0),
+      color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-l1-1), var(--mu-figure-ground))
+    );
+    --mu-figure-r0: color-mix(
+      in oklab,
+      var(--mu-figure-lit) var(--mu-figure-k-r0-0),
+      color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-r0-1), var(--mu-figure-ground))
+    );
+    --mu-figure-r1: color-mix(
+      in oklab,
+      var(--mu-figure-lit) var(--mu-figure-k-r1-0),
+      color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-r1-1), var(--mu-figure-ground))
+    );
+    --mu-figure-atop0: color-mix(
+      in oklab,
+      var(--mu-figure-lit) var(--mu-figure-k-atop0-0),
+      color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-atop0-1), var(--mu-figure-ground))
+    );
+    --mu-figure-atop1: color-mix(
+      in oklab,
+      var(--mu-figure-lit) var(--mu-figure-k-atop1-0),
+      color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-atop1-1), var(--mu-figure-ground))
+    );
+    --mu-figure-al0: color-mix(
+      in oklab,
+      var(--mu-figure-lit) var(--mu-figure-k-al0-0),
+      color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-al0-1), var(--mu-figure-ground))
+    );
+    --mu-figure-al1: color-mix(
+      in oklab,
+      var(--mu-figure-lit) var(--mu-figure-k-al1-0),
+      color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-al1-1), var(--mu-figure-ground))
+    );
+    --mu-figure-ar0: color-mix(
+      in oklab,
+      var(--mu-figure-lit) var(--mu-figure-k-ar0-0),
+      color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-ar0-1), var(--mu-figure-ground))
+    );
+    --mu-figure-ar1: color-mix(
+      in oklab,
+      var(--mu-figure-lit) var(--mu-figure-k-ar1-0),
+      color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-ar1-1), var(--mu-figure-ground))
+    );
+    --mu-figure-ptop0: color-mix(
+      in oklab,
+      var(--mu-figure-lit) var(--mu-figure-k-ptop0-0),
+      color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-ptop0-1), var(--mu-figure-ground))
+    );
+    --mu-figure-ptop1: color-mix(
+      in oklab,
+      var(--mu-figure-lit) var(--mu-figure-k-ptop1-0),
+      color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-ptop1-1), var(--mu-figure-ground))
+    );
+    --mu-figure-pl0: color-mix(
+      in oklab,
+      var(--mu-figure-lit) var(--mu-figure-k-pl0-0),
+      color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-pl0-1), var(--mu-figure-ground))
+    );
+    --mu-figure-pl1: color-mix(
+      in oklab,
+      var(--mu-figure-lit) var(--mu-figure-k-pl1-0),
+      color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-pl1-1), var(--mu-figure-ground))
+    );
+    --mu-figure-pr0: color-mix(
+      in oklab,
+      var(--mu-figure-lit) var(--mu-figure-k-pr0-0),
+      color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-pr0-1), var(--mu-figure-ground))
+    );
+    --mu-figure-pr1: color-mix(
+      in oklab,
+      var(--mu-figure-lit) var(--mu-figure-k-pr1-0),
+      color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-pr1-1), var(--mu-figure-ground))
+    );
+    --mu-figure-sil: color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-sil-0), var(--mu-figure-ground));
+    --mu-figure-inner: color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-inner-0), var(--mu-figure-ground));
+    --mu-figure-asil: color-mix(in oklab, var(--mu-figure-lit) var(--mu-figure-k-asil-0), var(--mu-ink));
+    --mu-figure-ainner: color-mix(in oklab, var(--mu-figure-lit) var(--mu-figure-k-ainner-0), var(--mu-ink));
+    --mu-figure-hole: color-mix(
+      in oklab,
+      var(--mu-figure-black) var(--mu-figure-k-hole-0),
+      color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-hole-1), var(--mu-figure-ground))
+    );
+    --mu-figure-led: color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-led-0), var(--mu-figure-ground));
+    --mu-figure-shadow: color-mix(
+      in oklab,
+      var(--mu-figure-black) var(--mu-figure-k-shadow-0),
+      color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-shadow-1), transparent)
+    );
+    --mu-figure-ghost: color-mix(in oklab, var(--mu-figure-lit) var(--mu-figure-k-ghost-0), var(--mu-figure-ground));
+    --mu-figure-xtop0: color-mix(
+      in oklab,
+      var(--mu-figure-lit-2) var(--mu-figure-k-xtop0-0),
+      color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-xtop0-1), var(--mu-figure-ground))
+    );
+    --mu-figure-xtop1: color-mix(
+      in oklab,
+      var(--mu-figure-lit-2) var(--mu-figure-k-xtop1-0),
+      color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-xtop1-1), var(--mu-figure-ground))
+    );
+    --mu-figure-xl0: color-mix(
+      in oklab,
+      var(--mu-figure-lit-2) var(--mu-figure-k-xl0-0),
+      color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-xl0-1), var(--mu-figure-ground))
+    );
+    --mu-figure-xl1: color-mix(
+      in oklab,
+      var(--mu-figure-lit-2) var(--mu-figure-k-xl1-0),
+      color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-xl1-1), var(--mu-figure-ground))
+    );
+    --mu-figure-xr0: color-mix(
+      in oklab,
+      var(--mu-figure-lit-2) var(--mu-figure-k-xr0-0),
+      color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-xr0-1), var(--mu-figure-ground))
+    );
+    --mu-figure-xr1: color-mix(
+      in oklab,
+      var(--mu-figure-lit-2) var(--mu-figure-k-xr1-0),
+      color-mix(in oklab, var(--mu-ink) var(--mu-figure-k-xr1-1), var(--mu-figure-ground))
+    );
+    --mu-figure-xsil: color-mix(in oklab, var(--mu-figure-lit-2) var(--mu-figure-k-xsil-0), var(--mu-ink));
+    --mu-figure-xinner: color-mix(in oklab, var(--mu-figure-lit-2) var(--mu-figure-k-xinner-0), var(--mu-ink));
+    --mu-figure-xghost: color-mix(
+      in oklab,
+      var(--mu-figure-lit-2) var(--mu-figure-k-xghost-0),
+      var(--mu-figure-ground)
+    );
+    display: block;
+    position: relative;
+    inline-size: 100%;
+    aspect-ratio: 4 / 3;
+    touch-action: pan-y;
+    border-radius: var(--mu-r-card);
+  }
+  /* the figure is a control (a slider over its parts), so a drag across it never selects */
+  :where(.mu-figure[role="slider"]) {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* a status tone wins over both accents, so a failure stays cherry whatever colours a buyer picks */
+  :where(.mu-figure[data-tone="ok"]) {
+    --mu-figure-lit: var(--mu-mint);
+    --mu-figure-lit-2: var(--mu-mint);
+  }
+  :where(.mu-figure[data-tone="fail"]) {
+    --mu-figure-lit: var(--mu-cherry);
+    --mu-figure-lit-2: var(--mu-cherry);
+  }
+  /* needs you: the mark's amber, brighter than the words' (which reads brown on a large shape) */
+  :where(.mu-figure[data-tone="ask"]) {
+    --mu-figure-lit: var(--mu-ask-mark);
+    --mu-figure-lit-2: var(--mu-ask-mark);
+  }
+  :where(.mu-figure[data-tone="work"]) {
+    --mu-figure-lit: var(--mu-lilac);
+    --mu-figure-lit-2: var(--mu-lilac);
+  }
+  :where(.mu-figure[data-tone="info"]) {
+    --mu-figure-lit: var(--mu-sky);
+    --mu-figure-lit-2: var(--mu-sky);
+  }
+  :where(.mu-figure:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  :where(.mu-figure > svg) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    display: block;
+    overflow: visible;
+    /* the hand is read on the figure's box, against the rest pose's parts: the drawing (repainted each frame) is never
+       a target, so the pointer's enter and leave stay on one element */
+    pointer-events: none;
+  }
+  /* small: the made parts go, so it reads as the object first */
+  :where(.mu-figure[data-small] .mu-figure-part) {
+    display: none;
+  }
+  @media (forced-colors: active) {
+    :where(.mu-figure) {
+      --mu-figure-ground: Canvas;
+    }
+    :where(.mu-figure > svg) {
+      forced-color-adjust: none;
+      color: CanvasText;
+    }
+    /* one ink on the system's ground: every face the ground, every line the text colour, the accent the highlight */
+    :where(.mu-figure [fill^="url("], .mu-figure [fill^="var(--mu-figure-"]) {
+      fill: Canvas;
+    }
+    :where(.mu-figure [stroke^="var(--mu-figure-"], .mu-figure [stroke^="url("]) {
+      stroke: CanvasText;
+    }
+    :where(
+        .mu-figure [stroke="var(--mu-figure-asil)"],
+        .mu-figure [stroke="var(--mu-figure-ainner)"],
+        .mu-figure [stroke="var(--mu-figure-ghost)"],
+        .mu-figure [stroke="var(--mu-figure-xsil)"],
+        .mu-figure [stroke="var(--mu-figure-xinner)"],
+        .mu-figure [stroke="var(--mu-figure-xghost)"],
+        .mu-figure [stroke="var(--mu-figure-al1)"],
+        .mu-figure [stroke="var(--mu-figure-xl1)"]
+      ) {
+      stroke: Highlight;
+    }
+    :where(.mu-figure [fill="var(--mu-figure-shadow)"]) {
+      fill: none;
+    }
+    :where(.mu-figure:focus-visible) {
+      outline-color: Highlight;
+    }
+  }
+}

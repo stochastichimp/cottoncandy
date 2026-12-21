@@ -1,0 +1,25 @@
+/* @mu-release 1.0.0 */
+/* ══ List grip ═══ a grip before a list's row, outside the row's press. Zero specificity (:where); every number is
+   a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* the row's item lays the grip and the row side by side; carried, it has the raised ground over its neighbours */
+  :where(.mu-list-li:has(> .mu-list-grip)) {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--mu-space-1);
+    border-radius: var(--mu-r-row);
+  }
+  :where(.mu-list-li[data-lifted]) {
+    z-index: var(--mu-layer-sticky);
+    background: var(--mu-raised);
+  }
+  :where(.mu-list-grip[data-reorder]) {
+    cursor: grab;
+  }
+  :where(.mu-list[data-reordering]) :where(.mu-list-grip) {
+    cursor: grabbing;
+  }
+}

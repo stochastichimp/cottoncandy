@@ -1,0 +1,159 @@
+/* @mu-release 1.0.0 */
+/* ══ Select ═══ the trigger on the field's well and the key's ladder; the list on the menu's float and rows; a phone's
+   sheet. Zero specificity (:where); every number is a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* the trigger: the field's well (core-field), the words at its pad, the chevron 8 from the end (4 at 24, 6 at 28) */
+  :where(.mu-select) {
+    --mu-select-end: var(--mu-space-2);
+    --mu-select-glyph: var(--mu-icon-md);
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+    padding-inline-end: var(--mu-select-end);
+    text-align: start;
+    white-space: nowrap;
+    cursor: default;
+  }
+  :where(.mu-select[data-size="24"]) {
+    --mu-select-end: var(--mu-space-1);
+  }
+  :where(.mu-select[data-size="28"]) {
+    --mu-select-end: var(--mu-space-1-5);
+  }
+  :where(.mu-select:is([data-size="24"], [data-size="28"])) {
+    --mu-select-glyph: var(--mu-icon-sm);
+    gap: var(--mu-select-end);
+  }
+  /* trimmed to the capitals as a key's words and a field's are, so a select, a field and a key in one row share a
+     baseline (clipped across only, so a descender is never cut) */
+  :where(.mu-select-value) {
+    flex: 1;
+    min-width: 0;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    text-box: trim-both cap alphabetic;
+  }
+  /* fit="items": as wide as the widest item, on a whole pixel, never the row's; the words and every item's words share
+     one cell, the others unseen and no taller than nothing, so the trigger keeps its height */
+  :where(.mu-select[data-fit="items"]) {
+    width: calc-size(fit-content, round(up, size, 1px));
+    max-width: 100%;
+  }
+  :where(.mu-select-fit) {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :where(.mu-select-fit > *) {
+    grid-area: 1 / 1;
+  }
+  :where(.mu-select-ghost) {
+    block-size: 0;
+    overflow: hidden;
+    visibility: hidden;
+    text-box: trim-both cap alphabetic;
+  }
+  :where(.mu-select-value[data-placeholder]) {
+    color: var(--mu-ink-3);
+  }
+  :where(.mu-select-chevron) {
+    flex: none;
+    width: var(--mu-select-glyph, var(--mu-icon-sm));
+    height: var(--mu-select-glyph, var(--mu-icon-sm));
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--mu-icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    color: var(--mu-ink-3);
+    transition: rotate var(--mu-morph) var(--mu-ease-travel);
+  }
+  /* drawn only while busy, so it always turns (the key's own spinner turns only in a busy key) */
+  :where(.mu-select-spin) {
+    color: var(--mu-ink-3);
+    animation: mu-key-turn var(--mu-turn) linear infinite;
+  }
+  /* the edge steps up on hover and while open, and the chevron turns over; a ring for keyboard focus (a button).
+     Read-only (data-readonly) it never does: its flat well is core-field's */
+  @media (hover: hover) {
+    :where(.mu-select:not([aria-disabled="true"], :disabled, [data-readonly]):hover) {
+      box-shadow: inset 0 0 0 1px var(--mu-field-on);
+    }
+  }
+  :where(.mu-select[data-popup-open]) {
+    box-shadow: inset 0 0 0 1px var(--mu-field-on);
+  }
+  :where(.mu-select[data-popup-open] .mu-select-chevron, .mu-select-key[data-popup-open] .mu-select-chevron) {
+    rotate: 180deg;
+  }
+  :where(.mu-select:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  :where(.mu-select[aria-invalid="true"]) {
+    box-shadow: inset 0 0 0 1px var(--mu-cherry);
+  }
+
+  /* the list: the menu's float, at least the trigger's width */
+  :where(.mu-select-list) {
+    min-width: max(round(up, var(--anchor-width), 1px), calc(var(--mu-width-sm) * 0.625));
+    max-width: var(--available-width);
+  }
+  /* a row's figure, then its check's slot, kept on every row so the figures stand in one column */
+  :where(.mu-select-list .mu-menu-end + .mu-menu-end) {
+    margin-inline-start: 0;
+    padding-inline-start: 0;
+  }
+  :where(.mu-select-list .mu-menu-item:not([data-selected]) > .mu-menu-end + .mu-menu-end) {
+    visibility: hidden;
+  }
+  /* from a key (look="key"): the key's width is its floor, and it opens from the key's start, never centred over the
+     words beside it */
+  :where(.mu-select-list[data-look="key"]) {
+    min-width: round(up, var(--anchor-width), 1px);
+  }
+
+  /* the grabber: 36 by 4 in a band of 20, the band the handle a finger drags */
+  :where(.mu-select-grab) {
+    position: sticky;
+    top: 0;
+    height: calc(var(--mu-space-4) + var(--mu-space-1));
+    margin: 0 calc(-1 * var(--mu-space-4));
+    touch-action: none;
+  }
+  :where(.mu-select-grab)::before {
+    content: "";
+    position: absolute;
+    /* 36 wide, as the sheet's grabber: half of it each side of the centre */
+    inset: var(--mu-space-2) calc(50% - (var(--mu-space-8) + var(--mu-space-1)) / 2) auto;
+    height: var(--mu-space-1);
+    border-radius: var(--mu-space-0-5);
+    background: color-mix(in oklab, var(--mu-ink) 22%, transparent);
+  }
+  /* on a phone the sheet carries the list's name */
+  :where(.mu-select-title) {
+    padding: var(--mu-space-3) var(--mu-space-2) var(--mu-space-2);
+    font-size: var(--mu-text-lg);
+    line-height: var(--mu-leading-lg);
+    font-weight: var(--mu-weight-medium);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-select-chevron) {
+      transition: none;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) :where(.mu-select-chevron) {
+    transition: none;
+  }
+  /* forced colours: a glyph takes the words' system colour (an <svg> keeps a colour set on it) */
+  @media (forced-colors: active) {
+    :where(.mu-select svg, .mu-select-chevron, .mu-select-spin) {
+      color: inherit;
+    }
+  }
+}

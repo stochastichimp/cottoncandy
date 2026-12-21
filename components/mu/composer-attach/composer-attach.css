@@ -1,0 +1,313 @@
+/* ══ Composer attach · Soft goo: art and layout ══════════════════
+   The drop pill's materials on a composer: a near-white body by day
+   (the host's card, a step lighter), smoked graphite by night (the
+   card 6% toward the ink) with a hairline lit top edge on each body;
+   one soft shadow from the merged silhouette, two layers in
+   --mu-shadow (0 10 14 and 0 2 3). One success light, mint, on the
+   send key when it is ready and the tick of a photo that is up; one
+   alert, red, for failure words only.
+
+   Art colours are --composer-attach-* variables, named once here, in
+   both rigs; everything else reads roles and --mu-* tokens. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .composer-attach {
+    /* day rig */
+    --composer-attach-body: color-mix(in oklab, var(--card) 55%, #ffffff);
+    --composer-attach-well: color-mix(in oklab, var(--foreground) 6%, var(--composer-attach-body));
+    --composer-attach-mint: #1a8350;
+    --composer-attach-on-ok: #ffffff;
+    --composer-attach-bad: #c22f26;
+    --composer-attach-rim: rgb(255 255 255 / 0);
+    --composer-attach-sheen: rgb(255 255 255 / 0.55);
+    --composer-attach-shadow-far: var(--mu-shadow);
+    --composer-attach-shadow-near: color-mix(in oklab, var(--mu-shadow) 70%, transparent);
+    --composer-attach-track: color-mix(in oklab, var(--foreground) 9%, transparent);
+    --composer-attach-ok: var(--composer-attach-mint);
+    --composer-attach-tint: color-mix(in oklab, var(--composer-attach-ok) 14%, var(--composer-attach-body));
+    --composer-attach-h: 52px;
+    --composer-attach-lit: color-mix(
+      in oklab,
+      var(--foreground) 16%,
+      transparent
+    ); /* a hairline a step up, never a ring */
+    position: relative;
+    display: block;
+    width: 100%;
+    height: var(--composer-attach-h);
+    color: var(--card-foreground);
+    -webkit-tap-highlight-color: transparent;
+  }
+  :where(.dark, [data-theme="dark"]) .composer-attach,
+  .composer-attach:where(.dark, [data-theme="dark"]) {
+    /* night rig: smoked graphite, a lit top edge, a deeper shadow */
+    --composer-attach-body: color-mix(in oklab, var(--card) 94%, var(--foreground));
+    --composer-attach-well: color-mix(in oklab, #000000 24%, var(--composer-attach-body));
+    --composer-attach-mint: #57d08f;
+    --composer-attach-on-ok: #062414;
+    --composer-attach-bad: #ff7b70;
+    --composer-attach-rim: rgb(255 255 255 / 0.16);
+    --composer-attach-sheen: rgb(255 255 255 / 0.06);
+    --composer-attach-shadow-far: rgb(0 0 0 / 0.55);
+    --composer-attach-shadow-near: rgb(0 0 0 / 0.4);
+    --composer-attach-track: rgb(255 255 255 / 0.1);
+  }
+  .composer-attach[data-accent] {
+    --composer-attach-ok: color-mix(in oklab, var(--composer-attach-mint) 35%, var(--mu-signal));
+  }
+
+  .ca-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+  .ca-goo {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -16px;
+    pointer-events: none;
+    filter: var(--composer-attach-goo) drop-shadow(0 10px 14px var(--composer-attach-shadow-far))
+      drop-shadow(0 2px 3px var(--composer-attach-shadow-near));
+  }
+  .ca-blob {
+    position: absolute;
+    border-radius: 999px;
+    background-color: var(--composer-attach-body);
+    box-shadow: inset 0 1px 0 var(--composer-attach-rim); /* the lit top edge; the filter keeps it */
+  }
+  /* the reach rests inside the body: its own lit edge would draw a ghost arc there, so it is lit only
+     while it rises to a file */
+  .ca-reach {
+    box-shadow: none;
+  }
+  .composer-attach[data-state="over"] .ca-reach {
+    box-shadow: inset 0 1px 0 var(--composer-attach-rim);
+  }
+  .composer-attach[data-state="over"] .ca-blob,
+  .ca-msg {
+    background-color: var(--composer-attach-tint);
+  }
+
+  /* ── the layer above ── */
+  .ca-text {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 0 58px;
+    border: 0;
+    border-radius: 26px;
+    /* the top sheen: a soft ellipse that fades at every edge, never a bar */
+    background: radial-gradient(42% 46% at 50% 0%, var(--composer-attach-sheen), transparent);
+    color: var(--card-foreground);
+    font: inherit;
+    font-size: 16px;
+    line-height: 20px;
+    outline: none;
+  }
+  .ca-text::placeholder {
+    color: var(--muted-foreground);
+  }
+  /* the field's focus is its caret and its own material, never a ring or a coloured outline (a click
+     on a text field matches :focus-visible): the body's hairline steps up quietly, ink 16% */
+  .composer-attach::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: calc(var(--composer-attach-h) / 2);
+    box-shadow: inset 0 0 0 1px var(--composer-attach-lit);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--mu-fast) var(--mu-ease-out);
+  }
+  .composer-attach:has(.ca-text:focus-visible)::after {
+    opacity: 1;
+  }
+  .ca-key {
+    position: absolute;
+    top: 6px;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 20px;
+    background: var(--composer-attach-well);
+    box-shadow: inset 0 1px 2px var(--mu-shadow);
+    color: var(--card-foreground);
+    cursor: pointer;
+    transition:
+      background-color var(--mu-morph) var(--mu-ease-out),
+      color var(--mu-morph) var(--mu-ease-out),
+      scale var(--mu-press) var(--mu-ease-out);
+  }
+  .ca-key::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--mu-hit);
+    height: var(--mu-hit);
+    transform: translate(-50%, -50%);
+  }
+  .ca-key:active:not(:disabled, [aria-disabled]) {
+    scale: var(--mu-press-scale);
+  }
+  .ca-key:focus-visible,
+  .ca-bead:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  .ca-key:disabled,
+  .ca-key[aria-disabled] {
+    cursor: default;
+    color: var(--muted-foreground);
+  }
+  .ca-add {
+    left: 6px;
+  }
+  .ca-send {
+    right: 6px;
+  }
+  .ca-send[data-ready] {
+    background: var(--composer-attach-ok);
+    color: var(--composer-attach-on-ok);
+  }
+  .ca-mark {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ca-bead,
+  .ca-face {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--card-foreground);
+  }
+  .ca-bead {
+    z-index: 1;
+    cursor: pointer;
+  }
+  :is(.ca-bead, .ca-face) > img {
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    object-fit: cover;
+  }
+  .ca-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    transition: opacity var(--mu-morph) var(--mu-ease-out);
+  }
+  .ca-bead[data-state="done"] .ca-ring {
+    opacity: 0;
+  }
+  .ca-track,
+  .ca-arc {
+    fill: none;
+    stroke-width: 3px;
+    vector-effect: non-scaling-stroke;
+  }
+  .ca-track {
+    stroke: var(--composer-attach-track);
+  }
+  .ca-arc {
+    stroke: var(--composer-attach-ok);
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+    transition: stroke-dashoffset var(--mu-morph) var(--mu-ease-out);
+  }
+  .ca-bead[data-state="failed"] .ca-arc {
+    stroke: transparent;
+  }
+  .ca-badge {
+    /* a status dot set on the round bead's 45° line, not a panel nested in its corner: radius = outer − inset
+       does not apply to a circle on a circle */
+    position: absolute;
+    right: 1px; /* on the bead's 45° line, the same in from both edges */
+    bottom: 1px;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--composer-attach-ok);
+    color: var(--composer-attach-on-ok);
+    box-shadow: 0 0 0 2px var(--composer-attach-body);
+  }
+  .ca-bead[data-state="failed"] .ca-badge {
+    background: var(--card-foreground);
+    color: var(--composer-attach-body);
+  }
+  .ca-badge > .ca-mark {
+    width: 13px;
+    height: 13px;
+  }
+  .ca-tag {
+    padding: 0 5px;
+    border-radius: 4px;
+    background: var(--card-foreground);
+    color: var(--composer-attach-body);
+    font-size: 10px;
+    line-height: 16px;
+    font-weight: 600;
+  }
+  .ca-flight {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .ca-said {
+    position: absolute;
+    top: 6px;
+    height: 40px;
+    padding: 0 16px;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 40px;
+    font-weight: 500;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .ca-note {
+    position: absolute;
+    left: 58px; /* the text's own column: the field's padding */
+    right: 58px;
+    top: calc(100% + 6px);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    line-height: 16px;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .ca-note > .ca-mark {
+    width: 14px;
+    height: 14px;
+    margin-left: -18px; /* hung in the gutter (its width + the gap), so "Sent" starts on the field's text column */
+    color: var(--composer-attach-ok);
+  }
+  .ca-note[data-tone="bad"] {
+    color: var(--composer-attach-bad);
+  }
+}

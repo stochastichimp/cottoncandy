@@ -1,0 +1,88 @@
+/* @mu-release 1.0.0 */
+/* ══ Marks ═══ a state's glyph, 12, 14 or 18. Zero specificity (:where); every number is a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-mark) {
+    --mu-mark-turn: var(--mu-turn); /* one turn of the running arc */
+    /* its size (14), the running arc's (12) and the pending dot's (8); its line 1.75 real pixels on the 14 grid */
+    --mu-mark-s: var(--mu-icon-sm);
+    --mu-mark-arc-s: var(--mu-icon-xs);
+    --mu-mark-dot-s: var(--mu-space-2);
+    --mu-mark-line: var(--mu-icon-stroke);
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--mu-mark-s);
+    height: var(--mu-mark-s);
+  }
+  /* 12 in a dense row: the arc 10, the dot 6, and the line 1.5 real pixels (the 1.75 of the 14 grid drawn at 12) */
+  :where(.mu-mark[data-size="12"]) {
+    --mu-mark-s: var(--mu-icon-xs);
+    --mu-mark-arc-s: var(--mu-space-2-5);
+    --mu-mark-dot-s: var(--mu-space-1-5);
+  }
+  /* 18 in a card's lead: the arc 16, the dot 10, and the line held at 1.75 real pixels */
+  :where(.mu-mark[data-size="18"]) {
+    --mu-mark-s: calc(var(--mu-icon-md) + var(--mu-space-0-5));
+    --mu-mark-arc-s: var(--mu-icon-md);
+    --mu-mark-dot-s: var(--mu-space-2-5);
+    --mu-mark-line: calc(var(--mu-icon-stroke) * 14 / 18);
+  }
+  /* a mark that replaces one in the same place arrives from a small blur; the first one a place shows is simply
+     there */
+  :where(.mu-mark[data-arrive]) {
+    animation: mu-mark-in var(--mu-enter) var(--mu-ease-out) backwards;
+  }
+  :where(.mu-mark svg) {
+    width: var(--mu-mark-s);
+    height: var(--mu-mark-s);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--mu-mark-line);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  :where(.mu-mark-dot, .mu-mark-arc) {
+    box-sizing: border-box;
+    width: var(--mu-mark-dot-s);
+    height: var(--mu-mark-dot-s);
+    border-radius: 50%;
+    border: 1.5px solid var(--mu-dot);
+  }
+  /* running: one quarter in the work's colour on a faint ring, turning while it runs */
+  :where(.mu-mark-arc) {
+    width: var(--mu-mark-arc-s);
+    height: var(--mu-mark-arc-s);
+    border-top-color: var(--mu-mark-arc, var(--mu-lilac));
+    animation: mu-mark-turn var(--mu-mark-turn) linear infinite;
+  }
+  /* off screen or with the tab hidden the turn stands where it is */
+  :where(.mu-mark[data-away]) > :where(.mu-mark-arc) {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-mark, .mu-mark-arc) {
+      animation: none;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) :where(.mu-mark, .mu-mark-arc) {
+    animation: none;
+  }
+}
+
+@keyframes mu-mark-in {
+  from {
+    opacity: 0;
+    scale: 0.7;
+    filter: blur(2px);
+  }
+}
+@keyframes mu-mark-turn {
+  to {
+    rotate: 1turn;
+  }
+}

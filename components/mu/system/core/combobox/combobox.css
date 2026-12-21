@@ -1,0 +1,114 @@
+/* @mu-release 1.0.0 */
+/* ══ Combobox ═══ the field's well with a search glyph and a clear key (core-field), the list on the menu's float and
+   rows, the hits' letters, the foot, no match; a phone's full screen. Zero specificity (:where); every number is a
+   token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-combo-bar) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mu-space-1-5) var(--mu-space-2);
+  }
+  /* the field takes the line's room, beside the phone's Cancel; it never wraps away from it (with a label the well
+     sits one box deeper, and that box takes the room) */
+  :where(.mu-combo-bar > .mu-fbox, .mu-combo-bar > .mu-field-group) {
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+  /* off with its reason: the field's own line, under the field */
+  :where(.mu-combo-bar > .mu-field-hint) {
+    flex-basis: 100%;
+    margin-top: 0;
+  }
+  /* drawn only while busy, so it always turns (the key's own spinner turns only in a busy key) */
+  :where(.mu-combo-spin) {
+    color: var(--mu-ink-3);
+    animation: mu-key-turn var(--mu-turn) linear infinite;
+  }
+  /* the list: the menu's float, at least 320 and the field's width */
+  :where(.mu-combo-list) {
+    width: max(var(--anchor-width), var(--mu-width-sm));
+    max-width: var(--available-width);
+  }
+  /* a hit: the typed letters in ink, the rest in ink-3 */
+  :where(.mu-combo-hit) {
+    color: var(--mu-ink-3);
+  }
+  :where(.mu-combo-hit b) {
+    color: var(--mu-ink);
+    font-weight: inherit;
+  }
+  /* the foot: how many more, a row under a hairline (picked, every hit shows) */
+  :where(.mu-combo-more) {
+    display: flex;
+    align-items: center;
+    min-height: var(--mu-row-sm);
+    margin-top: var(--mu-space-1);
+    padding: 0 var(--mu-space-2);
+    border-top: 1px solid var(--border, var(--mu-wash-edge));
+    border-radius: 0 0 var(--mu-r-row) var(--mu-r-row);
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    font-weight: var(--mu-weight-regular);
+  }
+  /* several: the chips (the core chip row) 6 under the field's kept line */
+  :where(.mu-combo-chips) {
+    margin-top: var(--mu-space-1-5);
+  }
+  /* no match: what happened (14/20 at 500), then what to try (13/18 in ink-3), and a hairline over the rows offered */
+  :where(.mu-combo-list > [role="status"]:not(:empty) + [role="listbox"]:not(:empty)) {
+    margin-top: var(--mu-space-1);
+    padding-top: var(--mu-space-1);
+    border-top: 1px solid var(--border, var(--mu-wash-edge));
+  }
+  :where(.mu-combo-none) {
+    display: grid;
+    align-content: start;
+    gap: var(--mu-space-0-5);
+    padding: var(--mu-space-4) var(--mu-space-2) var(--mu-space-3);
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  :where(.mu-combo-none b) {
+    color: var(--mu-ink);
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+  }
+  /* a phone: the field rises to the top with Cancel beside it, on the page's canvas; its place in the page is kept */
+  :where(.mu-combo[data-full]) {
+    height: var(--mu-size-touch);
+  }
+  :where(.mu-combo[data-full] .mu-combo-bar) {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: var(--mu-layer-popover);
+    padding-block: calc(env(safe-area-inset-top) + var(--mu-space-2)) var(--mu-space-2);
+    padding-inline: var(--mu-space-6) var(--mu-space-3);
+    background: var(--mu-canvas);
+  }
+  /* and the list fills the screen under it, down to the keyboard (so the page is never seen), its rows 16 in */
+  :where(.mu-combo-list[data-full]) {
+    --mu-float-from: 0 0;
+    --mu-float-in-scale: 1;
+    --mu-float-out-scale: 1;
+    width: var(--anchor-width);
+    max-width: none;
+    height: var(--available-height);
+    max-height: none;
+    /* its foot clears a notched phone's home indicator once scrolled to the end */
+    padding: 0 var(--mu-space-4) calc(var(--mu-space-4) + env(safe-area-inset-bottom, 0px));
+    border-radius: 0;
+    background: var(--mu-canvas);
+    box-shadow: none;
+  }
+  :where(.mu-combo-list[data-full] .mu-menu-label) {
+    padding: var(--mu-space-4) var(--mu-space-2) var(--mu-space-2);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+}

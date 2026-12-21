@@ -1,0 +1,14 @@
+/* @mu-release 1.0.0 */
+/* ══ Screen ═══ the root a page of parts wraps itself in: the canvas and its ink, as tall as the room it is given.
+   Zero specificity (:where); every number is a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-screen) {
+    box-sizing: border-box;
+    min-block-size: 100%;
+    background: var(--mu-canvas);
+    color: var(--mu-ink);
+  }
+}

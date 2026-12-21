@@ -1,0 +1,139 @@
+/* @mu-release 1.0.0 */
+/* ══ ScrollArea ═══ the page's own scroll, a bar that shows only while it is used, fades where more lies beyond.
+   Zero specificity (:where); every number is a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-scroll) {
+    --mu-scroll-fade: var(--mu-space-6);
+    --mu-scroll-fade-end: var(--mu-space-6);
+    --mu-scroll-linger: 300ms; /* after the 500 the bar is held: it fades 800 after the last move */
+    position: relative;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  :where(.mu-scroll[data-orientation="horizontal"]) {
+    --mu-scroll-fade-end: var(--mu-space-8);
+  }
+  :where(.mu-scroll-view) {
+    max-height: inherit;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    border-radius: inherit;
+  }
+  :where(.mu-scroll-view)::-webkit-scrollbar {
+    display: none;
+  }
+  /* keys reach the viewport; the ring goes round the whole area, outside what it clips */
+  :where(.mu-scroll-view:focus-visible) {
+    outline: none;
+  }
+  :where(.mu-scroll:has(> .mu-scroll-view:focus-visible)) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  /* an edge fades only where more lies beyond it (Base UI measures how much, up to the fade) */
+  :where(.mu-scroll[data-fade]:not([data-orientation="horizontal"])) > :where(.mu-scroll-view) {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      var(--mu-ink) min(var(--mu-scroll-fade), var(--scroll-area-overflow-y-start, 0px)),
+      var(--mu-ink) calc(100% - min(var(--mu-scroll-fade), var(--scroll-area-overflow-y-end, 0px))),
+      transparent
+    );
+  }
+  :where(.mu-scroll[data-fade][data-orientation="horizontal"]) > :where(.mu-scroll-view) {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      var(--mu-ink) min(var(--mu-scroll-fade), var(--scroll-area-overflow-x-start, 0px)),
+      var(--mu-ink) calc(100% - min(var(--mu-scroll-fade-end), var(--scroll-area-overflow-x-end, 0px))),
+      transparent
+    );
+  }
+  :where(.mu-scroll[data-fade][data-orientation="horizontal"]:dir(rtl)) > :where(.mu-scroll-view) {
+    mask-image: linear-gradient(
+      to left,
+      transparent,
+      var(--mu-ink) min(var(--mu-scroll-fade), var(--scroll-area-overflow-x-start, 0px)),
+      var(--mu-ink) calc(100% - min(var(--mu-scroll-fade-end), var(--scroll-area-overflow-x-end, 0px))),
+      transparent
+    );
+  }
+
+  /* the bar: an 8 lane 2 from the edge; the thumb 6 at rest (scaled .75), 8 under the pointer or a drag */
+  :where(.mu-scroll-bar) {
+    position: absolute;
+    display: flex;
+    margin: var(--mu-space-0-5);
+    opacity: 0;
+    touch-action: none;
+    transition: opacity var(--mu-hover) var(--mu-ease-out) var(--mu-scroll-linger);
+  }
+  :where(.mu-scroll-bar[data-orientation="vertical"]) {
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: var(--mu-space-2);
+    justify-content: center;
+  }
+  :where(.mu-scroll-bar[data-orientation="horizontal"]) {
+    inset-inline: 0;
+    inset-block-end: 0;
+    height: var(--mu-space-2);
+    align-items: center;
+  }
+  :where(.mu-scroll-bar:is([data-hovering], [data-scrolling])) {
+    --mu-scroll-linger: 0ms;
+    opacity: 1;
+  }
+  :where(.mu-scroll-thumb) {
+    border-radius: var(--mu-r-pill);
+    background: color-mix(in oklab, var(--mu-ink) 28%, transparent);
+    transition:
+      scale var(--mu-hover) var(--mu-ease-out),
+      background-color var(--mu-hover) var(--mu-ease-out);
+  }
+  :where(.mu-scroll-bar[data-orientation="vertical"]) > :where(.mu-scroll-thumb) {
+    width: 100%;
+    height: var(--scroll-area-thumb-height);
+    scale: 0.75 1;
+  }
+  :where(.mu-scroll-bar[data-orientation="horizontal"]) > :where(.mu-scroll-thumb) {
+    height: 100%;
+    width: var(--scroll-area-thumb-width);
+    scale: 1 0.75;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(.mu-scroll-bar:hover) > :where(.mu-scroll-thumb) {
+      scale: 1;
+      background-color: color-mix(in oklab, var(--mu-ink) 44%, transparent);
+    }
+  }
+  :where(.mu-scroll-thumb:active) {
+    scale: 1;
+    background-color: color-mix(in oklab, var(--mu-ink) 44%, transparent);
+  }
+  @media (pointer: coarse) {
+    :where(.mu-scroll-bar) {
+      pointer-events: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-scroll-bar) {
+      --mu-scroll-linger: 0ms;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) :where(.mu-scroll-bar) {
+    --mu-scroll-linger: 0ms;
+  }
+  @media (forced-colors: active) {
+    :where(.mu-scroll-thumb) {
+      background: ButtonText;
+    }
+  }
+}

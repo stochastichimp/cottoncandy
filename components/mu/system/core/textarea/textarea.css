@@ -1,0 +1,59 @@
+/* @mu-release 1.0.0 */
+/* ══ Textarea ═══ several lines in a well, with the field's edge and focus. Zero specificity (:where); every
+   number is a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-textarea) {
+    --mu-field-text: var(--mu-text-input);
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    /* rows × the line + the padding, so rows 1 and 2 mean something (36, 56, 76 at 20, the default 3) */
+    min-height: calc(var(--mu-rows, 3) * var(--mu-leading-input) + 2 * var(--mu-space-2));
+    max-height: calc(var(--mu-textarea-rows, 8) * var(--mu-leading-input) + 2 * var(--mu-space-2));
+    margin: 0;
+    padding: var(--mu-space-2) var(--mu-space-3);
+    border: 0;
+    border-radius: var(--mu-r-field);
+    background: var(--mu-well);
+    box-shadow: inset 0 0 0 1px var(--mu-field-edge);
+    color: var(--mu-ink);
+    font: inherit;
+    /* what a person types: 14/20, and 16/22 to a finger, so a phone never zooms */
+    font-size: var(--mu-field-text);
+    line-height: var(--mu-leading-input);
+    /* unseen, but forced colours paint it: the edge where its shadow is gone */
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+    resize: none;
+    field-sizing: content;
+  }
+  :where(.mu-textarea)::placeholder {
+    color: var(--mu-ink-3);
+  }
+  /* read-only: full ink, the well flat (its edge at 3:1, --mu-readonly-edge); focus still steps the edge up. Held with a
+     reason, it keeps the disabled look. Only on our own (a system root): a host's read-only textarea is never styled */
+  :where(.mu-textarea[data-mu-system]:is([readonly], [data-readonly]):not([aria-disabled="true"])) {
+    box-shadow: inset 0 0 0 1px var(--mu-readonly-edge);
+    opacity: var(--mu-readonly);
+    cursor: default;
+  }
+  /* wrong: a red edge; focus, after it, still steps the edge up (a field's focus always shows) */
+  :where(.mu-textarea[aria-invalid="true"]) {
+    box-shadow: inset 0 0 0 1px var(--mu-cherry);
+  }
+  :where(.mu-textarea:focus-visible) {
+    box-shadow: inset 0 0 0 1px var(--mu-field-on);
+  }
+  :where(.mu-textarea:is(:disabled, [aria-disabled="true"])) {
+    opacity: var(--mu-disabled);
+    cursor: not-allowed;
+  }
+  @media (forced-colors: active) {
+    :where(.mu-textarea:focus-visible) {
+      outline: 2px solid Highlight;
+    }
+  }
+}

@@ -1,0 +1,314 @@
+/* ══ Discovery field: art and layout ═════════════════════════════
+   A still pool of fine dots under one key from the top left (a soft
+   sheen on the pool and on every face, fading at every edge), with you
+   as a lit point in the middle and the faces the waves found.
+
+   Two rigs from the same materials: after dark the dots are warm light
+   (#ffe6c8) and the crest warms toward amber (#ffb36e), each face sits
+   in a soft amber glow; by day the dots and the crest are ink, the
+   faces cast a soft shadow, and nothing glows. The accent never paints
+   a dot. */
+
+@layer theme, base, components, utilities;
+
+/* registered, so the canvas reads them resolved */
+@property --discovery-field-dot {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --discovery-field-crest {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@keyframes discovery-field-in {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+    scale: 0.9;
+  }
+}
+@keyframes discovery-field-breathe {
+  from {
+    opacity: 0.45;
+  }
+}
+
+@layer components {
+  .discovery-field {
+    /* day rig */
+    --discovery-field-dot: var(--foreground);
+    /* ink, held lighter than light: paper does not glow */
+    --discovery-field-crest: color-mix(in oklab, var(--foreground) 45%, transparent);
+    --discovery-field-water: color-mix(in oklab, var(--foreground) 2%, transparent);
+    --discovery-field-you: var(--foreground);
+    --discovery-field-halo: transparent;
+    --discovery-field-glow: transparent;
+    --discovery-field-bead: linear-gradient(160deg, #fbfbfc, #d6d7dc);
+    --discovery-field-bead-ink: #3a3b40;
+    --discovery-field-rim: rgb(0 0 0 / 0.16);
+    --discovery-field-sheen: rgb(255 255 255 / 0.5);
+    --discovery-field-arrive: calc(var(--mu-morph) * 1.5);
+    --discovery-field-wait: calc(var(--mu-morph) * 0.45); /* a face follows its gathering dots by 4 frames */
+    --discovery-field-breath: 2.4s; /* reduced motion: you breathe instead of sending waves */
+    --discovery-field-r: 24px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    width: 100%;
+    color: inherit;
+  }
+  :where(.dark, [data-theme="dark"]) .discovery-field,
+  .discovery-field:where(.dark, [data-theme="dark"]) {
+    /* night rig: the dots are warm light and the crest runs amber */
+    --discovery-field-dot: #ffe6c8;
+    --discovery-field-crest: #ffb36e;
+    --discovery-field-water: rgb(255 255 255 / 0.02);
+    --discovery-field-you: #fff;
+    --discovery-field-halo: rgb(255 255 255 / 0.8);
+    --discovery-field-glow: rgb(255 190 110 / 0.4);
+    --discovery-field-bead: radial-gradient(80% 80% at 35% 25%, #8a6a4c, #3a2a1d 60%, #0e0b09);
+    --discovery-field-bead-ink: #fff4e6;
+    --discovery-field-rim: rgb(0 0 0 / 0.55);
+    --discovery-field-sheen: rgb(255 255 255 / 0.42);
+  }
+  .discovery-field[data-size="md"] {
+    --discovery-field-r: 14px;
+  }
+
+  .discovery-field-pool {
+    position: relative;
+    height: var(--discovery-field-h);
+    border-radius: var(--discovery-field-r);
+    background: var(--discovery-field-water);
+    box-shadow: inset 0 0 0 1px var(--mu-edge);
+  }
+  /* the key's sheen on the water: a soft ellipse, top left */
+  .discovery-field-pool::before {
+    content: "";
+    position: absolute;
+    inset: 0 50% 55% 4%;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in oklab, var(--discovery-field-sheen) 14%, transparent),
+      transparent
+    );
+    pointer-events: none;
+  }
+  .discovery-field-dots {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+  }
+  .discovery-field-you {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    margin: -5px;
+    border-radius: 50%;
+    background: var(--discovery-field-you);
+    box-shadow: 0 0 12px var(--discovery-field-halo);
+  }
+  [data-size="md"] .discovery-field-you {
+    width: 8px;
+    height: 8px;
+    margin: -4px;
+  }
+
+  .discovery-field-spot {
+    position: absolute;
+    width: var(--discovery-field-face);
+    height: var(--discovery-field-face);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    translate: -50% -50%;
+    animation: discovery-field-in var(--discovery-field-arrive) var(--mu-ease-out) var(--discovery-field-wait) backwards;
+    transition: scale var(--mu-press) var(--mu-ease-out);
+  }
+  /* the find's own light, after dark */
+  .discovery-field-spot::before {
+    content: "";
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--discovery-field-glow), transparent);
+  }
+  /* a finger's reach round the 36px strip faces */
+  .discovery-field-spot::after {
+    content: "";
+    position: absolute;
+    inset: 50%;
+    width: max(100%, var(--mu-hit, 44px));
+    height: max(100%, var(--mu-hit, 44px));
+    translate: -50% -50%;
+  }
+  .discovery-field-spot:active {
+    scale: var(--mu-press-scale);
+  }
+  .discovery-field-spot:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  .discovery-field-spot[aria-pressed="true"] .discovery-field-face {
+    outline: 1.5px solid var(--foreground);
+    outline-offset: 2px;
+  }
+
+  .discovery-field-face {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--discovery-field-bead);
+    color: var(--discovery-field-bead-ink);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 16px;
+    box-shadow: 0 4px 12px var(--mu-shadow);
+  }
+  .discovery-field-face img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .discovery-field-face svg {
+    width: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  /* the glass over every face: shade where it turns away, and the key's soft sheen */
+  .discovery-field-face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: inset 0 -3px 6px var(--discovery-field-rim);
+    background: radial-gradient(closest-side, var(--discovery-field-sheen), transparent) 22% 10% / 46% 30% no-repeat;
+  }
+  .discovery-field-name {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 50%;
+    translate: -50%;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    line-height: 16px;
+    white-space: nowrap;
+    transition: color var(--mu-morph) var(--mu-ease-out);
+  }
+  [aria-pressed="true"] .discovery-field-name {
+    color: var(--foreground);
+  }
+  @media (hover: hover) {
+    .discovery-field-spot:hover .discovery-field-name {
+      color: var(--foreground);
+    }
+  }
+
+  .discovery-field-read {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .discovery-field-count {
+    font-size: 44px;
+    font-weight: 300;
+    line-height: 48px;
+    font-variant-numeric: tabular-nums;
+  }
+  /* the count's wheels: a 48px window per place; a leading place opens and closes its width with the roll */
+  /* clip, not hidden, so the wheels keep the digit's baseline and the unit sits on it */
+  .discovery-field-wheels {
+    display: inline-flex;
+    height: 48px;
+    overflow: clip;
+  }
+  .discovery-field-place {
+    max-width: 0;
+    overflow: clip;
+    opacity: 0;
+    /* the roll's 420ms, from the morph clock so reduced motion zeroes it; a place is as wide as its digit */
+    transition:
+      max-width calc(var(--mu-morph) * 1.4) var(--mu-ease-out),
+      opacity calc(var(--mu-morph) * 1.4) var(--mu-ease-out);
+  }
+  .discovery-field-place[data-on] {
+    max-width: 1em;
+    opacity: 1;
+  }
+  .discovery-field-place > span {
+    display: block;
+    white-space: pre;
+    will-change: transform;
+  }
+  .discovery-field-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .discovery-field-note {
+    margin-left: auto;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    line-height: 16px;
+  }
+  .discovery-field-note:not(:last-child) {
+    margin-left: 0;
+  }
+  .discovery-field-action {
+    display: flex;
+    align-self: center;
+    margin-left: auto;
+  }
+  /* the strip has no count row: the count is still read aloud, and the quiet note sits in the water at the right */
+  [data-size="md"] .discovery-field-read {
+    position: absolute;
+    top: 0;
+    right: 16px;
+    height: var(--discovery-field-h);
+    align-items: center;
+    pointer-events: none;
+  }
+  [data-size="md"] .discovery-field-read > :not(.discovery-field-note) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    /* no waves: you breathe while it looks, and faces simply appear */
+    [data-state="scanning"] .discovery-field-you {
+      animation: discovery-field-breathe var(--discovery-field-breath) var(--mu-ease-in-out) infinite alternate;
+    }
+  }
+}

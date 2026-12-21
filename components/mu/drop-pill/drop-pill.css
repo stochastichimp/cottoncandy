@@ -1,0 +1,441 @@
+/* ══ Drop pill · Soft goo: art and layout ═══════════════════════
+   Near-white bodies on the page by day (the host's card, a step
+   lighter), smoked graphite by night (the card mixed 6% toward the
+   ink) with a hairline lit top edge on each body. One
+   soft shadow falls from the merged silhouette, two layers in
+   --mu-shadow (0 10 14 and 0 2 3). One success light, mint; one
+   alert, red, for failure words only; everything else is neutral.
+
+   Art colours are --drop-pill-* variables, named once here, in both
+   rigs; everything else reads roles and --mu-* tokens. */
+
+@layer theme, base, components, utilities;
+
+@keyframes dp-in {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+/* the droplet: up out of the body and back in, one small rebound as it lands */
+@keyframes dp-leap {
+  0% {
+    transform: translateY(8px) scale(0.7);
+  }
+  45% {
+    transform: translateY(-34px) scale(1);
+  }
+  85% {
+    transform: translateY(6px) scale(0.9);
+  }
+  100% {
+    transform: translateY(14px) scale(0.6);
+  }
+}
+
+@layer components {
+  .drop-pill {
+    /* day rig */
+    --drop-pill-body: color-mix(in oklab, var(--card) 55%, #ffffff);
+    --drop-pill-well: color-mix(in oklab, var(--foreground) 6%, var(--drop-pill-body));
+    --drop-pill-mint: #1a8350;
+    --drop-pill-on-ok: #ffffff;
+    --drop-pill-ok-ink: #17784a;
+    --drop-pill-bad: #c22f26;
+    --drop-pill-rim: rgb(255 255 255 / 0);
+    --drop-pill-sheen: rgb(255 255 255 / 0.55);
+    --drop-pill-shadow-far: var(--mu-shadow);
+    --drop-pill-shadow-near: color-mix(in oklab, var(--mu-shadow) 70%, transparent);
+    --drop-pill-track: color-mix(in oklab, var(--foreground) 9%, transparent);
+    --drop-pill-tag: var(--card-foreground);
+    --drop-pill-ok: var(--drop-pill-mint);
+    --drop-pill-tint: color-mix(in oklab, var(--drop-pill-ok) 14%, var(--drop-pill-body));
+    --drop-pill-leap: 720ms; /* the droplet's hop: up 34px and back in */
+    --drop-pill-leap-at: 160ms; /* it waits for the body to start tightening */
+    --drop-pill-press: calc(1 - (1 - var(--mu-press-scale)) / 2); /* a wide plate presses half as deep */
+    position: relative;
+    display: block;
+    width: 100%;
+    height: var(--drop-pill-h);
+    color: var(--card-foreground);
+    font-variant-numeric: tabular-nums;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :where(.dark, [data-theme="dark"]) .drop-pill,
+  .drop-pill:where(.dark, [data-theme="dark"]) {
+    /* night rig: smoked graphite, a lit top edge, a deeper shadow; the light is light */
+    --drop-pill-body: color-mix(in oklab, var(--card) 94%, var(--foreground));
+    --drop-pill-well: color-mix(in oklab, #000000 24%, var(--drop-pill-body));
+    --drop-pill-mint: #57d08f;
+    --drop-pill-on-ok: #062414;
+    --drop-pill-ok-ink: #6ee1aa;
+    --drop-pill-bad: #ff7b70;
+    --drop-pill-rim: rgb(255 255 255 / 0.16);
+    --drop-pill-sheen: rgb(255 255 255 / 0.06);
+    --drop-pill-shadow-far: rgb(0 0 0 / 0.55);
+    --drop-pill-shadow-near: rgb(0 0 0 / 0.4);
+    --drop-pill-track: rgb(255 255 255 / 0.1);
+  }
+  .drop-pill[data-accent] {
+    --drop-pill-ok: color-mix(in oklab, var(--drop-pill-mint) 35%, var(--mu-signal));
+  }
+  .drop-pill:has(.dp-hit:disabled) {
+    opacity: 0.5;
+  }
+
+  .dp-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+  .dp-goo {
+    position: absolute;
+    pointer-events: none;
+    filter: var(--drop-pill-goo) drop-shadow(0 10px 14px var(--drop-pill-shadow-far))
+      drop-shadow(0 2px 3px var(--drop-pill-shadow-near));
+  }
+  .dp-blob {
+    position: absolute;
+    border-radius: 999px;
+    background-color: var(--drop-pill-body);
+    box-shadow: inset 0 1px 0 var(--drop-pill-rim); /* the lit top edge; the filter keeps it */
+    transition: background-color var(--mu-morph) var(--mu-ease-out);
+  }
+  .dp-pill {
+    transition:
+      background-color var(--mu-morph) var(--mu-ease-out),
+      scale var(--mu-press) var(--mu-ease-out);
+  }
+  .drop-pill:has(.dp-hit:active) .dp-pill {
+    scale: var(--drop-pill-press);
+  }
+  /* the pill and its reach are one body: one fill */
+  .dp-pill,
+  .dp-tint {
+    background-color: var(--drop-pill-fill, var(--drop-pill-body));
+  }
+  /* the reach rests inside the pill, where its own lit edge would draw a ghost
+     bump at the pill's top centre by night, and its body would cover the pill's
+     lit edge there: at rest it sits 4% lower (2.4px at lg, 1.8 at md, past the
+     1px edge) from its foot, and carries its edge on a layer that shows only
+     while it is up, and fades as it sinks back */
+  .dp-tint {
+    box-shadow: none;
+    transform-origin: 50% 100%;
+    scale: 1 0.96;
+    transition:
+      background-color var(--mu-morph) var(--mu-ease-out),
+      scale var(--mu-fast) var(--mu-ease-out);
+  }
+  .dp-tint::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 1px 0 var(--drop-pill-rim);
+    opacity: 0;
+    transition: opacity var(--mu-fast) var(--mu-ease-out);
+  }
+  .drop-pill[data-state="over"] .dp-tint {
+    scale: none;
+  }
+  .drop-pill[data-state="over"] .dp-tint::after {
+    opacity: 1;
+  }
+  .drop-pill:is([data-state="over"], [data-multiple][data-state="done"]) {
+    --drop-pill-fill: var(--drop-pill-tint);
+  }
+  .drop-pill:not([data-multiple])[data-state="done"] {
+    --drop-pill-fill: var(--drop-pill-ok);
+  }
+  .dp-drop {
+    background-color: var(--drop-pill-ok);
+  }
+  .dp-drop {
+    width: 18px;
+    height: 18px;
+    transform: translateY(14px) scale(0.6);
+    animation: dp-leap var(--drop-pill-leap) var(--mu-ease-out) var(--drop-pill-leap-at) backwards;
+  }
+
+  /* ── the layer above ── */
+  .dp-hit {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--drop-pill-h) / 2);
+    /* the top sheen: a soft ellipse that fades at every edge, never a bar */
+    background: radial-gradient(42% 46% at 50% 0%, var(--drop-pill-sheen), transparent);
+    cursor: pointer;
+  }
+  .dp-hit:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  .dp-hit:disabled {
+    cursor: not-allowed;
+  }
+  .dp-well {
+    --drop-pill-in: 8px;
+    position: absolute;
+    left: var(--drop-pill-in);
+    top: var(--drop-pill-in);
+    width: calc(var(--drop-pill-h) - 2 * var(--drop-pill-in));
+    height: calc(var(--drop-pill-h) - 2 * var(--drop-pill-in));
+    display: grid;
+    place-items: center;
+    border-radius: calc(var(--drop-pill-h) / 2 - var(--drop-pill-in));
+    background: var(--drop-pill-well);
+    box-shadow: inset 0 1px 2px var(--mu-shadow);
+    color: var(--card-foreground);
+    pointer-events: none;
+    transition:
+      background-color var(--mu-morph) var(--mu-ease-out),
+      color var(--mu-morph) var(--mu-ease-out),
+      opacity var(--mu-fast) var(--mu-ease-out);
+  }
+  .drop-pill[data-size="md"] .dp-well {
+    --drop-pill-in: 6px;
+  }
+  .dp-well[data-tone="ok"],
+  .drop-pill[data-multiple][data-state="done"] .dp-well {
+    background: color-mix(in oklab, var(--drop-pill-ok) 16%, var(--drop-pill-body));
+    color: var(--drop-pill-ok-ink);
+  }
+  .drop-pill:not([data-multiple])[data-state="done"] .dp-well {
+    opacity: 0;
+  }
+  .dp-icon {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .dp-mark {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .drop-pill[data-size="md"] .dp-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .dp-words {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--drop-pill-h) + 4px);
+    right: 18px;
+    display: flex;
+    align-items: center;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .dp-words > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    animation: dp-in var(--mu-enter) var(--mu-ease-out);
+  }
+  .drop-pill[data-size="md"] .dp-words {
+    left: calc(var(--drop-pill-h) - 2px);
+    right: 16px;
+    font-size: 14px;
+    line-height: 18px;
+  }
+  .dp-lines {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .dp-lines > span {
+    max-width: 100%;
+  }
+  .drop-pill[data-multiple] .dp-words {
+    right: auto;
+    width: calc(var(--drop-pill-p) - var(--drop-pill-h) - 20px);
+  }
+  .drop-pill[data-multiple][data-size="lg"] .dp-l1 {
+    font-size: 15px;
+  }
+  .dp-l2 {
+    font-size: 13px;
+    line-height: 16px;
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+  .dp-lines[data-tone="ok"] .dp-l1 {
+    color: var(--drop-pill-ok-ink);
+  }
+  .dp-lines[data-tone="bad"] .dp-l1 {
+    color: var(--drop-pill-bad);
+  }
+  .dp-name {
+    justify-content: flex-end;
+    left: auto;
+    width: calc(min(186px, 50%) - 18px);
+  }
+  .drop-pill[data-size="md"] .dp-name {
+    width: auto;
+    left: calc(var(--drop-pill-h) - 2px);
+    justify-content: center;
+  }
+  .dp-name > span {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .dp-file {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 15px;
+  }
+  .dp-size {
+    flex: none;
+    font-size: 13px;
+    line-height: 16px;
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+  .dp-done {
+    left: 0;
+    right: 0;
+    justify-content: center;
+    color: var(--drop-pill-on-ok);
+    font-weight: 600;
+  }
+  .dp-done > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dp-rider {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    /* flex, not grid: a tag wider than 26 overflows both sides evenly, so it stays centred on the swell */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--card-foreground);
+    pointer-events: none;
+  }
+  .dp-rider > .dp-thumb {
+    width: 26px;
+    height: 26px;
+  }
+  .dp-pct {
+    position: absolute;
+    bottom: calc(100% + 28px);
+    left: 50%;
+    translate: -50% 0;
+    font-size: 13px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--muted-foreground);
+  }
+  .dp-thumb {
+    display: block;
+    border-radius: 999px;
+    object-fit: cover;
+  }
+
+  .dp-bead {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    color: var(--card-foreground);
+    pointer-events: none;
+  }
+  .dp-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .dp-track,
+  .dp-arc {
+    fill: none;
+    stroke-width: 3px;
+    vector-effect: non-scaling-stroke;
+  }
+  .dp-track {
+    stroke: var(--drop-pill-track);
+  }
+  .dp-arc {
+    stroke: var(--drop-pill-ok);
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+    stroke-linecap: round;
+    transition: stroke-dashoffset var(--mu-morph) var(--mu-ease-out);
+  }
+  .dp-bead > .dp-thumb,
+  .dp-bead-key > .dp-thumb {
+    width: calc(100% - 16px);
+    height: calc(100% - 16px);
+  }
+  .dp-tag {
+    padding: 0 5px;
+    border-radius: 4px;
+    background: var(--drop-pill-tag);
+    color: var(--drop-pill-body);
+    font-size: 10px;
+    line-height: 16px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .drop-pill[data-size="md"] .dp-tag {
+    font-size: 9px;
+    line-height: 14px;
+    padding: 0 3px;
+  }
+  .dp-bead-key {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--drop-pill-bad);
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .dp-bead-key::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, var(--mu-hit));
+    height: max(100%, var(--mu-hit));
+    transform: translate(-50%, -50%);
+  }
+  .dp-bead-key:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-words > span,
+  .dp-drop {
+    animation: none;
+  }
+}

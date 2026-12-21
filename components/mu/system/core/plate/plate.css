@@ -1,0 +1,73 @@
+/* @mu-release 1.0.0 */
+/* ══ Plate ═══ a state's glyph on an ink plate. Zero specificity (:where). */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-plate) {
+    --mu-plate-size: var(--mu-size-sm);
+    box-sizing: border-box;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--mu-plate-size);
+    height: var(--mu-plate-size);
+    border-radius: var(--mu-r-key);
+    background: var(--mu-plate);
+    box-shadow: inset 0 0 0 1px var(--mu-plate);
+    color: var(--mu-ink-2);
+    animation: mu-plate-in var(--mu-enter) var(--mu-ease-out) backwards;
+  }
+  :where(.mu-plate[data-size="24"]) {
+    --mu-plate-size: var(--mu-size-xs);
+  }
+  :where(.mu-plate[data-size="32"]) {
+    --mu-plate-size: var(--mu-size-md);
+  }
+  :where(.mu-plate[data-tone="ok"]) {
+    color: var(--mu-mint);
+  }
+  :where(.mu-plate[data-tone="fail"]) {
+    color: var(--mu-cherry);
+  }
+  :where(.mu-plate[data-tone="ask"]) {
+    color: var(--mu-amber);
+  }
+  :where(.mu-plate[data-tone="work"]) {
+    color: var(--mu-lilac);
+  }
+  :where(.mu-plate[data-tone="info"]) {
+    color: var(--mu-sky);
+  }
+  :where(.mu-plate[data-tone="ink"]) {
+    color: var(--mu-ink-3);
+  }
+  :where(.mu-plate) :where(svg) {
+    flex: none;
+    width: var(--mu-icon-sm);
+    height: var(--mu-icon-sm);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--mu-icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-plate) {
+      animation: none;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) :where(.mu-plate) {
+    animation: none;
+  }
+}
+
+/* a glyph swaps in place: from opacity 0, scale 0.7 and a 2px blur */
+@keyframes mu-plate-in {
+  from {
+    opacity: 0;
+    scale: 0.7;
+    filter: blur(2px);
+  }
+}

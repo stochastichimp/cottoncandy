@@ -1,0 +1,154 @@
+/* @mu-release 1.0.0 */
+/* ══ Resizable split ═══ a pane, a 1px hairline under an 8px strip, the rest. Zero specificity (:where); every
+   number is a token. */
+
+@layer theme, base, components, utilities;
+
+/* the pane's width, registered so a fold and a key step can glide it */
+@property --mu-split-w {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@layer components {
+  :where(.mu-split) {
+    --mu-split-line: var(--border, var(--mu-wash-edge));
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--mu-split-w) minmax(0, 1fr);
+    min-height: 0;
+  }
+  :where(.mu-split[data-side="end"]) {
+    grid-template-columns: minmax(0, 1fr) var(--mu-split-w);
+  }
+  :where(.mu-split[data-side="end"] > .mu-split-pane) {
+    order: 2;
+  }
+  /* a key step glides on --mu-fast; the fold and the opening ride one spring; a drag follows the hand */
+  :where(.mu-split[data-move="step"]) {
+    transition: --mu-split-w var(--mu-fast) var(--mu-ease-out);
+  }
+  :where(.mu-split[data-move="fold"]) {
+    transition: --mu-split-w var(--mu-grow) var(--mu-ease-travel);
+  }
+  :where(.mu-split-pane, .mu-split-rest) {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  /* the edge: an 8px strip over the 1px hairline between the panes */
+  :where(.mu-split-edge) {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--mu-split-w) - var(--mu-space-1));
+    z-index: var(--mu-layer-sticky);
+    width: var(--mu-space-2);
+  }
+  /* the separator itself: a focusable hr over the whole strip */
+  :where(.mu-split-edge > hr) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border: 0;
+    background: none;
+    cursor: col-resize;
+    touch-action: none;
+    outline: none;
+  }
+  :where(.mu-split[data-side="end"] > .mu-split-edge) {
+    inset-inline-start: auto;
+    inset-inline-end: calc(var(--mu-split-w) - var(--mu-space-1));
+  }
+  :where(.mu-split-edge)::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(50% - 0.5px);
+    width: 1px;
+    background: var(--mu-split-line);
+  }
+  :where(.mu-split-grip) {
+    position: absolute;
+    pointer-events: none;
+    inset-block-start: calc(50% - var(--mu-space-4));
+    inset-inline-start: var(--mu-space-0-5);
+    width: var(--mu-space-1);
+    height: var(--mu-space-8);
+    border-radius: var(--mu-r-pill);
+    background: color-mix(in oklab, var(--mu-ink) 24%, transparent);
+    opacity: 0;
+    transition: opacity var(--mu-hover) var(--mu-ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(.mu-split-edge:hover > .mu-split-grip) {
+      opacity: 1;
+    }
+  }
+  /* a finger has no hover: the grip shows at rest, so the edge is found */
+  @media (pointer: coarse) {
+    :where(.mu-split-grip) {
+      opacity: 1;
+    }
+  }
+  :where(.mu-split-edge:has(> hr:focus-visible) > .mu-split-grip) {
+    opacity: 1;
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  :where(.mu-split[data-move="drag"] > .mu-split-edge)::before {
+    background: color-mix(in oklab, var(--mu-ink) 24%, transparent);
+  }
+  :where(.mu-split[data-move="drag"] .mu-split-grip) {
+    opacity: 1;
+    background: color-mix(in oklab, var(--mu-ink) 60%, transparent);
+  }
+  /* stacked: the pane above the rest (below on the end side), the edge a row across, the grip lying flat */
+  :where(.mu-split[data-orientation="vertical"]) {
+    grid-template: var(--mu-split-w) minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  :where(.mu-split[data-orientation="vertical"][data-side="end"]) {
+    grid-template-rows: minmax(0, 1fr) var(--mu-split-w);
+  }
+  :where(.mu-split[data-orientation="vertical"]) > :where(.mu-split-edge) {
+    inset: calc(var(--mu-split-w) - var(--mu-space-1)) 0 auto;
+    width: auto;
+    height: var(--mu-space-2);
+  }
+  :where(.mu-split[data-orientation="vertical"][data-side="end"]) > :where(.mu-split-edge) {
+    inset-block: auto calc(var(--mu-split-w) - var(--mu-space-1));
+  }
+  :where(.mu-split[data-orientation="vertical"]) :where(.mu-split-edge > hr) {
+    cursor: row-resize;
+  }
+  :where(.mu-split[data-orientation="vertical"]) :where(.mu-split-edge)::before {
+    inset: calc(50% - 0.5px) 0 auto;
+    width: auto;
+    height: calc(var(--mu-space-0-5) / 2); /* the hairline: 1 */
+  }
+  :where(.mu-split[data-orientation="vertical"]) :where(.mu-split-grip) {
+    inset: var(--mu-space-0-5) auto auto calc(50% - var(--mu-space-4));
+    width: var(--mu-space-8);
+    height: var(--mu-space-1);
+  }
+  /* while dragging, the width in a small chip beside the grip */
+  :where(.mu-split-chip) {
+    position: absolute;
+    inset-block-start: calc(50% + var(--mu-space-6));
+    inset-inline-start: calc(50% - var(--mu-space-6));
+    padding: 0 var(--mu-space-1-5);
+    border-radius: var(--mu-r-key-sm);
+    background: var(--mu-float);
+    box-shadow:
+      0 0 0 1px var(--mu-float-rim),
+      var(--mu-shadow-lift);
+    color: var(--mu-ink-2);
+    font-family: var(--mu-font-code);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-code);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+}

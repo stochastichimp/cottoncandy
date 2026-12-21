@@ -1,0 +1,280 @@
+/* ══ Filter chips: this item's art and layout ═════════════════
+   Soft goo. By day near-white pills (the card nudged a step toward
+   white) under one soft two-layer shadow cast from the merged outline;
+   by night the same pills in smoked graphite (the card mixed 6% toward
+   the foreground) with a lit hairline on the top edge and a black
+   shadow. The merged pill is ink in both rigs: it is the one selected
+   thing in the row.
+
+   36 tall (--mu-control-sm), radius 18, 14 apart (past the goo's reach);
+   the merged list is a panel inset 12 around its chips, so its radius is
+   18 + 12 = 30. The room keeps 16px each side (FC_PAD in the script), so
+   neither a focus ring nor the shadow is cut, and the row 4px above and
+   below. */
+
+@layer theme, base, components, utilities;
+
+/* the merged list opens from its pill: 8px from the pill's side, 0.95 → 1 (polish pass, Enter) */
+@keyframes fc-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.95);
+  }
+}
+@keyframes fc-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@layer components {
+  .filter-chips {
+    /* day rig */
+    --filter-chips-body: color-mix(in oklab, var(--card) 55%, #fff);
+    --filter-chips-rim: transparent;
+    --filter-chips-merged: var(--foreground);
+    --filter-chips-merged-ink: var(--background);
+    --filter-chips-well: color-mix(in oklab, var(--foreground) 6%, transparent);
+    /* a display size: every length of the row (not its room or shadow) times this, each rounded to a whole
+       pixel, so a demo can draw it bigger without zoom or a transform; 1 in a product */
+    --filter-chips-scale: 1;
+    --filter-chips-h: round(calc(var(--mu-control-sm) * var(--filter-chips-scale)), 1px);
+    /* past the goo's reach at blur 7 (two ends join inside about 12): at rest each chip is its own clean
+       pill, and the goo shows only while one buds off the pill or is taken back */
+    --filter-chips-apart: round(calc(14px * var(--filter-chips-scale)), 1px);
+    --filter-chips-words: 200ms;
+    --filter-chips-open: 180ms; /* the polish pass's enter: 150–200ms */
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: round(calc(12px * var(--filter-chips-scale)), 1px);
+    min-width: 0;
+    /* 16 each side: the row's shadow (10 blur) fades out inside it, so the sideways clip never cuts it */
+    padding-inline: 16px;
+    overflow-x: clip;
+    color: var(--foreground);
+    font-size: round(calc(13px * var(--filter-chips-scale)), 1px);
+    line-height: round(calc(16px * var(--filter-chips-scale)), 1px);
+    font-variant-numeric: tabular-nums;
+  }
+  :where(.dark, [data-theme="dark"]) .filter-chips,
+  .filter-chips:where(.dark, [data-theme="dark"]) {
+    /* night rig: graphite with a lit top edge */
+    --filter-chips-body: color-mix(in oklab, var(--card) 94%, var(--foreground));
+    --filter-chips-rim: color-mix(in oklab, var(--foreground) 16%, transparent);
+  }
+
+  .fc-defs {
+    position: absolute;
+  }
+  .fc-bar {
+    position: relative;
+    display: flex;
+    gap: var(--filter-chips-apart);
+    width: max-content;
+    padding-block: 4px;
+  }
+  .fc-goo {
+    position: absolute;
+    inset: -16px;
+    pointer-events: none;
+    filter: var(--fc-goo) drop-shadow(0 6px 10px var(--mu-shadow)) drop-shadow(0 1px 2px var(--mu-shadow));
+  }
+  .fc-goo > i {
+    position: absolute;
+    left: 16px;
+    top: 20px;
+    width: var(--filter-chips-h);
+    height: var(--filter-chips-h);
+    border-radius: calc(var(--filter-chips-h) / 2);
+    background: var(--filter-chips-body);
+    box-shadow: inset 0 1px 0 var(--filter-chips-rim);
+  }
+  .fc-goo > .fc-pill-body {
+    transition: background-color var(--mu-morph) var(--mu-ease-out);
+  }
+  .filter-chips[data-merged] .fc-pill-body {
+    background: var(--filter-chips-merged);
+    box-shadow: none;
+  }
+
+  .fc-chips {
+    display: flex;
+    gap: var(--filter-chips-apart);
+    transition:
+      opacity var(--mu-fast) var(--mu-ease-out),
+      visibility var(--mu-fast) var(--mu-ease-out);
+  }
+  .filter-chips[data-merged] .fc-chips {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .fc-pill,
+  .fc-chip,
+  .fc-menu-foot > button {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: round(calc(6px * var(--filter-chips-scale)), 1px);
+    height: var(--filter-chips-h);
+    border-radius: calc(var(--filter-chips-h) / 2);
+    font-weight: 500;
+    white-space: nowrap;
+    color: inherit;
+    cursor: pointer;
+  }
+  .fc-pill::after,
+  .fc-chip::after,
+  .fc-menu-foot > button::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, var(--mu-hit));
+    height: var(--mu-hit);
+    transform: translate(-50%, -50%);
+  }
+  .fc-pill::before,
+  .fc-menu-foot > button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0;
+    transition: opacity var(--mu-fast) var(--mu-ease-out);
+  }
+  .fc-pill:focus-visible,
+  .fc-chip:focus-visible,
+  .fc-menu-foot > button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  .fc-pill svg,
+  .fc-chip svg {
+    width: round(calc(16px * var(--filter-chips-scale)), 1px);
+    height: round(calc(16px * var(--filter-chips-scale)), 1px);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25; /* 1.5px at 16 */
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .fc-pill {
+    display: grid;
+    padding: 0 round(calc(14px * var(--filter-chips-scale)), 1px) 0 round(calc(10px * var(--filter-chips-scale)), 1px);
+    transition: color var(--mu-morph) var(--mu-ease-out);
+  }
+  .fc-pill > span {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: round(calc(4px * var(--filter-chips-scale)), 1px);
+    transition: opacity var(--mu-fast) var(--mu-ease-out);
+  }
+  /* the face not shown leaves the flow, so the pill fits the words it shows */
+  .fc-pill > span + span,
+  .filter-chips[data-merged] .fc-pill > span:first-child {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+  .filter-chips[data-merged] .fc-pill {
+    color: var(--filter-chips-merged-ink);
+  }
+  .filter-chips[data-merged] .fc-pill > span + span {
+    position: static;
+    opacity: 1;
+  }
+
+  .fc-chip {
+    padding: 0 round(calc(10px * var(--filter-chips-scale)), 1px) 0 round(calc(14px * var(--filter-chips-scale)), 1px);
+    /* the words wait until the body (a 0.3s glide) is two thirds there, so they never hang past it */
+    animation: fc-in var(--mu-enter) var(--mu-ease-out) var(--filter-chips-words) backwards;
+  }
+  .fc-chip svg {
+    color: var(--muted-foreground);
+    transition: color var(--mu-fast) var(--mu-ease-out);
+  }
+
+  @media (hover: hover) {
+    .fc-pill:hover::before,
+    .fc-menu-foot > button:hover::before {
+      opacity: 0.08;
+    }
+    .fc-chip:hover svg {
+      color: var(--foreground);
+    }
+  }
+
+  .fc-menu {
+    position: absolute;
+    z-index: 2;
+    left: 16px;
+    /* 8 under the pill (the row keeps 4 below it) */
+    top: calc(var(--filter-chips-h) + round(12px * var(--filter-chips-scale), 1px));
+    transform-origin: 18px 0; /* on the pill it opens from */
+    animation: fc-menu-in var(--filter-chips-open) var(--mu-ease-out);
+    display: flex;
+    flex-wrap: wrap;
+    gap: round(calc(8px * var(--filter-chips-scale)), 1px);
+    width: max-content;
+    max-width: min(round(320px * var(--filter-chips-scale), 1px), calc(100% - 8px));
+    padding: round(calc(12px * var(--filter-chips-scale)), 1px);
+    border-radius: calc(var(--filter-chips-h) / 2 + round(12px * var(--filter-chips-scale), 1px));
+    background: var(--filter-chips-body);
+    box-shadow:
+      inset 0 1px 0 var(--filter-chips-rim),
+      0 0 0 1px var(--mu-edge),
+      0 12px 28px var(--mu-shadow);
+  }
+  .fc-menu .fc-chip {
+    background: var(--filter-chips-well);
+  }
+  .fc-menu-foot {
+    display: flex;
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+  .fc-menu-foot > button {
+    padding: 0 round(calc(12px * var(--filter-chips-scale)), 1px);
+    color: var(--muted-foreground);
+  }
+
+  .fc-count {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+    transition: opacity var(--mu-fast) var(--mu-ease-out);
+  }
+  /* the open list lies over the count: it steps back, so no glyph peeks past the panel's round corner */
+  .filter-chips:has(> .fc-menu) .fc-count {
+    opacity: 0;
+  }
+  .fc-roll {
+    display: inline-flex;
+  }
+  .fc-digit {
+    display: inline-block;
+    height: round(calc(16px * var(--filter-chips-scale)), 1px);
+    overflow: hidden;
+  }
+  .fc-digit > span {
+    display: block;
+    white-space: pre;
+    transform: translateY(calc(var(--fc-d) * -1 * round(16px * var(--filter-chips-scale), 1px)));
+    transition: transform var(--mu-morph) var(--mu-ease-out);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fc-chip,
+    .fc-menu {
+      animation: none;
+    }
+  }
+}

@@ -1,0 +1,34 @@
+/* @mu-release 1.0.0 */
+/* ══ Chip row ═══ a field's picks as chips under it, 6 apart; folded, two lines, then "+N more" and "Clear all".
+   Zero specificity (:where); every number is a token. The chips and the key are the core's own. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-chip-row) {
+    display: grid;
+    gap: var(--mu-space-1-5);
+    min-width: 0;
+  }
+  :where(.mu-chip-row-chips, .mu-chip-row-acts) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mu-space-1-5);
+    min-width: 0;
+  }
+  /* "Clear all" stands at the row's end, on the well's end edge */
+  :where(.mu-chip-row-acts > .mu-key) {
+    margin-inline-start: auto;
+  }
+  /* the chip a Backspace would remove wears the chip's own "on" look */
+  :where(.mu-chip-row .mu-chip[data-marked]) {
+    background: var(--mu-wash-on);
+    box-shadow: inset 0 0 0 1px var(--mu-wash-edge);
+    color: var(--mu-ink);
+  }
+  /* the chip a repeated word names takes the well's wrong edge */
+  :where(.mu-chip-row .mu-chip[data-lit]) {
+    box-shadow: inset 0 0 0 1px var(--mu-cherry);
+  }
+}

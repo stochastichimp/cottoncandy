@@ -1,0 +1,281 @@
+/* @mu-release 1.0.0 */
+/* ══ Field ═══ a line of text in a well, alone or in a group with a start glyph and an end key. Zero specificity
+   (:where); every number is a token (the ladder's values are core/ladder.json). */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* the well: a field alone, or a group (.mu-fbox) holding one */
+  :where(.mu-field, .mu-fbox) {
+    --mu-field-h: var(--mu-step-md);
+    --mu-field-pad: var(--mu-space-3);
+    --mu-field-r: var(--mu-r-field);
+    --mu-field-text: var(--mu-text-input);
+    --mu-field-lead: var(--mu-leading-input);
+    box-sizing: border-box;
+    width: 100%;
+    /* the step, or the words' line if a reader's text is larger */
+    height: max(var(--mu-field-h), 1lh);
+    margin: 0;
+    padding: 0 var(--mu-field-pad);
+    border: 0;
+    border-radius: var(--mu-field-r);
+    background: var(--mu-well);
+    box-shadow: inset 0 0 0 1px var(--mu-field-edge);
+    color: var(--mu-ink);
+    font: inherit;
+    font-size: var(--mu-field-text);
+    line-height: var(--mu-field-lead);
+    /* unseen, but forced colours paint it: the edge where its shadow is gone */
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+  }
+  /* the key's ladder, so a field and a key of one size share their edges at a desk; 44 is the finger's own step.
+     At 24 and 28 it takes the key's corner (8) and words (13/18) */
+  :where(.mu-field, .mu-fbox):where([data-size="24"], [data-size="28"]) {
+    --mu-field-h: var(--mu-size-xs);
+    --mu-field-pad: var(--mu-space-2);
+    --mu-field-r: var(--mu-r-key-md);
+    --mu-field-text: var(--mu-text-sm);
+    --mu-field-lead: var(--mu-leading-sm);
+  }
+  :where(.mu-field, .mu-fbox):where([data-size="28"]) {
+    --mu-field-h: var(--mu-size-sm);
+    --mu-field-pad: var(--mu-space-2-5);
+  }
+  :where(.mu-field, .mu-fbox):where([data-size="36"]) {
+    --mu-field-h: var(--mu-step-lg);
+  }
+  :where(.mu-field, .mu-fbox):where([data-size="40"]) {
+    --mu-field-h: var(--mu-step-xl);
+  }
+  :where(.mu-field, .mu-fbox):where([data-size="44"]) {
+    --mu-field-h: var(--mu-size-touch);
+  }
+  /* to a finger a field is the 44 step at every size (its padding and corner too), and what a person types is 16/22,
+     so a phone never zooms into it; a key in a row with a field is the finger's 44 step too: level with it, in its
+     words, one padding and corner (its glyph and gap stay its step's; a key elsewhere keeps its step and grows only
+     its hit area) */
+  @media (pointer: coarse) {
+    :where(.mu-field, .mu-fbox) {
+      --mu-field-h: var(--mu-size-touch);
+      --mu-field-pad: var(--mu-space-3);
+      --mu-field-r: var(--mu-r-field);
+      --mu-field-text: var(--mu-text-input);
+      --mu-field-lead: var(--mu-leading-input);
+    }
+    :where(:not(.mu-fbox):has(> :is(.mu-field, .mu-fbox)) > .mu-key) {
+      --mu-key-h: var(--mu-size-touch);
+      --mu-key-pad: var(--mu-space-4);
+      --mu-key-r: var(--mu-r-key-md);
+      font-size: var(--mu-text-input);
+      line-height: var(--mu-leading-input);
+    }
+  }
+  :where(.mu-field)::placeholder {
+    color: var(--mu-ink-3);
+  }
+  /* read-only (readonly, or data-readonly): the words at full ink, the well flat, its edge at 3:1 (--mu-readonly-edge), and
+     an arrow, not a caret's I-beam, under a pointer; its focus still steps the edge up (below). A field held with a
+     reason is read-only too, and keeps the disabled look. Only on our own fields (a system root, [data-mu-system]):
+     a host's own read-only input is never styled */
+  :where(
+    .mu-field[data-mu-system]:is([readonly], [data-readonly]):not([aria-disabled="true"]),
+    .mu-fbox[data-mu-system]:has(> .mu-field:is([readonly], [data-readonly]):not([aria-disabled="true"]))
+  ) {
+    box-shadow: inset 0 0 0 1px var(--mu-readonly-edge);
+    opacity: var(--mu-readonly);
+    cursor: default;
+  }
+  /* valid (checked and fine): a mint edge, and a tick at the end (below); focus, after it, still steps the edge up */
+  :where(.mu-fbox[data-valid]) {
+    box-shadow: inset 0 0 0 1px var(--mu-mint);
+  }
+  /* wrong: a red edge; focus, after it, still steps the edge up (a field's focus always shows) */
+  :where(.mu-field[aria-invalid="true"], .mu-fbox:has(> [aria-invalid="true"])) {
+    box-shadow: inset 0 0 0 1px var(--mu-cherry);
+  }
+  /* a text field's focus is true on a click too: the edge steps up, never a ring; a group's is on its well */
+  :where(.mu-field:focus-visible, .mu-fbox:focus-within) {
+    box-shadow: inset 0 0 0 1px var(--mu-field-on);
+  }
+  /* disabled (or in a disabled fieldset), or held with a reason: it stays readable and says why. A well fades only
+     when its field is off: a key in it that is off (a stepper at its limit) fades by itself */
+  :where(
+    .mu-field:is(:disabled, [aria-disabled="true"]),
+    .mu-fbox:has(> .mu-field:is(:disabled, [aria-disabled="true"]))
+  ) {
+    opacity: var(--mu-disabled);
+    cursor: not-allowed;
+  }
+
+  /* the group: a start glyph, the field (its own well cleared), an end key at an even inset of 4, so its height is
+     the field's less 8 and its corner the field's less 4 (concentric); a keycap at the same inset */
+  :where(.mu-fbox) {
+    --mu-fbox-in: var(--mu-space-1);
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+    /* a press anywhere on its well puts the caret in the field */
+    cursor: text;
+  }
+  :where(.mu-fbox:has(> .mu-key, > .mu-keycap, > .mu-copy-key)) {
+    padding-inline-end: var(--mu-fbox-in);
+  }
+  :where(.mu-fbox > .mu-field) {
+    flex: 1;
+    min-width: 0;
+    height: auto;
+    align-self: stretch;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    outline: 0;
+    opacity: 1;
+  }
+  /* a copy key's key sits one box deeper: the same size and corner, so it stands level with a key beside it */
+  :where(.mu-fbox > .mu-key, .mu-fbox > .mu-copy-key > .mu-key) {
+    --mu-key-h: calc(var(--mu-field-h) - 2 * var(--mu-fbox-in));
+    --mu-key-r: max(0px, var(--mu-field-r) - var(--mu-fbox-in));
+    flex: none;
+  }
+  :where(.mu-fbox > .mu-copy-key) {
+    flex: none;
+  }
+  :where(.mu-fbox > .mu-keycap) {
+    flex: none;
+  }
+  :where(.mu-fbox-start) {
+    flex: none;
+    display: flex;
+    color: var(--mu-ink-3);
+  }
+  /* the valid tick, in the ok ink, drawn once as it comes */
+  :where(.mu-field-ok) {
+    flex: none;
+    display: flex;
+    color: var(--mu-ok-ink);
+  }
+  :where(.mu-field-ok > svg) {
+    stroke-dasharray: 1;
+    animation: mu-field-draw var(--mu-hover) var(--mu-ease-out) both;
+  }
+  :where(.mu-fbox-start > svg, .mu-field-ok > svg, .mu-field-error > svg) {
+    flex: none;
+    width: var(--mu-icon-md);
+    height: var(--mu-icon-md);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--mu-icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* the parts: a label, then the field, then one line for the hint or the error */
+  :where(.mu-field-group) {
+    display: grid;
+    align-content: start; /* a stack: its rows keep their height when the cell beside it is taller */
+    gap: var(--mu-space-1-5);
+  }
+  /* the label's line with a count at its end: how much is written, quiet and tabular (red with an error) */
+  :where(.mu-field-top) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--mu-space-3);
+  }
+  :where(.mu-field-count) {
+    flex: none;
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  :where(.mu-field-count[data-invalid]) {
+    color: var(--mu-fail-ink);
+  }
+  /* a set of fields: its legend as a label, the fields side by side (one under another to a finger), one line */
+  :where(.mu-fieldset) {
+    display: grid;
+    gap: var(--mu-space-1-5);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  :where(.mu-fieldset > legend) {
+    margin-bottom: var(--mu-space-1-5);
+    padding: 0;
+  }
+  :where(.mu-fieldset-fields) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--mu-space-3);
+  }
+  :where(.mu-fieldset-fields > *) {
+    flex: 1 1 calc(4 * var(--mu-space-8));
+    min-width: 0;
+  }
+  @media (pointer: coarse) {
+    :where(.mu-fieldset-fields) {
+      display: grid;
+    }
+  }
+  :where(.mu-field-label) {
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    font-weight: var(--mu-weight-medium);
+    color: var(--mu-ink);
+  }
+  :where(.mu-field-hint, .mu-field-error) {
+    display: flex;
+    gap: var(--mu-space-1);
+    margin: 0;
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    color: var(--mu-ink-3);
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+  /* a held reason on its own: a line after the control, the frame's gap above it */
+  :where(:is(.mu-field, .mu-fbox, .mu-textarea) + .mu-field-hint) {
+    margin-top: var(--mu-space-1-5);
+  }
+  /* in a group the gap is the group's, so a reason sits 6 under the well, where an error sits: no jump between them */
+  :where(.mu-field-group > :is(.mu-field, .mu-fbox, .mu-textarea) + .mu-field-hint) {
+    margin-top: 0;
+  }
+  /* reserved: the line is there before it says anything; an error carries its mark, so it is never colour alone */
+  :where(.mu-field-error) {
+    min-height: var(--mu-leading-xs);
+    color: var(--mu-fail-ink);
+  }
+  :where(.mu-field-error > svg) {
+    width: var(--mu-icon-xs);
+    height: var(--mu-leading-xs);
+  }
+  /* reduced motion: the tick is simply there */
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-field-ok > svg) {
+      animation: none;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) :where(.mu-field-ok > svg) {
+    animation: none;
+  }
+  /* forced colours draw no shadow: focus is a system-coloured outline */
+  @media (forced-colors: active) {
+    :where(.mu-field:not(.mu-fbox > *):focus-visible, .mu-fbox:focus-within) {
+      outline: 2px solid Highlight;
+    }
+  }
+}
+
+@keyframes mu-field-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}

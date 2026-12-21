@@ -1,0 +1,336 @@
+/* ══ Flap counter: art and layout ══════════════════════════════
+   Dark smoked tiles in a darker case, bone-white letters, a hinge seam
+   across the middle and two metal pins at its ends. The tiles stay dark
+   in both rigs: they are the object. Day and night are two lights on it.
+
+   Night: a deep two-layer shadow under each case, a faint sheen on the
+   upper flap (it faces the key), and the milestone band is warm light.
+   Day: the same tiles under a brighter, softer room: a lighter case
+   edge, a stronger sheen, brighter pins and a shallow shadow; the band
+   is white light.
+
+   Geometry, derived from the tile's width W (72 at most, hero, unless
+   --flap-counter-max says more, as a showcase's display size does):
+   height W × 1.444 rounded to an even number (the seam on a whole
+   pixel), radius W / 8, a 4px case around it at radius + 4 (concentric),
+   pins W × 0.06 wide and H × 0.18 tall, letters at H × 0.62. The hero
+   row fits its container: W shrinks to fill it, whole pixels only. */
+
+@layer theme, base, components, utilities;
+
+@keyframes fc-shake {
+  20% {
+    translate: -7px 0;
+  }
+  40% {
+    translate: 6px 0;
+  }
+  60% {
+    translate: -4px 0;
+  }
+  80% {
+    translate: 2px 0;
+  }
+}
+@keyframes fc-alarm {
+  from,
+  80% {
+    color: var(--destructive);
+  }
+}
+@keyframes fc-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+@layer components {
+  .fc-tile {
+    /* day rig: the tiles under daylight */
+    --flap-counter-top: linear-gradient(180deg, #3a3a40, #2b2b30);
+    --flap-counter-bottom: linear-gradient(180deg, #232327, #303036);
+    --flap-counter-bezel: linear-gradient(180deg, #2a2a2e, #141416);
+    --flap-counter-ink: #f2f1ec;
+    --flap-counter-seam: #08080a;
+    --flap-counter-shade: #000000;
+    --flap-counter-lit: #ffffff;
+    --flap-counter-sheen: #ffffff14;
+    --flap-counter-pin: linear-gradient(90deg, #7d7d83, #f2f2f4 50%, #7d7d83);
+    --flap-counter-band: #ffffff80;
+    --flap-counter-under: #00000038;
+    position: relative;
+    display: block;
+    flex: none;
+    width: var(--flap-counter-w);
+    height: var(--flap-counter-h);
+    border-radius: var(--flap-counter-r);
+    perspective: calc(var(--flap-counter-h) * 4);
+    color: var(--flap-counter-ink);
+    font-size: var(--flap-counter-font);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  :where(.dark, [data-theme="dark"]) .fc-tile {
+    /* night rig: the same tiles in a dark room, one key from the top left */
+    --flap-counter-top: linear-gradient(180deg, #34343a, #26262b);
+    --flap-counter-bottom: linear-gradient(180deg, #1f1f23, #2c2c31);
+    --flap-counter-bezel: linear-gradient(180deg, #232328, #0c0c0e);
+    --flap-counter-ink: #ecebe6;
+    --flap-counter-seam: #000000;
+    --flap-counter-sheen: #ffffff0b;
+    --flap-counter-pin: linear-gradient(90deg, #5f5f65, #d6d6da 50%, #5f5f65);
+    --flap-counter-band: #ffd6a0a6;
+    --flap-counter-under: #000000;
+  }
+
+  /* the case, lifted off the page: two soft layers */
+  .fc-tile::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--flap-counter-case));
+    border-radius: calc(var(--flap-counter-r) + var(--flap-counter-case));
+    background: var(--flap-counter-bezel);
+    box-shadow:
+      0 1px 2px var(--mu-shadow),
+      0 calc(var(--flap-counter-case) * 2) calc(var(--flap-counter-case) * 4) var(--mu-shadow);
+  }
+  /* the hinge: a dark seam, its top edge on the tile's middle pixel */
+  .fc-tile::after {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: var(--flap-counter-seam);
+  }
+
+  .fc-half {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 50%;
+    overflow: hidden;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .fc-top,
+  .fc-fall {
+    top: 0;
+    border-radius: var(--flap-counter-r) var(--flap-counter-r) 0 0;
+    background: var(--flap-counter-top);
+    transform-origin: 50% 100%;
+  }
+  .fc-bot,
+  .fc-land {
+    top: 50%;
+    border-radius: 0 0 var(--flap-counter-r) var(--flap-counter-r);
+    background: var(--flap-counter-bottom);
+    transform-origin: 50% 0;
+  }
+  .fc-fall,
+  .fc-land {
+    z-index: 2;
+    visibility: hidden;
+  }
+  /* the upper flap faces the key: a soft ellipse of sheen that fades before every edge */
+  .fc-top::after,
+  .fc-fall::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: radial-gradient(closest-side, var(--flap-counter-sheen), var(--flap-counter-sheen) 35%, transparent);
+    transform: translate(-8%, 6%);
+    pointer-events: none;
+  }
+  /* the lower flap sits under the upper one's lip */
+  .fc-bot::after,
+  .fc-land::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, var(--flap-counter-under), transparent 45%);
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .fc-face {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 200%;
+    display: grid;
+    place-items: center;
+  }
+  .fc-bot > .fc-face,
+  .fc-land > .fc-face {
+    top: -100%;
+  }
+  .fc-face > b {
+    font: inherit;
+  }
+  .fc-face > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    -webkit-user-drag: none;
+  }
+  .fc-face:not([data-pic]) > img {
+    display: none;
+  }
+  .fc-face > svg {
+    width: 56%;
+    height: auto;
+  }
+  .fc-shade {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    background: var(--flap-counter-shade);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .fc-land > .fc-shade {
+    background: var(--flap-counter-lit);
+  }
+
+  /* hinge pins, half in the case gap, centred on the seam */
+  .fc-pin {
+    position: absolute;
+    z-index: 3;
+    top: calc(50% - var(--flap-counter-pin-h) / 2);
+    left: calc(var(--flap-counter-pin-w) / -2);
+    width: var(--flap-counter-pin-w);
+    height: var(--flap-counter-pin-h);
+    border-radius: 1px;
+    background: var(--flap-counter-pin);
+  }
+  .fc-pin + .fc-pin {
+    left: auto;
+    right: calc(var(--flap-counter-pin-w) / -2);
+  }
+
+  /* one band of light (moved by script, transform and opacity only) */
+  .fc-band {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+    mix-blend-mode: screen;
+  }
+  .fc-band > i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -40%;
+    right: -40%;
+    opacity: 0;
+    background: linear-gradient(100deg, transparent 32%, var(--flap-counter-band) 50%, transparent 68%);
+  }
+
+  /* ── the counter ── */
+  .flap-counter {
+    --flap-counter-beat: 70ms; /* a new line arrives this long after the old one goes (MOTION 12) */
+    --flap-counter-shake: 420ms; /* a failure: one shake (POLISH, Finish) */
+    --flap-counter-alarm: 1.8s; /* and its line in the danger colour */
+    --flap-counter-gap: 16px; /* 8px of page between two cases */
+    --flap-counter-case: 4px;
+    --flap-counter-w: round(
+      down,
+      min(
+        var(--flap-counter-max, 72px),
+        (100cqi - (var(--flap-counter-n) - 1) * var(--flap-counter-gap) - 2 * var(--flap-counter-case)) /
+        var(--flap-counter-n)
+      ),
+      1px
+    );
+    --flap-counter-h: round(calc(var(--flap-counter-w) * 1.444), 2px);
+    --flap-counter-r: round(calc(var(--flap-counter-w) / 8), 1px);
+    --flap-counter-font: calc(var(--flap-counter-h) * 0.62);
+    /* the pin is even, so its half in the gap ends on a whole pixel */
+    --flap-counter-pin-w: calc(round(calc(var(--flap-counter-w) * 0.03), 1px) * 2);
+    --flap-counter-pin-h: calc(round(calc(var(--flap-counter-h) * 0.09), 1px) * 2);
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    color: var(--foreground);
+    text-align: center;
+  }
+  .flap-counter[data-size="inline"] {
+    --flap-counter-w: 17px;
+    --flap-counter-h: 26px;
+    --flap-counter-r: 3px;
+    --flap-counter-case: 1px;
+    --flap-counter-gap: 3px;
+    --flap-counter-font: 16px;
+    container-type: normal;
+    display: inline-flex;
+    width: auto;
+  }
+  .flap-counter[data-size="inline"] .fc-pin {
+    display: none;
+  }
+  .fc-row {
+    display: flex;
+    gap: var(--flap-counter-gap);
+    padding: var(--flap-counter-case);
+  }
+  .fc-title {
+    margin: 0 0 20px;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  .fc-line {
+    margin: 28px 0 0;
+    min-height: 24px;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .fc-note {
+    margin: 4px 0 0;
+    min-height: 20px;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--muted-foreground);
+  }
+  .fc-line > span,
+  .fc-note > span {
+    display: inline-block;
+    animation: fc-in var(--mu-enter) var(--mu-ease-out) var(--flap-counter-beat) backwards;
+  }
+  /* a failure weighs what the milestone does (POLISH, Finish): the milestone gets its band of light; a failure
+     shakes the row once and holds its line in the danger colour for 1.8s */
+  [data-error] .fc-row {
+    animation: fc-shake var(--flap-counter-shake) var(--mu-ease-out);
+  }
+  [data-error] .fc-line {
+    animation: fc-alarm var(--flap-counter-alarm) var(--mu-ease-out);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-error] .fc-row,
+    .fc-line > span,
+    .fc-note > span {
+      animation: none;
+    }
+  }
+}

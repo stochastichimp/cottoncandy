@@ -1,0 +1,35 @@
+/* @mu-release 1.0.0 */
+/* ══ Context menu ═══ the row it acts on, and to a finger the lift over a scrim. The menu is the menu's. Zero
+   specificity (:where); every number is a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* the row it opened on keeps a 6% wash while the menu is open */
+  :where(.mu-context-row[data-context-open]) {
+    background: color-mix(in oklab, var(--mu-ink) 6%, transparent);
+  }
+  /* to a finger the page dims under the float's scrim (mu-scrim), and the row rises over it as a float, 1.02, with
+     the menu under it */
+  :where(.mu-context-row[data-context-open="lift"]) {
+    position: relative;
+    z-index: var(--mu-layer-popover);
+    border-radius: var(--mu-r-float);
+    background: var(--mu-float);
+    box-shadow:
+      0 0 0 1px var(--mu-float-rim),
+      var(--mu-shadow-float);
+    scale: 1.02;
+    transition: scale var(--mu-float-in) var(--mu-ease-travel);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-context-row[data-context-open="lift"]) {
+      scale: none;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts))
+    :where(.mu-context-row[data-context-open="lift"]) {
+    scale: none;
+  }
+}

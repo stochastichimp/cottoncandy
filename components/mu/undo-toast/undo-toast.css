@@ -1,0 +1,242 @@
+/* ══ Undo toast: this item's art and layout ══════════════════
+   A pill of ink by day (the host's foreground, with the page's own
+   colour for its words) and smoked graphite by night (the card mixed a
+   seventh of the way to the foreground, with a lit hairline along its
+   top edge and a deeper black shadow): two lighting rigs on one object.
+   One soft shadow falls from the merged goo outline, never per shape.
+
+   The toast is 52 tall (the prototype's hero body; the family allows
+   52) and up to 320 wide; Undo is a 36 pill inset 9/8/8 in the box, 9 on
+   every side of the goo's visible edge, so its radius 18 is concentric with it. */
+
+@layer theme, base, components, utilities;
+
+@keyframes ut-drain {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* the words swap through a blur: the old line leaves first, the new arrives a beat after */
+@keyframes ut-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+@keyframes ut-out {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+@layer components {
+  .undo-toast {
+    /* day rig */
+    --undo-toast-body: var(--foreground);
+    --undo-toast-ink: var(--background);
+    --undo-toast-rim: transparent;
+    --undo-toast-ok: #74dca0; /* mint, lit on ink: 9:1 */
+    --undo-toast-alert: #ff958c; /* failure words on ink: 7:1 */
+    --undo-toast-h: 52px;
+    --undo-toast-w: 320px;
+    --undo-toast-leave: 90ms; /* the old words leave first */
+    --undo-toast-swap: 70ms; /* the new arrive a beat after */
+
+    position: relative;
+    display: flex;
+    justify-content: center;
+    min-height: var(--undo-toast-h);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  :where(.dark, [data-theme="dark"]) .undo-toast,
+  .undo-toast:where(.dark, [data-theme="dark"]) {
+    /* night rig: graphite with a lit top edge */
+    --undo-toast-body: color-mix(in oklab, var(--card) 86%, var(--foreground));
+    --undo-toast-ink: var(--foreground);
+    --undo-toast-rim: color-mix(in oklab, var(--foreground) 18%, transparent);
+    --undo-toast-ok: #5fd08e;
+    --undo-toast-alert: #ff7f76;
+  }
+  .undo-toast[data-accent] {
+    --undo-toast-ok: color-mix(in oklab, #5fd08e 40%, var(--mu-signal));
+  }
+
+  .ut-defs {
+    position: absolute;
+  }
+  .ut-goo {
+    position: absolute;
+    pointer-events: none;
+    filter: var(--ut-goo) drop-shadow(0 10px 14px var(--mu-shadow)) drop-shadow(0 2px 3px var(--mu-shadow));
+  }
+  .undo-toast[data-state="closed"] .ut-goo {
+    visibility: hidden;
+  }
+  .ut-goo > i {
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0;
+    background: var(--undo-toast-body);
+    /* the goo's flats stand about 1.4px proud of each shape's box (the cut sits
+       under half the blur), so the lit hairline is drawn just above the box, on
+       the goo's own top row; past the flats it falls outside the cut and tapers */
+    box-shadow: 0 -1px 0 var(--undo-toast-rim);
+  }
+
+  .ut-face {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(100%, var(--undo-toast-w));
+    height: var(--undo-toast-h);
+    /* Undo's right inset is 9, its top and bottom 8: the goo's flats stand about
+       1.4px proud of the box and its round end doesn't, so 9/8/8 in the box is
+       9.0/9.4/9.3 to the edge you see, with Undo's end concentric with it */
+    padding: 0 9px 0 20px;
+    color: var(--undo-toast-ink);
+    touch-action: none; /* a swipe moves it, in any direction */
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--mu-fast) var(--mu-ease-out),
+      visibility var(--mu-fast) var(--mu-ease-out);
+  }
+  .undo-toast[data-shown]:not([data-state="closed"]) .ut-face {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--mu-enter) var(--mu-ease-out);
+  }
+  .ut-msg {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    font-weight: 500;
+  }
+  .ut-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    animation: ut-in var(--mu-enter) var(--mu-ease-out) var(--undo-toast-swap) backwards;
+  }
+  .ut-was {
+    position: absolute;
+    inset: 0;
+    animation: ut-out var(--undo-toast-leave) var(--mu-ease-out) forwards;
+  }
+  .ut-said {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .undo-toast[data-state="failed"] .ut-said {
+    color: var(--undo-toast-alert);
+  }
+  .ut-mark {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4; /* 2px at 20 */
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ut-ok {
+    color: var(--undo-toast-ok);
+  }
+  .ut-bad {
+    color: var(--undo-toast-alert);
+  }
+
+  .ut-undo {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    height: var(--mu-control-sm);
+    padding: 0 8px 0 12px;
+    border-radius: calc(var(--mu-control-sm) / 2);
+    font-weight: 500;
+    color: inherit;
+    cursor: pointer;
+    transition: transform var(--mu-press) var(--mu-ease-out);
+  }
+  .ut-undo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0;
+    transition: opacity var(--mu-fast) var(--mu-ease-out);
+  }
+  .ut-undo::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, var(--mu-hit));
+    height: var(--mu-hit);
+    transform: translate(-50%, -50%);
+  }
+  @media (hover: hover) {
+    .ut-undo:hover::before {
+      opacity: 0.12;
+    }
+  }
+  .ut-undo:active:not([aria-disabled]) {
+    transform: scale(var(--mu-press-scale));
+  }
+  .ut-undo:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  .ut-ring {
+    width: 20px;
+    height: 20px;
+    rotate: -90deg;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    pointer-events: none;
+  }
+  .ut-ring circle:first-child {
+    opacity: 0.28;
+  }
+  .ut-arc {
+    stroke-dasharray: 1;
+    stroke-linecap: round;
+    animation: ut-drain var(--ut-life) linear forwards;
+  }
+  /* the countdown waits while you read or reach for it */
+  .undo-toast:is(:focus-within, :not([data-state="open"], [data-state="failed"])) .ut-arc {
+    animation-play-state: paused;
+  }
+  @media (hover: hover) {
+    .undo-toast:hover .ut-arc {
+      animation-play-state: paused;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ut-arc {
+      animation-timing-function: steps(10, end);
+    }
+    .ut-line {
+      animation: none;
+    }
+    .ut-was {
+      display: none;
+    }
+  }
+}

@@ -1,0 +1,225 @@
+/* ══ cottoncandy foundation ═══════════════════════════════
+   Installed once, at components/mu/foundation.css. Every block
+   imports it itself (`import "../foundation.css"`), so there is
+   nothing to wire by hand.
+
+   A block reads the host's shadcn roles by name (--card,
+   --foreground, --border, --ring, --radius …) plus the --mu-*
+   names below. It never reads a value.
+
+   THE CONTRACT: names are append-only and values are frozen once
+   a block ships. A buyer's next `shadcn add` overwrites this file
+   under blocks they installed months ago. A new need gets a new
+   name. See docs/FOUNDATION.md.
+
+   Everything sits in @layer base, and root-level selectors carry
+   no specificity (:where), so a host's own :root, .dark or utility
+   class always wins, whatever loads first. */
+
+/* ── the signal: the one expressive colour ──────────────────
+   Glows, lit ticks, live dots. Never a button fill. The only
+   --mu colour with its own light and dark values. */
+
+@layer theme, base, components, utilities;
+
+@layer base {
+  :where(:root) {
+    --mu-signal: oklch(0.68 0.2 40);
+    --mu-on-signal: oklch(0.99 0 0);
+  }
+  :where(.dark, [data-theme="dark"]) {
+    --mu-signal: oklch(0.74 0.19 45);
+    --mu-on-signal: oklch(0.16 0 0);
+  }
+
+  /* ── materials, mixed from the host's roles ────────────────
+   Declared on the block root ([data-mu]), not :root, so a .dark
+   section inside a light page gets dark tints. */
+  [data-mu] {
+    --mu-inlay: color-mix(in oklab, var(--foreground) 6%, transparent);
+    --mu-edge: color-mix(in oklab, var(--foreground) 10%, transparent);
+    --mu-ink-faint: color-mix(in oklab, var(--muted-foreground) 45%, var(--background));
+    --mu-shadow: color-mix(in oklab, var(--foreground) 14%, transparent);
+  }
+  /* A shadow is the absence of light, so in dark it is built from
+     black, never from the (light) foreground. Deeper than by day,
+     because a dark page swallows a soft shadow. */
+  :where(.dark, [data-theme="dark"]) [data-mu],
+  [data-mu]:where(.dark, [data-theme="dark"]) {
+    --mu-shadow: rgb(0 0 0 / 0.5);
+  }
+
+  /* ── hardware: the library's signature material ─────────────
+   Pearl by day, graphite under .dark. Shared by every item drawn
+   as a physical device (player, scanner …), so they always match:
+   the body, recessed wells, grooves and fills, dome keys, bezels,
+   embossed ink and the amber light. Never on a core part's root
+   (data-mu="core"): no core part draws hardware, and a page of keys
+   and fields would carry it on every one. */
+  [data-mu]:where(:not([data-mu="core"])) {
+    --mu-hw-body: linear-gradient(180deg, #fdfdfc 0%, #f1f0ec 55%, #e7e5e0 100%);
+    --mu-hw-body-shadow:
+      inset 0 1px 0 #ffffff, inset 0 -1.5px 0 rgb(0 0 0 / 0.05), 0 0 0 0.5px rgb(30 25 10 / 0.16), 0 1px 1px
+      rgb(30 25 10 / 0.06), 0 8px 14px -6px rgb(60 45 15 / 0.16), 0 26px 44px -18px rgb(60 45 15 / 0.28);
+    --mu-hw-well: linear-gradient(180deg, #e2e0db, #eceae6);
+    --mu-hw-well-shadow:
+      inset 0 3px 6px rgb(40 30 10 / 0.22), inset 0 1px 1px rgb(0 0 0 / 0.12), 0 1px 0 #ffffff,
+      0 -1px 0 rgb(0 0 0 / 0.04);
+    --mu-hw-ink: #34312c;
+    --mu-hw-ink-2: #67635b; /* 4.75:1 on the darkest body (#e7e5e0) */
+    --mu-hw-emboss: 0 1px 0 #ffffff;
+    --mu-hw-groove: linear-gradient(180deg, #d3d0ca, #e4e2dd);
+    --mu-hw-groove-shadow: inset 0 1px 2px rgb(40 30 10 / 0.3), inset 0 0 0 0.5px rgb(40 30 10 / 0.12), 0 1px 0 #ffffff;
+    --mu-hw-fill: linear-gradient(180deg, #ffd86b 0%, #f6b21f 55%, #e99a0c 100%);
+    --mu-hw-fill-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 -1px 0 rgb(140 80 0 / 0.25), 0 0 8px rgb(246 178 31 / 0.35);
+    --mu-hw-dome: radial-gradient(circle at 50% 26%, #ffffff 0%, #f4f3ef 45%, #dcd9d3 100%);
+    --mu-hw-dome-shadow:
+      0 0 0 0.5px rgb(30 25 10 / 0.22), 0 2px 3px rgb(30 25 10 / 0.2), 0 7px 12px -4px rgb(30 25 10 / 0.28),
+      inset 0 1px 0 #ffffff;
+    --mu-hw-dimple: radial-gradient(circle at 50% 70%, #f6f5f2, #d9d6d0);
+    --mu-hw-dimple-shadow: inset 0 1px 1.5px rgb(30 25 10 / 0.3), 0 1px 0 #ffffff;
+    --mu-hw-key: #6c6860;
+    --mu-hw-key-emboss: drop-shadow(0 1px 0 #ffffff);
+    --mu-hw-dome-ink: #3a362f;
+    --mu-hw-sep: linear-gradient(90deg, #d6d3cd 0 1px, #ffffff 1px 2px);
+    --mu-hw-bezel: linear-gradient(180deg, #ffffff 0%, #eceae5 100%);
+    --mu-hw-bezel-shadow:
+      0 0 0 0.5px rgb(30 25 10 / 0.16), 0 3px 6px -1px rgb(30 25 10 / 0.2), 0 10px 18px -8px rgb(30 25 10 / 0.3), inset 0 1px 0
+      #ffffff, inset 0 -2px 3px rgb(30 25 10 / 0.06);
+    --mu-hw-light: #f6b21f; /* the amber light (reserved: no item uses it since the 25 Nov looks) */
+    --mu-hw-light-glow: rgb(246 178 31 / 0.55);
+    --mu-hw-spill: rgb(255 200 80 / 0.16);
+    --mu-hw-highlight: rgb(246 178 31 / 0.22);
+  }
+  :where(.dark, [data-theme="dark"]) [data-mu]:where(:not([data-mu="core"])),
+  [data-mu]:where(.dark, [data-theme="dark"]):where(:not([data-mu="core"])) {
+    --mu-hw-body:
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.018) 0 1px, transparent 1px 3px),
+      linear-gradient(180deg, #3d3e43 0%, #2a2b30 55%, #1f2024 100%);
+    --mu-hw-body-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -1px 0 rgb(0 0 0 / 0.6), 0 0 0 0.5px rgb(0 0 0 / 0.8), 0 2px 2px
+      rgb(0 0 0 / 0.4), 0 14px 24px -8px rgb(0 0 0 / 0.6), 0 30px 60px -20px rgb(0 0 0 / 0.7);
+    --mu-hw-well: #141518;
+    --mu-hw-well-shadow:
+      inset 0 3px 7px rgb(0 0 0 / 0.8), inset 0 0 0 1px rgb(0 0 0 / 0.6), 0 1px 0 rgb(255 255 255 / 0.12);
+    --mu-hw-ink: #f1efea;
+    --mu-hw-ink-2: #adaca8; /* 4.7:1 on the lightest body (#3d3e43) */
+    --mu-hw-emboss: 0 -1px 0 rgb(0 0 0 / 0.7);
+    --mu-hw-groove: #101114;
+    --mu-hw-groove-shadow: inset 0 1px 3px rgb(0 0 0 / 0.9), 0 1px 0 rgb(255 255 255 / 0.1);
+    --mu-hw-fill: linear-gradient(180deg, #ffa25e, #ff7417 60%, #e2600a);
+    --mu-hw-fill-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.45), 0 0 10px rgb(255 116 23 / 0.55), 0 0 2px rgb(255 140 60 / 0.8);
+    --mu-hw-dome: repeating-conic-gradient(from 0deg, #d8d9dc 0 4deg, #b9bbc0 4deg 9deg);
+    --mu-hw-dome-shadow: 0 0 0 1px rgb(0 0 0 / 0.6), 0 3px 6px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.7);
+    --mu-hw-dimple: radial-gradient(circle at 50% 35%, #f5f5f6, #a9abb0);
+    --mu-hw-dimple-shadow: inset 0 1px 1px rgb(0 0 0 / 0.4);
+    --mu-hw-key: #b7b6b1;
+    --mu-hw-key-emboss: drop-shadow(0 -1px 0 rgb(0 0 0 / 0.7));
+    --mu-hw-dome-ink: #1c1c1f;
+    --mu-hw-sep: linear-gradient(90deg, rgb(0 0 0 / 0.7) 0 1px, rgb(255 255 255 / 0.1) 1px 2px);
+    --mu-hw-bezel: conic-gradient(from 200deg, #5d5f65, #2c2d31, #6d6f75, #2c2d31, #5d5f65);
+    --mu-hw-bezel-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.7), 0 6px 14px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.25);
+    --mu-hw-light: #ff7417;
+    --mu-hw-light-glow: rgb(255 116 23 / 0.7);
+    --mu-hw-spill: rgb(255 120 40 / 0.16);
+    --mu-hw-highlight: rgb(255 116 23 / 0.25);
+  }
+
+  /* ── type: Geist first, then Inter ─────────────────────────
+   One family for every block, set on the block root, so a block
+   never names a font. It finds the host's loaded Geist or Inter
+   either way they are usually loaded: next/font (--font-geist-sans,
+   --font-inter) or fontsource ("Geist Variable", "Inter Variable"),
+   then falls back to the system face. Mono is for readouts and
+   timecodes only. Declared on the root itself, not :root, so it
+   sees next/font's variables on <body>; to use another face, set
+   --mu-font-sans on [data-mu] in your own CSS. A core part's root
+   (data-mu="core") takes the host's own font instead: a key, a field
+   or a card sits in a buyer's type like their own components. */
+  :where([data-mu]) {
+    --mu-font-sans:
+      var(--font-geist-sans, "Geist"), "Geist Variable", var(--font-inter, "Inter"), "Inter Variable", ui-sans-serif,
+      system-ui, sans-serif;
+    --mu-font-mono:
+      var(--font-geist-mono, "Geist Mono"), "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  :where([data-mu]:not([data-mu="core"])) {
+    font-family: var(--mu-font-sans);
+  }
+
+  /* ── geometry and motion ───────────────────────────────────
+   Durations are named by what happens. Exits are never slower
+   than entrances. Springs live in motion.ts. */
+  :where(:root) {
+    --mu-hit: 44px; /* smallest touch target */
+    --mu-control-sm: 36px; /* compact control */
+    --mu-control-md: 44px; /* default control: one finger, = --mu-hit */
+    --mu-control-lg: 50px; /* the hero's call to action */
+    --mu-leading-display: 1.1; /* big numbers and display lines */
+    --mu-tracking-display: -0.03em;
+    --mu-press: 100ms; /* pointer goes down */
+    --mu-fast: 150ms; /* a showpiece's hover (the core's is --mu-hover); a layer leaves on --mu-float-out */
+    --mu-enter: 200ms; /* something arrives */
+    --mu-morph: 300ms; /* a thing changes shape or value in place */
+    --mu-ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* arrive, settle: the default */
+    --mu-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); /* move across the screen */
+    /* spring.glide's twin for CSS (motion.ts): the same spring sampled as a
+       linear() curve over the time it takes to settle, so a CSS transition and
+       a motion spring that run side by side stay in phase */
+    --mu-glide: 600ms;
+    --mu-ease-glide: linear(
+      0,
+      0.1061,
+      0.3018,
+      0.4922,
+      0.6466,
+      0.7613,
+      0.8422,
+      0.8975,
+      0.9342,
+      0.9582,
+      0.9737,
+      0.9836,
+      0.9898,
+      0.9937,
+      0.9961,
+      0.9976,
+      0.9985,
+      0.9991,
+      1,
+      1
+    );
+    --mu-press-scale: 0.97;
+    --mu-focus-offset: 2px; /* gap between a part and its focus ring */
+    /* loaders: one scale for every loader, by where it sits. xs is
+       the text it sits in (1em) snapped to the 4px grid: 16px in 14–17px
+       text, 12px in 12–13px, 20px in 18–21px; sm fills a button's icon
+       slot; md a card; lg a section; xl a hero */
+    --mu-loader-xs: round(nearest, 1em, 4px);
+    --mu-loader-sm: 16px;
+    --mu-loader-md: 32px;
+    --mu-loader-lg: 64px;
+    --mu-loader-xl: 160px;
+  }
+  @supports not (width: round(nearest, 1em, 4px)) {
+    :where(:root) {
+      --mu-loader-xs: 1em;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(:root) {
+      --mu-press: 0ms;
+      --mu-fast: 0ms;
+      --mu-enter: 0ms;
+      --mu-morph: 0ms;
+      --mu-glide: 0ms;
+      --mu-press-scale: 1;
+    }
+  }
+}

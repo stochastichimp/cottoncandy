@@ -1,0 +1,184 @@
+/* @mu-release 1.0.0 */
+/* ══ Float ═══ the surface, the place and the rows every layer that opens from a control shares. Zero specificity
+   (:where); every number is a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* the layers' own variables, on the parts that draw a layer (never the whole page). A sheet travels a long way, so
+     it takes the toast's pair; under reduced motion a layer only fades, over --mu-fade, where it lands (kept). A
+     layer's shadow follows the level (CALM-STUDY rule 9): 18% at calm and 25% at expressive by day, 50% and 65% by
+     night, from #16161a by day and black by night; a modal's is a step deeper (+6%). Expressive gives a float a lit
+     top (6% white by night; by day it is white on white) */
+  :where(.mu-float-pos, .mu-float, .mu-scrim, .mu-tip, .mu-context-row, .mu-modal, .mu-sheet) {
+    --mu-sheet-in: 340ms;
+    --mu-sheet-out: 170ms;
+    --mu-fade: 120ms;
+    --mu-shade: color-mix(in oklab, #000 calc(100% * var(--mu-night)), #16161a);
+    --mu-shade-a: calc(18% + 7% * var(--mu-loud) + var(--mu-night) * (32% + 8% * var(--mu-loud)));
+    --mu-shadow-float: 0 18px 40px -12px color-mix(in oklab, var(--mu-shade) var(--mu-shade-a), transparent);
+    --mu-shadow-modal: 0 32px 64px -20px color-mix(in oklab, var(--mu-shade) calc(var(--mu-shade-a) + 6%), transparent);
+    --mu-float-lit: color-mix(in oklab, var(--mu-card-lit) calc(100% * var(--mu-loud)), transparent);
+  }
+  /* the positioner: over the page and a modal, under a toast and a tooltip */
+  :where(.mu-float-pos) {
+    z-index: var(--mu-layer-popover);
+    outline: 0;
+  }
+  /* the scrim under a layer that holds the page (a finger's context menu, a phone's select sheet, a dialog): the
+     page dims behind a still 4px blur; only its opacity fades */
+  :where(.mu-scrim) {
+    position: fixed;
+    inset: 0;
+    z-index: var(--mu-layer-modal);
+    background: var(--mu-backdrop);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    transition: opacity var(--mu-float-in) var(--mu-ease-out);
+  }
+  :where(.mu-scrim:is([data-starting-style], [data-ending-style])) {
+    opacity: 0;
+  }
+  :where(.mu-scrim[data-ending-style]) {
+    transition: opacity var(--mu-float-out) var(--mu-ease-exit);
+  }
+  :where(.mu-float) {
+    /* 8 from the trigger's side, scale .95 in and .97 out */
+    --mu-float-from: 0 calc(-1 * var(--mu-space-2));
+    --mu-float-in-scale: 0.95;
+    --mu-float-out-scale: 0.97;
+    --mu-float-t-in: var(--mu-float-in);
+    --mu-float-t-out: var(--mu-float-out);
+    box-sizing: border-box;
+    /* whole pixels wide, so its rows and hairlines land on device pixels (its words' own width where calc-size is
+       missing); a floor from the trigger is rounded up the same way */
+    width: calc-size(fit-content, round(up, size, 1px));
+    /* capped at 420 or the room there is, scrolling inside it, 8 from the window's edge (PLACE) and clear of a
+       notched phone's insets on the side it opens to: the home indicator below, the notch above, both to the side */
+    --mu-float-safe: calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
+    max-height: min(calc(var(--mu-width-sm) * 1.3125), calc(var(--available-height) - var(--mu-float-safe)));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--mu-menu-pad);
+    border-radius: var(--mu-r-float);
+    background: var(--mu-float);
+    color: var(--mu-ink);
+    box-shadow:
+      inset 0 1px 0 var(--mu-float-lit),
+      0 0 0 1px var(--mu-float-rim),
+      var(--mu-shadow-float);
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    outline: 0;
+    transform-origin: var(--transform-origin);
+    transition:
+      opacity var(--mu-float-t-in) var(--mu-ease-out),
+      scale var(--mu-float-t-in) var(--mu-ease-travel),
+      translate var(--mu-float-t-in) var(--mu-ease-travel);
+  }
+  /* the side it opens to (after the float, so it wins at zero specificity) */
+  :where(.mu-float[data-side="bottom"]) {
+    --mu-float-safe: env(safe-area-inset-bottom, 0px);
+  }
+  :where(.mu-float[data-side="top"]) {
+    --mu-float-safe: env(safe-area-inset-top, 0px);
+  }
+  :where(.mu-float[data-side="top"]) {
+    --mu-float-from: 0 var(--mu-space-2);
+  }
+  :where(.mu-float:is([data-side="left"], [data-side="inline-start"])) {
+    --mu-float-from: var(--mu-space-2) 0;
+  }
+  :where(.mu-float:is([data-side="right"], [data-side="inline-end"])) {
+    --mu-float-from: calc(-1 * var(--mu-space-2)) 0;
+  }
+  :where(.mu-float[data-starting-style]) {
+    opacity: 0;
+    scale: var(--mu-float-in-scale);
+    translate: var(--mu-float-from);
+  }
+  /* its anchor scrolled out of view: it hides rather than floating free (while it leaves it takes no press) */
+  :where(.mu-float-pos[data-anchor-hidden]) {
+    visibility: hidden;
+  }
+  /* it leaves in half the time, speeding up as it goes, and never travels back */
+  :where(.mu-float[data-ending-style]) {
+    pointer-events: none;
+    opacity: 0;
+    scale: var(--mu-float-out-scale);
+    transition:
+      opacity var(--mu-float-t-out) var(--mu-ease-exit),
+      scale var(--mu-float-t-out) var(--mu-ease-exit),
+      translate var(--mu-float-t-out) var(--mu-ease-exit);
+  }
+
+  /* the key that opened a float answers with colour, never scale: its rim steps up over a 5% fill */
+  :where(.mu-key[data-popup-open]:not([data-quiet], [data-intent="solid"])) {
+    --mu-key-rim: var(--mu-key-rim-on);
+    background: color-mix(in oklab, var(--mu-ink) 5%, var(--mu-key));
+  }
+  :where(.mu-key[data-popup-open][data-quiet]) {
+    background: var(--mu-wash-hover);
+  }
+
+  /* a float as a phone's bottom sheet (a select's list, to a finger): the window's width, its top corners the
+     modal's, rising from the foot on the sheet's timing */
+  :where(.mu-float[data-sheet]) {
+    --mu-float-from: 0 100%;
+    --mu-float-in-scale: 1;
+    --mu-float-out-scale: 1;
+    --mu-float-t-in: var(--mu-sheet-in);
+    --mu-float-t-out: var(--mu-sheet-out);
+    width: var(--anchor-width);
+    max-width: none;
+    max-height: calc(var(--available-height) * 0.88);
+    /* its foot clears the home indicator */
+    padding: 0 var(--mu-space-4) max(var(--mu-space-6), var(--mu-space-2) + env(safe-area-inset-bottom, 0px));
+    border-radius: var(--mu-r-modal) var(--mu-r-modal) 0 0;
+    box-shadow:
+      inset 0 1px 0 var(--mu-float-lit),
+      var(--mu-shadow-modal);
+    translate: 0 var(--mu-drag, 0);
+  }
+  :where(.mu-float[data-sheet]:is([data-starting-style], [data-ending-style])) {
+    translate: var(--mu-float-from);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-float-pos, .mu-float, .mu-scrim, .mu-tip, .mu-context-row, .mu-modal, .mu-sheet) {
+      --mu-sheet-in: 0ms;
+      --mu-sheet-out: 0ms;
+    }
+    /* zero specificity, so this, last, wins over every state above: a fade over 120ms, in its final place */
+    :where(.mu-scrim, .mu-float) {
+      transition: opacity var(--mu-fade) var(--mu-ease-out);
+    }
+    :where(.mu-float) {
+      scale: none;
+      translate: none;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts))
+    :where(.mu-float-pos, .mu-float, .mu-scrim, .mu-tip, .mu-context-row, .mu-modal, .mu-sheet),
+  :where(.mu-float, .mu-tip, .mu-modal, .mu-sheet):where(
+    [data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)
+  ) {
+    --mu-sheet-in: 0ms;
+    --mu-sheet-out: 0ms;
+  }
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) :where(.mu-scrim, .mu-float),
+  :where(.mu-float):where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) {
+    transition: opacity var(--mu-fade) var(--mu-ease-out);
+  }
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) :where(.mu-float),
+  :where(.mu-float):where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) {
+    scale: none;
+    translate: none;
+  }
+  /* forced colours clear the shadow: the surface keeps an edge */
+  @media (forced-colors: active) {
+    :where(.mu-float) {
+      outline: 1px solid CanvasText;
+    }
+  }
+}

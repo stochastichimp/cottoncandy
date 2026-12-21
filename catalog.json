@@ -1,0 +1,1809 @@
+[
+  {
+    "id": "code-input",
+    "name": "Code input",
+    "group": "Components",
+    "files": [
+      "components/mu/code-input/CodeInput.tsx",
+      "components/mu/code-input/code-input.css"
+    ],
+    "requires": [
+      "foundation"
+    ],
+    "packages": []
+  },
+  {
+    "id": "composer-attach",
+    "name": "Composer attach",
+    "group": "Components",
+    "files": [
+      "components/mu/composer-attach/ComposerAttach.tsx",
+      "components/mu/composer-attach/motion-features.ts",
+      "components/mu/composer-attach/composer-attach.css"
+    ],
+    "requires": [
+      "foundation"
+    ],
+    "packages": [
+      "motion@^14.14.0"
+    ]
+  },
+  {
+    "id": "court-button",
+    "name": "Court button",
+    "group": "Components",
+    "files": [
+      "components/mu/court-button/CourtButton.tsx",
+      "components/mu/court-button/court-button.css"
+    ],
+    "requires": [
+      "foundation"
+    ],
+    "packages": [
+      "motion@^14.14.0"
+    ]
+  },
+  {
+    "id": "daylight-switch",
+    "name": "Daylight switch",
+    "group": "Components",
+    "files": [
+      "components/mu/daylight-switch/DaylightSwitch.tsx",
+      "components/mu/daylight-switch/daylight-switch.css"
+    ],
+    "requires": [
+      "foundation"
+    ],
+    "packages": [
+      "motion@^14.14.0"
+    ]
+  },
+  {
+    "id": "discovery-field",
+    "name": "Discovery field",
+    "group": "Components",
+    "files": [
+      "components/mu/discovery-field/DiscoveryField.tsx",
+      "components/mu/discovery-field/discovery-field.css"
+    ],
+    "requires": [
+      "foundation"
+    ],
+    "packages": []
+  },
+  {
+    "id": "drop-pill",
+    "name": "Drop pill",
+    "group": "Components",
+    "files": [
+      "components/mu/drop-pill/DropPill.tsx",
+      "components/mu/drop-pill/features.ts",
+      "components/mu/drop-pill/drop-pill.css"
+    ],
+    "requires": [
+      "foundation"
+    ],
+    "packages": [
+      "motion@^14.14.0"
+    ]
+  },
+  {
+    "id": "filter-chips",
+    "name": "Filter chips",
+    "group": "Components",
+    "files": [
+      "components/mu/filter-chips/FilterChips.tsx",
+      "components/mu/filter-chips/filter-chips.css"
+    ],
+    "requires": [
+      "foundation"
+    ],
+    "packages": [
+      "motion@^14.14.0"
+    ]
+  },
+  {
+    "id": "flap-counter",
+    "name": "Flap counter",
+    "group": "Components",
+    "files": [
+      "components/mu/flap-counter/FlapCounter.tsx",
+      "components/mu/flap-counter/flap-counter.css"
+    ],
+    "requires": [
+      "foundation"
+    ],
+    "packages": [
+      "motion@^14.14.0"
+    ]
+  },
+  {
+    "id": "flap-picker",
+    "name": "Flap picker",
+    "group": "Components",
+    "files": [
+      "components/mu/flap-picker/FlapPicker.tsx",
+      "components/mu/flap-picker/flap-picker.css"
+    ],
+    "requires": [
+      "foundation",
+      "flap-counter"
+    ],
+    "packages": [
+      "motion@^14.14.0"
+    ]
+  },
+  {
+    "id": "hold-button",
+    "name": "Hold button",
+    "group": "Components",
+    "files": [
+      "components/mu/hold-button/HoldButton.tsx",
+      "components/mu/hold-button/hold-button.css"
+    ],
+    "requires": [
+      "foundation"
+    ],
+    "packages": [
+      "motion@^14.14.0"
+    ]
+  },
+  {
+    "id": "join-pile",
+    "name": "Join pile",
+    "group": "Components",
+    "files": [
+      "components/mu/join-pile/JoinPile.tsx",
+      "components/mu/join-pile/join-pile.css"
+    ],
+    "requires": [
+      "foundation"
+    ],
+    "packages": [
+      "motion@^14.14.0"
+    ]
+  },
+  {
+    "id": "mu-line-chart",
+    "name": "Line chart",
+    "group": "Components",
+    "files": [
+      "components/mu/system/mu-line-chart/MuLineChart.tsx",
+      "components/mu/system/mu-line-chart/mu-line-chart.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-card",
+      "core-chart",
+      "core-format",
+      "core-motion"
+    ],
+    "packages": []
+  },
+  {
+    "id": "metronome",
+    "name": "Metronome",
+    "group": "Components",
+    "files": [
+      "components/mu/metronome/Metronome.tsx",
+      "components/mu/metronome/metronome.css"
+    ],
+    "requires": [
+      "foundation"
+    ],
+    "packages": [
+      "motion@^14.14.0"
+    ]
+  },
+  {
+    "id": "people-deck",
+    "name": "People deck",
+    "group": "Components",
+    "files": [
+      "components/mu/people-deck/PeopleDeck.tsx",
+      "components/mu/people-deck/people-deck.css"
+    ],
+    "requires": [
+      "foundation"
+    ],
+    "packages": [
+      "motion@^14.14.0"
+    ]
+  },
+  {
+    "id": "plasma-slider",
+    "name": "Plasma slider",
+    "group": "Components",
+    "files": [
+      "components/mu/plasma-slider/PlasmaSlider.tsx",
+      "components/mu/plasma-slider/plasma-slider.css"
+    ],
+    "requires": [
+      "foundation"
+    ],
+    "packages": [
+      "motion@^14.14.0"
+    ]
+  },
+  {
+    "id": "progress-button",
+    "name": "Progress button",
+    "group": "Components",
+    "files": [
+      "components/mu/progress-button/ProgressButton.tsx"
+    ],
+    "requires": [
+      "foundation",
+      "hold-button"
+    ],
+    "packages": []
+  },
+  {
+    "id": "mu-progress-ring",
+    "name": "Progress ring",
+    "group": "Components",
+    "files": [
+      "components/mu/system/mu-progress-ring/MuProgressRing.tsx",
+      "components/mu/system/mu-progress-ring/mu-progress-ring.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-card",
+      "core-chart",
+      "core-format"
+    ],
+    "packages": []
+  },
+  {
+    "id": "react-bubble",
+    "name": "Reactions",
+    "group": "Components",
+    "files": [
+      "components/mu/react-bubble/ReactBubble.tsx",
+      "components/mu/react-bubble/react-bubble.css"
+    ],
+    "requires": [
+      "foundation"
+    ],
+    "packages": [
+      "motion@^14.14.0"
+    ]
+  },
+  {
+    "id": "read-receipts",
+    "name": "Read receipts",
+    "group": "Components",
+    "files": [
+      "components/mu/read-receipts/ReadReceipts.tsx",
+      "components/mu/read-receipts/motion-features.ts",
+      "components/mu/read-receipts/read-receipts.css"
+    ],
+    "requires": [
+      "foundation"
+    ],
+    "packages": [
+      "motion@^14.14.0"
+    ]
+  },
+  {
+    "id": "record-button",
+    "name": "Record button",
+    "group": "Components",
+    "files": [
+      "components/mu/record-button/RecordButton.tsx",
+      "components/mu/record-button/motion-features.ts",
+      "components/mu/record-button/mic.ts",
+      "components/mu/record-button/record-button.css"
+    ],
+    "requires": [
+      "foundation"
+    ],
+    "packages": [
+      "motion@^14.14.0"
+    ]
+  },
+  {
+    "id": "ripple-grid",
+    "name": "Ripple grid",
+    "group": "Components",
+    "files": [
+      "components/mu/ripple-grid/RippleGrid.tsx",
+      "components/mu/ripple-grid/ripple-grid.css"
+    ],
+    "requires": [
+      "foundation"
+    ],
+    "packages": []
+  },
+  {
+    "id": "segment-meter",
+    "name": "Segment meter",
+    "group": "Components",
+    "files": [
+      "components/mu/segment-meter/SegmentMeter.tsx",
+      "components/mu/segment-meter/segment-meter.css"
+    ],
+    "requires": [
+      "foundation"
+    ],
+    "packages": [
+      "motion@^14.14.0"
+    ]
+  },
+  {
+    "id": "swipe-reply",
+    "name": "Swipe reply",
+    "group": "Components",
+    "files": [
+      "components/mu/swipe-reply/SwipeReply.tsx",
+      "components/mu/swipe-reply/swipe-reply.css"
+    ],
+    "requires": [
+      "foundation"
+    ],
+    "packages": [
+      "motion@^14.14.0"
+    ]
+  },
+  {
+    "id": "undo-toast",
+    "name": "Undo toast",
+    "group": "Components",
+    "files": [
+      "components/mu/undo-toast/UndoToast.tsx",
+      "components/mu/undo-toast/undo-toast.css"
+    ],
+    "requires": [
+      "foundation"
+    ],
+    "packages": [
+      "motion@^14.14.0"
+    ]
+  },
+  {
+    "id": "voice-composer",
+    "name": "Voice composer",
+    "group": "Components",
+    "files": [
+      "components/mu/voice-composer/VoiceComposer.tsx",
+      "components/mu/voice-composer/voice-composer.css"
+    ],
+    "requires": [
+      "foundation"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-announcer",
+    "name": "Announcer",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/announcer/Announcer.tsx",
+      "components/mu/system/core/announcer/announcer.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-unseen"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-avatar",
+    "name": "Avatar",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/avatar/Avatar.tsx",
+      "components/mu/system/core/avatar/avatar.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-marks",
+      "core-badge",
+      "core-announcer",
+      "core-popover",
+      "core-tooltip",
+      "core-unseen"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-badge",
+    "name": "Badge",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/badge/Badge.tsx",
+      "components/mu/system/core/badge/badge.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-unseen",
+      "core-format",
+      "core-motion"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-bot",
+    "name": "Bot",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/bot/Bot.tsx",
+      "components/mu/system/core/bot/bot.css",
+      "public/mu/bot/1/bot-grey-16.svg",
+      "public/mu/bot/1/bot-grey-24.svg",
+      "public/mu/bot/1/bot-grey-28.svg",
+      "public/mu/bot/1/bot-grey-32.svg",
+      "public/mu/bot/1/bot-grey-36.svg",
+      "public/mu/bot/1/bot-grey-46.svg",
+      "public/mu/bot/1/bot-grey-64.svg",
+      "public/mu/bot/1/bot-screen-16.svg",
+      "public/mu/bot/1/bot-screen-24.svg",
+      "public/mu/bot/1/bot-screen-28.svg",
+      "public/mu/bot/1/bot-screen-32.svg",
+      "public/mu/bot/1/bot-screen-36.svg",
+      "public/mu/bot/1/bot-screen-46.svg",
+      "public/mu/bot/1/bot-screen-64.svg",
+      "public/mu/bot/1/bot-navy-16.svg",
+      "public/mu/bot/1/bot-navy-24.svg",
+      "public/mu/bot/1/bot-navy-28.svg",
+      "public/mu/bot/1/bot-navy-32.svg",
+      "public/mu/bot/1/bot-navy-36.svg",
+      "public/mu/bot/1/bot-navy-46.svg",
+      "public/mu/bot/1/bot-navy-64.svg",
+      "public/mu/bot/1/bot-petrol-16.svg",
+      "public/mu/bot/1/bot-petrol-24.svg",
+      "public/mu/bot/1/bot-petrol-28.svg",
+      "public/mu/bot/1/bot-petrol-32.svg",
+      "public/mu/bot/1/bot-petrol-36.svg",
+      "public/mu/bot/1/bot-petrol-46.svg",
+      "public/mu/bot/1/bot-petrol-64.svg",
+      "public/mu/bot/1/bot-sage-16.svg",
+      "public/mu/bot/1/bot-sage-24.svg",
+      "public/mu/bot/1/bot-sage-28.svg",
+      "public/mu/bot/1/bot-sage-32.svg",
+      "public/mu/bot/1/bot-sage-36.svg",
+      "public/mu/bot/1/bot-sage-46.svg",
+      "public/mu/bot/1/bot-sage-64.svg",
+      "public/mu/bot/1/bot-sand-16.svg",
+      "public/mu/bot/1/bot-sand-24.svg",
+      "public/mu/bot/1/bot-sand-28.svg",
+      "public/mu/bot/1/bot-sand-32.svg",
+      "public/mu/bot/1/bot-sand-36.svg",
+      "public/mu/bot/1/bot-sand-46.svg",
+      "public/mu/bot/1/bot-sand-64.svg",
+      "public/mu/bot/1/bot-clay-16.svg",
+      "public/mu/bot/1/bot-clay-24.svg",
+      "public/mu/bot/1/bot-clay-28.svg",
+      "public/mu/bot/1/bot-clay-32.svg",
+      "public/mu/bot/1/bot-clay-36.svg",
+      "public/mu/bot/1/bot-clay-46.svg",
+      "public/mu/bot/1/bot-clay-64.svg",
+      "public/mu/bot/1/bot-plum-16.svg",
+      "public/mu/bot/1/bot-plum-24.svg",
+      "public/mu/bot/1/bot-plum-28.svg",
+      "public/mu/bot/1/bot-plum-32.svg",
+      "public/mu/bot/1/bot-plum-36.svg",
+      "public/mu/bot/1/bot-plum-46.svg",
+      "public/mu/bot/1/bot-plum-64.svg",
+      "public/mu/bot/1/bot-graphite-16.svg",
+      "public/mu/bot/1/bot-graphite-24.svg",
+      "public/mu/bot/1/bot-graphite-28.svg",
+      "public/mu/bot/1/bot-graphite-32.svg",
+      "public/mu/bot/1/bot-graphite-36.svg",
+      "public/mu/bot/1/bot-graphite-46.svg",
+      "public/mu/bot/1/bot-graphite-64.svg",
+      "public/mu/bot/1/bot-silver-16.svg",
+      "public/mu/bot/1/bot-silver-24.svg",
+      "public/mu/bot/1/bot-silver-28.svg",
+      "public/mu/bot/1/bot-silver-32.svg",
+      "public/mu/bot/1/bot-silver-36.svg",
+      "public/mu/bot/1/bot-silver-46.svg",
+      "public/mu/bot/1/bot-silver-64.svg"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-announcer",
+      "core-working-dots",
+      "core-badge",
+      "core-format",
+      "core-bot-follow"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-card",
+    "name": "Card",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/card/Card.tsx",
+      "components/mu/system/core/card/card.css"
+    ],
+    "requires": [
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-card-footer",
+    "name": "Card footer",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/card-footer/CardFooter.tsx",
+      "components/mu/system/core/card-footer/card-footer.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-unseen"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-card-header",
+    "name": "Card header",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/card-header/CardHeader.tsx",
+      "components/mu/system/core/card-header/card-header.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-plate",
+      "core-input",
+      "core-card"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-checkbox",
+    "name": "Checkbox",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/checkbox/Checkbox.tsx",
+      "components/mu/system/core/checkbox/checkbox.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-input",
+      "core-field"
+    ],
+    "packages": [
+      "@base-ui/react@^1.9.0"
+    ]
+  },
+  {
+    "id": "core-chip",
+    "name": "Chip",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/chip/Chip.tsx",
+      "components/mu/system/core/chip/chip.css",
+      "components/mu/system/core/chip/words/ja.ts",
+      "components/mu/system/core/chip/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-unseen",
+      "core-motion",
+      "core-language"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-chip-row",
+    "name": "Chip row",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/chip-row/ChipRow.tsx",
+      "components/mu/system/core/chip-row/chip-row.css",
+      "components/mu/system/core/chip-row/words/ja.ts",
+      "components/mu/system/core/chip-row/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-chip",
+      "core-key",
+      "core-format",
+      "core-input",
+      "core-language"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-combobox",
+    "name": "Combobox",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/combobox/Combobox.tsx",
+      "components/mu/system/core/combobox/combobox.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-float",
+      "core-key",
+      "core-field",
+      "core-chip-row",
+      "core-menu",
+      "core-marks",
+      "core-input"
+    ],
+    "packages": [
+      "@base-ui/react@^1.9.0"
+    ]
+  },
+  {
+    "id": "core-context-menu",
+    "name": "Context menu",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/context-menu/ContextMenu.tsx",
+      "components/mu/system/core/context-menu/context-menu.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-float",
+      "core-menu",
+      "core-input"
+    ],
+    "packages": [
+      "@base-ui/react@^1.9.0"
+    ]
+  },
+  {
+    "id": "core-copy-key",
+    "name": "Copy key",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/copy-key/CopyKey.tsx",
+      "components/mu/system/core/copy-key/copy-key.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-icon",
+      "core-key",
+      "core-motion",
+      "core-action",
+      "core-announcer",
+      "core-tooltip"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-dialog",
+    "name": "Dialog",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/dialog/Dialog.tsx",
+      "components/mu/system/core/dialog/dialog.css",
+      "components/mu/system/core/dialog/words/ja.ts",
+      "components/mu/system/core/dialog/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-float",
+      "core-input",
+      "core-icon",
+      "core-key",
+      "core-keycap",
+      "core-plate",
+      "core-sheet",
+      "core-language"
+    ],
+    "packages": [
+      "@base-ui/react@^1.9.0"
+    ]
+  },
+  {
+    "id": "core-disclosure",
+    "name": "Disclosure",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/disclosure/Disclosure.tsx",
+      "components/mu/system/core/disclosure/disclosure.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-grow-row",
+      "core-list",
+      "core-marks",
+      "core-input",
+      "core-states"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-field",
+    "name": "Field",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/field/Field.tsx",
+      "components/mu/system/core/field/field.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-input",
+      "core-format",
+      "core-key"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-figure",
+    "name": "Figure",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/figure/Figure.tsx",
+      "components/mu/system/core/figure/figure.css",
+      "components/mu/system/core/figure/def.ts",
+      "components/mu/system/core/figure/scene.ts",
+      "components/mu/system/core/figure/paint.ts",
+      "components/mu/system/core/figure/tones.ts",
+      "components/mu/system/core/figure/svg.ts",
+      "components/mu/system/core/figure/GEOMETRY.md"
+    ],
+    "requires": [
+      "core-input",
+      "core-key",
+      "core-motion",
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-file-pick",
+    "name": "File pick",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/file-pick/FilePick.tsx",
+      "components/mu/system/core/file-pick/file-pick.css",
+      "components/mu/system/core/file-pick/words/ja.ts",
+      "components/mu/system/core/file-pick/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-key",
+      "core-icon",
+      "core-format",
+      "core-language"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-grow-row",
+    "name": "Grow row",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/grow-row/GrowRow.tsx",
+      "components/mu/system/core/grow-row/grow-row.css"
+    ],
+    "requires": [
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-icon",
+    "name": "Icon",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/icon/Icon.tsx",
+      "components/mu/system/core/icon/icon.css",
+      "components/mu/system/core/icon/icons.ts"
+    ],
+    "requires": [
+      "core-tokens"
+    ],
+    "packages": [
+      "lucide-react@^1.86.0"
+    ]
+  },
+  {
+    "id": "core-key",
+    "name": "Key",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/key/Key.tsx",
+      "components/mu/system/core/key/key.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-unseen",
+      "core-input",
+      "core-tooltip"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-keycap",
+    "name": "Keycap",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/keycap/Keycap.tsx",
+      "components/mu/system/core/keycap/keycap.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-unseen"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-link",
+    "name": "Link",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/link/Link.tsx",
+      "components/mu/system/core/link/link.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-unseen",
+      "core-icon"
+    ],
+    "packages": [
+      "lucide-react@^1.86.0"
+    ]
+  },
+  {
+    "id": "core-list",
+    "name": "List",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/list/List.tsx",
+      "components/mu/system/core/list/list.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-checkbox",
+      "core-input",
+      "core-key"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-list-grip",
+    "name": "List grip",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/list-grip/ListGrip.tsx",
+      "components/mu/system/core/list-grip/list-grip.css",
+      "components/mu/system/core/list-grip/words/ja.ts",
+      "components/mu/system/core/list-grip/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-icon",
+      "core-key",
+      "core-menu",
+      "core-reorder",
+      "core-language"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-marks",
+    "name": "Marks",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/marks/Marks.tsx",
+      "components/mu/system/core/marks/marks.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-motion"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-menu",
+    "name": "Menu",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/menu/Menu.tsx",
+      "components/mu/system/core/menu/menu.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-float",
+      "core-keycap",
+      "core-input"
+    ],
+    "packages": [
+      "@base-ui/react@^1.9.0"
+    ]
+  },
+  {
+    "id": "core-orb",
+    "name": "Orb",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/orb/Orb.tsx",
+      "components/mu/system/core/orb/orb.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-key",
+      "core-announcer"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-otp-field",
+    "name": "OTP field",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/otp-field/OtpField.tsx",
+      "components/mu/system/core/otp-field/otp-field.css",
+      "components/mu/system/core/otp-field/words/ja.ts",
+      "components/mu/system/core/otp-field/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-format",
+      "core-field",
+      "core-input",
+      "core-key",
+      "core-unseen",
+      "core-motion",
+      "core-language"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-plate",
+    "name": "Plate",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/plate/Plate.tsx",
+      "components/mu/system/core/plate/plate.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-key"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-popover",
+    "name": "Popover",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/popover/Popover.tsx",
+      "components/mu/system/core/popover/popover.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-float",
+      "core-input"
+    ],
+    "packages": [
+      "@base-ui/react@^1.9.0"
+    ]
+  },
+  {
+    "id": "core-progress",
+    "name": "Progress",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/progress/Progress.tsx",
+      "components/mu/system/core/progress/progress.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-format",
+      "core-marks"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-radio-group",
+    "name": "Radio group",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/radio-group/RadioGroup.tsx",
+      "components/mu/system/core/radio-group/radio-group.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-input",
+      "core-field",
+      "core-tooltip"
+    ],
+    "packages": [
+      "@base-ui/react@^1.9.0"
+    ]
+  },
+  {
+    "id": "core-resizable-split",
+    "name": "Resizable split",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/resizable-split/ResizableSplit.tsx",
+      "components/mu/system/core/resizable-split/resizable-split.css",
+      "components/mu/system/core/resizable-split/words/ja.ts",
+      "components/mu/system/core/resizable-split/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-input",
+      "core-language"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-row",
+    "name": "Row",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/row/Row.tsx",
+      "components/mu/system/core/row/row.css"
+    ],
+    "requires": [
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-row-window",
+    "name": "Row window",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/row-window/RowWindow.tsx"
+    ],
+    "requires": [
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-save-bar",
+    "name": "Save bar",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/save-bar/SaveBar.tsx",
+      "components/mu/system/core/save-bar/save-bar.css",
+      "components/mu/system/core/save-bar/words/ja.ts",
+      "components/mu/system/core/save-bar/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-icon",
+      "core-key",
+      "core-motion",
+      "core-action",
+      "core-announcer",
+      "core-swap-slot",
+      "core-input",
+      "core-format",
+      "core-language"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-screen",
+    "name": "Screen",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/screen/Screen.tsx",
+      "components/mu/system/core/screen/screen.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-format",
+      "core-toast"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-scroll-area",
+    "name": "Scroll area",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/scroll-area/ScrollArea.tsx",
+      "components/mu/system/core/scroll-area/scroll-area.css"
+    ],
+    "requires": [
+      "core-tokens"
+    ],
+    "packages": [
+      "@base-ui/react@^1.9.0"
+    ]
+  },
+  {
+    "id": "core-secret-field",
+    "name": "Secret field",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/secret-field/SecretField.tsx",
+      "components/mu/system/core/secret-field/secret-field.css",
+      "components/mu/system/core/secret-field/words/ja.ts",
+      "components/mu/system/core/secret-field/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-field",
+      "core-key",
+      "core-icon",
+      "core-copy-key",
+      "core-float",
+      "core-action",
+      "core-language"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-section-head",
+    "name": "Section head",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/section-head/SectionHead.tsx",
+      "components/mu/system/core/section-head/section-head.css",
+      "components/mu/system/core/section-head/words/ja.ts",
+      "components/mu/system/core/section-head/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-input",
+      "core-tokens",
+      "core-float",
+      "core-format",
+      "core-icon",
+      "core-key",
+      "core-language",
+      "core-unseen"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-segmented",
+    "name": "Segmented",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/segmented/Segmented.tsx",
+      "components/mu/system/core/segmented/segmented.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-float",
+      "core-input",
+      "core-key",
+      "core-tooltip",
+      "core-unseen"
+    ],
+    "packages": [
+      "@base-ui/react@^1.9.0"
+    ]
+  },
+  {
+    "id": "core-select",
+    "name": "Select",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/select/Select.tsx",
+      "components/mu/system/core/select/select.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-float",
+      "core-key",
+      "core-field",
+      "core-menu",
+      "core-input"
+    ],
+    "packages": [
+      "@base-ui/react@^1.9.0"
+    ]
+  },
+  {
+    "id": "core-separator",
+    "name": "Separator",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/separator/Separator.tsx",
+      "components/mu/system/core/separator/separator.css"
+    ],
+    "requires": [
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-sheet",
+    "name": "Sheet",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/sheet/Sheet.tsx",
+      "components/mu/system/core/sheet/sheet.css",
+      "components/mu/system/core/sheet/words/ja.ts",
+      "components/mu/system/core/sheet/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-float",
+      "core-input",
+      "core-icon",
+      "core-key",
+      "core-language"
+    ],
+    "packages": [
+      "@base-ui/react@^1.9.0"
+    ]
+  },
+  {
+    "id": "core-skeleton",
+    "name": "Skeleton",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/skeleton/Skeleton.tsx",
+      "components/mu/system/core/skeleton/skeleton.css",
+      "components/mu/system/core/skeleton/words/ja.ts",
+      "components/mu/system/core/skeleton/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-announcer",
+      "core-key",
+      "core-language"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-skip-link",
+    "name": "Skip link",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/skip-link/SkipLink.tsx",
+      "components/mu/system/core/skip-link/skip-link.css",
+      "components/mu/system/core/skip-link/words/ja.ts",
+      "components/mu/system/core/skip-link/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-key",
+      "core-input",
+      "core-language"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-slider",
+    "name": "Slider",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/slider/Slider.tsx",
+      "components/mu/system/core/slider/slider.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-float",
+      "core-input",
+      "core-motion"
+    ],
+    "packages": [
+      "@base-ui/react@^1.9.0"
+    ]
+  },
+  {
+    "id": "core-swap-slot",
+    "name": "Swap slot",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/swap-slot/SwapSlot.tsx",
+      "components/mu/system/core/swap-slot/swap-slot.css"
+    ],
+    "requires": [
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-switch",
+    "name": "Switch",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/switch/Switch.tsx",
+      "components/mu/system/core/switch/switch.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-input"
+    ],
+    "packages": [
+      "@base-ui/react@^1.9.0"
+    ]
+  },
+  {
+    "id": "core-table-parts",
+    "name": "Table parts",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/table-parts/TableParts.tsx",
+      "components/mu/system/core/table-parts/table-parts.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-icon",
+      "core-marks",
+      "core-motion"
+    ],
+    "packages": [
+      "lucide-react@^1.86.0"
+    ]
+  },
+  {
+    "id": "core-tabs",
+    "name": "Tabs",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/tabs/Tabs.tsx",
+      "components/mu/system/core/tabs/tabs.css",
+      "components/mu/system/core/tabs/words/ja.ts",
+      "components/mu/system/core/tabs/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-scroll-area",
+      "core-segmented",
+      "core-input",
+      "core-reorder",
+      "core-motion",
+      "core-language"
+    ],
+    "packages": [
+      "@base-ui/react@^1.9.0"
+    ]
+  },
+  {
+    "id": "core-tag-field",
+    "name": "Tag field",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/tag-field/TagField.tsx",
+      "components/mu/system/core/tag-field/tag-field.css",
+      "components/mu/system/core/tag-field/words/ja.ts",
+      "components/mu/system/core/tag-field/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-field",
+      "core-chip-row",
+      "core-announcer",
+      "core-float",
+      "core-format",
+      "core-input",
+      "core-language"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-textarea",
+    "name": "Textarea",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/textarea/Textarea.tsx",
+      "components/mu/system/core/textarea/textarea.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-field",
+      "core-input"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-toast",
+    "name": "Toast",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/toast/Toast.tsx",
+      "components/mu/system/core/toast/toast.css",
+      "components/mu/system/core/toast/words/ja.ts",
+      "components/mu/system/core/toast/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-unseen",
+      "core-float",
+      "core-key",
+      "core-marks",
+      "core-input",
+      "core-language"
+    ],
+    "packages": [
+      "@base-ui/react@^1.9.0"
+    ]
+  },
+  {
+    "id": "core-toolbar",
+    "name": "Toolbar",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/toolbar/Toolbar.tsx",
+      "components/mu/system/core/toolbar/toolbar.css"
+    ],
+    "requires": [
+      "core-states",
+      "core-tokens",
+      "core-key",
+      "core-list",
+      "core-separator"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-tooltip",
+    "name": "Tooltip",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/tooltip/Tooltip.tsx",
+      "components/mu/system/core/tooltip/tooltip.css",
+      "components/mu/system/core/tooltip/tip.ts",
+      "components/mu/system/core/tooltip/layer.tsx"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-float",
+      "core-keycap",
+      "core-input"
+    ],
+    "packages": [
+      "@base-ui/react@^1.9.0"
+    ]
+  },
+  {
+    "id": "core-well",
+    "name": "Well",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/well/Well.tsx",
+      "components/mu/system/core/well/well.css"
+    ],
+    "requires": [
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-working-dots",
+    "name": "Working dots",
+    "group": "Primitives",
+    "files": [
+      "components/mu/system/core/working-dots/WorkingDots.tsx",
+      "components/mu/system/core/working-dots/working-dots.css"
+    ],
+    "requires": [
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "all-caught-up-figure",
+    "name": "All caught up figure",
+    "group": "Illustrations",
+    "files": [
+      "components/mu/system/all-caught-up-figure/AllCaughtUpFigure.tsx"
+    ],
+    "requires": [
+      "core-figure",
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "check-email-figure",
+    "name": "Check email figure",
+    "group": "Illustrations",
+    "files": [
+      "components/mu/system/check-email-figure/CheckEmailFigure.tsx"
+    ],
+    "requires": [
+      "core-figure",
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "drop-files-figure",
+    "name": "Drop files figure",
+    "group": "Illustrations",
+    "files": [
+      "components/mu/system/drop-files-figure/DropFilesFigure.tsx"
+    ],
+    "requires": [
+      "core-figure",
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "empty-cart-figure",
+    "name": "Empty cart figure",
+    "group": "Illustrations",
+    "files": [
+      "components/mu/system/empty-cart-figure/EmptyCartFigure.tsx"
+    ],
+    "requires": [
+      "core-figure",
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "new-chat-figure",
+    "name": "New chat figure",
+    "group": "Illustrations",
+    "files": [
+      "components/mu/system/new-chat-figure/NewChatFigure.tsx"
+    ],
+    "requires": [
+      "core-figure",
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "no-results-figure",
+    "name": "No results figure",
+    "group": "Illustrations",
+    "files": [
+      "components/mu/system/no-results-figure/NoResultsFigure.tsx"
+    ],
+    "requires": [
+      "core-figure",
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "not-found-figure",
+    "name": "Not found figure",
+    "group": "Illustrations",
+    "files": [
+      "components/mu/system/not-found-figure/NotFoundFigure.tsx"
+    ],
+    "requires": [
+      "core-figure",
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "offline-figure",
+    "name": "Offline figure",
+    "group": "Illustrations",
+    "files": [
+      "components/mu/system/offline-figure/OfflineFigure.tsx"
+    ],
+    "requires": [
+      "core-figure",
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "setup-workspace-figure",
+    "name": "Setup workspace figure",
+    "group": "Illustrations",
+    "files": [
+      "components/mu/system/setup-workspace-figure/SetupWorkspaceFigure.tsx"
+    ],
+    "requires": [
+      "core-figure",
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "thinking-figure",
+    "name": "Thinking figure",
+    "group": "Illustrations",
+    "files": [
+      "components/mu/system/thinking-figure/ThinkingFigure.tsx"
+    ],
+    "requires": [
+      "core-figure",
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "upload-done-figure",
+    "name": "Upload done figure",
+    "group": "Illustrations",
+    "files": [
+      "components/mu/system/upload-done-figure/UploadDoneFigure.tsx"
+    ],
+    "requires": [
+      "core-figure",
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "uploading-figure",
+    "name": "Uploading figure",
+    "group": "Illustrations",
+    "files": [
+      "components/mu/system/uploading-figure/UploadingFigure.tsx"
+    ],
+    "requires": [
+      "core-figure",
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-action",
+    "name": "Action",
+    "group": "Shared dependencies",
+    "files": [
+      "components/mu/system/core/action.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-motion",
+      "core-announcer"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-bot-follow",
+    "name": "Bot follow",
+    "group": "Shared dependencies",
+    "files": [
+      "components/mu/system/core/bot-follow.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-motion"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-tokens",
+    "name": "Core tokens",
+    "group": "Shared dependencies",
+    "files": [
+      "components/mu/system/core/tokens.css"
+    ],
+    "requires": [],
+    "packages": []
+  },
+  {
+    "id": "core-format",
+    "name": "Figures",
+    "group": "Shared dependencies",
+    "files": [
+      "components/mu/system/core/format.ts",
+      "components/mu/system/core/locale.tsx"
+    ],
+    "requires": [
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-float",
+    "name": "Float",
+    "group": "Shared dependencies",
+    "files": [
+      "components/mu/system/core/float.tsx",
+      "components/mu/system/core/float.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-input"
+    ],
+    "packages": []
+  },
+  {
+    "id": "foundation",
+    "name": "Foundation",
+    "group": "Shared dependencies",
+    "files": [
+      "components/mu/foundation.css",
+      "components/mu/motion.ts",
+      "components/mu/sounds.ts"
+    ],
+    "requires": [],
+    "packages": [
+      "motion@^14.14.0"
+    ]
+  },
+  {
+    "id": "core-input",
+    "name": "Input",
+    "group": "Shared dependencies",
+    "files": [
+      "components/mu/system/core/input.ts"
+    ],
+    "requires": [
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-language",
+    "name": "Language",
+    "group": "Shared dependencies",
+    "files": [
+      "components/mu/system/core/language.tsx",
+      "components/mu/system/core/language.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-format"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-motion",
+    "name": "Motion",
+    "group": "Shared dependencies",
+    "files": [
+      "components/mu/system/core/motion.ts"
+    ],
+    "requires": [
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-reorder",
+    "name": "Reorder",
+    "group": "Shared dependencies",
+    "files": [
+      "components/mu/system/core/reorder.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-input",
+      "core-motion",
+      "core-announcer"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-states",
+    "name": "State words",
+    "group": "Shared dependencies",
+    "files": [
+      "components/mu/system/core/states.ts"
+    ],
+    "requires": [
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-chart",
+    "name": "System chart core",
+    "group": "Shared dependencies",
+    "files": [
+      "components/mu/system/core/chart.tsx",
+      "components/mu/system/core/chart.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-input",
+      "core-format",
+      "core-motion",
+      "core-card-header",
+      "core-chip",
+      "core-segmented",
+      "core-swap-slot"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-unseen",
+    "name": "Unseen",
+    "group": "Shared dependencies",
+    "files": [
+      "components/mu/system/core/unseen.tsx",
+      "components/mu/system/core/unseen.css"
+    ],
+    "requires": [
+      "core-tokens"
+    ],
+    "packages": []
+  }
+]

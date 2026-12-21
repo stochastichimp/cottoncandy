@@ -1,0 +1,88 @@
+/* @mu-release 1.0.0 */
+/* ══ Working dots ═══ three dots lit in turn, one round a spinner's turn. Zero specificity (:where); every number is a
+   token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-working-dots) {
+    /* a dot's width (4, or a host's --mu-working-dots-s) and the gap between (2): whole pixels at every size */
+    --mu-working-dots-lit: var(--mu-lilac);
+    /* an unlit dot: its colour at a third over what lies under it (left out, at a third of its strength) */
+    --mu-working-dots-dim: color-mix(
+      in oklab,
+      var(--mu-working-dots-lit) 34%,
+      var(--mu-working-dots-under, transparent)
+    );
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--mu-working-dots-gap, var(--mu-space-0-5));
+    vertical-align: middle;
+  }
+  :where(.mu-working-dots[data-size="2"]) {
+    --mu-working-dots-s: var(--mu-space-0-5);
+  }
+  :where(.mu-working-dots[data-size="3"]) {
+    --mu-working-dots-s: calc(var(--mu-space-0-5) * 1.5);
+  }
+  /* from 5 the gap is 3 */
+  :where(.mu-working-dots[data-size="5"]) {
+    --mu-working-dots-s: calc(var(--mu-space-2-5) / 2);
+    gap: var(--mu-working-dots-gap, calc(var(--mu-space-0-5) * 1.5));
+  }
+  :where(.mu-working-dots[data-size="6"]) {
+    --mu-working-dots-s: var(--mu-space-1-5);
+    gap: var(--mu-working-dots-gap, calc(var(--mu-space-0-5) * 1.5));
+  }
+  :where(.mu-working-dots[data-tone="ink"]) {
+    --mu-working-dots-lit: var(--mu-ink-2);
+  }
+  /* each dot lit for its own third of the turn and dim for the other two, stepped: the first, then the second, then
+     the third (their delays start each a third of a turn on) */
+  :where(.mu-working-dots > i) {
+    flex: none;
+    inline-size: var(--mu-working-dots-s, var(--mu-space-1));
+    block-size: var(--mu-working-dots-s, var(--mu-space-1));
+    border-radius: 50%;
+    background-color: var(--mu-working-dots-lit);
+    animation: mu-working-dots-turn var(--mu-turn) steps(1, end) infinite;
+  }
+  :where(.mu-working-dots > i:nth-child(2)) {
+    animation-delay: calc(var(--mu-turn) * -2 / 3);
+  }
+  :where(.mu-working-dots > i:nth-child(3)) {
+    animation-delay: calc(var(--mu-turn) / -3);
+  }
+  :where(.mu-working-dots[data-away] > i) {
+    animation-play-state: paused;
+  }
+  /* reduced motion: all three lit and still */
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-working-dots > i) {
+      animation: none;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) :where(.mu-working-dots > i) {
+    animation: none;
+  }
+  /* forced colours: a lit dot is the system text colour, an unlit one its grey */
+  @media (forced-colors: active) {
+    :where(.mu-working-dots) {
+      forced-color-adjust: none;
+      --mu-working-dots-lit: CanvasText;
+      --mu-working-dots-dim: GrayText;
+    }
+  }
+}
+
+@keyframes mu-working-dots-turn {
+  0% {
+    background-color: var(--mu-working-dots-lit);
+  }
+  33.333%,
+  100% {
+    background-color: var(--mu-working-dots-dim);
+  }
+}

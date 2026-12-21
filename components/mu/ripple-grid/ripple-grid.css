@@ -1,0 +1,438 @@
+/* ══ Ripple grid: this item's art and layout ══════════════════
+   Art colours and timings are --ripple-grid-* variables, named once at
+   the top; everything else reads roles and --mu-* tokens.
+
+   Each mark runs ONE keyframe loop of one period; its delay is its
+   distance from the grid's geometric centre (in pitches) times the
+   step. Every mark's loop starts and ends on the same frame, and they
+   all share the period, so the whole field repeats with no seam. The
+   delay is positive, so before a mark's first beat it holds the trough
+   (keyframe 0%, fill: both): on mount the first crest is born at the
+   centre and travels out, never appearing mid-field.
+
+   The breath is transform and opacity only, so it runs on the
+   compositor, and so does everything else here: no colour ever
+   animates (a colour loop restyles and repaints every mark every
+   frame on the main thread). With an accent, by day, the crest's
+   colour is a cross-fade of three copies of the mark, in the ink, the
+   half-way colour and the accent, added as light (plus-lighter), so
+   their weights always sum to one and the edges stay exact; together
+   they retrace the oklab blend the colour would have taken, to within
+   a level or two.
+
+   After dark each mark also carries one faint copy of itself, haloed
+   by a box-shadow painted once, whose opacity runs the mark's loop but
+   stays dark until the crest: the moving ring gives off light. Only
+   its opacity animates (no filter). */
+
+@layer theme, base, components, utilities;
+
+@keyframes ripple-grid-breathe {
+  0%,
+  100% {
+    transform: scale(var(--ripple-grid-low));
+    opacity: var(--ripple-grid-dim);
+    animation-timing-function: var(--ripple-grid-curve);
+  }
+  50% {
+    transform: scale(var(--ripple-grid-high));
+    opacity: var(--ripple-grid-bright);
+    animation-timing-function: var(--ripple-grid-curve);
+  }
+}
+/* The accent's tint (by day): pure ink until the mark is halfway up,
+   so only the crest takes the accent, never the field; then ink to
+   accent and back on the curve. Drawn as three weights that sum to
+   one: ink hands over to the half-way colour over the first half of
+   the rise, the half-way colour to the accent over the second (and
+   back), each on its half of the curve (the curve split at its
+   midpoint, (0.5, 0.5): it is symmetric). Ink, half, accent: a
+   polyline through the oklab blend. The halves of --ripple-grid-curve
+   are written out (mu-ok): Chromium ignores var() in a keyframe's
+   animation-timing-function and falls back to the animation's own
+   curve (which is linear here). */
+@keyframes ripple-grid-tint-ink {
+  0%,
+  25% {
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.685, 0.5); /* mu-ok: the curve's first half */
+  }
+  37.5%,
+  62.5% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.315, 0.5, 0.63, 1); /* mu-ok: the curve's second half */
+  }
+  75%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ripple-grid-tint-half {
+  0%,
+  25% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.685, 0.5); /* mu-ok: the curve's first half */
+  }
+  37.5% {
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.315, 0.5, 0.63, 1); /* mu-ok: the curve's second half */
+  }
+  50% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.685, 0.5); /* mu-ok: the curve's first half */
+  }
+  62.5% {
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.315, 0.5, 0.63, 1); /* mu-ok: the curve's second half */
+  }
+  75%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ripple-grid-tint {
+  0%,
+  37.5% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.315, 0.5, 0.63, 1); /* mu-ok: the curve's second half */
+  }
+  50% {
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.685, 0.5); /* mu-ok: the curve's first half */
+  }
+  62.5%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The crest's light (dark only): the same period and delay as the
+   mark, dark through the trough and up to its peak on the crest. It
+   sits inside the mark, so the mark's own swell and brightness
+   multiply in and the light stays tight to the moving ring. */
+@keyframes ripple-grid-glow {
+  0%,
+  100% {
+    opacity: 0;
+    animation-timing-function: var(--ripple-grid-curve);
+  }
+  50% {
+    opacity: var(--ripple-grid-glow-peak);
+    animation-timing-function: var(--ripple-grid-curve);
+  }
+}
+
+/* Reduced motion: no travel and no swell; the whole field breathes
+   its opacity together, slowly, so it still reads as "working". */
+/* Arrival: from a small blur, no travel (a loader never jumps). */
+@keyframes ripple-grid-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+@keyframes ripple-grid-in-still {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ripple-grid-still {
+  0%,
+  100% {
+    opacity: var(--ripple-grid-still-dim);
+  }
+  50% {
+    opacity: var(--ripple-grid-still-bright);
+  }
+}
+
+@layer components {
+  .ripple-grid {
+    /* timing: 1.5s a breath, the crest moving one pitch every 0.5s, so
+       a wavelength is 3 pitches and the field holds just under one
+       wave: one ring of light at a time, never a flicker */
+    --ripple-grid-period: 1.5s;
+    --ripple-grid-step: 0.5s;
+    /* a sine, near enough: symmetric ease-in-out on both halves */
+    --ripple-grid-curve: cubic-bezier(0.37, 0, 0.63, 1);
+    --ripple-grid-still-period: 2.4s;
+    /* trough and crest. The crest loses energy as it spreads: at the
+       corners it swells to 1.10 and 70% instead of 1.28 and 100% */
+    --ripple-grid-low: 0.78;
+    --ripple-grid-dim: 0.22;
+    --ripple-grid-still-dim: 0.4;
+    --ripple-grid-still-bright: 0.75;
+    /* ink is the host's text colour where the loader sits (a card, a
+       button, a dark band); the accent tints only the crest */
+    --ripple-grid-ink: currentColor;
+    --ripple-grid-crest: var(--ripple-grid-ink);
+    /* the crest's light, after dark only: its colour, its peak, and its
+       halo (a box-shadow blur on a copy of the mark, painted once, so
+       nothing is filtered per frame). Faint: it lifts the black around
+       the crest without softening the marks themselves */
+    --ripple-grid-glow: var(--ripple-grid-ink);
+    --ripple-grid-glow-peak: 0.7;
+    --ripple-grid-bloom: 5px;
+
+    /* the shared loader scale (foundation), and this size's field.
+       Each field is whole pixels and its mark and stroke share parity,
+       so every bar is centred on a pixel: box = (count − 1) × pitch +
+       mark, centred in the scale's box. md, the default: 4×4 */
+    --ripple-grid-box: var(--mu-loader-md, 32px);
+    --ripple-grid-pitch: 9px;
+    --ripple-grid-mark: 5px;
+    --ripple-grid-stroke: 1px;
+    --ripple-grid-gap: 8px;
+
+    display: inline-flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ripple-grid-gap);
+    vertical-align: middle;
+    animation: ripple-grid-in var(--mu-enter) var(--mu-ease-out) backwards;
+    transition: opacity var(--mu-morph) var(--mu-ease-out);
+  }
+  /* inline sizes put the caption beside, on the text's line */
+  .ripple-grid[data-size="xs"],
+  .ripple-grid[data-size="sm"] {
+    flex-direction: row;
+  }
+  /* xs is 1em of the text, snapped to 4px; the component measures it
+     and picks the field that fits 12, 16 or 20px. 3×3 at the inline
+     sizes: fewer, larger marks so the wave still reads */
+  .ripple-grid[data-size="xs"] {
+    --ripple-grid-box: var(--mu-loader-xs, 1em);
+    --ripple-grid-pitch: 6px;
+    --ripple-grid-mark: 3px;
+  }
+  .ripple-grid[data-size="xs"][data-fit="12"] {
+    --ripple-grid-pitch: 4px;
+    --ripple-grid-mark: 3px;
+  }
+  .ripple-grid[data-size="xs"][data-fit="20"] {
+    --ripple-grid-pitch: 7px;
+    --ripple-grid-mark: 5px;
+  }
+  .ripple-grid[data-size="sm"] {
+    --ripple-grid-box: var(--mu-loader-sm, 16px);
+    --ripple-grid-pitch: 6px;
+    --ripple-grid-mark: 3px;
+  }
+  .ripple-grid[data-size="lg"] {
+    --ripple-grid-box: var(--mu-loader-lg, 64px);
+    --ripple-grid-pitch: 11px;
+    --ripple-grid-mark: 5px;
+    --ripple-grid-gap: 12px;
+  }
+  .ripple-grid[data-size="xl"] {
+    --ripple-grid-box: var(--mu-loader-xl, 160px);
+    --ripple-grid-pitch: 28px;
+    --ripple-grid-mark: 14px;
+    --ripple-grid-stroke: 2px;
+    --ripple-grid-gap: 16px;
+    --ripple-grid-bloom: 14px;
+  }
+  /* xl follows the hero it sits in: a host (or a showcase) that sets --mu-loader-xl larger gets the same 6×6 field
+     drawn larger, never scaled: pitch 0.175 of the box, mark half the pitch, stroke 1/80 of the box, each whole px
+     (160 → 28 / 14 / 2, 320 → 56 / 28 / 4), so every bar stays centred on a pixel */
+  @supports (width: round(down, 10px, 1px)) {
+    .ripple-grid[data-size="xl"] {
+      --ripple-grid-pitch: round(down, calc(var(--ripple-grid-box) * 0.175), 2px);
+      --ripple-grid-mark: calc(var(--ripple-grid-pitch) / 2);
+      --ripple-grid-stroke: round(down, calc(var(--ripple-grid-box) / 80), 1px);
+      --ripple-grid-bloom: var(--ripple-grid-mark);
+    }
+  }
+  .ripple-grid[data-accent] {
+    --ripple-grid-crest: var(--mu-signal);
+  }
+  /* after dark the accent is the crest's light, not its ink: the ink
+     stays white-hot, as a lit filament does, and the halo around it
+     takes the colour */
+  :where(.dark, [data-theme="dark"]) .ripple-grid[data-accent],
+  .ripple-grid[data-accent]:where(.dark, [data-theme="dark"]) {
+    --ripple-grid-glow: var(--mu-signal);
+  }
+
+  .ripple-grid-field {
+    position: relative;
+    flex: none;
+    width: var(--ripple-grid-box);
+    height: var(--ripple-grid-box);
+    /* the field's inset from the box: whole pixels for md and up, half
+       a pixel at the inline sizes (the component nudges onto the device grid) */
+    --ripple-grid-inset: calc(
+      (var(--ripple-grid-box) - (var(--ripple-grid-count) - 1) * var(--ripple-grid-pitch) - var(--ripple-grid-mark)) /
+      2
+    );
+  }
+
+  .ripple-grid-caption {
+    font-size: 13px;
+    line-height: 16px;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+  }
+  .ripple-grid[data-size="lg"] .ripple-grid-caption,
+  .ripple-grid[data-size="xl"] .ripple-grid-caption {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  /* beside: the caption is the line's own text, and its baseline is
+     the loader's, so the line keeps its height (a middle-aligned box
+     would push it 1px taller) while the mark stays centred on it */
+  .ripple-grid[data-size="xs"] .ripple-grid-caption,
+  .ripple-grid[data-size="sm"] .ripple-grid-caption {
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
+    align-self: baseline;
+  }
+  .ripple-grid[data-caption]:is([data-size="xs"], [data-size="sm"]) {
+    vertical-align: baseline;
+  }
+
+  .ripple-grid-mark {
+    /* per mark, because --ripple-grid-fall (0 centre … 1 corner) is set on
+       the mark: a var() inside a custom property resolves where it is declared */
+    --ripple-grid-high: calc(1.28 - 0.18 * var(--ripple-grid-fall));
+    --ripple-grid-bright: calc(1 - 0.3 * var(--ripple-grid-fall));
+    position: absolute;
+    left: calc(var(--ripple-grid-inset) + var(--ripple-grid-x) * var(--ripple-grid-pitch) + var(--ripple-grid-nx, 0px));
+    top: calc(var(--ripple-grid-inset) + var(--ripple-grid-y) * var(--ripple-grid-pitch) + var(--ripple-grid-ny, 0px));
+    width: var(--ripple-grid-mark);
+    height: var(--ripple-grid-mark);
+    color: var(--ripple-grid-ink);
+    transform: scale(var(--ripple-grid-low));
+    opacity: var(--ripple-grid-dim);
+    animation: ripple-grid-breathe var(--ripple-grid-period) var(--ripple-grid-curve)
+      calc(var(--ripple-grid-d) * var(--ripple-grid-step)) infinite both;
+  }
+  .ripple-grid-mark::before,
+  .ripple-grid-mark::after,
+  :is(.ripple-grid-glow, .ripple-grid-tint)::before,
+  :is(.ripple-grid-glow, .ripple-grid-tint)::after {
+    content: "";
+    position: absolute;
+    background: currentColor;
+  }
+  .ripple-grid-mark::before,
+  :is(.ripple-grid-glow, .ripple-grid-tint)::before {
+    left: 0;
+    top: calc((var(--ripple-grid-mark) - var(--ripple-grid-stroke)) / 2);
+    width: var(--ripple-grid-mark);
+    height: var(--ripple-grid-stroke);
+  }
+  .ripple-grid-mark::after,
+  :is(.ripple-grid-glow, .ripple-grid-tint)::after {
+    top: 0;
+    left: calc((var(--ripple-grid-mark) - var(--ripple-grid-stroke)) / 2);
+    width: var(--ripple-grid-stroke);
+    height: var(--ripple-grid-mark);
+  }
+
+  /* the crest's light: a copy of the mark behind its ink (z -1 inside
+     the mark's own stacking context), haloed, with the mark's period
+     and delay. Not drawn by day (paper does not glow) nor at the inline
+     sizes, where a halo would blur 3px marks into the text */
+  .ripple-grid-glow {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    color: var(--ripple-grid-glow);
+    opacity: 0;
+    animation: ripple-grid-glow var(--ripple-grid-period) var(--ripple-grid-curve)
+      calc(var(--ripple-grid-d) * var(--ripple-grid-step)) infinite both;
+  }
+  .ripple-grid-glow::before,
+  .ripple-grid-glow::after {
+    box-shadow: 0 0 var(--ripple-grid-bloom) currentColor;
+  }
+  :where(.dark, [data-theme="dark"]) .ripple-grid-glow,
+  .ripple-grid:where(.dark, [data-theme="dark"]) .ripple-grid-glow {
+    display: block;
+  }
+  .ripple-grid:is([data-size="xs"], [data-size="sm"]) .ripple-grid-glow {
+    display: none;
+  }
+
+  /* the accent's tint, by day: three copies of the mark (the component
+     draws them only with accent), in the ink, the half-way colour and
+     the accent, on the mark's period and delay; only their opacity
+     moves. They add as light (plus-lighter, inside the mark's own
+     group), so their weights always sum to one and an anti-aliased edge
+     keeps its coverage; copies laid over the ink with normal blending
+     let it bleed through every soft edge. The ink copy stands in for
+     the mark's own bars, which step aside (animating the bars' own
+     opacity instead restyles both pseudo-elements of every mark at each
+     of the loop's style updates: about 15 -> 40 ms/s). After dark the accent
+     is the light instead, and the ink stays */
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.ripple-grid[data-accent]) .ripple-grid-mark::before,
+    :where(.ripple-grid[data-accent]) .ripple-grid-mark::after {
+      visibility: hidden;
+    }
+  }
+  :where(.dark, [data-theme="dark"]) .ripple-grid-mark::before,
+  :where(.dark, [data-theme="dark"]) .ripple-grid-mark::after,
+  .ripple-grid:where(.dark, [data-theme="dark"]) .ripple-grid-mark::before,
+  .ripple-grid:where(.dark, [data-theme="dark"]) .ripple-grid-mark::after {
+    visibility: visible;
+  }
+  .ripple-grid-tint {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    color: var(--ripple-grid-crest);
+    opacity: 0;
+    mix-blend-mode: plus-lighter;
+    animation: ripple-grid-tint var(--ripple-grid-period) linear calc(var(--ripple-grid-d) * var(--ripple-grid-step))
+      infinite both;
+  }
+  .ripple-grid-tint[data-half] {
+    color: color-mix(in oklab, var(--ripple-grid-ink), var(--ripple-grid-crest));
+    animation-name: ripple-grid-tint-half;
+  }
+  .ripple-grid-tint[data-ink] {
+    color: var(--ripple-grid-ink);
+    opacity: 1;
+    animation-name: ripple-grid-tint-ink;
+  }
+  :where(.dark, [data-theme="dark"]) .ripple-grid-tint,
+  .ripple-grid:where(.dark, [data-theme="dark"]) .ripple-grid-tint {
+    display: none;
+  }
+
+  /* off-screen: the loop holds its phase and spends nothing */
+  .ripple-grid[data-paused] :is(.ripple-grid-mark, .ripple-grid-glow, .ripple-grid-tint) {
+    animation-play-state: paused;
+  }
+  /* done: the wave keeps travelling (its coast), and the field leaves
+     over --mu-fast at the end of it, then the loop stops (300ms in all,
+     the component's timer) */
+  .ripple-grid[data-done] {
+    opacity: 0;
+    transition: opacity var(--mu-fast) var(--mu-ease-out) calc(var(--mu-morph) - var(--mu-fast));
+  }
+  .ripple-grid[data-idle] :is(.ripple-grid-mark, .ripple-grid-glow, .ripple-grid-tint) {
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ripple-grid {
+      animation-name: ripple-grid-in-still;
+    }
+    .ripple-grid-mark {
+      transform: none;
+      opacity: var(--ripple-grid-still-dim);
+      animation: ripple-grid-still var(--ripple-grid-still-period) var(--ripple-grid-curve) infinite both;
+    }
+    /* no crest, so no crest light and no tint */
+    .ripple-grid :is(.ripple-grid-glow, .ripple-grid-tint) {
+      display: none;
+    }
+  }
+}

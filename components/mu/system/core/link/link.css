@@ -1,0 +1,77 @@
+/* @mu-release 1.0.0 */
+/* ══ Link ═══ inline, standalone and quiet. Zero specificity (:where); every number is a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-link) {
+    --mu-link-x: var(--mu-space-0-5);
+    /* standing alone (a flex or grid item), whole pixels wide; in running words it takes the words' width */
+    width: calc-size(fit-content, round(up, size, 1px));
+    border-radius: var(--mu-space-1);
+    color: var(--mu-link);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+    cursor: pointer;
+    transition:
+      color var(--mu-hover) var(--mu-ease-out),
+      text-decoration-color var(--mu-hover) var(--mu-ease-out);
+  }
+  /* the arrow's step and the glyphs face the reading direction */
+  :where(.mu-link:dir(rtl)) {
+    --mu-link-x: calc(-1 * var(--mu-space-0-5));
+  }
+  :where(.mu-link:dir(rtl) > .mu-icon) {
+    scale: -1 1;
+  }
+  :where(.mu-link[data-variant="standalone"]) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mu-space-1);
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+    text-decoration-line: none;
+  }
+  /* a link standing alone is a target of 24 to a pointer and 44 to a finger round its 20 line, the key's own rule,
+     stopped at half the gap a row names (--mu-hit-gap-x, --mu-hit-gap-y) so two targets never overlap */
+  :where(.mu-link[data-variant="standalone"]) {
+    position: relative;
+  }
+  :where(.mu-link[data-variant="standalone"])::after {
+    content: "";
+    position: absolute;
+    inset: max(calc(var(--mu-hit-gap-y, 999px) / -2), min(0px, calc(50% - var(--mu-hit-min) / 2)))
+      max(calc(var(--mu-hit-gap-x, 999px) / -2), min(0px, calc(50% - var(--mu-hit-min) / 2)));
+  }
+  :where(.mu-link[data-variant="quiet"]) {
+    color: var(--mu-ink-3);
+    text-decoration-color: transparent;
+  }
+  /* the arrow is a child that moves, never the link */
+  :where(.mu-link-arrow) {
+    transition: translate var(--mu-hover) var(--mu-ease-out);
+  }
+  :where(.mu-link-out) {
+    margin-inline-start: var(--mu-space-0-5);
+    vertical-align: -1px;
+    color: var(--mu-ink-3);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(.mu-link:hover) {
+      text-decoration-color: currentColor;
+    }
+    :where(.mu-link[data-variant="quiet"]:hover) {
+      color: var(--mu-ink-2);
+    }
+    :where(.mu-link:hover .mu-link-arrow) {
+      translate: var(--mu-link-x) 0;
+    }
+  }
+  :where(.mu-link:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+}

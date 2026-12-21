@@ -1,0 +1,323 @@
+/* ══ Voice composer: art and layout ═════════════════════════
+   The agent kit's one world (FOUNDATION ### agent), as the prompt
+   composer wears it: a near-black card by night (#131316 → #0e0e10,
+   a top highlight at 6%), white paper by day; a #0a0a0c / #f6f5f7
+   well for the trace. In the page flow it is flat: a 1px host border,
+   no drop shadow. Mint is listening (the light), lilac the model's
+   work (writing it down), amber needs you, cherry failed. Every key,
+   radius and inset is a named variable below (POLISH, Geometry). */
+
+@layer theme, base, components, utilities;
+
+/* the rim turns with the state (focus, failure) over --mu-morph, every part at once */
+@property --voice-composer-edge {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@keyframes vc-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+@keyframes vc-out {
+  to {
+    opacity: 0;
+    transform: translateY(-14px);
+    filter: blur(4px);
+  }
+}
+
+@layer components {
+  .vc {
+    /* day rig: ink on paper */
+    --voice-composer-card: #ffffff;
+    --voice-composer-card-2: #ffffff;
+    --voice-composer-well: #f6f5f7;
+    --voice-composer-ink: #17161a;
+    --voice-composer-rim: rgb(23 22 26 / 0.08);
+    --voice-composer-lit: rgb(255 255 255 / 0.9);
+    --voice-composer-key: linear-gradient(#ffffff, #f8f7f9);
+    --voice-composer-key-lit: rgb(255 255 255 / 0.8);
+    --voice-composer-key-shadow: rgb(23 22 26 / 0.12);
+    --voice-composer-pearl: #17161a;
+    --voice-composer-on-pearl: #ffffff;
+    /* the one light: mint, listening (printed at full strength by day; `accent` hands it --mu-signal) */
+    --voice-composer-light: #1c7f52;
+    --voice-composer-cherry: #c4283d;
+    --voice-composer-lilac: #6b4fd6;
+    --voice-composer-amber: #a8620a;
+    /* the front's bloom strength, and how the light lands: printed by day, added as light by night */
+    --voice-composer-glow: 1;
+    --voice-composer-blend: source-over;
+    /* geometry (POLISH, Geometry): keys at the host's radius, the card concentric round them at the inset */
+    --voice-composer-key-r: var(--radius);
+    /* border 1 + padding 15: every part sits 16 from the card's edge, the locked composer's padding (POLISH, one edge) */
+    --voice-composer-inset: 16px;
+    /* the trace's lines and the field's words sit this far inside the field, equal on every side */
+    --voice-composer-pad: 6px;
+    --voice-composer-radius: calc(var(--voice-composer-key-r) + var(--voice-composer-inset));
+    --voice-composer-key-h: 32px;
+    --voice-composer-gap: 8px;
+    --voice-composer-hit: 24px;
+    --voice-composer-edge: var(--border);
+    position: relative;
+    display: flex;
+    width: min(100%, 440px);
+    align-items: center;
+    gap: var(--voice-composer-gap);
+    padding: calc(var(--voice-composer-inset) - 1px);
+    border: 1px solid var(--voice-composer-edge);
+    border-radius: var(--voice-composer-radius);
+    background: linear-gradient(var(--voice-composer-card), var(--voice-composer-card-2));
+    box-shadow: inset 0 1px 0 var(--voice-composer-lit);
+    color: var(--voice-composer-ink);
+    font-size: 14px;
+    line-height: 20px;
+    transition: --voice-composer-edge var(--mu-morph) var(--mu-ease-out);
+    -webkit-tap-highlight-color: transparent;
+  }
+  :where(.dark, [data-theme="dark"]) .vc,
+  .vc:where(.dark, [data-theme="dark"]) {
+    /* night rig: light on near-black */
+    --voice-composer-card: #131316;
+    --voice-composer-card-2: #0e0e10;
+    --voice-composer-well: #0a0a0c;
+    --voice-composer-ink: #f2f0f3;
+    --voice-composer-rim: rgb(255 255 255 / 0.06);
+    --voice-composer-lit: rgb(255 255 255 / 0.06);
+    --voice-composer-key: linear-gradient(#1c1c20, #151518);
+    --voice-composer-key-lit: rgb(255 255 255 / 0.08);
+    --voice-composer-key-shadow: rgb(0 0 0 / 0.5);
+    --voice-composer-pearl: #f2f0f3;
+    --voice-composer-on-pearl: #0b0b0d;
+    --voice-composer-light: #78e8aa;
+    --voice-composer-cherry: #ff5c70;
+    --voice-composer-lilac: #b49cff;
+    --voice-composer-amber: #ffbe5c;
+    --voice-composer-blend: lighter;
+  }
+  .vc[data-accent] {
+    --voice-composer-light: var(--mu-signal);
+  }
+  /* a text field's focus is its caret and the card's hairline stepping up, never a ring */
+  .vc:has(.vc-input:focus-visible) {
+    --voice-composer-edge: color-mix(in oklab, var(--voice-composer-ink) 28%, transparent);
+  }
+  .vc[data-error] {
+    --voice-composer-edge: var(--voice-composer-cherry);
+  }
+
+  /* the field: the words, or the trace in their place while it listens */
+  .vc-field {
+    position: relative;
+    min-width: 0;
+    height: var(--voice-composer-key-h);
+    flex: 1;
+    border-radius: var(--voice-composer-key-r);
+  }
+  .vc-input,
+  .vc-ghost {
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0 var(--voice-composer-pad);
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-overflow: ellipsis;
+    white-space: pre;
+  }
+  .vc-input {
+    outline: none;
+    caret-color: var(--voice-composer-ink);
+  }
+  .vc-input::placeholder {
+    color: color-mix(in oklab, var(--voice-composer-ink) 45%, transparent);
+  }
+  .vc[data-error] .vc-input::placeholder {
+    color: var(--voice-composer-cherry);
+  }
+  .vc-input::selection {
+    background: color-mix(in oklab, var(--voice-composer-lilac) 25%, transparent);
+  }
+  .vc-field[data-trace] > :is(.vc-input, .vc-ghost) {
+    opacity: 0;
+  }
+  .vc-ghost {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    line-height: var(--voice-composer-key-h);
+    pointer-events: none;
+    animation: vc-out var(--mu-morph) var(--mu-ease-out) forwards;
+  }
+  .vc-trace {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--voice-composer-well);
+    box-shadow: 0 0 0 1px var(--voice-composer-rim);
+    animation: vc-in var(--mu-enter) var(--mu-ease-out) both;
+  }
+  /* a voice message leaves up, through a blur, as a typed one does */
+  .vc[data-flying] .vc-trace {
+    animation: vc-out var(--mu-morph) var(--mu-ease-out) forwards;
+  }
+  .vc[data-flying] .vc-note {
+    opacity: 0;
+  }
+  /* the time while it listens; what it waits on in its colour */
+  .vc-note {
+    position: absolute;
+    top: 50%;
+    right: var(--voice-composer-pad);
+    color: color-mix(in oklab, var(--voice-composer-ink) 55%, transparent);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    line-height: 18px;
+    white-space: nowrap;
+    pointer-events: none;
+    translate: 0 -50%;
+  }
+  .vc-note[data-tone="amber"] {
+    color: var(--voice-composer-amber);
+  }
+  .vc-note[data-tone="lilac"] {
+    color: var(--voice-composer-lilac);
+  }
+
+  /* raised keys: a 1px lit top, a 1px rim at 7%, a 2px contact shadow */
+  .vc-key,
+  .vc-send {
+    position: relative;
+    display: grid;
+    width: var(--voice-composer-key-h);
+    height: var(--voice-composer-key-h);
+    flex: none;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--voice-composer-key-r);
+    background: var(--voice-composer-key);
+    box-shadow:
+      inset 0 1px 0 var(--voice-composer-key-lit),
+      0 0 0 1px color-mix(in oklab, var(--voice-composer-ink) 7%, transparent),
+      0 2px 4px var(--voice-composer-key-shadow);
+    color: inherit;
+    cursor: pointer;
+    touch-action: none;
+    transition:
+      transform var(--mu-enter) var(--mu-ease-out),
+      opacity var(--mu-fast) var(--mu-ease-out);
+  }
+  .vc-key[data-empty] {
+    visibility: hidden;
+  }
+  /* the mic while it listens (or is held, arming): mint, the light's own colour */
+  .vc-key[aria-pressed="true"],
+  .vc[data-arming] [data-slot="mic"] {
+    color: var(--voice-composer-light);
+  }
+  .vc-key::before {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: color-mix(in oklab, var(--voice-composer-ink) 6%, transparent);
+    content: "";
+    opacity: 0;
+    transition: opacity calc(var(--mu-press) * 1.2) var(--mu-ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .vc-key:not([aria-disabled]):hover::before {
+      opacity: 1;
+    }
+  }
+  .vc-key:not([aria-disabled]):active,
+  .vc-send:not([aria-disabled], [data-blank]):active {
+    transform: scale(var(--mu-press-scale));
+    transition-duration: calc(var(--mu-press) * 0.9);
+  }
+  .vc-key[aria-disabled],
+  .vc-send:is([aria-disabled], [data-blank]) {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .vc-send[aria-busy] {
+    cursor: progress;
+  }
+  .vc-key::after,
+  .vc-send::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--voice-composer-hit));
+    height: max(100%, var(--voice-composer-hit));
+    content: "";
+    translate: -50% -50%;
+  }
+  .vc-key:focus-visible,
+  .vc-send:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  /* send: the pearl, the brightest thing on the card */
+  .vc-send {
+    background: var(--voice-composer-pearl);
+    box-shadow: 0 4px 14px color-mix(in oklab, var(--voice-composer-lilac) 25%, transparent);
+    color: var(--voice-composer-on-pearl);
+  }
+  .vc svg {
+    width: 16px;
+    height: 16px;
+    grid-area: 1 / 1;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+    transition:
+      opacity var(--mu-fast) var(--mu-ease-out),
+      transform var(--mu-enter) var(--mu-ease-out);
+  }
+  /* an icon swaps in place: + and ✕ on the left key */
+  .vc-key > svg:not([data-on]):not(:only-child) {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+
+  .vc-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (pointer: coarse) {
+    .vc {
+      --voice-composer-hit: var(--mu-hit);
+      /* a phone's column: 12 in (border 1 + 11), so a failure's words fit the field on one line (POLISH, text holds its line) */
+      --voice-composer-inset: 12px;
+      font-size: 16px;
+      line-height: 24px;
+    }
+    /* the words stay 16 (so a phone never zooms); a hint in the empty field reads at 14 */
+    .vc-input::placeholder {
+      font-size: 14px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vc * {
+      animation: none;
+    }
+  }
+}
