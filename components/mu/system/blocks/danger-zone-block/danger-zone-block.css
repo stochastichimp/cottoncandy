@@ -1,0 +1,13 @@
+/* @mu-release 1.0.0 */
+/* ══ Danger zone: this block's own layout ══════════════════════
+   The settings group's own rows: Transfer a raised 28 key, Delete the danger 28 key, each beside the host's line.
+   The confirm is the core alert dialog with its field 36; the transfer dialog the core dialog with a 36 select.
+   Nothing of its own to draw. Calm, one look. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-danger-zone-block {
+    min-inline-size: 0;
+  }
+}

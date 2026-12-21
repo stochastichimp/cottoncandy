@@ -617,6 +617,7 @@ export const Figure = forwardRef<FigureHandle, FigureProps & { def: FigureDef }>
       ref={root}
       data-mu-system="core"
       // a picture on a shared ground line, not an icon on a plate: the scene places its ink, so it is never centred
+      data-optical="centre"
       data-tone={t}
       data-small={size !== undefined && size < SMALL ? "" : undefined}
       data-part={current ?? undefined}

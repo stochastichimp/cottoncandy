@@ -1,0 +1,66 @@
+/* @mu-release 1.0.0 */
+/* ══ Shortcut sheet: this item's own layout ══════════════
+   The core's parts style themselves (the search field, the section heads, the rows, the keycaps, the empty view);
+   this sheet only stacks them: the search, the groups, the note, 16 apart. The groups stand in one column, or two
+   from a 600 wide root (a container query: its own width, never the window's), 16 between rows of groups and 24
+   between the columns; a group's head and rows sit 2 apart. A shortcut's keys are 4 apart and never wrap, as far from the row's end as from
+   its top and bottom; a hit's wash is concentric with its last cap. The note
+   under the list is 12/16 in ink-3. Calm only: no light-bearing part. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-shortcut-sheet {
+    container: mu-shortcut-sheet / inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-4);
+    min-inline-size: 0;
+    color: var(--mu-ink);
+  }
+  .mu-shortcut-sheet-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--mu-space-4) var(--mu-space-6);
+    align-items: start;
+  }
+  /* two columns once the sheet itself is 600 wide (the fold) (a 760 page column, the 720 dialog), unless cols holds one */
+  @container mu-shortcut-sheet (min-width: 600px) {
+    .mu-shortcut-sheet:not([data-cols="1"]) > .mu-shortcut-sheet-cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .mu-shortcut-sheet[data-cols="2"] > .mu-shortcut-sheet-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mu-shortcut-sheet-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-0-5);
+    min-inline-size: 0;
+  }
+  .mu-shortcut-sheet-keys {
+    display: inline-flex;
+    flex: none;
+    gap: var(--mu-space-1);
+  }
+  /* the keys at a row's end sit as far from the end as from top and bottom: the row's block inset beside a 24 cap
+     (8) against its inline one ((36 − 16) / 2, 10), so they reach 2 into the row's end padding */
+  .mu-shortcut-sheet .mu-row:not([data-wrap]) .mu-shortcut-sheet-keys {
+    margin-inline-end: calc(var(--mu-space-2) - (var(--mu-row-md) - var(--mu-icon-md)) / 2);
+  }
+  /* a still row with no wash draws no surface, so it holds no corner; a hit's wash is concentric with its last cap
+     (the cap's corner and the 8 around it) */
+  .mu-shortcut-sheet .mu-row {
+    border-radius: 0;
+  }
+  .mu-shortcut-sheet .mu-row[data-selected] {
+    border-radius: calc(var(--mu-r-key-sm) + var(--mu-space-2));
+  }
+  .mu-shortcut-sheet-note {
+    margin: 0;
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    color: var(--mu-ink-3);
+  }
+}

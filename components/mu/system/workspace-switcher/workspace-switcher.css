@@ -1,0 +1,70 @@
+/* @mu-release 1.0.0 */
+/* ══ Workspace switcher: this item's own layout ═════════════
+   The core key, popover, field and list draw themselves; this sheet lays
+   out the trigger's mark and words (as the user menu's), and seats the
+   field and the rows in the float at concentric insets. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-ws) {
+    display: flex;
+    min-width: 0;
+  }
+
+  /* the trigger: the ghost key at 40, the 24 mark at an even 8 from its edges (the key's radius, so any corner is
+     right there): the quiet key's padding is its own less 4, so 12 here */
+  .mu-ws-key.mu-key {
+    --mu-key-pad: calc(var(--mu-space-2) + var(--mu-space-1));
+    --mu-key-gap: var(--mu-space-2);
+    width: 100%;
+    /* the name over the plan (the key's words and sub) hold the key's 40 */
+    block-size: var(--mu-key-h);
+    justify-content: flex-start;
+    text-align: start;
+  }
+  /* the name in ink, as the row's title over its description (the plan keeps the sub's ink-3, the chevron the key's
+     ink-2) */
+  .mu-ws-key.mu-key {
+    color: var(--mu-ink);
+  }
+  :where(.mu-ws-turn) {
+    color: var(--mu-ink-2);
+  }
+  /* both faces (at rest, switching) fill the key, so the chevron stays on its end; each starts at the key's start */
+  :where(.mu-ws-key [data-slot="key-faces"]) {
+    flex: 1;
+    min-width: 0;
+  }
+  :where(.mu-ws-key [data-slot="key-face"]) {
+    justify-content: flex-start;
+  }
+  /* switching: the key's 12 spinner centred where the 24 mark was, so the words never move */
+  :where(.mu-ws-key [data-slot="key-face"] + [data-slot="key-face"]) {
+    padding-inline-start: calc((var(--mu-size-xs) - var(--mu-icon-xs)) / 2);
+  }
+  /* switching: the new name over "Switching" (the key's busy words and their second line), where the name was */
+  :where(.mu-ws-key [data-slot="key-face"] + [data-slot="key-face"] > [data-slot="key-lines"]) {
+    margin-inline-start: calc((var(--mu-size-xs) - var(--mu-icon-xs)) / 2);
+  }
+
+  /* the float as a picker: no padding of its own; the field and the rows take theirs */
+  .mu-ws-pop[data-slot="popover"] {
+    gap: 0;
+    padding: 0;
+  }
+  /* the field concentric in the float: inset by the float's corner less the field's */
+  :where(.mu-ws-find) {
+    padding: calc(var(--mu-r-float) - var(--mu-r-field));
+  }
+  /* the rows at the menu's own pad, where their corner (the float's less it) is concentric */
+  :where(.mu-ws-rows) {
+    display: grid;
+    gap: var(--mu-space-1);
+    padding: var(--mu-space-0-5) var(--mu-menu-pad) var(--mu-menu-pad);
+  }
+  :where(.mu-ws-sep) {
+    display: grid;
+    padding: var(--mu-space-1) var(--mu-space-0-5);
+  }
+}

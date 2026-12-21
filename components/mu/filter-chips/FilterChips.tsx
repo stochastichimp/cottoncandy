@@ -326,6 +326,7 @@ export function FilterChips({
                         <span
                           key={place}
                           /* one digit of ten shows on purpose: the column rolls */
+                          data-optical="cut"
                           className="fc-digit"
                           style={{ "--fc-d": ch } as CSSProperties}
                         >

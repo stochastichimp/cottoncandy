@@ -1,0 +1,67 @@
+/* @mu-release 1.0.0 */
+/* ══ Nav rail: this block's own layout ═════════════════════
+   The core's parts style themselves; this sheet only places the rail's
+   keys, in the core's --mu-* tokens: a column the rail's width
+   (--mu-shell-rail, 56), its keys 40 and 6 apart (the rail's step, 46),
+   4 above the first place and 12 under the mark, the mark under a 20
+   hairline. A place's dot is cut from the frame the rail stands on. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-nav-rail-block[data-form="desk"] {
+    --mu-nav-item-under: var(--mu-frame);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+    inline-size: var(--mu-shell-rail);
+    block-size: 100%;
+    min-block-size: 0;
+    padding-block: var(--mu-space-1) var(--mu-space-3);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .mu-nav-rail-block-places {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--mu-space-1-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mu-nav-rail-block-places[data-foot] {
+    margin-block-start: auto;
+    padding-block-start: var(--mu-space-1-5);
+  }
+  .mu-nav-rail-block-places > li {
+    display: flex;
+  }
+  /* the meters: each a 40 key round its ring, 6 apart; while the rail loads, a 20 bone in each one's place */
+  .mu-nav-rail-block-meters {
+    justify-content: center;
+  }
+  .mu-nav-rail-block-meter-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--mu-space-1-5);
+  }
+  .mu-nav-rail-block-bone {
+    display: grid;
+    place-items: center;
+    inline-size: var(--mu-size-xl);
+    block-size: var(--mu-size-xl);
+  }
+  .mu-nav-rail-block-places > .mu-nav-rail-block-mark {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--mu-space-1-5);
+  }
+  .mu-nav-rail-block-hair {
+    inline-size: var(--mu-space-5);
+    block-size: 1px;
+    background: var(--mu-wash-edge);
+  }
+}

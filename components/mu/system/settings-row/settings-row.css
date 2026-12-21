@@ -1,0 +1,156 @@
+/* @mu-release 1.0.0 */
+/* ══ Settings row: this item's own art and layout ══════════════
+   The core's parts style themselves; this sheet lays out the row and its group in the core's --mu-* tokens
+   (core/tokens.css). Every class it styles is mu-<name>; the core's parts only by their data-slot. One look,
+   calm. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* the row: the words and the control share a line while the row is 320 or wider (the words' basis is nothing
+     there, and more than the row under it, so the control wraps under them, start-aligned: no container query,
+     so a row keeps a width of its own wherever it is placed) */
+  .mu-settings-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mu-space-2) var(--mu-space-6);
+    box-sizing: border-box;
+    min-block-size: var(--mu-row-lg);
+    padding-block: var(--mu-space-2-5);
+    color: var(--mu-ink);
+  }
+  .mu-settings-row-words {
+    flex: 1 1 calc((var(--mu-width-sm) - 100%) * 999);
+    min-width: 0;
+  }
+  .mu-settings-row-title {
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+    overflow-wrap: anywhere;
+  }
+  .mu-settings-row-line {
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    color: var(--mu-ink-3);
+    overflow-wrap: anywhere;
+  }
+  .mu-settings-row-end {
+    display: flex;
+    flex: none;
+    justify-content: flex-end;
+    min-width: 0;
+    max-width: 100%;
+  }
+  /* a select at least four 40 steps wide, so a short value never makes a stub of it; whole pixels wide, so it never
+     lands between device pixels (calc-size is read by one engine; the others drop the line and keep its own width) */
+  .mu-settings-row-end [data-slot="select"] {
+    min-width: calc(var(--mu-size-xl) * 4);
+    width: calc-size(fit-content, round(up, size, 1px));
+  }
+  /* a switch sits on the title's first line, both from the row's top (to a finger the switch is 24 on a 20 line, so
+     the words come down by half the difference and the two share one middle) */
+  .mu-settings-row:has(> .mu-settings-row-end > [data-slot="switch"]) {
+    align-items: flex-start;
+  }
+  .mu-settings-row-end:has(> [data-slot="switch"]) {
+    align-items: center;
+    min-block-size: var(--mu-leading-md);
+  }
+  @media (pointer: coarse) {
+    .mu-settings-row:has(> .mu-settings-row-end > [data-slot="switch"]) > .mu-settings-row-words {
+      padding-block-start: calc((var(--mu-size-xs) - var(--mu-leading-md)) / 2);
+    }
+  }
+  /* to a finger the core segmented is 44 and takes the full width, its options sharing it: here it takes its own
+     line under the words, so each option's words hold whole instead of being cut */
+  @media (pointer: coarse) {
+    .mu-settings-row-end:has(> [data-slot="segmented"]) {
+      flex: 1 1 100%;
+    }
+  }
+  /* the link row's value is quieter than its title */
+  .mu-settings-row-value {
+    min-width: 0;
+    /* whole pixels wide, so the key's chevron after it lands on the device grid (where calc-size is missing, its own
+       width: the line is dropped) */
+    width: calc-size(fit-content, round(up, size, 1px));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--mu-ink-3);
+  }
+  /* failed and put back: a cherry cross, the words, and Try again, 4 under the line */
+  .mu-settings-row-error {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mu-space-1) var(--mu-space-1-5);
+    margin-block-start: var(--mu-space-1);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    color: var(--mu-fail-ink);
+  }
+  /* at rest the status is there, empty and unseen (the core's recipe, on the element), so a refusal is read the moment
+     it lands */
+  .mu-settings-row-error-words {
+    min-width: 0;
+    /* whole pixels wide, so the Try again key after it starts on the device grid (its own width where calc-size is
+       missing) */
+    width: calc-size(fit-content, round(up, size, 1px));
+    overflow-wrap: anywhere;
+  }
+
+  /* the group: its header, its line 4 under it, the card 8 under that */
+  .mu-settings-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-2);
+    min-width: 0;
+  }
+  .mu-settings-group-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-3);
+    min-block-size: var(--mu-size-md);
+  }
+  .mu-settings-group-title {
+    min-width: 0;
+    margin: 0;
+    font-size: var(--mu-text-lg);
+    line-height: var(--mu-leading-lg);
+    font-weight: var(--mu-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+  .mu-settings-group-count {
+    margin-inline-start: var(--mu-space-2);
+    font-size: var(--mu-text-sm);
+    font-weight: var(--mu-weight-regular);
+    color: var(--mu-ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .mu-settings-group-end {
+    display: flex;
+    flex: none;
+    margin-inline-start: auto;
+  }
+  /* to a finger, a wrapped row showing Try again: the control under the words sits 20 below, so its target and Try
+     again's meet rather than overlap */
+  @media (pointer: coarse) {
+    .mu-settings-row:has(.mu-settings-row-error[data-shown]) {
+      row-gap: var(--mu-space-5);
+    }
+  }
+  .mu-settings-group-line {
+    margin: calc(var(--mu-space-1) * -1) 0 0;
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    color: var(--mu-ink-3);
+  }
+  /* the card holds its rows edge to edge in the block, the first row's words and control the card's inset from its
+     top as from its side (each row's own 10 and the card's rest of the inset) */
+  .mu-settings-group-card {
+    padding-block: calc(var(--mu-inset) - var(--mu-space-2-5));
+  }
+}

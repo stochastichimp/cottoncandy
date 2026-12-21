@@ -496,14 +496,16 @@ export function ReactBubble({
           type="button"
           className="rb-open"
           /* it sits 8 past the message's far edge, and the message is as wide as its words, so its x is fractional */
+          data-optical="pixel"
           aria-label={words.react}
           aria-haspopup="menu"
           aria-expanded={shown}
           aria-controls={menu}
           aria-disabled={disabled || undefined}
-          onClick={() => {
+          onClick={(e) => {
             if (disabled) return;
-            setKeyed(true);
+            /* a key's click has no pointer behind it (detail 0): only then does focus move into the menu and back */
+            setKeyed(e.detail === 0);
             sfx("peel");
             want(!shown);
           }}

@@ -1,0 +1,13 @@
+/* @mu-release 1.0.0 */
+/* ══ Nav item: this item's own layout ═════════════════════════
+   the core key at 40 in the rail; its notice dot cut by
+   the rail's surface (--mu-nav-item-under, the frame by default). */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-nav-item {
+    display: contents;
+    --mu-key-cut: var(--mu-nav-item-under, var(--mu-frame));
+  }
+}

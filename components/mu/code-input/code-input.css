@@ -46,7 +46,8 @@
     --code-input-body: color-mix(in oklab, var(--card) 55%, #fff);
     --code-input-rim: transparent;
     --code-input-alert: #c4302b; /* digits and words: 5:1 on white */
-    --code-input-ok: #1e8a5a; /* words and tick: 4.6:1 on white */
+    --code-input-ok: #1e8a5a; /* the tick and the glow: 4.3:1 on white */
+    --code-input-ok-ink: #1a7f52; /* the words, a step deeper: 5:1 on white, 4.8:1 on a #fafafa page (10 Dec: 4.2) */
     --code-input-wrong: color-mix(in oklab, var(--code-input-body) 88%, #e5484d);
     --code-input-right: color-mix(in oklab, var(--code-input-body) 80%, #2fb36b);
     --code-input-gap: 12px;
@@ -77,6 +78,7 @@
     --code-input-rim: color-mix(in oklab, var(--foreground) 16%, transparent);
     --code-input-alert: #ff7b72;
     --code-input-ok: #5fd08e;
+    --code-input-ok-ink: #5fd08e;
     --code-input-wrong: color-mix(in oklab, var(--code-input-body) 80%, #e5484d);
     --code-input-right: color-mix(in oklab, var(--code-input-body) 78%, #2fb36b);
     --code-input-glow: 0.3;
@@ -147,15 +149,17 @@
   .code-input[data-state="verified"] .ci-goo > .ci-pill {
     --code-input-edge: color-mix(in oklab, var(--code-input-ok) 50%, transparent);
   }
+  /* the goo's box reaches 20 past the beads above and below, for its filter; not to the sides, where a phone's page
+     would scroll sideways under it (10 Dec): the filter's region and the shadows paint past the box there */
   .ci-goo {
     position: absolute;
-    inset: -20px;
+    inset: -20px 0;
     pointer-events: none;
     filter: var(--ci-goo) drop-shadow(0 10px 14px var(--mu-shadow)) drop-shadow(0 2px 3px var(--mu-shadow));
   }
   .ci-goo > i {
     position: absolute;
-    left: 20px;
+    left: 0;
     top: 20px;
     width: var(--code-input-bead);
     height: var(--code-input-bead);
@@ -327,7 +331,7 @@
     color: var(--code-input-alert);
   }
   .code-input[data-state="verified"] .ci-say {
-    color: var(--code-input-ok);
+    color: var(--code-input-ok-ink);
   }
   .ci-mark {
     width: 16px;

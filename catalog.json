@@ -1,8 +1,148 @@
 [
   {
+    "id": "avatar-upload",
+    "name": "Avatar upload",
+    "group": "Components",
+    "description": "Set a person's photo or the workspace mark: pick or drop a picture, crop it, and see it upload.",
+    "files": [
+      "components/mu/system/avatar-upload/AvatarUpload.tsx",
+      "components/mu/system/avatar-upload/avatar-upload.css",
+      "components/mu/system/avatar-upload/words/ja.ts",
+      "components/mu/system/avatar-upload/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-announcer",
+      "core-tokens",
+      "core-avatar",
+      "core-key",
+      "core-dialog",
+      "core-slider",
+      "core-file-pick",
+      "core-progress",
+      "core-action",
+      "core-format",
+      "core-icon",
+      "core-language",
+      "core-marks"
+    ],
+    "packages": [],
+    "demo": "https://cottoncandy.dev/system/avatar-upload",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/avatar-upload.json"
+  },
+  {
+    "id": "banner",
+    "name": "Banner",
+    "group": "Components",
+    "description": "Something a person should know before they act here: a tone with its glyph and words, an optional code, one action and a dismiss.",
+    "files": [
+      "components/mu/system/banner/Banner.tsx",
+      "components/mu/system/banner/banner.css"
+    ],
+    "requires": [
+      "core-states",
+      "core-tooltip",
+      "core-tokens",
+      "core-float",
+      "core-announcer",
+      "core-grow-row",
+      "core-icon",
+      "core-input",
+      "core-key",
+      "core-marks",
+      "core-plate",
+      "core-well",
+      "core-action",
+      "core-copy-key"
+    ],
+    "packages": [],
+    "preview": "previews/light/banner.webp",
+    "previewDark": "previews/dark/banner.webp",
+    "demo": "https://cottoncandy.dev/system/banner",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/banner.json"
+  },
+  {
+    "id": "breadcrumb",
+    "name": "Breadcrumb",
+    "group": "Components",
+    "description": "Where this page sits: quiet parent links, a chevron between, the page in ink; a deep trail folds its middle, and a phone gets one Back key.",
+    "files": [
+      "components/mu/system/breadcrumb/Breadcrumb.tsx",
+      "components/mu/system/breadcrumb/breadcrumb.css"
+    ],
+    "requires": [
+      "core-states",
+      "core-tokens",
+      "core-icon",
+      "core-key",
+      "core-link",
+      "core-menu",
+      "core-tooltip"
+    ],
+    "packages": [],
+    "preview": "previews/light/breadcrumb.webp",
+    "previewDark": "previews/dark/breadcrumb.webp",
+    "demo": "https://cottoncandy.dev/system/breadcrumb",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/breadcrumb.json"
+  },
+  {
+    "id": "checklist",
+    "name": "Checklist",
+    "group": "Components",
+    "description": "Lines a person ticks, adds to, renames, removes and puts in order: the whole line ticks, a grip moves it, a menu after it; a meter, ticked lines folded, a refused tick said in place, an add line that stays open; its own empty, loading and failed.",
+    "files": [
+      "components/mu/system/checklist/Checklist.tsx",
+      "components/mu/system/checklist/checklist.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-action",
+      "core-announcer",
+      "core-area-menu",
+      "core-card",
+      "core-checkbox",
+      "core-dialog",
+      "core-disclosure",
+      "core-field",
+      "core-float",
+      "core-format",
+      "core-icon",
+      "core-input",
+      "core-key",
+      "core-language",
+      "core-list",
+      "core-list-grip",
+      "core-menu",
+      "core-progress",
+      "core-skeleton",
+      "core-toast"
+    ],
+    "packages": [],
+    "demo": "https://cottoncandy.dev/system/checklist",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/checklist.json"
+  },
+  {
+    "id": "choice-row",
+    "name": "Choice row",
+    "group": "Components",
+    "description": "Pick one of a few choices, each a card with a glyph tile, a title and a line beside it.",
+    "files": [
+      "components/mu/system/choice-row/ChoiceRow.tsx",
+      "components/mu/system/choice-row/choice-row.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-radio-group",
+      "core-icon"
+    ],
+    "packages": [],
+    "demo": "https://cottoncandy.dev/system/choice-row",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/choice-row.json"
+  },
+  {
     "id": "code-input",
     "name": "Code input",
     "group": "Components",
+    "description": "One-time code beads fill as you type; a full code merges into one pill to check it, splits with a shake if it's wrong, and turns mint if it's right.",
     "files": [
       "components/mu/code-input/CodeInput.tsx",
       "components/mu/code-input/code-input.css"
@@ -13,12 +153,14 @@
     "packages": [],
     "preview": "previews/light/code-input.webp",
     "previewDark": "previews/dark/code-input.webp",
-    "demo": "https://cottoncandy.dev/components/code-input"
+    "demo": "https://cottoncandy.dev/components/code-input",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/code-input.json"
   },
   {
     "id": "composer-attach",
     "name": "Composer attach",
     "group": "Components",
+    "description": "Drag a photo to the composer and its edge swells to meet it; it docks with a ring of progress, and sending pinches it off as a message.",
     "files": [
       "components/mu/composer-attach/ComposerAttach.tsx",
       "components/mu/composer-attach/motion-features.ts",
@@ -32,12 +174,14 @@
     ],
     "preview": "previews/light/composer-attach.webp",
     "previewDark": "previews/dark/composer-attach.webp",
-    "demo": "https://cottoncandy.dev/components/composer-attach"
+    "demo": "https://cottoncandy.dev/components/composer-attach",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/composer-attach.json"
   },
   {
     "id": "court-button",
     "name": "Court button",
     "group": "Components",
+    "description": "Press to send: the ball rolls down a little court while it waits, drops through the net when it lands, and rims out when it fails.",
     "files": [
       "components/mu/court-button/CourtButton.tsx",
       "components/mu/court-button/court-button.css"
@@ -50,12 +194,14 @@
     ],
     "preview": "previews/light/court-button.webp",
     "previewDark": "previews/dark/court-button.webp",
-    "demo": "https://cottoncandy.dev/components/court-button"
+    "demo": "https://cottoncandy.dev/components/court-button",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/court-button.json"
   },
   {
     "id": "daylight-switch",
     "name": "Daylight switch",
     "group": "Components",
+    "description": "Slide the moon across and the day comes up with it: one lit sphere in a glass well, its terminator sweeping from moon to sun, with stars and a rare shooting star by night and sunlit clouds by day.",
     "files": [
       "components/mu/daylight-switch/DaylightSwitch.tsx",
       "components/mu/daylight-switch/daylight-switch.css"
@@ -68,12 +214,14 @@
     ],
     "preview": "previews/light/daylight-switch.webp",
     "previewDark": "previews/dark/daylight-switch.webp",
-    "demo": "https://cottoncandy.dev/components/daylight-switch"
+    "demo": "https://cottoncandy.dev/components/daylight-switch",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/daylight-switch.json"
   },
   {
     "id": "discovery-field",
     "name": "Discovery field",
     "group": "Components",
+    "description": "A field of dots: waves roll out from you, and the dots gather into the people and devices found.",
     "files": [
       "components/mu/discovery-field/DiscoveryField.tsx",
       "components/mu/discovery-field/discovery-field.css"
@@ -84,12 +232,14 @@
     "packages": [],
     "preview": "previews/light/discovery-field.webp",
     "previewDark": "previews/dark/discovery-field.webp",
-    "demo": "https://cottoncandy.dev/components/discovery-field"
+    "demo": "https://cottoncandy.dev/components/discovery-field",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/discovery-field.json"
   },
   {
     "id": "drop-pill",
     "name": "Drop pill",
     "group": "Components",
+    "description": "Drop a file on the pill: it reaches up for it, swallows it, and a swell carries it along as it uploads; drop several and each buds off as its own bead.",
     "files": [
       "components/mu/drop-pill/DropPill.tsx",
       "components/mu/drop-pill/features.ts",
@@ -103,12 +253,60 @@
     ],
     "preview": "previews/light/drop-pill.webp",
     "previewDark": "previews/dark/drop-pill.webp",
-    "demo": "https://cottoncandy.dev/components/drop-pill"
+    "demo": "https://cottoncandy.dev/components/drop-pill",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/drop-pill.json"
+  },
+  {
+    "id": "empty-view",
+    "name": "Empty view",
+    "group": "Components",
+    "description": "What goes here and the one way to fill it: a glyph, a line, an optional second line and one action, for a list, a table, a search with nothing found or a failed load.",
+    "files": [
+      "components/mu/system/empty-view/EmptyView.tsx",
+      "components/mu/system/empty-view/empty-view.css"
+    ],
+    "requires": [
+      "core-states",
+      "core-tooltip",
+      "core-tokens",
+      "core-announcer",
+      "core-key",
+      "core-action"
+    ],
+    "packages": [],
+    "preview": "previews/light/empty-view.webp",
+    "previewDark": "previews/dark/empty-view.webp",
+    "demo": "https://cottoncandy.dev/system/empty-view",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/empty-view.json"
+  },
+  {
+    "id": "entity-row",
+    "name": "Entity row",
+    "group": "Components",
+    "description": "A row of the chat list: the agent's orb and its state, what it is doing now or its last word, when, and what is unread.",
+    "files": [
+      "components/mu/system/entity-row/EntityRow.tsx",
+      "components/mu/system/entity-row/entity-row.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-row",
+      "core-bot",
+      "core-orb",
+      "core-badge",
+      "core-icon",
+      "core-format",
+      "core-unseen"
+    ],
+    "packages": [],
+    "demo": "https://cottoncandy.dev/system/entity-row",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/entity-row.json"
   },
   {
     "id": "filter-chips",
     "name": "Filter chips",
     "group": "Components",
+    "description": "Filters bud off a '+ Filter' pill as chips and the result count rolls to match; when space runs short they merge into one pill.",
     "files": [
       "components/mu/filter-chips/FilterChips.tsx",
       "components/mu/filter-chips/filter-chips.css"
@@ -121,12 +319,14 @@
     ],
     "preview": "previews/light/filter-chips.webp",
     "previewDark": "previews/dark/filter-chips.webp",
-    "demo": "https://cottoncandy.dev/components/filter-chips"
+    "demo": "https://cottoncandy.dev/components/filter-chips",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/filter-chips.json"
   },
   {
     "id": "flap-counter",
     "name": "Flap counter",
     "group": "Components",
+    "description": "A split-flap counter for a milestone: it riffles words, then counts up, and the carry flips right to left.",
     "files": [
       "components/mu/flap-counter/FlapCounter.tsx",
       "components/mu/flap-counter/flap-counter.css"
@@ -139,12 +339,14 @@
     ],
     "preview": "previews/light/flap-counter.webp",
     "previewDark": "previews/dark/flap-counter.webp",
-    "demo": "https://cottoncandy.dev/components/flap-counter"
+    "demo": "https://cottoncandy.dev/components/flap-counter",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/flap-counter.json"
   },
   {
     "id": "flap-picker",
     "name": "Flap picker",
     "group": "Components",
+    "description": "Who's buying coffee? Photo flaps spin through the team and land on someone.",
     "files": [
       "components/mu/flap-picker/FlapPicker.tsx",
       "components/mu/flap-picker/flap-picker.css"
@@ -158,12 +360,14 @@
     ],
     "preview": "previews/light/flap-picker.webp",
     "previewDark": "previews/dark/flap-picker.webp",
-    "demo": "https://cottoncandy.dev/components/flap-picker"
+    "demo": "https://cottoncandy.dev/components/flap-picker",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/flap-picker.json"
   },
   {
     "id": "hold-button",
     "name": "Hold button",
     "group": "Components",
+    "description": "Hold to confirm: liquid light fills the button, and lets go with a slosh if you stop early.",
     "files": [
       "components/mu/hold-button/HoldButton.tsx",
       "components/mu/hold-button/hold-button.css"
@@ -176,12 +380,14 @@
     ],
     "preview": "previews/light/hold-button.webp",
     "previewDark": "previews/dark/hold-button.webp",
-    "demo": "https://cottoncandy.dev/components/hold-button"
+    "demo": "https://cottoncandy.dev/components/hold-button",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/hold-button.json"
   },
   {
     "id": "join-pile",
     "name": "Join pile",
     "group": "Components",
+    "description": "New members land on a pile of instant photos, each with its own tilt, and the count rolls.",
     "files": [
       "components/mu/join-pile/JoinPile.tsx",
       "components/mu/join-pile/join-pile.css"
@@ -194,12 +400,34 @@
     ],
     "preview": "previews/light/join-pile.webp",
     "previewDark": "previews/dark/join-pile.webp",
-    "demo": "https://cottoncandy.dev/components/join-pile"
+    "demo": "https://cottoncandy.dev/components/join-pile",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/join-pile.json"
+  },
+  {
+    "id": "metronome",
+    "name": "Metronome",
+    "group": "Components",
+    "description": "Keep time, and see it kept.",
+    "files": [
+      "components/mu/metronome/Metronome.tsx",
+      "components/mu/metronome/metronome.css"
+    ],
+    "requires": [
+      "foundation"
+    ],
+    "packages": [
+      "motion@^14.14.0"
+    ],
+    "preview": "previews/light/metronome.webp",
+    "previewDark": "previews/dark/metronome.webp",
+    "demo": "https://cottoncandy.dev/components/metronome",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/metronome.json"
   },
   {
     "id": "mu-line-chart",
     "name": "Line chart",
     "group": "Components",
+    "description": "How something moves over time, one line a series: hover or step along it to read a day.",
     "files": [
       "components/mu/system/mu-line-chart/MuLineChart.tsx",
       "components/mu/system/mu-line-chart/mu-line-chart.css"
@@ -214,82 +442,14 @@
     "packages": [],
     "preview": "previews/light/mu-line-chart.webp",
     "previewDark": "previews/dark/mu-line-chart.webp",
-    "demo": "https://cottoncandy.dev/components/mu-line-chart"
-  },
-  {
-    "id": "metronome",
-    "name": "Metronome",
-    "group": "Components",
-    "files": [
-      "components/mu/metronome/Metronome.tsx",
-      "components/mu/metronome/metronome.css"
-    ],
-    "requires": [
-      "foundation"
-    ],
-    "packages": [
-      "motion@^14.14.0"
-    ],
-    "preview": "previews/light/metronome.webp",
-    "previewDark": "previews/dark/metronome.webp",
-    "demo": "https://cottoncandy.dev/components/metronome"
-  },
-  {
-    "id": "people-deck",
-    "name": "People deck",
-    "group": "Components",
-    "files": [
-      "components/mu/people-deck/PeopleDeck.tsx",
-      "components/mu/people-deck/people-deck.css"
-    ],
-    "requires": [
-      "foundation"
-    ],
-    "packages": [
-      "motion@^14.14.0"
-    ],
-    "preview": "previews/light/people-deck.webp",
-    "previewDark": "previews/dark/people-deck.webp",
-    "demo": "https://cottoncandy.dev/components/people-deck"
-  },
-  {
-    "id": "plasma-slider",
-    "name": "Plasma slider",
-    "group": "Components",
-    "files": [
-      "components/mu/plasma-slider/PlasmaSlider.tsx",
-      "components/mu/plasma-slider/plasma-slider.css"
-    ],
-    "requires": [
-      "foundation"
-    ],
-    "packages": [
-      "motion@^14.14.0"
-    ],
-    "preview": "previews/light/plasma-slider.webp",
-    "previewDark": "previews/dark/plasma-slider.webp",
-    "demo": "https://cottoncandy.dev/components/plasma-slider"
-  },
-  {
-    "id": "progress-button",
-    "name": "Progress button",
-    "group": "Components",
-    "files": [
-      "components/mu/progress-button/ProgressButton.tsx"
-    ],
-    "requires": [
-      "foundation",
-      "hold-button"
-    ],
-    "packages": [],
-    "preview": "previews/light/progress-button.webp",
-    "previewDark": "previews/dark/progress-button.webp",
-    "demo": "https://cottoncandy.dev/components/progress-button"
+    "demo": "https://cottoncandy.dev/components/mu-line-chart",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/mu-line-chart.json"
   },
   {
     "id": "mu-progress-ring",
     "name": "Progress ring",
     "group": "Components",
+    "description": "How much of a limit is used: one arc round a quiet track, the share in its middle and the figures in rows under it.",
     "files": [
       "components/mu/system/mu-progress-ring/MuProgressRing.tsx",
       "components/mu/system/mu-progress-ring/mu-progress-ring.css"
@@ -303,12 +463,134 @@
     "packages": [],
     "preview": "previews/light/mu-progress-ring.webp",
     "previewDark": "previews/dark/mu-progress-ring.webp",
-    "demo": "https://cottoncandy.dev/components/mu-progress-ring"
+    "demo": "https://cottoncandy.dev/components/mu-progress-ring",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/mu-progress-ring.json"
+  },
+  {
+    "id": "nav-item",
+    "name": "Nav item",
+    "group": "Components",
+    "description": "A place in the app's rail: a 40 icon key, the current one washed, a dot when something there needs you.",
+    "files": [
+      "components/mu/system/nav-item/NavItem.tsx",
+      "components/mu/system/nav-item/nav-item.css"
+    ],
+    "requires": [
+      "core-states",
+      "core-tooltip",
+      "core-tokens",
+      "core-key",
+      "core-icon"
+    ],
+    "packages": [],
+    "demo": "https://cottoncandy.dev/system/nav-item",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/nav-item.json"
+  },
+  {
+    "id": "password-strength",
+    "name": "Password strength",
+    "group": "Components",
+    "description": "How strong a new password is as you type it, and each rule it meets, live under the field.",
+    "files": [
+      "components/mu/system/password-strength/PasswordStrength.tsx",
+      "components/mu/system/password-strength/password-strength.css",
+      "components/mu/system/password-strength/words/ja.ts",
+      "components/mu/system/password-strength/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-language",
+      "core-marks"
+    ],
+    "packages": [],
+    "demo": "https://cottoncandy.dev/system/password-strength",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/password-strength.json"
+  },
+  {
+    "id": "people-deck",
+    "name": "People deck",
+    "group": "Components",
+    "description": "Big portrait cards you swipe through: drag the top one away and it flies off, and the next rises from the deck.",
+    "files": [
+      "components/mu/people-deck/PeopleDeck.tsx",
+      "components/mu/people-deck/people-deck.css"
+    ],
+    "requires": [
+      "foundation"
+    ],
+    "packages": [
+      "motion@^14.14.0"
+    ],
+    "preview": "previews/light/people-deck.webp",
+    "previewDark": "previews/dark/people-deck.webp",
+    "demo": "https://cottoncandy.dev/components/people-deck",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/people-deck.json"
+  },
+  {
+    "id": "plasma-slider",
+    "name": "Plasma slider",
+    "group": "Components",
+    "description": "A soft-rubber slider whose insert is plasma light: drag it and its colour runs from ember to amber to mint with the value.",
+    "files": [
+      "components/mu/plasma-slider/PlasmaSlider.tsx",
+      "components/mu/plasma-slider/plasma-slider.css"
+    ],
+    "requires": [
+      "foundation"
+    ],
+    "packages": [
+      "motion@^14.14.0"
+    ],
+    "preview": "previews/light/plasma-slider.webp",
+    "previewDark": "previews/dark/plasma-slider.webp",
+    "demo": "https://cottoncandy.dev/components/plasma-slider",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/plasma-slider.json"
+  },
+  {
+    "id": "progress-button",
+    "name": "Progress button",
+    "group": "Components",
+    "description": "A job's progress fills the button with liquid light, and it says the percent until it lands.",
+    "files": [
+      "components/mu/progress-button/ProgressButton.tsx"
+    ],
+    "requires": [
+      "foundation",
+      "hold-button"
+    ],
+    "packages": [],
+    "preview": "previews/light/progress-button.webp",
+    "previewDark": "previews/dark/progress-button.webp",
+    "demo": "https://cottoncandy.dev/components/progress-button",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/progress-button.json"
+  },
+  {
+    "id": "qr-code",
+    "name": "Code to scan",
+    "group": "Components",
+    "description": "A matrix code a phone's camera reads, on its own light ground, with a mark in its middle.",
+    "files": [
+      "components/mu/system/qr-code/QrCode.tsx",
+      "components/mu/system/qr-code/qr-code.css",
+      "components/mu/system/qr-code/qr.ts",
+      "components/mu/system/qr-code/words/ja.ts",
+      "components/mu/system/qr-code/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-language",
+      "core-skeleton",
+      "core-well"
+    ],
+    "packages": [],
+    "demo": "https://cottoncandy.dev/system/qr-code",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/qr-code.json"
   },
   {
     "id": "react-bubble",
     "name": "Reactions",
     "group": "Components",
+    "description": "Press and hold a message: reaction beads bud out in an arc, and the one you pick drips into a count.",
     "files": [
       "components/mu/react-bubble/ReactBubble.tsx",
       "components/mu/react-bubble/react-bubble.css"
@@ -321,12 +603,14 @@
     ],
     "preview": "previews/light/react-bubble.webp",
     "previewDark": "previews/dark/react-bubble.webp",
-    "demo": "https://cottoncandy.dev/components/react-bubble"
+    "demo": "https://cottoncandy.dev/components/react-bubble",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/react-bubble.json"
   },
   {
     "id": "read-receipts",
     "name": "Read receipts",
     "group": "Components",
+    "description": "Your message buds a tick as it is sent and delivered, then the faces of the people who read it bud off into a small stack.",
     "files": [
       "components/mu/read-receipts/ReadReceipts.tsx",
       "components/mu/read-receipts/motion-features.ts",
@@ -340,12 +624,14 @@
     ],
     "preview": "previews/light/read-receipts.webp",
     "previewDark": "previews/dark/read-receipts.webp",
-    "demo": "https://cottoncandy.dev/components/read-receipts"
+    "demo": "https://cottoncandy.dev/components/read-receipts",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/read-receipts.json"
   },
   {
     "id": "record-button",
     "name": "Record button",
     "group": "Components",
+    "description": "Press the mic and it opens into a pill-shaped recorder: a light inside a lamp of neutral smoky glass, with one window reflection, follows your real voice from the microphone (gated, so silence rests it; nothing leaves the browser) while the seconds roll.",
     "files": [
       "components/mu/record-button/RecordButton.tsx",
       "components/mu/record-button/motion-features.ts",
@@ -360,12 +646,14 @@
     ],
     "preview": "previews/light/record-button.webp",
     "previewDark": "previews/dark/record-button.webp",
-    "demo": "https://cottoncandy.dev/components/record-button"
+    "demo": "https://cottoncandy.dev/components/record-button",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/record-button.json"
   },
   {
     "id": "ripple-grid",
     "name": "Ripple grid",
     "group": "Components",
+    "description": "A field of fine plus marks breathes outward from its centre while something loads; after dark its crest gives off a faint light.",
     "files": [
       "components/mu/ripple-grid/RippleGrid.tsx",
       "components/mu/ripple-grid/ripple-grid.css"
@@ -376,12 +664,38 @@
     "packages": [],
     "preview": "previews/light/ripple-grid.webp",
     "previewDark": "previews/dark/ripple-grid.webp",
-    "demo": "https://cottoncandy.dev/components/ripple-grid"
+    "demo": "https://cottoncandy.dev/components/ripple-grid",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/ripple-grid.json"
+  },
+  {
+    "id": "search-field",
+    "name": "Search field",
+    "group": "Components",
+    "description": "Find on this page or open a search: a field with its glyph, a keycap while empty and a clear key once typed, or a key that opens into the field in place.",
+    "files": [
+      "components/mu/system/search-field/SearchField.tsx",
+      "components/mu/system/search-field/search-field.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-field",
+      "core-float",
+      "core-icon",
+      "core-input",
+      "core-key",
+      "core-keycap"
+    ],
+    "packages": [],
+    "preview": "previews/light/search-field.webp",
+    "previewDark": "previews/dark/search-field.webp",
+    "demo": "https://cottoncandy.dev/system/search-field",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/search-field.json"
   },
   {
     "id": "segment-meter",
     "name": "Segment meter",
     "group": "Components",
+    "description": "Counted units as a row of lamps that warm up one by one; point at one for its detail.",
     "files": [
       "components/mu/segment-meter/SegmentMeter.tsx",
       "components/mu/segment-meter/segment-meter.css"
@@ -394,12 +708,70 @@
     ],
     "preview": "previews/light/segment-meter.webp",
     "previewDark": "previews/dark/segment-meter.webp",
-    "demo": "https://cottoncandy.dev/components/segment-meter"
+    "demo": "https://cottoncandy.dev/components/segment-meter",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/segment-meter.json"
+  },
+  {
+    "id": "settings-row",
+    "name": "Settings row",
+    "group": "Components",
+    "description": "One setting in a group card: its title, a line on what it does, and its one control, with saving, failed and off.",
+    "files": [
+      "components/mu/system/settings-row/SettingsRow.tsx",
+      "components/mu/system/settings-row/settings-row.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-card",
+      "core-separator",
+      "core-switch",
+      "core-select",
+      "core-segmented",
+      "core-key",
+      "core-icon",
+      "core-marks",
+      "core-copy-key",
+      "core-unseen"
+    ],
+    "packages": [],
+    "demo": "https://cottoncandy.dev/system/settings-row",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/settings-row.json"
+  },
+  {
+    "id": "shortcut-sheet",
+    "name": "Shortcut sheet",
+    "group": "Components",
+    "description": "Every keyboard shortcut in one sheet, grouped by job, with a search over them.",
+    "files": [
+      "components/mu/system/shortcut-sheet/ShortcutSheet.tsx",
+      "components/mu/system/shortcut-sheet/shortcut-sheet.css",
+      "components/mu/system/shortcut-sheet/fixtures.ts",
+      "components/mu/system/shortcut-sheet/words/ja.ts",
+      "components/mu/system/shortcut-sheet/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-dialog",
+      "core-float",
+      "core-format",
+      "core-icon",
+      "core-input",
+      "core-keycap",
+      "core-language",
+      "core-row",
+      "core-section-head",
+      "empty-view",
+      "search-field"
+    ],
+    "packages": [],
+    "demo": "https://cottoncandy.dev/system/shortcut-sheet",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/shortcut-sheet.json"
   },
   {
     "id": "swipe-reply",
     "name": "Swipe reply",
     "group": "Components",
+    "description": "Drag a message aside: a reply arrow buds from its tail, and letting go carries a quote of it down into your composer.",
     "files": [
       "components/mu/swipe-reply/SwipeReply.tsx",
       "components/mu/swipe-reply/swipe-reply.css"
@@ -412,12 +784,84 @@
     ],
     "preview": "previews/light/swipe-reply.webp",
     "previewDark": "previews/dark/swipe-reply.webp",
-    "demo": "https://cottoncandy.dev/components/swipe-reply"
+    "demo": "https://cottoncandy.dev/components/swipe-reply",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/swipe-reply.json"
+  },
+  {
+    "id": "tab-bar",
+    "name": "Tab bar",
+    "group": "Components",
+    "description": "A phone's way round an app: three to five places at the foot, each a glyph over its name, the current one marked, with an optional count.",
+    "files": [
+      "components/mu/system/tab-bar/TabBar.tsx",
+      "components/mu/system/tab-bar/tab-bar.css"
+    ],
+    "requires": [
+      "core-states",
+      "core-tooltip",
+      "core-tokens",
+      "core-badge",
+      "core-key"
+    ],
+    "packages": [],
+    "preview": "previews/light/tab-bar.webp",
+    "previewDark": "previews/dark/tab-bar.webp",
+    "demo": "https://cottoncandy.dev/system/tab-bar",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/tab-bar.json"
+  },
+  {
+    "id": "theme-switch",
+    "name": "Theme switch",
+    "group": "Components",
+    "description": "Light or dark in one press, or the device's own: an icon key or a switch whose knob carries the sun or moon; it says the choice and the host applies it.",
+    "files": [
+      "components/mu/system/theme-switch/ThemeSwitch.tsx",
+      "components/mu/system/theme-switch/theme.ts",
+      "components/mu/system/theme-switch/theme-switch.css"
+    ],
+    "requires": [
+      "core-states",
+      "core-tokens",
+      "core-icon",
+      "core-key",
+      "core-segmented",
+      "core-switch",
+      "core-tooltip"
+    ],
+    "packages": [],
+    "preview": "previews/light/theme-switch.webp",
+    "previewDark": "previews/dark/theme-switch.webp",
+    "demo": "https://cottoncandy.dev/system/theme-switch",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/theme-switch.json"
+  },
+  {
+    "id": "tick-bar",
+    "name": "Tick bar",
+    "group": "Components",
+    "description": "How far toward a target, as a row of ticks filled to the value: what is done in the series colour, the rest grey, a goal tick and a check once it is reached.",
+    "files": [
+      "components/mu/system/tick-bar/TickBar.tsx",
+      "components/mu/system/tick-bar/tick-bar.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-announcer",
+      "core-format",
+      "core-marks",
+      "core-motion",
+      "core-tooltip"
+    ],
+    "packages": [],
+    "preview": "previews/light/tick-bar.webp",
+    "previewDark": "previews/dark/tick-bar.webp",
+    "demo": "https://cottoncandy.dev/system/tick-bar",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/tick-bar.json"
   },
   {
     "id": "undo-toast",
     "name": "Undo toast",
     "group": "Components",
+    "description": "The toast buds out of the button you pressed and drops to rest; Undo pulls it back in, and if time runs out it sinks away.",
     "files": [
       "components/mu/undo-toast/UndoToast.tsx",
       "components/mu/undo-toast/undo-toast.css"
@@ -430,12 +874,44 @@
     ],
     "preview": "previews/light/undo-toast.webp",
     "previewDark": "previews/dark/undo-toast.webp",
-    "demo": "https://cottoncandy.dev/components/undo-toast"
+    "demo": "https://cottoncandy.dev/components/undo-toast",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/undo-toast.json"
+  },
+  {
+    "id": "user-menu",
+    "name": "User menu",
+    "group": "Components",
+    "description": "You, at the foot of the sidebar or the end of a top bar: who is signed in, the theme, account, settings, help, shortcuts and sign out; a sheet on a phone.",
+    "files": [
+      "components/mu/system/user-menu/UserMenu.tsx",
+      "components/mu/system/user-menu/user-menu.css"
+    ],
+    "requires": [
+      "core-states",
+      "core-tokens",
+      "core-announcer",
+      "core-avatar",
+      "core-float",
+      "core-icon",
+      "core-input",
+      "core-key",
+      "core-list",
+      "core-menu",
+      "core-sheet",
+      "theme-switch",
+      "core-action"
+    ],
+    "packages": [],
+    "preview": "previews/light/user-menu.webp",
+    "previewDark": "previews/dark/user-menu.webp",
+    "demo": "https://cottoncandy.dev/system/user-menu",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/user-menu.json"
   },
   {
     "id": "voice-composer",
     "name": "Voice composer",
     "group": "Components",
+    "description": "Press the mic and speak: the field turns into one fine thread of ink that carries your voice, with a single light under it that only glows in the dark.",
     "files": [
       "components/mu/voice-composer/VoiceComposer.tsx",
       "components/mu/voice-composer/voice-composer.css"
@@ -444,14 +920,284 @@
       "foundation"
     ],
     "packages": [],
-    "preview": "previews/light/voice-composer.webp",
-    "previewDark": "previews/dark/voice-composer.webp",
-    "demo": "https://cottoncandy.dev/components/voice-composer"
+    "demo": "https://cottoncandy.dev/components/voice-composer",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/voice-composer.json"
+  },
+  {
+    "id": "workspace-switcher",
+    "name": "Workspace switcher",
+    "group": "Components",
+    "description": "Which workspace you are in and the way to another: its mark, name and plan, a list you can search, jump keys, and New workspace at its end.",
+    "files": [
+      "components/mu/system/workspace-switcher/WorkspaceSwitcher.tsx",
+      "components/mu/system/workspace-switcher/workspace-switcher.css"
+    ],
+    "requires": [
+      "core-states",
+      "core-format",
+      "core-tokens",
+      "core-announcer",
+      "core-avatar",
+      "core-badge",
+      "core-field",
+      "core-float",
+      "core-icon",
+      "core-input",
+      "core-key",
+      "core-keycap",
+      "core-list",
+      "core-popover",
+      "core-separator",
+      "core-action"
+    ],
+    "packages": [],
+    "preview": "previews/light/workspace-switcher.webp",
+    "previewDark": "previews/dark/workspace-switcher.webp",
+    "demo": "https://cottoncandy.dev/system/workspace-switcher",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/workspace-switcher.json"
+  },
+  {
+    "id": "appearance-block",
+    "name": "Appearance",
+    "group": "Blocks",
+    "description": "How the app looks and moves on this device: light, motion, playful moments and sounds, each saved on change.",
+    "files": [
+      "components/mu/system/blocks/appearance-block/AppearanceBlock.tsx",
+      "components/mu/system/blocks/appearance-block/appearance-block.css",
+      "components/mu/system/blocks/appearance-block/words/ja.ts",
+      "components/mu/system/blocks/appearance-block/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-card",
+      "core-icon",
+      "core-language",
+      "core-motion",
+      "core-segmented",
+      "core-select",
+      "core-skeleton",
+      "core-states",
+      "core-switch",
+      "empty-view",
+      "settings-layout-block",
+      "settings-row"
+    ],
+    "packages": [],
+    "demo": "https://cottoncandy.dev/system/appearance-block",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/appearance-block.json"
+  },
+  {
+    "id": "danger-zone-block",
+    "name": "Danger zone",
+    "group": "Blocks",
+    "description": "Transfer a workspace or delete it for good: the address typed exactly first, and held while an export is still being made.",
+    "files": [
+      "components/mu/system/blocks/danger-zone-block/DangerZoneBlock.tsx",
+      "components/mu/system/blocks/danger-zone-block/danger-zone-block.css",
+      "components/mu/system/blocks/danger-zone-block/words/ja.ts",
+      "components/mu/system/blocks/danger-zone-block/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-action",
+      "core-dialog",
+      "core-field",
+      "core-float",
+      "core-icon",
+      "core-key",
+      "core-language",
+      "core-select",
+      "core-states",
+      "settings-row"
+    ],
+    "packages": [],
+    "demo": "https://cottoncandy.dev/system/danger-zone-block",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/danger-zone-block.json"
+  },
+  {
+    "id": "nav-rail-block",
+    "name": "Nav rail",
+    "group": "Blocks",
+    "description": "The app's rail: its places, the bell and Help at its foot, the workspace's mark, and a phone's tab bar.",
+    "files": [
+      "components/mu/system/blocks/nav-rail-block/NavRailBlock.tsx",
+      "components/mu/system/blocks/nav-rail-block/nav-rail-block.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-key",
+      "core-skeleton",
+      "core-icon",
+      "core-menu",
+      "core-badge",
+      "core-action",
+      "core-float",
+      "core-language",
+      "core-states",
+      "nav-item",
+      "tab-bar",
+      "workspace-switcher"
+    ],
+    "packages": [],
+    "demo": "https://cottoncandy.dev/system/nav-rail-block",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/nav-rail-block.json"
+  },
+  {
+    "id": "profile-block",
+    "name": "Profile",
+    "group": "Blocks",
+    "description": "Your photo, name and email, and the time zone and language that are about you, saved together.",
+    "files": [
+      "components/mu/system/blocks/profile-block/ProfileBlock.tsx",
+      "components/mu/system/blocks/profile-block/profile-block.css",
+      "components/mu/system/blocks/profile-block/words/ja.ts",
+      "components/mu/system/blocks/profile-block/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-avatar",
+      "core-card",
+      "core-field",
+      "core-float",
+      "core-icon",
+      "core-language",
+      "core-save-bar",
+      "core-select",
+      "core-skeleton",
+      "core-states",
+      "avatar-upload",
+      "banner",
+      "empty-view",
+      "settings-row"
+    ],
+    "packages": [],
+    "demo": "https://cottoncandy.dev/system/profile-block",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/profile-block.json"
+  },
+  {
+    "id": "settings-layout-block",
+    "name": "Settings layout",
+    "group": "Blocks",
+    "description": "Find a setting by its job and change it in place, each change saved or put back.",
+    "files": [
+      "components/mu/system/blocks/settings-layout-block/SettingsLayoutBlock.tsx",
+      "components/mu/system/blocks/settings-layout-block/settings-layout-block.css",
+      "components/mu/system/blocks/settings-layout-block/words/ja.ts",
+      "components/mu/system/blocks/settings-layout-block/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-action",
+      "core-float",
+      "core-icon",
+      "core-input",
+      "core-key",
+      "core-language",
+      "core-row",
+      "core-save-bar",
+      "core-section-head",
+      "core-segmented",
+      "core-skeleton",
+      "core-states",
+      "core-unseen",
+      "breadcrumb",
+      "empty-view",
+      "search-field"
+    ],
+    "packages": [],
+    "demo": "https://cottoncandy.dev/system/settings-layout-block",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/settings-layout-block.json"
+  },
+  {
+    "id": "sidebar-block",
+    "name": "Sidebar",
+    "group": "Blocks",
+    "description": "The app's list of chats: search and New chat, the views, folders that fold, each agent's row with its state, and a strip of faces when folded.",
+    "files": [
+      "components/mu/system/blocks/sidebar-block/SidebarBlock.tsx",
+      "components/mu/system/blocks/sidebar-block/sidebar-block.css"
+    ],
+    "requires": [
+      "core-input",
+      "core-tokens",
+      "core-key",
+      "core-icon",
+      "core-chip",
+      "core-skeleton",
+      "core-bot",
+      "core-section-head",
+      "core-action",
+      "core-float",
+      "core-language",
+      "core-states",
+      "entity-row",
+      "search-field",
+      "empty-view"
+    ],
+    "packages": [],
+    "demo": "https://cottoncandy.dev/system/sidebar-block",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/sidebar-block.json"
+  },
+  {
+    "id": "top-bar-block",
+    "name": "Top bar",
+    "group": "Blocks",
+    "description": "The app's top row: window keys and the list's toggle over the rail, the open chats or the page's title, the run's state and its keys; a phone's bar with back, the agent and where it stands.",
+    "files": [
+      "components/mu/system/blocks/top-bar-block/TopBarBlock.tsx",
+      "components/mu/system/blocks/top-bar-block/top-bar-block.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-key",
+      "core-icon",
+      "core-chip",
+      "core-skeleton",
+      "core-action",
+      "core-language",
+      "core-states"
+    ],
+    "packages": [],
+    "demo": "https://cottoncandy.dev/system/top-bar-block",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/top-bar-block.json"
+  },
+  {
+    "id": "workspace-general-block",
+    "name": "Workspace general",
+    "group": "Blocks",
+    "description": "The workspace's mark, name and address, the defaults new people start with, and where its data lives.",
+    "files": [
+      "components/mu/system/blocks/workspace-general-block/WorkspaceGeneralBlock.tsx",
+      "components/mu/system/blocks/workspace-general-block/workspace-general-block.css",
+      "components/mu/system/blocks/workspace-general-block/words/ja.ts",
+      "components/mu/system/blocks/workspace-general-block/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-card",
+      "core-field",
+      "core-float",
+      "core-icon",
+      "core-language",
+      "core-save-bar",
+      "core-segmented",
+      "core-select",
+      "core-skeleton",
+      "core-states",
+      "avatar-upload",
+      "banner",
+      "empty-view",
+      "settings-row"
+    ],
+    "packages": [],
+    "demo": "https://cottoncandy.dev/system/workspace-general-block",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/workspace-general-block.json"
   },
   {
     "id": "core-announcer",
     "name": "Announcer",
     "group": "Primitives",
+    "description": "The one polite voice a block speaks through: a visually hidden status region inside the block, made on first use; never on mount, the same words twice still read, a burst inside 500ms joins into one sentence.",
     "files": [
       "components/mu/system/core/announcer/Announcer.tsx",
       "components/mu/system/core/announcer/announcer.css"
@@ -463,12 +1209,14 @@
     "packages": [],
     "preview": "previews/light/core-announcer.webp",
     "previewDark": "previews/dark/core-announcer.webp",
-    "demo": "https://cottoncandy.dev/system/announcer"
+    "demo": "https://cottoncandy.dev/system/announcer",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-announcer.json"
   },
   {
     "id": "core-avatar",
     "name": "Avatar",
     "group": "Primitives",
+    "description": "A face at 16 to 46: a picture, initials or an agent's glyph, on an ink plate at calm and its tint at the expressive level, with a 1px hairline; the core's state mark at 45° cut out of the surface (a glyph at 40 and up, a dot below, a count for unread).",
     "files": [
       "components/mu/system/core/avatar/Avatar.tsx",
       "components/mu/system/core/avatar/avatar.css"
@@ -485,12 +1233,14 @@
     "packages": [],
     "preview": "previews/light/core-avatar.webp",
     "previewDark": "previews/dark/core-avatar.webp",
-    "demo": "https://cottoncandy.dev/system/avatar"
+    "demo": "https://cottoncandy.dev/system/avatar",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-avatar.json"
   },
   {
     "id": "core-badge",
     "name": "Badge",
     "group": "Primitives",
+    "description": "A count: a 16 pill of tabular figures capped at 99+, neutral or the solid amber of needs you, or an 8 dot; cut out of the surface on a key's corner or a face; its figures roll by place, its width rides one spring, and it lands on the body spring when it arrives.",
     "files": [
       "components/mu/system/core/badge/Badge.tsx",
       "components/mu/system/core/badge/badge.css"
@@ -504,12 +1254,14 @@
     "packages": [],
     "preview": "previews/light/core-badge.webp",
     "previewDark": "previews/dark/core-badge.webp",
-    "demo": "https://cottoncandy.dev/system/badge"
+    "demo": "https://cottoncandy.dev/system/badge",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-badge.json"
   },
   {
     "id": "core-bot",
     "name": "Bot",
     "group": "Primitives",
+    "description": "An agent's face, the orb's sibling: a small satin robot head in one of eight muted tints, a state mark at 45°, and live eyes that move with the agent's state.",
     "files": [
       "components/mu/system/core/bot/Bot.tsx",
       "components/mu/system/core/bot/bot.css",
@@ -595,12 +1347,14 @@
     "packages": [],
     "preview": "previews/light/core-bot.webp",
     "previewDark": "previews/dark/core-bot.webp",
-    "demo": "https://cottoncandy.dev/system/bot"
+    "demo": "https://cottoncandy.dev/system/bot",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-bot.json"
   },
   {
     "id": "core-card",
     "name": "Card",
     "group": "Primitives",
+    "description": "The agent kit's card: its corner your --radius + 6, padding 16 or the corner, your --card (ours: near-black with a lit top by night, white paper by day), flat in the page with your 1px border (drawn in the system's colour in forced colours), and a state edge that fades on one registered colour.",
     "files": [
       "components/mu/system/core/card/Card.tsx",
       "components/mu/system/core/card/card.css"
@@ -611,12 +1365,14 @@
     "packages": [],
     "preview": "previews/light/core-card.webp",
     "previewDark": "previews/dark/core-card.webp",
-    "demo": "https://cottoncandy.dev/system/card"
+    "demo": "https://cottoncandy.dev/system/card",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-card.json"
   },
   {
     "id": "core-card-footer",
     "name": "Card footer",
     "group": "Primitives",
+    "description": "The row under a card's body: one 28px row a stack's gap under it, a note on the left and the keys on the right whose targets stop at half their gap, so a card never changes height between states; under 360 wide the note wraps above the keys instead of cutting.",
     "files": [
       "components/mu/system/core/card-footer/CardFooter.tsx",
       "components/mu/system/core/card-footer/card-footer.css"
@@ -628,12 +1384,14 @@
     "packages": [],
     "preview": "previews/light/core-card-footer.webp",
     "previewDark": "previews/dark/core-card-footer.webp",
-    "demo": "https://cottoncandy.dev/system/card-footer"
+    "demo": "https://cottoncandy.dev/system/card-footer",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-card-footer.json"
   },
   {
     "id": "core-card-header",
     "name": "Card header",
     "group": "Primitives",
+    "description": "The narrating header: one 28px row of a glyph on its plate, the status word in the present tense while working and the past once ended, one mono subject and one meta on the right; it can be the key that folds the card's body, and it announces its word only when asked (live).",
     "files": [
       "components/mu/system/core/card-header/CardHeader.tsx",
       "components/mu/system/core/card-header/card-header.css"
@@ -647,12 +1405,14 @@
     "packages": [],
     "preview": "previews/light/core-card-header.webp",
     "previewDark": "previews/dark/core-card-header.webp",
-    "demo": "https://cottoncandy.dev/system/card-header"
+    "demo": "https://cottoncandy.dev/system/card-header",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-card-header.json"
   },
   {
     "id": "core-checkbox",
     "name": "Checkbox",
     "group": "Primitives",
+    "description": "A 16 box (20 to a finger) in the field's well, ink when ticked or mixed, never a meaning colour, its tick drawn only on a change; words beside it with a hint, a cherry edge and a line when it must be ticked, and off it stays focusable and says why.",
     "files": [
       "components/mu/system/core/checkbox/Checkbox.tsx",
       "components/mu/system/core/checkbox/checkbox.css"
@@ -667,12 +1427,14 @@
     ],
     "preview": "previews/light/core-checkbox.webp",
     "previewDark": "previews/dark/core-checkbox.webp",
-    "demo": "https://cottoncandy.dev/system/checkbox"
+    "demo": "https://cottoncandy.dev/system/checkbox",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-checkbox.json"
   },
   {
     "id": "core-chip",
     "name": "Chip",
     "group": "Primitives",
+    "description": "A small 24px label on an ink plate (a kind, a scope, a source, a count); a tone colours only its dot or glyph, never its fill; as a pick it takes the on wash, a hairline and a tick when pressed (a quiet pick, a chart's legend key, keeps its plate and, off, greys out struck through), and with onRemove it carries a × named for what it removes.",
     "files": [
       "components/mu/system/core/chip/Chip.tsx",
       "components/mu/system/core/chip/chip.css",
@@ -688,12 +1450,14 @@
     "packages": [],
     "preview": "previews/light/core-chip.webp",
     "previewDark": "previews/dark/core-chip.webp",
-    "demo": "https://cottoncandy.dev/system/chip"
+    "demo": "https://cottoncandy.dev/system/chip",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-chip.json"
   },
   {
     "id": "core-chip-row",
     "name": "Chip row",
     "group": "Primitives",
+    "description": "The picks a field holds, as chips under it, each with a × named for what it removes; folded, they stop at two lines and the rest wait behind +N more, with Clear all at the row's end, out of the Tab order until shown; a chip can be marked (the one Backspace removes next) or lit (the one a repeated word names).",
     "files": [
       "components/mu/system/core/chip-row/ChipRow.tsx",
       "components/mu/system/core/chip-row/chip-row.css",
@@ -711,12 +1475,14 @@
     "packages": [],
     "preview": "previews/light/core-chip-row.webp",
     "previewDark": "previews/dark/core-chip-row.webp",
-    "demo": "https://cottoncandy.dev/system/chip-row"
+    "demo": "https://cottoncandy.dev/system/chip-row",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-chip-row.json"
   },
   {
     "id": "core-combobox",
     "name": "Combobox",
     "group": "Primitives",
+    "description": "Find one of many by typing: the field's well with a search glyph and a clear key, its list on the menu's float and rows under group labels, the typed letters lit, a foot row that shows the rest, searching, empty, failed with Retry, no match with what to try, a folding match with keywords, a row's second line, several picks as chips, full screen over the keyboard on a phone.",
     "files": [
       "components/mu/system/core/combobox/Combobox.tsx",
       "components/mu/system/core/combobox/combobox.css"
@@ -736,12 +1502,14 @@
     ],
     "preview": "previews/light/core-combobox.webp",
     "previewDark": "previews/dark/core-combobox.webp",
-    "demo": "https://cottoncandy.dev/system/combobox"
+    "demo": "https://cottoncandy.dev/system/combobox",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-combobox.json"
   },
   {
     "id": "core-context-menu",
     "name": "Context menu",
     "group": "Primitives",
+    "description": "The menu for the thing under the pointer: a right-click, Shift+F10 or the Menu key opens the menu's rows at the pointer, kept 8 from the window's edge, and the row it acts on keeps a 6% wash; to a finger a long press lifts the row over a scrim and hangs the menu under it.",
     "files": [
       "components/mu/system/core/context-menu/ContextMenu.tsx",
       "components/mu/system/core/context-menu/context-menu.css"
@@ -757,12 +1525,14 @@
     ],
     "preview": "previews/light/core-context-menu.webp",
     "previewDark": "previews/dark/core-context-menu.webp",
-    "demo": "https://cottoncandy.dev/system/context-menu"
+    "demo": "https://cottoncandy.dev/system/context-menu",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-context-menu.json"
   },
   {
     "id": "core-copy-key",
     "name": "Copy key",
     "group": "Primitives",
+    "description": "A code a person quotes, in mono, with the one key that copies it: a 24 quiet icon key that turns to the tick and says \"Copied\" for a moment; or the key alone, for a code drawn elsewhere.",
     "files": [
       "components/mu/system/core/copy-key/CopyKey.tsx",
       "components/mu/system/core/copy-key/copy-key.css"
@@ -779,12 +1549,14 @@
     "packages": [],
     "preview": "previews/light/core-copy-key.webp",
     "previewDark": "previews/dark/core-copy-key.webp",
-    "demo": "https://cottoncandy.dev/system/copy-key"
+    "demo": "https://cottoncandy.dev/system/copy-key",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-copy-key.json"
   },
   {
     "id": "core-dialog",
     "name": "Dialog",
     "group": "Primitives",
+    "description": "One focused step that needs an answer: the modal surface in the window's middle over the scrim, a form and one verb, opening from what opened it; and the destructive confirm (alertdialog) with focus on Cancel and ⌘↵ to confirm.",
     "files": [
       "components/mu/system/core/dialog/Dialog.tsx",
       "components/mu/system/core/dialog/dialog.css",
@@ -807,12 +1579,14 @@
     ],
     "preview": "previews/light/core-dialog.webp",
     "previewDark": "previews/dark/core-dialog.webp",
-    "demo": "https://cottoncandy.dev/system/dialog"
+    "demo": "https://cottoncandy.dev/system/dialog",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-dialog.json"
   },
   {
     "id": "core-disclosure",
     "name": "Disclosure",
     "group": "Primitives",
+    "description": "A fold: finished work is one 28 line (a state's mark, a past-tense title, a mono subject, the time and a chevron), its body growing open with no height measured; asking and failed start open in their colour; and an accordion of 40 sections on hairlines with one tab stop.",
     "files": [
       "components/mu/system/core/disclosure/Disclosure.tsx",
       "components/mu/system/core/disclosure/disclosure.css"
@@ -828,12 +1602,14 @@
     "packages": [],
     "preview": "previews/light/core-disclosure.webp",
     "previewDark": "previews/dark/core-disclosure.webp",
-    "demo": "https://cottoncandy.dev/system/disclosure"
+    "demo": "https://cottoncandy.dev/system/disclosure",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-disclosure.json"
   },
   {
     "id": "core-field",
     "name": "Field",
     "group": "Primitives",
+    "description": "One line of text in a well on the key's ladder (44 to a finger at 32 and up), with a 1px edge at 3:1 that steps up on focus instead of a ring and turns red when invalid; a label, a hint and an error tied by id, the error's line kept so nothing moves; a group with a start glyph and an end key at a concentric inset; disabled with a reason stays focusable, says why and is never sent; required marks its label; a check shows on leaving, then live, and speaks once.",
     "files": [
       "components/mu/system/core/field/Field.tsx",
       "components/mu/system/core/field/field.css"
@@ -847,12 +1623,14 @@
     "packages": [],
     "preview": "previews/light/core-field.webp",
     "previewDark": "previews/dark/core-field.webp",
-    "demo": "https://cottoncandy.dev/system/field"
+    "demo": "https://cottoncandy.dev/system/field",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-field.json"
   },
   {
     "id": "core-figure",
     "name": "Figure",
     "group": "Primitives",
+    "description": "The line figures' engine: an isometric scene of rounded solids drawn as soft-matter faces and crisp lines in the ink, the ground and one accent, springing to the pointer, with a static SVG and React export that match it.",
     "files": [
       "components/mu/system/core/figure/Figure.tsx",
       "components/mu/system/core/figure/figure.css",
@@ -872,12 +1650,14 @@
     "packages": [],
     "preview": "previews/light/core-figure.webp",
     "previewDark": "previews/dark/core-figure.webp",
-    "demo": "https://cottoncandy.dev/system/figure"
+    "demo": "https://cottoncandy.dev/system/figure",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-figure.json"
   },
   {
     "id": "core-file-pick",
     "name": "File pick",
     "group": "Primitives",
+    "description": "The one way a system part takes files: a key that opens the system picker, holding the page's one file input, in a well that takes files dropped from the desktop, its edge whole while files are held over it; each file checked against accept, a largest size and one or many, the ones that fit handed on and the rest said in words under it; or the key alone; off, it says why.",
     "files": [
       "components/mu/system/core/file-pick/FilePick.tsx",
       "components/mu/system/core/file-pick/file-pick.css",
@@ -894,12 +1674,14 @@
     "packages": [],
     "preview": "previews/light/core-file-pick.webp",
     "previewDark": "previews/dark/core-file-pick.webp",
-    "demo": "https://cottoncandy.dev/system/file-pick"
+    "demo": "https://cottoncandy.dev/system/file-pick",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-file-pick.json"
   },
   {
     "id": "core-grow-row",
     "name": "Grow row",
     "group": "Primitives",
+    "description": "What arrives grows from nothing and finished work folds away: rows from 0fr to 1fr and back on the travel curve with no height measured, the rows inside rising 6px into place one after another; closed, it is neither seen nor reached.",
     "files": [
       "components/mu/system/core/grow-row/GrowRow.tsx",
       "components/mu/system/core/grow-row/grow-row.css"
@@ -910,12 +1692,14 @@
     "packages": [],
     "preview": "previews/light/core-grow-row.webp",
     "previewDark": "previews/dark/core-grow-row.webp",
-    "demo": "https://cottoncandy.dev/system/grow-row"
+    "demo": "https://cottoncandy.dev/system/grow-row",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-grow-row.json"
   },
   {
     "id": "core-icon",
     "name": "Icon",
     "group": "Primitives",
+    "description": "One glyph on the icon ladder (12, 14, 16, 20) at 1.75 real pixels whatever its size (1.5 at 12), in its parent's colour; only drawn beside words, named with label when it stands alone.",
     "files": [
       "components/mu/system/core/icon/Icon.tsx",
       "components/mu/system/core/icon/icon.css",
@@ -929,12 +1713,14 @@
     ],
     "preview": "previews/light/core-icon.webp",
     "previewDark": "previews/dark/core-icon.webp",
-    "demo": "https://cottoncandy.dev/system/icon"
+    "demo": "https://cottoncandy.dev/system/icon",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-icon.json"
   },
   {
     "id": "core-key",
     "name": "Key",
     "group": "Primitives",
+    "description": "The one button of the agent kit: a raised key on the ladder (24, 28, 32, 36, 40) that grows with larger text, a 24px target to a pointer and 44 to a finger stopped at half its row's gap, pressed 0.97, a ring on keyboard focus only; ghost, solid (your --primary) and danger; a link form, an end glyph, a toggle, a notice dot; disabled stays focusable and says why, busy holds its width, and hold to confirm acts only when held.",
     "files": [
       "components/mu/system/core/key/Key.tsx",
       "components/mu/system/core/key/key.css"
@@ -948,12 +1734,14 @@
     "packages": [],
     "preview": "previews/light/core-key.webp",
     "previewDark": "previews/dark/core-key.webp",
-    "demo": "https://cottoncandy.dev/system/key"
+    "demo": "https://cottoncandy.dev/system/key",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-key.json"
   },
   {
     "id": "core-keycap",
     "name": "Keycap",
     "group": "Primitives",
+    "description": "A keyboard key named in a hint or a menu (↵, ⌘K, Esc): a small raised cap 20 tall, at least square and whole pixels wide, its words in Geist Mono at the type floor on the cap's centre, quiet beside the words it explains.",
     "files": [
       "components/mu/system/core/keycap/Keycap.tsx",
       "components/mu/system/core/keycap/keycap.css"
@@ -965,12 +1753,14 @@
     "packages": [],
     "preview": "previews/light/core-keycap.webp",
     "previewDark": "previews/dark/core-keycap.webp",
-    "demo": "https://cottoncandy.dev/system/keycap"
+    "demo": "https://cottoncandy.dev/system/keycap",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-keycap.json"
   },
   {
     "id": "core-link",
     "name": "Link",
     "group": "Primitives",
+    "description": "Every href the core renders: inline (a 35% underline that goes whole under a pointer), standalone (500 with an arrow that moves 2px) and quiet meta; a page outside opens in a new tab with a 12 arrow and says so; one setLink call swaps in your router's link.",
     "files": [
       "components/mu/system/core/link/Link.tsx",
       "components/mu/system/core/link/link.css"
@@ -985,12 +1775,14 @@
     ],
     "preview": "previews/light/core-link.webp",
     "previewDark": "previews/dark/core-link.webp",
-    "demo": "https://cottoncandy.dev/system/link"
+    "demo": "https://cottoncandy.dev/system/link",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-link.json"
   },
   {
     "id": "core-list",
     "name": "List",
     "group": "Primitives",
+    "description": "Rows a person moves through by keys: one tab stop, the arrows, Home, End and type-to-jump; 36 with an avatar, 32 with an icon, 44 to a finger; the current row a 6% wash and hover 3%, nothing travelling between rows; a listbox with a box in front of each row to pick many, an off row that says why, and an empty state with one key.",
     "files": [
       "components/mu/system/core/list/List.tsx",
       "components/mu/system/core/list/list.css"
@@ -1004,12 +1796,14 @@
     "packages": [],
     "preview": "previews/light/core-list.webp",
     "previewDark": "previews/dark/core-list.webp",
-    "demo": "https://cottoncandy.dev/system/list"
+    "demo": "https://cottoncandy.dev/system/list",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-list.json"
   },
   {
     "id": "core-list-grip",
     "name": "List grip",
     "group": "Primitives",
+    "description": "Rows a person puts in their own order: a grip before a list's row, carried by a hand, moved by Alt and the arrows, or pressed for a move menu (up, down, to top, to bottom), each move said.",
     "files": [
       "components/mu/system/core/list-grip/ListGrip.tsx",
       "components/mu/system/core/list-grip/list-grip.css",
@@ -1027,12 +1821,14 @@
     "packages": [],
     "preview": "previews/light/core-list-grip.webp",
     "previewDark": "previews/dark/core-list-grip.webp",
-    "demo": "https://cottoncandy.dev/system/list-grip"
+    "demo": "https://cottoncandy.dev/system/list-grip",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-list-grip.json"
   },
   {
     "id": "core-marks",
     "name": "Marks",
     "group": "Primitives",
+    "description": "The kit's state marks as 14px glyphs in the colour they sit in: a tick for done, a cross for failed, a raised hand for asking, a pause for waiting, a struck circle for denied, an arrow to a bar for skipped, a square for stopped, a turning quarter for running and a hollow dot for what is left; named with label, and still on first show.",
     "files": [
       "components/mu/system/core/marks/Marks.tsx",
       "components/mu/system/core/marks/marks.css"
@@ -1044,12 +1840,14 @@
     "packages": [],
     "preview": "previews/light/core-marks.webp",
     "previewDark": "previews/dark/core-marks.webp",
-    "demo": "https://cottoncandy.dev/system/marks"
+    "demo": "https://cottoncandy.dev/system/marks",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-marks.json"
   },
   {
     "id": "core-menu",
     "name": "Menu",
     "group": "Primitives",
+    "description": "The actions for a thing, opened from a key: the float, its rows 32 (44 to a finger) at a concentric corner, a 6% wash under the pointer or the keyboard, a keycap, check, chevron or reason at a row's end, cherry for danger; group labels and hairlines; a submenu on hover or →, drilled in place on a phone.",
     "files": [
       "components/mu/system/core/menu/Menu.tsx",
       "components/mu/system/core/menu/menu.css"
@@ -1065,12 +1863,14 @@
     ],
     "preview": "previews/light/core-menu.webp",
     "previewDark": "previews/dark/core-menu.webp",
-    "demo": "https://cottoncandy.dev/system/menu"
+    "demo": "https://cottoncandy.dev/system/menu",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-menu.json"
   },
   {
     "id": "core-orb",
     "name": "Orb",
     "group": "Primitives",
+    "description": "An agent's face: a glass ball with its initial, clear or in the agent's identity tint, with a state mark at 45°.",
     "files": [
       "components/mu/system/core/orb/Orb.tsx",
       "components/mu/system/core/orb/orb.css"
@@ -1083,12 +1883,14 @@
     "packages": [],
     "preview": "previews/light/core-orb.webp",
     "previewDark": "previews/dark/core-orb.webp",
-    "demo": "https://cottoncandy.dev/system/orb"
+    "demo": "https://cottoncandy.dev/system/orb",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-orb.json"
   },
   {
     "id": "core-otp-field",
     "name": "OTP field",
     "group": "Primitives",
+    "description": "A one-time code in cells drawn over one real input, so paste, autofill and the phone's offered code work: two runs of 4, 40 cells (36 × 44 on a phone), the native caret in the cell to fill; digits rise in, a paste lands left to right (a whole one replaces the row), a wrong code shakes once, is said at once and stays for editing, and the next key starts a new one; busy while it is checked, a resend key with its countdown and the code's expiry.",
     "files": [
       "components/mu/system/core/otp-field/OtpField.tsx",
       "components/mu/system/core/otp-field/otp-field.css",
@@ -1108,12 +1910,14 @@
     "packages": [],
     "preview": "previews/light/core-otp-field.webp",
     "previewDark": "previews/dark/core-otp-field.webp",
-    "demo": "https://cottoncandy.dev/system/otp-field"
+    "demo": "https://cottoncandy.dev/system/otp-field",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-otp-field.json"
   },
   {
     "id": "core-plate",
     "name": "Plate",
     "group": "Primitives",
+    "description": "The 28px ink plate a state's glyph sits on at the start of a header or a row, the glyph in the tone a piece hands it; a new glyph swaps in place.",
     "files": [
       "components/mu/system/core/plate/Plate.tsx",
       "components/mu/system/core/plate/plate.css"
@@ -1125,12 +1929,14 @@
     "packages": [],
     "preview": "previews/light/core-plate.webp",
     "previewDark": "previews/dark/core-plate.webp",
-    "demo": "https://cottoncandy.dev/system/plate"
+    "demo": "https://cottoncandy.dev/system/plate",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-plate.json"
   },
   {
     "id": "core-popover",
     "name": "Popover",
     "group": "Primitives",
+    "description": "Content that opens from a control and stays while you work in it, on the one float surface; its hover form is a read-only preview, and its list form sits by a field or a caret with no trigger and keeps focus in the field.",
     "files": [
       "components/mu/system/core/popover/Popover.tsx",
       "components/mu/system/core/popover/popover.css"
@@ -1145,12 +1951,14 @@
     ],
     "preview": "previews/light/core-popover.webp",
     "previewDark": "previews/dark/core-popover.webp",
-    "demo": "https://cottoncandy.dev/system/popover"
+    "demo": "https://cottoncandy.dev/system/popover",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-popover.json"
   },
   {
     "id": "core-progress",
     "name": "Progress",
     "group": "Primitives",
+    "description": "A 4 bar in a pill with its figures and a 16 or 20 ring, as progressbar or meter with words for a screen reader: determinate, indeterminate, paused and failed (only the break turns cherry); the value lands exactly, and at the expressive level a lilac front rides it only while it moves.",
     "files": [
       "components/mu/system/core/progress/Progress.tsx",
       "components/mu/system/core/progress/progress.css"
@@ -1163,12 +1971,14 @@
     "packages": [],
     "preview": "previews/light/core-progress.webp",
     "previewDark": "previews/dark/core-progress.webp",
-    "demo": "https://cottoncandy.dev/system/progress"
+    "demo": "https://cottoncandy.dev/system/progress",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-progress.json"
   },
   {
     "id": "core-radio-group",
     "name": "Radio group",
     "group": "Primitives",
+    "description": "One choice from a few, as a list of 16 dots (20 to a finger) with words and hints, or as tiles with an ink edge when chosen that stack when narrow; the arrows move and choose and pass over an option that is off, which says why.",
     "files": [
       "components/mu/system/core/radio-group/RadioGroup.tsx",
       "components/mu/system/core/radio-group/radio-group.css"
@@ -1184,12 +1994,14 @@
     ],
     "preview": "previews/light/core-radio-group.webp",
     "previewDark": "previews/dark/core-radio-group.webp",
-    "demo": "https://cottoncandy.dev/system/radio-group"
+    "demo": "https://cottoncandy.dev/system/radio-group",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-radio-group.json"
   },
   {
     "id": "core-resizable-split",
     "name": "Resizable split",
     "group": "Primitives",
+    "description": "A pane you size beside the rest: a hairline under an 8px strip, a grip on hover, a drag that follows the hand with its width in a chip; a focusable separator with arrows, Home, End and Enter; folds to a strip under 110 and opens only past 118, and keeps its width.",
     "files": [
       "components/mu/system/core/resizable-split/ResizableSplit.tsx",
       "components/mu/system/core/resizable-split/resizable-split.css",
@@ -1204,12 +2016,14 @@
     "packages": [],
     "preview": "previews/light/core-resizable-split.webp",
     "previewDark": "previews/dark/core-resizable-split.webp",
-    "demo": "https://cottoncandy.dev/system/resizable-split"
+    "demo": "https://cottoncandy.dev/system/resizable-split",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-resizable-split.json"
   },
   {
     "id": "core-row",
     "name": "Row",
     "group": "Primitives",
+    "description": "The shell's most-used part: lead, title over description, trail on the row heights 24/32/36/62 (compact 24/28/32/52), its lead at one inset on every side, a key at the end on a concentric corner; hover lands at once and leaves softly, selected and current wash, an inset focus ring, words that wrap and never cut, 44 to a finger.",
     "files": [
       "components/mu/system/core/row/Row.tsx",
       "components/mu/system/core/row/row.css"
@@ -1220,12 +2034,14 @@
     "packages": [],
     "preview": "previews/light/core-row.webp",
     "previewDark": "previews/dark/core-row.webp",
-    "demo": "https://cottoncandy.dev/system/row"
+    "demo": "https://cottoncandy.dev/system/row",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-row.json"
   },
   {
     "id": "core-row-window",
     "name": "Row window",
     "group": "Primitives",
+    "description": "A long table draws only the rows in view: a hook that reads the box scrolling round it, and a gap row standing in for the rest at their height, so the scrollbar and the sticky head hold; under 200 rows every row is drawn.",
     "files": [
       "components/mu/system/core/row-window/RowWindow.tsx"
     ],
@@ -1235,12 +2051,14 @@
     "packages": [],
     "preview": "previews/light/core-row-window.webp",
     "previewDark": "previews/dark/core-row-window.webp",
-    "demo": "https://cottoncandy.dev/system/row-window"
+    "demo": "https://cottoncandy.dev/system/row-window",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-row-window.json"
   },
   {
     "id": "core-save-bar",
     "name": "Save bar",
     "group": "Primitives",
+    "description": "A dirty form's one place to save: how many changes are unsaved, Discard and Save at 32, floating at the column's foot (or inline on a phone); busy while it saves, a refusal kept with its reason, a saved tick, then away.",
     "files": [
       "components/mu/system/core/save-bar/SaveBar.tsx",
       "components/mu/system/core/save-bar/save-bar.css",
@@ -1262,12 +2080,14 @@
     "packages": [],
     "preview": "previews/light/core-save-bar.webp",
     "previewDark": "previews/dark/core-save-bar.webp",
-    "demo": "https://cottoncandy.dev/system/save-bar"
+    "demo": "https://cottoncandy.dev/system/save-bar",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-save-bar.json"
   },
   {
     "id": "core-screen",
     "name": "Screen",
     "group": "Primitives",
+    "description": "The root a screen, a flow or an app wraps itself in, once: it marks the system root, holds the light at calm, sets whose palette it wears (your theme or ours) and the density, paints the canvas, and mounts the page’s one toast region and its one polite voice.",
     "files": [
       "components/mu/system/core/screen/Screen.tsx",
       "components/mu/system/core/screen/screen.css"
@@ -1280,12 +2100,14 @@
     "packages": [],
     "preview": "previews/light/core-screen.webp",
     "previewDark": "previews/dark/core-screen.webp",
-    "demo": "https://cottoncandy.dev/system/screen"
+    "demo": "https://cottoncandy.dev/system/screen",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-screen.json"
   },
   {
     "id": "core-scroll-area",
     "name": "Scroll area",
     "group": "Primitives",
+    "description": "The page's own scroll with no bar at rest: a thin bar fades in while it is pointed at or scrolls, grows under the pointer and fades out after; an edge fades only where more lies beyond it, sideways or down.",
     "files": [
       "components/mu/system/core/scroll-area/ScrollArea.tsx",
       "components/mu/system/core/scroll-area/scroll-area.css"
@@ -1298,12 +2120,14 @@
     ],
     "preview": "previews/light/core-scroll-area.webp",
     "previewDark": "previews/dark/core-scroll-area.webp",
-    "demo": "https://cottoncandy.dev/system/scroll-area"
+    "demo": "https://cottoncandy.dev/system/scroll-area",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-scroll-area.json"
   },
   {
     "id": "core-secret-field",
     "name": "Secret field",
     "group": "Primitives",
+    "description": "A key or a password in the core field's well: masked, an eye key that shows and hides it and stays pressed while shown, in mono once shown, and the core copy key, which copies it without showing it; a saved secret never sits in the field, and is fetched on demand to show or copy.",
     "files": [
       "components/mu/system/core/secret-field/SecretField.tsx",
       "components/mu/system/core/secret-field/secret-field.css",
@@ -1323,12 +2147,14 @@
     "packages": [],
     "preview": "previews/light/core-secret-field.webp",
     "previewDark": "previews/dark/core-secret-field.webp",
-    "demo": "https://cottoncandy.dev/system/secret-field"
+    "demo": "https://cottoncandy.dev/system/secret-field",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-secret-field.json"
   },
   {
     "id": "core-section-head",
     "name": "Section head",
     "group": "Primitives",
+    "description": "The head of a group of rows in a list (a folder, an agent's notices, a section of tasks): a 24 fold key where it folds, a 12 glyph, its name in caps, its count and one end key.",
     "files": [
       "components/mu/system/core/section-head/SectionHead.tsx",
       "components/mu/system/core/section-head/section-head.css",
@@ -1348,12 +2174,14 @@
     "packages": [],
     "preview": "previews/light/core-section-head.webp",
     "previewDark": "previews/dark/core-section-head.webp",
-    "demo": "https://cottoncandy.dev/system/section-head"
+    "demo": "https://cottoncandy.dev/system/section-head",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-section-head.json"
   },
   {
     "id": "core-segmented",
     "name": "Segmented",
     "group": "Primitives",
+    "description": "Two to five views of the same thing in a well (28, 32 or 36; 44 and full width to a finger; the options' row a public hook, --mu-segmented-h), the chosen one under the raised key that travels to it on a glide; words, icons or both, the arrows choose, and an off option says why.",
     "files": [
       "components/mu/system/core/segmented/Segmented.tsx",
       "components/mu/system/core/segmented/segmented.css"
@@ -1371,12 +2199,14 @@
     ],
     "preview": "previews/light/core-segmented.webp",
     "previewDark": "previews/dark/core-segmented.webp",
-    "demo": "https://cottoncandy.dev/system/segmented"
+    "demo": "https://cottoncandy.dev/system/segmented",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-segmented.json"
   },
   {
     "id": "core-select",
     "name": "Select",
     "group": "Primitives",
+    "description": "One choice from a short list: a trigger on the field's well and the key's ladder (or a key of 28), its list on the menu's float and rows, a bottom sheet on a phone.",
     "files": [
       "components/mu/system/core/select/Select.tsx",
       "components/mu/system/core/select/select.css"
@@ -1394,12 +2224,14 @@
     ],
     "preview": "previews/light/core-select.webp",
     "previewDark": "previews/dark/core-select.webp",
-    "demo": "https://cottoncandy.dev/system/select"
+    "demo": "https://cottoncandy.dev/system/select",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-select.json"
   },
   {
     "id": "core-separator",
     "name": "Separator",
     "group": "Primitives",
+    "description": "A 1px line in your --border between groups, across a card or inset by 10 as in a menu, or upright between parts of a row; only drawn unless it divides content a person moves through.",
     "files": [
       "components/mu/system/core/separator/Separator.tsx",
       "components/mu/system/core/separator/separator.css"
@@ -1410,12 +2242,14 @@
     "packages": [],
     "preview": "previews/light/core-separator.webp",
     "previewDark": "previews/dark/core-separator.webp",
-    "demo": "https://cottoncandy.dev/system/separator"
+    "demo": "https://cottoncandy.dev/system/separator",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-separator.json"
   },
   {
     "id": "core-sheet",
     "name": "Sheet",
     "group": "Primitives",
+    "description": "A panel of work that slides over the page from the end (a side panel 420 wide on a desktop), the start (a drawer that flips in a right-to-left page) or the bottom (at 88% with a grabber, a phone’s own); the modal surface over the scrim, focus held in and given back.",
     "files": [
       "components/mu/system/core/sheet/Sheet.tsx",
       "components/mu/system/core/sheet/sheet.css",
@@ -1435,12 +2269,14 @@
     ],
     "preview": "previews/light/core-sheet.webp",
     "previewDark": "previews/dark/core-sheet.webp",
-    "demo": "https://cottoncandy.dev/system/sheet"
+    "demo": "https://cottoncandy.dev/system/sheet",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-sheet.json"
   },
   {
     "id": "core-skeleton",
     "name": "Skeleton",
     "group": "Primitives",
+    "description": "The shape of what loads in a reserved box: bones shaped like the content and one band across the whole region (none at the still level); no flash under 150ms, at least 300ms once shown, the content landing in the same box row by row, and one polite loaded.",
     "files": [
       "components/mu/system/core/skeleton/Skeleton.tsx",
       "components/mu/system/core/skeleton/skeleton.css",
@@ -1456,12 +2292,14 @@
     "packages": [],
     "preview": "previews/light/core-skeleton.webp",
     "previewDark": "previews/dark/core-skeleton.webp",
-    "demo": "https://cottoncandy.dev/system/skeleton"
+    "demo": "https://cottoncandy.dev/system/skeleton",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-skeleton.json"
   },
   {
     "id": "core-skip-link",
     "name": "Skip link",
     "group": "Primitives",
+    "description": "\"Skip to content\", the page's first Tab stop: unseen at rest, still read; keyboard focus shows it as the core key at 32, 8 in from its card's corner, and a press moves the focus to the main content.",
     "files": [
       "components/mu/system/core/skip-link/SkipLink.tsx",
       "components/mu/system/core/skip-link/skip-link.css",
@@ -1477,12 +2315,14 @@
     "packages": [],
     "preview": "previews/light/core-skip-link.webp",
     "previewDark": "previews/dark/core-skip-link.webp",
-    "demo": "https://cottoncandy.dev/system/skip-link"
+    "demo": "https://cottoncandy.dev/system/skip-link",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-skip-link.json"
   },
   {
     "id": "core-slider",
     "name": "Slider",
     "group": "Primitives",
+    "description": "A number on a line: a 4 track with an ink fill and a 16 raised thumb that lifts with its value above it while dragged and follows the hand exactly, keys gliding a step or ten; one or two thumbs, ticks with labels, and off it says why.",
     "files": [
       "components/mu/system/core/slider/Slider.tsx",
       "components/mu/system/core/slider/slider.css"
@@ -1498,12 +2338,14 @@
     ],
     "preview": "previews/light/core-slider.webp",
     "previewDark": "previews/dark/core-slider.webp",
-    "demo": "https://cottoncandy.dev/system/slider"
+    "demo": "https://cottoncandy.dev/system/slider",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-slider.json"
   },
   {
     "id": "core-swap-slot",
     "name": "Swap slot",
     "group": "Primitives",
+    "description": "One reserved place where parts take turns (keys, a field, words, results): its children share one grid cell, so the card never changes size between states, and the one marked data-on fades in a beat after the last one leaves.",
     "files": [
       "components/mu/system/core/swap-slot/SwapSlot.tsx",
       "components/mu/system/core/swap-slot/swap-slot.css"
@@ -1514,12 +2356,14 @@
     "packages": [],
     "preview": "previews/light/core-swap-slot.webp",
     "previewDark": "previews/dark/core-swap-slot.webp",
-    "demo": "https://cottoncandy.dev/system/swap-slot"
+    "demo": "https://cottoncandy.dev/system/swap-slot",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-swap-slot.json"
   },
   {
     "id": "core-switch",
     "name": "Switch",
     "group": "Primitives",
+    "description": "A setting that acts the moment it flips: a pill track (28, 36 or 40 wide) with a raised thumb that stretches toward where it goes and rides a glide, ink when on, never a meaning colour; it drags, it waits with a spinner while the server confirms, off it says why, and with a label it is a settings row.",
     "files": [
       "components/mu/system/core/switch/Switch.tsx",
       "components/mu/system/core/switch/switch.css"
@@ -1533,12 +2377,14 @@
     ],
     "preview": "previews/light/core-switch.webp",
     "previewDark": "previews/dark/core-switch.webp",
-    "demo": "https://cottoncandy.dev/system/switch"
+    "demo": "https://cottoncandy.dev/system/switch",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-switch.json"
   },
   {
     "id": "core-table-parts",
     "name": "Table parts",
     "group": "Primitives",
+    "description": "The parts a table composes: a sticky 32 header over 36 rows (24 and 32 compact) on the card's inset, numeric columns right-aligned, a sortable header with one turning arrow and each column's natural first order, selected and hover washes, rows that glide to their places on a sort, and an empty row with one line, one hint and one key.",
     "files": [
       "components/mu/system/core/table-parts/TableParts.tsx",
       "components/mu/system/core/table-parts/table-parts.css"
@@ -1554,12 +2400,14 @@
     ],
     "preview": "previews/light/core-table-parts.webp",
     "previewDark": "previews/dark/core-table-parts.webp",
-    "demo": "https://cottoncandy.dev/system/table-parts"
+    "demo": "https://cottoncandy.dev/system/table-parts",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-table-parts.json"
   },
   {
     "id": "core-tabs",
     "name": "Tabs",
     "group": "Primitives",
+    "description": "Views of one page under an underline: page tabs 40 and panel tabs 32, one ink line travelling to the current tab and the panel sliding toward its side; counts, an off tab that says why, and to a finger page tabs scroll with a fade while a few panel tabs become a 44 segmented control.",
     "files": [
       "components/mu/system/core/tabs/Tabs.tsx",
       "components/mu/system/core/tabs/tabs.css",
@@ -1580,12 +2428,14 @@
     ],
     "preview": "previews/light/core-tabs.webp",
     "previewDark": "previews/dark/core-tabs.webp",
-    "demo": "https://cottoncandy.dev/system/tabs"
+    "demo": "https://cottoncandy.dev/system/tabs",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-tabs.json"
   },
   {
     "id": "core-tag-field",
     "name": "Tag field",
     "group": "Primitives",
+    "description": "Words of a person's own, kept as chips under the core field: Enter or a comma (a full-width one too) makes the typed word a chip, a pasted list one chip each, Backspace in the empty field marks the last chip and again removes it; a repeat or a refused word stays as text, says why and lights its chip; Enter never adds while an input method composes.",
     "files": [
       "components/mu/system/core/tag-field/TagField.tsx",
       "components/mu/system/core/tag-field/tag-field.css",
@@ -1605,12 +2455,14 @@
     "packages": [],
     "preview": "previews/light/core-tag-field.webp",
     "previewDark": "previews/dark/core-tag-field.webp",
-    "demo": "https://cottoncandy.dev/system/tag-field"
+    "demo": "https://cottoncandy.dev/system/tag-field",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-tag-field.json"
   },
   {
     "id": "core-textarea",
     "name": "Textarea",
     "group": "Primitives",
+    "description": "Several lines of text in a well, at least rows lines tall and growing with its words up to maxRows before it scrolls (measured where the browser can't size it), with the field's edge and focus: no ring, the edge steps up, invalid is red, 16/22 words to a finger; the field's frame (label, hint, error, check, held reason on the hint's line) and a count of its limit.",
     "files": [
       "components/mu/system/core/textarea/Textarea.tsx",
       "components/mu/system/core/textarea/textarea.css"
@@ -1623,12 +2475,14 @@
     "packages": [],
     "preview": "previews/light/core-textarea.webp",
     "previewDark": "previews/dark/core-textarea.webp",
-    "demo": "https://cottoncandy.dev/system/textarea"
+    "demo": "https://cottoncandy.dev/system/textarea",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-textarea.json"
   },
   {
     "id": "core-toast",
     "name": "Toast",
     "group": "Primitives",
+    "description": "What just happened, said once and out of the way: the float's paint at 320 in a stack of six at the desk's top right (a phone's top), ok, fail, needs you (ask), work and news, one key of 28, a time that stops while it is held, read inside a modal while one holds the page.",
     "files": [
       "components/mu/system/core/toast/Toast.tsx",
       "components/mu/system/core/toast/toast.css",
@@ -1649,12 +2503,14 @@
     ],
     "preview": "previews/light/core-toast.webp",
     "previewDark": "previews/dark/core-toast.webp",
-    "demo": "https://cottoncandy.dev/system/toast"
+    "demo": "https://cottoncandy.dev/system/toast",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-toast.json"
   },
   {
     "id": "core-toolbar",
     "name": "Toolbar",
     "group": "Primitives",
+    "description": "A row of quiet 28 keys in a 36 well with one tab stop and the arrows between them, hairlines between groups, a toggle that is on drawn as the raised key in place, each key's tip naming its keys; bare on a card's title line, and 44 to a finger.",
     "files": [
       "components/mu/system/core/toolbar/Toolbar.tsx",
       "components/mu/system/core/toolbar/toolbar.css"
@@ -1669,12 +2525,14 @@
     "packages": [],
     "preview": "previews/light/core-toolbar.webp",
     "previewDark": "previews/dark/core-toolbar.webp",
-    "demo": "https://cottoncandy.dev/system/toolbar"
+    "demo": "https://cottoncandy.dev/system/toolbar",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-toolbar.json"
   },
   {
     "id": "core-tooltip",
     "name": "Tooltip",
     "group": "Primitives",
+    "description": "A short name for a control (an icon key's name and shortcut, a disabled key's reason): 24 high, ink by day and a raised grey by night, 6 above, no arrow.",
     "files": [
       "components/mu/system/core/tooltip/Tooltip.tsx",
       "components/mu/system/core/tooltip/tooltip.css",
@@ -1692,12 +2550,14 @@
     ],
     "preview": "previews/light/core-tooltip.webp",
     "previewDark": "previews/dark/core-tooltip.webp",
-    "demo": "https://cottoncandy.dev/system/tooltip"
+    "demo": "https://cottoncandy.dev/system/tooltip",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-tooltip.json"
   },
   {
     "id": "core-well",
     "name": "Well",
     "group": "Primitives",
+    "description": "A recess in a card for what it holds (arguments, a diff, a trace, a field): its corner your --radius + 2, concentric with the card's, a step darker with a 5% rim.",
     "files": [
       "components/mu/system/core/well/Well.tsx",
       "components/mu/system/core/well/well.css"
@@ -1708,12 +2568,14 @@
     "packages": [],
     "preview": "previews/light/core-well.webp",
     "previewDark": "previews/dark/core-well.webp",
-    "demo": "https://cottoncandy.dev/system/well"
+    "demo": "https://cottoncandy.dev/system/well",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-well.json"
   },
   {
     "id": "core-working-dots",
     "name": "Working dots",
     "group": "Primitives",
+    "description": "Three dots lit in turn, one round a spinner's turn: an agent at work, in a face's pill or beside a name.",
     "files": [
       "components/mu/system/core/working-dots/WorkingDots.tsx",
       "components/mu/system/core/working-dots/working-dots.css"
@@ -1724,12 +2586,14 @@
     "packages": [],
     "preview": "previews/light/core-working-dots.webp",
     "previewDark": "previews/dark/core-working-dots.webp",
-    "demo": "https://cottoncandy.dev/system/working-dots"
+    "demo": "https://cottoncandy.dev/system/working-dots",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-working-dots.json"
   },
   {
     "id": "all-caught-up-figure",
     "name": "All caught up figure",
     "group": "Illustrations",
+    "description": "A neat pile of read notification cards with a tick on top: a line figure for an empty or a status view, that answers the pointer and settles home.",
     "files": [
       "components/mu/system/all-caught-up-figure/AllCaughtUpFigure.tsx"
     ],
@@ -1740,12 +2604,14 @@
     "packages": [],
     "preview": "previews/light/all-caught-up-figure.svg",
     "previewDark": "previews/dark/all-caught-up-figure.svg",
-    "demo": "https://cottoncandy.dev/illustrations/wins/all-caught-up"
+    "demo": "https://cottoncandy.dev/illustrations/wins/all-caught-up",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/all-caught-up-figure.json"
   },
   {
     "id": "check-email-figure",
     "name": "Check email figure",
     "group": "Illustrations",
+    "description": "An open envelope with a code slip half out of it: a line figure for an empty or a status view, that answers the pointer and settles home.",
     "files": [
       "components/mu/system/check-email-figure/CheckEmailFigure.tsx"
     ],
@@ -1756,12 +2622,14 @@
     "packages": [],
     "preview": "previews/light/check-email-figure.svg",
     "previewDark": "previews/dark/check-email-figure.svg",
-    "demo": "https://cottoncandy.dev/illustrations/account/check-email"
+    "demo": "https://cottoncandy.dev/illustrations/account/check-email",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/check-email-figure.json"
   },
   {
     "id": "drop-files-figure",
     "name": "Drop files figure",
     "group": "Illustrations",
+    "description": "A drop pad with an arrow pointing down at it and two sheets above: a line figure for an empty or a status view, that answers the pointer and settles home.",
     "files": [
       "components/mu/system/drop-files-figure/DropFilesFigure.tsx"
     ],
@@ -1772,12 +2640,14 @@
     "packages": [],
     "preview": "previews/light/drop-files-figure.svg",
     "previewDark": "previews/dark/drop-files-figure.svg",
-    "demo": "https://cottoncandy.dev/illustrations/empty/drop-files"
+    "demo": "https://cottoncandy.dev/illustrations/empty/drop-files",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/drop-files-figure.json"
   },
   {
     "id": "empty-cart-figure",
     "name": "Empty cart figure",
     "group": "Illustrations",
+    "description": "A paper shopping bag, open and empty: a line figure for an empty or a status view, that answers the pointer and settles home.",
     "files": [
       "components/mu/system/empty-cart-figure/EmptyCartFigure.tsx"
     ],
@@ -1788,12 +2658,14 @@
     "packages": [],
     "preview": "previews/light/empty-cart-figure.svg",
     "previewDark": "previews/dark/empty-cart-figure.svg",
-    "demo": "https://cottoncandy.dev/illustrations/shop/empty-cart"
+    "demo": "https://cottoncandy.dev/illustrations/shop/empty-cart",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/empty-cart-figure.json"
   },
   {
     "id": "new-chat-figure",
     "name": "New chat figure",
     "group": "Illustrations",
+    "description": "A stack of speech cards with nothing written yet, and a send key: a line figure for an empty or a status view, that answers the pointer and settles home.",
     "files": [
       "components/mu/system/new-chat-figure/NewChatFigure.tsx"
     ],
@@ -1804,12 +2676,14 @@
     "packages": [],
     "preview": "previews/light/new-chat-figure.svg",
     "previewDark": "previews/dark/new-chat-figure.svg",
-    "demo": "https://cottoncandy.dev/illustrations/agents/new-chat"
+    "demo": "https://cottoncandy.dev/illustrations/agents/new-chat",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/new-chat-figure.json"
   },
   {
     "id": "no-results-figure",
     "name": "No results figure",
     "group": "Illustrations",
+    "description": "A results card with empty rows, a magnifying glass in front of it: a line figure for an empty or a status view, that answers the pointer and settles home.",
     "files": [
       "components/mu/system/no-results-figure/NoResultsFigure.tsx"
     ],
@@ -1820,12 +2694,14 @@
     "packages": [],
     "preview": "previews/light/no-results-figure.svg",
     "previewDark": "previews/dark/no-results-figure.svg",
-    "demo": "https://cottoncandy.dev/illustrations/empty/no-results"
+    "demo": "https://cottoncandy.dev/illustrations/empty/no-results",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/no-results-figure.json"
   },
   {
     "id": "not-found-figure",
     "name": "Not found figure",
     "group": "Illustrations",
+    "description": "A chain of two links, broken apart: a line figure for an empty or a status view, that answers the pointer and settles home.",
     "files": [
       "components/mu/system/not-found-figure/NotFoundFigure.tsx"
     ],
@@ -1836,12 +2712,14 @@
     "packages": [],
     "preview": "previews/light/not-found-figure.svg",
     "previewDark": "previews/dark/not-found-figure.svg",
-    "demo": "https://cottoncandy.dev/illustrations/status/not-found"
+    "demo": "https://cottoncandy.dev/illustrations/status/not-found",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/not-found-figure.json"
   },
   {
     "id": "offline-figure",
     "name": "Offline figure",
     "group": "Illustrations",
+    "description": "An antenna with its signal arcs dashed: a line figure for an empty or a status view, that answers the pointer and settles home.",
     "files": [
       "components/mu/system/offline-figure/OfflineFigure.tsx"
     ],
@@ -1852,12 +2730,14 @@
     "packages": [],
     "preview": "previews/light/offline-figure.svg",
     "previewDark": "previews/dark/offline-figure.svg",
-    "demo": "https://cottoncandy.dev/illustrations/status/offline"
+    "demo": "https://cottoncandy.dev/illustrations/status/offline",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/offline-figure.json"
   },
   {
     "id": "setup-workspace-figure",
     "name": "Setup workspace figure",
     "group": "Illustrations",
+    "description": "A stepper of three keys, the first done and the second next: a line figure for an empty or a status view, that answers the pointer and settles home.",
     "files": [
       "components/mu/system/setup-workspace-figure/SetupWorkspaceFigure.tsx"
     ],
@@ -1868,12 +2748,14 @@
     "packages": [],
     "preview": "previews/light/setup-workspace-figure.svg",
     "previewDark": "previews/dark/setup-workspace-figure.svg",
-    "demo": "https://cottoncandy.dev/illustrations/account/setup-workspace"
+    "demo": "https://cottoncandy.dev/illustrations/account/setup-workspace",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/setup-workspace-figure.json"
   },
   {
     "id": "thinking-figure",
     "name": "Thinking figure",
     "group": "Illustrations",
+    "description": "A light bulb standing in its socket on a small round stand: a line figure for an empty or a status view, that answers the pointer and settles home.",
     "files": [
       "components/mu/system/thinking-figure/ThinkingFigure.tsx"
     ],
@@ -1884,12 +2766,14 @@
     "packages": [],
     "preview": "previews/light/thinking-figure.svg",
     "previewDark": "previews/dark/thinking-figure.svg",
-    "demo": "https://cottoncandy.dev/illustrations/working/thinking"
+    "demo": "https://cottoncandy.dev/illustrations/working/thinking",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/thinking-figure.json"
   },
   {
     "id": "upload-done-figure",
     "name": "Upload done figure",
     "group": "Illustrations",
+    "description": "A cloud with a tick in front of it: a line figure for an empty or a status view, that answers the pointer and settles home.",
     "files": [
       "components/mu/system/upload-done-figure/UploadDoneFigure.tsx"
     ],
@@ -1900,12 +2784,14 @@
     "packages": [],
     "preview": "previews/light/upload-done-figure.svg",
     "previewDark": "previews/dark/upload-done-figure.svg",
-    "demo": "https://cottoncandy.dev/illustrations/status/upload-done"
+    "demo": "https://cottoncandy.dev/illustrations/status/upload-done",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/upload-done-figure.json"
   },
   {
     "id": "uploading-figure",
     "name": "Uploading figure",
     "group": "Illustrations",
+    "description": "A lift call panel, its up button lit: a line figure for an empty or a status view, that answers the pointer and settles home.",
     "files": [
       "components/mu/system/uploading-figure/UploadingFigure.tsx"
     ],
@@ -1916,12 +2802,14 @@
     "packages": [],
     "preview": "previews/light/uploading-figure.svg",
     "previewDark": "previews/dark/uploading-figure.svg",
-    "demo": "https://cottoncandy.dev/illustrations/working/uploading"
+    "demo": "https://cottoncandy.dev/illustrations/working/uploading",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/uploading-figure.json"
   },
   {
     "id": "core-action",
     "name": "Action",
     "group": "Shared dependencies",
+    "description": "The one way a system part runs what a person pressed when the answer may come later: useAction(fn, { onError, words, root }) gives run, busy, failed and reset; a value, a throw or any thenable; a second press while busy does nothing; a refusal sets failed, is said politely through the block's announcer and handed to onError, never rethrown; an answer after unmount is dropped.",
     "files": [
       "components/mu/system/core/action.ts"
     ],
@@ -1933,9 +2821,24 @@
     "packages": []
   },
   {
+    "id": "core-area-menu",
+    "name": "Area menu",
+    "group": "Shared dependencies",
+    "description": "One context menu over a whole area whose parts each have rows of their own (a board's cards and column heads, a table's header and cells): menu(target) gives the rows for what was pressed, read at a right-click, Shift+F10 or the Menu key; a press on a part with none opens nothing and leaves the page its own menu.",
+    "files": [
+      "components/mu/system/core/area-menu.tsx"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-context-menu"
+    ],
+    "packages": []
+  },
+  {
     "id": "core-bot-follow",
     "name": "Bot follow",
     "group": "Shared dependencies",
+    "description": "The hero bot's eyes on you: follow(bot) turns a 64 bot's eyes a few pixels toward the pointer, or the caret while someone types, eases them home after about 2 s of rest and widens them once on the way in (rate-limited).",
     "files": [
       "components/mu/system/core/bot-follow.ts"
     ],
@@ -1946,125 +2849,10 @@
     "packages": []
   },
   {
-    "id": "core-tokens",
-    "name": "Core tokens",
-    "group": "Shared dependencies",
-    "files": [
-      "components/mu/system/core/tokens.css"
-    ],
-    "requires": [],
-    "packages": []
-  },
-  {
-    "id": "core-format",
-    "name": "Figures",
-    "group": "Shared dependencies",
-    "files": [
-      "components/mu/system/core/format.ts",
-      "components/mu/system/core/locale.tsx"
-    ],
-    "requires": [
-      "core-tokens"
-    ],
-    "packages": []
-  },
-  {
-    "id": "core-float",
-    "name": "Float",
-    "group": "Shared dependencies",
-    "files": [
-      "components/mu/system/core/float.tsx",
-      "components/mu/system/core/float.css"
-    ],
-    "requires": [
-      "core-tokens",
-      "core-input"
-    ],
-    "packages": []
-  },
-  {
-    "id": "foundation",
-    "name": "Foundation",
-    "group": "Shared dependencies",
-    "files": [
-      "components/mu/foundation.css",
-      "components/mu/motion.ts",
-      "components/mu/sounds.ts"
-    ],
-    "requires": [],
-    "packages": [
-      "motion@^14.14.0"
-    ]
-  },
-  {
-    "id": "core-input",
-    "name": "Input",
-    "group": "Shared dependencies",
-    "files": [
-      "components/mu/system/core/input.ts"
-    ],
-    "requires": [
-      "core-tokens"
-    ],
-    "packages": []
-  },
-  {
-    "id": "core-language",
-    "name": "Language",
-    "group": "Shared dependencies",
-    "files": [
-      "components/mu/system/core/language.tsx",
-      "components/mu/system/core/language.css"
-    ],
-    "requires": [
-      "core-tokens",
-      "core-format"
-    ],
-    "packages": []
-  },
-  {
-    "id": "core-motion",
-    "name": "Motion",
-    "group": "Shared dependencies",
-    "files": [
-      "components/mu/system/core/motion.ts"
-    ],
-    "requires": [
-      "core-tokens"
-    ],
-    "packages": []
-  },
-  {
-    "id": "core-reorder",
-    "name": "Reorder",
-    "group": "Shared dependencies",
-    "files": [
-      "components/mu/system/core/reorder.ts"
-    ],
-    "requires": [
-      "core-tokens",
-      "core-input",
-      "core-motion",
-      "core-announcer"
-    ],
-    "packages": []
-  },
-  {
-    "id": "core-states",
-    "name": "State words",
-    "group": "Shared dependencies",
-    "files": [
-      "components/mu/system/core/states.ts"
-    ],
-    "requires": [
-      "core-tokens"
-    ],
-    "packages": []
-  },
-  {
     "id": "core-chart",
     "name": "System chart core",
     "group": "Shared dependencies",
+    "description": "The system charts' shared core, one hybrid look in every light: the scale (round ticks, fitted to a line), the curves as SVG paths, one home for numbers, the x / defaultX / onXChange trios, the reading surface under the hand or the keyboard and its pill's place inside the card, the motion on a data change, the parts every chart shows the same way (the head with its range, the figures, the legend's quiet keys, the axes, the pill), and the look every plot shares: the calm card, words and flat lines, with a soft gradient on fills only (its stops the --mu-chart-* tokens).",
     "files": [
       "components/mu/system/core/chart.tsx",
       "components/mu/system/core/chart.css"
@@ -2082,9 +2870,120 @@
     "packages": []
   },
   {
+    "id": "core-float",
+    "name": "Float",
+    "group": "Shared dependencies",
+    "description": "The one surface every layer that opens from a control wears: the float paint, a 1px rim, the float corner, a 6 pad and a shadow that follows the light level; 6 from its trigger with its origin on the trigger and no arrow, kept 8 from the window's edge; it fades and scales in from the trigger and reverses from where it is; a key that opened it answers with colour.",
+    "files": [
+      "components/mu/system/core/float.tsx",
+      "components/mu/system/core/float.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-input"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-format",
+    "name": "Figures",
+    "group": "Shared dependencies",
+    "description": "One helper that writes every figure the core shows (a count, a percent, a cost) in the host's locale: formatNumber, formatCount (99+), formatPercent, formatTime and plural, each formatter made once; a fixed default locale (en-US) the server and the browser share, setLocale to name the page's, and LocaleProvider with useLocale to name it from high in the tree, per render.",
+    "files": [
+      "components/mu/system/core/format.ts",
+      "components/mu/system/core/locale.tsx"
+    ],
+    "requires": [
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-input",
+    "name": "Input",
+    "group": "Shared dependencies",
+    "description": "How the core reads a person's input: composing(e) keeps Enter, Esc, the arrows and typed letters for an input method while it composes; one long press (480ms within 6px); focusBy(el) moves focus by script with a ring only after a key.",
+    "files": [
+      "components/mu/system/core/input.ts"
+    ],
+    "requires": [
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-language",
+    "name": "Language",
+    "group": "Shared dependencies",
+    "description": "The app's language in one provider: LanguageProvider names the locale every figure is written in (through LocaleProvider) and hands each part its words from a pack keyed by item id; useWords gives a part its own labels, else the pack's words, else its English, key by key.",
+    "files": [
+      "components/mu/system/core/language.tsx",
+      "components/mu/system/core/language.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-format"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-motion",
+    "name": "Motion",
+    "group": "Shared dependencies",
+    "description": "The motion helpers of the system side: useStill, useLatest, the springs, settle, the timing twins, useCssVars and durationOf.",
+    "files": [
+      "components/mu/system/core/motion.ts"
+    ],
+    "requires": [
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-reorder",
+    "name": "Reorder",
+    "group": "Shared dependencies",
+    "description": "One way to put things in your own order along a line (a table's columns and rows, tabs): dragged (4px, a finger after a 180ms hold), neighbours glide aside, the list scrolls at its edges, Esc sends it home; Alt and the arrows move one place; the line follows dir=\"rtl\"; each move said.",
+    "files": [
+      "components/mu/system/core/reorder.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-input",
+      "core-motion",
+      "core-announcer"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-states",
+    "name": "State words",
+    "group": "Shared dependencies",
+    "description": "The one set of words every system part uses for where a thing stands: RunState and ProcessState (data-state), Connection, ScreenState, and Pressable (disabled, with the reason it says).",
+    "files": [
+      "components/mu/system/core/states.ts"
+    ],
+    "requires": [
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-tokens",
+    "name": "Core tokens",
+    "group": "Shared dependencies",
+    "description": "The values every core primitive and agent piece reads, in three tiers: your shadcn theme when it has --card, --foreground and --background (else our own palette whole, and data-mu-surface=\"ours\" wears ours anywhere), the surface, ink and line roles made from it, and our own ladder 24/28/32/36/40 (44 on touch), radius roles from your --radius, type, timings, meaning colours, material, forced-colours floor and light level --mu-light.",
+    "files": [
+      "components/mu/system/core/tokens.css"
+    ],
+    "requires": [],
+    "packages": []
+  },
+  {
     "id": "core-unseen",
     "name": "Unseen",
     "group": "Shared dependencies",
+    "description": "Words a screen reader says and the eye never sees: one pixel, clipped to nothing, off the layout.",
     "files": [
       "components/mu/system/core/unseen.tsx",
       "components/mu/system/core/unseen.css"
@@ -2093,5 +2992,20 @@
       "core-tokens"
     ],
     "packages": []
+  },
+  {
+    "id": "foundation",
+    "name": "Foundation",
+    "group": "Shared dependencies",
+    "description": "The tokens, motion helpers and sounds every block reads.",
+    "files": [
+      "components/mu/foundation.css",
+      "components/mu/motion.ts",
+      "components/mu/sounds.ts"
+    ],
+    "requires": [],
+    "packages": [
+      "motion@^14.14.0"
+    ]
   }
 ]

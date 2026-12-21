@@ -1,0 +1,119 @@
+/* @mu-release 1.0.0 */
+/* ══ Entity row: this item's own layout on the core row ══════
+   the core row at 62 with a 36 orb (13 in), 12 to the
+   words, one line each, when over the unread badge at the end, a 20 tag
+   in the state's tone. The orb's mark is cut by whatever is under the row,
+   its wash included (--mu-entity-row-under, the card by default). */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-entity-row-hit {
+    /* the orb on the row's middle, 13 in from every side (the core row sets a lead at the top of its words' box) */
+    align-items: center;
+    gap: var(--mu-space-3);
+    /* the row's wash over what is under it, composited as the browser does (sRGB) */
+    --mu-orb-cut: color-mix(in srgb, var(--mu-ink) var(--mu-row-wash, 0%), var(--mu-entity-row-under, var(--mu-card)));
+    --mu-bot-cut: var(--mu-orb-cut);
+  }
+  /* align="core": the core row's 8 from the face to the words (board lock-3) */
+  .mu-entity-row[data-align="core"] .mu-entity-row-hit {
+    gap: var(--mu-space-2);
+  }
+  /* one line each: no width of their own (so the row's words never widen), then the words' full width; the name
+     cuts beside its tag (the core row's titleEnd) */
+  .mu-entity-row-line {
+    inline-size: 0;
+    min-inline-size: 100%;
+  }
+  .mu-entity-row-name,
+  .mu-entity-row-line {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mu-entity-row-now {
+    color: var(--mu-ink-2);
+  }
+  .mu-entity-row-far {
+    font-variant-numeric: tabular-nums;
+  }
+  .mu-entity-row[data-unread] .mu-entity-row-name {
+    font-weight: var(--mu-weight-semibold);
+  }
+  .mu-entity-row[data-unread] .mu-entity-row-line {
+    color: var(--mu-ink-2);
+  }
+  /* when over the unread badge, on when's own 18 line: the pair stands 38 in the row's 40, so the badge sits 12 off
+     the row's foot beside its 13 off the end */
+  .mu-entity-row-end {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--mu-space-1);
+    line-height: var(--mu-leading-sm);
+  }
+  .mu-entity-row-tag {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    block-size: calc(var(--mu-leading-caps) + 2 * var(--mu-space-0-5));
+    padding-inline: var(--mu-space-1-5);
+    border-radius: var(--mu-r-key-sm);
+    font-size: var(--mu-text-caps);
+    line-height: var(--mu-leading-caps);
+    letter-spacing: var(--mu-tracking-caps);
+    text-transform: uppercase;
+    font-weight: var(--mu-weight-medium);
+    color: var(--mu-ask-ink);
+    background: color-mix(in oklab, var(--mu-amber) 6%, transparent);
+    box-shadow: inset 0 0 0 1px var(--mu-tone-ask);
+  }
+  .mu-entity-row-tag[data-tone="fail"] {
+    color: var(--mu-fail-ink);
+    background: color-mix(in oklab, var(--mu-cherry) 5%, transparent);
+    box-shadow: inset 0 0 0 1px var(--mu-tone-fail);
+  }
+  /* threads: 32 core rows, the glyph on the row's words' edge (13 + 36 + the gap, less the 32 row's own 8 in) */
+  .mu-entity-row-threads {
+    --mu-entity-row-gap: var(--mu-space-3);
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    margin: 0;
+    border: 0;
+    padding-block: 0;
+    padding-inline-end: 0;
+    padding-inline-start: calc(
+      (var(--mu-row-lg) - var(--mu-size-lg)) /
+      2 +
+      var(--mu-size-lg) +
+      var(--mu-entity-row-gap) -
+      var(--mu-space-2)
+    );
+  }
+  .mu-entity-row[data-align="core"] .mu-entity-row-threads {
+    --mu-entity-row-gap: var(--mu-space-2);
+  }
+  .mu-entity-row-thread {
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    color: var(--mu-ink-2);
+  }
+  .mu-entity-row-thread-end {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    color: var(--mu-ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (forced-colors: active) {
+    .mu-entity-row-tag {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+}

@@ -1,0 +1,136 @@
+/* @mu-release 1.0.0 */
+/* ══ Tab bar: this item's own layout ═════════════════════════
+   The core key, ghost, turned on its side (a glyph over its name); the
+   "on" wash moved from the whole key onto a pill round its glyph. Docked,
+   its height is --mu-tab-bar-h on :root, for the page's foot to pad by. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-tab-bar) {
+    --mu-badge-cut: var(--mu-tab-bar-under, var(--mu-frame));
+    /* the pill round a place's glyph: the 28 step tall, a finger's 44 and 8 wide */
+    --mu-tab-bar-pill-h: var(--mu-size-sm);
+    --mu-tab-bar-pill-w: calc(var(--mu-size-touch) + var(--mu-space-2));
+    box-sizing: border-box;
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    /* clear of the home indicator and the rounded corners of the glass, or 4 where there are none */
+    padding: var(--mu-space-1) max(var(--mu-space-1), env(safe-area-inset-right))
+      max(var(--mu-space-1), env(safe-area-inset-bottom)) max(var(--mu-space-1), env(safe-area-inset-left));
+    background: var(--mu-frame);
+    /* the hairline above it, as the rail's edge */
+    box-shadow: inset 0 1px 0 var(--mu-well-rim);
+    /* the places meet edge to edge: a finger's target stops at its neighbour's face, never over it */
+    --mu-hit-gap-x: 0px;
+    /* a place's share of the bar, whole pixels (--mu-tab-bar-n, the places, set by the bar); the pixel or few left
+       over sit half before the first place and half after the last */
+    --mu-tab-bar-place: round(down, 100% / var(--mu-tab-bar-n, 5), 1px);
+  }
+  /* docked, the page reads the bar's height: a place (the pill, the 2 gap, the name's line, 4 in above and below), 4
+     above it, the safe area (or 4) below. The bar marks the root (.mu-tab-bar-docked) while it is shown: a
+     :root:has() would cost a big page a style pass on every change */
+  :where(.mu-tab-bar-docked) {
+    --mu-tab-bar-h: calc(
+      var(--mu-size-sm) +
+      var(--mu-space-0-5) +
+      var(--mu-leading-xs) +
+      3 *
+      var(--mu-space-1) +
+      max(var(--mu-space-1), env(safe-area-inset-bottom))
+    );
+  }
+  :where(.mu-tab-bar[data-docked]) {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: var(--mu-layer-bar);
+  }
+
+  /* a place: the core key on its side, sharing the bar's width; a finger's 44 and more */
+  .mu-tab-bar-key.mu-key {
+    --mu-key-glyph: var(--mu-icon-lg);
+    /* concentric with the surface the bar sits flush in (a card, a sheet, a phone's frame), 4 in from its corner: a
+       flush card's (inset="none") is its rim's inner corner */
+    --mu-key-r: max(0px, var(--mu-card-in, var(--mu-r-card)) - var(--mu-space-1));
+    flex: 0 0 var(--mu-tab-bar-place);
+    flex-direction: column;
+    gap: var(--mu-space-0-5);
+    min-width: 0;
+    width: auto;
+    height: auto;
+    min-height: var(--mu-size-touch);
+    /* 2 each side, so five 52 pills fit at 320; the name keeps 2 more of its own (below), so two cut names sit 8
+       apart and never read as one line */
+    padding: var(--mu-space-1) var(--mu-space-0-5);
+    background: none;
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    letter-spacing: 0;
+  }
+  .mu-tab-bar-key.mu-key:first-child {
+    margin-inline-start: round(down, (100% - var(--mu-tab-bar-n, 5) * var(--mu-tab-bar-place)) / 2, 1px);
+  }
+  :where(.mu-tab-bar-name) {
+    max-width: 100%;
+    padding-inline: var(--mu-space-0-5);
+    white-space: nowrap;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+  }
+  /* the glyph's pill: the key's "on" wash when you are there, its hover wash under a pointer */
+  :where(.mu-tab-bar-glyph) {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--mu-tab-bar-pill-w);
+    height: var(--mu-tab-bar-pill-h);
+    border-radius: var(--mu-r-pill);
+    transition: background-color var(--mu-hover) var(--mu-ease-out);
+  }
+  :where(.mu-tab-bar-key:is([aria-current="page"], [aria-current="true"]) .mu-tab-bar-glyph) {
+    background: var(--mu-wash-on);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .mu-tab-bar-key.mu-key:hover {
+      background: none;
+    }
+    :where(.mu-tab-bar-key:hover:not([aria-current="page"], [aria-current="true"]) .mu-tab-bar-glyph) {
+      background: var(--mu-wash-hover);
+    }
+  }
+  /* a bar that a width changes measures itself (fit, or a place with a short name) */
+  :where(.mu-tab-bar[data-narrow]) {
+    container: mu-tab-bar / inline-size;
+  }
+  :where(.mu-tab-bar-short) {
+    display: none;
+  }
+  /* fit (opt-in): on a phone's bar (under 600, the system's narrow fold) the places and their names drop their 2 + 2 inline padding; the places keep their
+     equal shares and their 54 height, over the 44 touch target, so "Schedules" (59 at 12) fits a 62 share at 320 */
+  @container mu-tab-bar (width < 600px) {
+    .mu-tab-bar[data-fit] .mu-tab-bar-key.mu-key {
+      padding-inline: 0;
+    }
+    :where(.mu-tab-bar[data-fit] .mu-tab-bar-name) {
+      padding-inline: 0;
+    }
+  }
+  /* a short name takes the label's place on a phone's bar (under 600) */
+  @container mu-tab-bar (width < 600px) {
+    :where(.mu-tab-bar-full) {
+      display: none;
+    }
+    :where(.mu-tab-bar-short) {
+      display: inline;
+    }
+  }
+  /* a count on the glyph's top end corner, cut out of the bar, lifted 4 above the pill so it sits clear of the name
+     under it */
+  .mu-tab-bar-badge {
+    position: absolute;
+    inset-block-start: calc(-1 * var(--mu-space-1));
+    inset-inline-start: calc(50% + var(--mu-space-1));
+  }
+}

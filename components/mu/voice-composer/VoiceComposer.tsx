@@ -631,6 +631,7 @@ export function VoiceComposer({
       <div className="vc-field" data-trace={shown || undefined}>
         {/* its focus is the card's hairline a step up (CSS), never a ring a click would leave */}
         <input
+          data-optical="focus"
           ref={field}
           className="vc-input"
           aria-label={L.message}

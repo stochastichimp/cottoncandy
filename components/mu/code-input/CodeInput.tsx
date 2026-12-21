@@ -188,6 +188,7 @@ export function CodeInput({
         <input
           ref={field}
           // focus is the caret and the field's own material, no ring: the next bead's hairline steps up (ink 24%)
+          data-optical="focus"
           className="ci-input"
           name={name}
           value={code}

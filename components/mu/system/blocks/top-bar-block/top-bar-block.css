@@ -1,0 +1,154 @@
+/* @mu-release 1.0.0 */
+/* ══ Top bar: this block's own layout ═════════════════════
+   The core's parts style themselves; this sheet only places the row's
+   slots, in the core's --mu-* tokens: 48 tall (--mu-shell-top); the lead
+   the rail and the list's width at a desk (--mu-shell-sidebar, which the
+   app frame writes as a resized list's width), 16 in, 4 between its keys; the
+   page's part 8 past it, 8 between its parts, 12 from the end. A phone's
+   bar: 56 on the card, 8 in, 8 between, a hairline under it. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-top-bar-block {
+    --mu-top-bar-lead: calc(var(--mu-shell-rail) + var(--mu-shell-sidebar, var(--mu-width-sm)));
+    display: flex;
+    flex: 1;
+    align-items: center;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    block-size: var(--mu-shell-top);
+    color: var(--mu-ink);
+  }
+  /* between a phone and a desk the list is folded: the lead is the rail's width */
+  .mu-top-bar-block[data-form="tablet"] {
+    --mu-top-bar-lead: var(--mu-shell-rail);
+  }
+  .mu-top-bar-block[data-scrolled] {
+    box-shadow: inset 0 -1px 0 var(--mu-wash-edge);
+  }
+  .mu-top-bar-block-lead {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--mu-space-1);
+    box-sizing: border-box;
+    /* the rail and the list's width, or its keys' own where they need more (the rail alone is 56) */
+    inline-size: max-content;
+    min-inline-size: var(--mu-top-bar-lead);
+    block-size: 100%;
+    padding-inline: var(--mu-space-4) var(--mu-space-2);
+  }
+  /* the window's keys: three 12 dots in an ink 22% wash, 8 apart, 16 before the next key (device chrome) */
+  .mu-top-bar-block-window {
+    display: inline-flex;
+    gap: var(--mu-space-2);
+    margin-inline-end: var(--mu-space-4);
+  }
+  .mu-top-bar-block-window > i {
+    inline-size: var(--mu-space-3);
+    block-size: var(--mu-space-3);
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--mu-ink) 22%, transparent);
+  }
+  .mu-top-bar-block-main {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--mu-space-2);
+    min-inline-size: 0;
+    block-size: 100%;
+    padding-inline: var(--mu-space-2) var(--mu-space-3);
+  }
+  /* the core skeleton round the row's words takes what the lead and the keys leave */
+  .mu-top-bar-block-wait {
+    flex: 1;
+    min-inline-size: 0;
+  }
+  .mu-top-bar-block-row {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+    min-inline-size: 0;
+  }
+  .mu-top-bar-block-end {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--mu-space-1);
+    margin-inline-start: auto;
+  }
+  .mu-top-bar-block-status {
+    display: inline-flex;
+    flex: none;
+  }
+  .mu-top-bar-block-title {
+    display: flex;
+    align-items: baseline;
+    gap: var(--mu-space-2);
+    min-inline-size: 0;
+    margin-block: 0;
+    margin-inline: var(--mu-space-2) 0;
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+    letter-spacing: var(--mu-tracking);
+  }
+  .mu-top-bar-block-title > [dir] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mu-top-bar-block-count {
+    font-weight: var(--mu-weight-regular);
+    color: var(--mu-ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .mu-top-bar-block-bones {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+  }
+
+  /* a phone's bar: 56 on the card (a 32 key's height and 12 above and below), its keys 36, a hairline under it */
+  .mu-top-bar-block[data-form="phone"] {
+    gap: var(--mu-space-2);
+    block-size: calc(var(--mu-size-md) + 2 * var(--mu-space-3));
+    padding-inline: var(--mu-space-2);
+    background: var(--mu-card);
+    box-shadow: inset 0 -1px 0 var(--mu-wash-edge);
+  }
+  .mu-top-bar-block-who {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+    min-inline-size: 0;
+  }
+  .mu-top-bar-block-words {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+  .mu-top-bar-block-name {
+    overflow: hidden;
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mu-top-bar-block-line {
+    overflow: hidden;
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    color: var(--mu-ink-3);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mu-top-bar-block-line[data-tone="ask"] {
+    color: var(--mu-ask-ink);
+  }
+  .mu-top-bar-block-line[data-tone="fail"] {
+    color: var(--mu-fail-ink);
+  }
+}

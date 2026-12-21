@@ -1,0 +1,37 @@
+/* @mu-release 1.0.0 */
+/* ══ Appearance: this block's own layout ═════════════════════
+   The core's parts style themselves; this sheet stands the page's body in
+   one column 24 apart (--mu-space-6, the settings column's own gap): the
+   empty line (13/18 in ink-3, 8 under the page's own line), Look, Motion
+   and sound. Calm only; it fits any container from 320 up. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-appearance-block {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    color: var(--mu-ink);
+    container-type: inline-size;
+  }
+  .mu-appearance-block-body,
+  .mu-appearance-block-bones {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-6);
+    min-inline-size: 0;
+  }
+  .mu-appearance-block-bones {
+    gap: var(--mu-space-4);
+  }
+  .mu-appearance-block-note {
+    margin: 0;
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    color: var(--mu-ink-3);
+  }
+  .mu-appearance-block-empty {
+    padding: var(--mu-space-6) var(--mu-space-4);
+  }
+}

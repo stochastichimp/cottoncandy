@@ -1,0 +1,96 @@
+/* @mu-release 1.0.0 */
+/* ══ Empty view: this item's own layout ═══════════════════════
+   A 40 tile with the glyph at 20, the line and a second line held to 36
+   characters, one core key at 28. 32 above and below; the tile 12 over the
+   words, the key 16 under them. Under forced colours the tile keeps its
+   edge as an outline in the text colour. Zero specificity (:where), every
+   number a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-empty-view) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+    min-width: 0;
+    padding-block: var(--mu-space-8);
+    color: var(--mu-ink);
+    text-align: center;
+  }
+  :where(.mu-empty-view[data-align="start"]) {
+    align-items: flex-start;
+    text-align: start;
+  }
+  /* the tile: the ladder's top step, the well's corner, ink 4% under the well's rim; the glyph 20 in ink-2 */
+  :where(.mu-empty-view-glyph) {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--mu-size-xl);
+    height: var(--mu-size-xl);
+    margin-block-end: var(--mu-space-3);
+    border-radius: var(--mu-r-well);
+    background: var(--mu-plate);
+    box-shadow: inset 0 0 0 1px var(--mu-well-rim);
+    color: var(--mu-ink-2);
+  }
+  :where(.mu-empty-view-glyph svg) {
+    width: var(--mu-icon-lg);
+    height: var(--mu-icon-lg);
+  }
+  /* a figure in place of the tile: its own size, no tile round it, 8 over the words */
+  :where(.mu-empty-view-figure) {
+    display: flex;
+    flex: none;
+    justify-content: center;
+    max-width: 100%;
+    margin-block-end: var(--mu-space-2);
+  }
+  :where(.mu-empty-view[data-tone="fail"] .mu-empty-view-glyph) {
+    color: var(--mu-cherry);
+  }
+  :where(.mu-empty-view-words) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-1);
+    max-width: 36ch;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  :where(.mu-empty-view-words > p) {
+    margin: 0;
+  }
+  :where(.mu-empty-view-title) {
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+  }
+  :where(.mu-empty-view-hint) {
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    color: var(--mu-ink-2);
+  }
+  :where(.mu-empty-view-code) {
+    font-family: var(--mu-font-mono);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    color: var(--mu-ink-3);
+    user-select: all;
+  }
+  :where(.mu-empty-view-act) {
+    display: flex;
+    margin-block-start: var(--mu-space-4);
+  }
+
+  /* forced colours clear the tile's ground and its inset rim: its edge is an outline in the text colour */
+  @media (forced-colors: active) {
+    :where(.mu-empty-view-glyph) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+      color: CanvasText;
+    }
+  }
+}

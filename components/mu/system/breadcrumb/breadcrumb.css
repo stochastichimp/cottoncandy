@@ -1,0 +1,196 @@
+/* @mu-release 1.0.0 */
+/* ══ Breadcrumb: this item's own layout ═══════════════════════
+   The core key, menu and icon draw themselves; this sheet sets the trail:
+   14/20 at 500, parents in ink-3 (ink under a pointer), a 4 × 12 chevron
+   with 6 clear either side, the current page in ink. Its own rules are
+   zero specificity (:where); the few that dress a core key name it with
+   the key's root class. The root is its own width's container: under 600
+   (the core's first container threshold) the links give way to one Back
+   key named for the nearest page. */
+
+@layer theme, base, components, utilities;
+
+/* the arrival comes in from the start edge: --mu-breadcrumb-from is -1 left to right and 1 right to left */
+@keyframes mu-breadcrumb-in {
+  from {
+    opacity: 0;
+    translate: calc(var(--mu-breadcrumb-from, -1) * var(--mu-space-1-5)) 0;
+  }
+}
+
+@layer components {
+  :where(.mu-breadcrumb) {
+    --mu-breadcrumb-from: -1;
+    container-type: inline-size;
+    /* it measures itself, so it takes the room it is given (a bar's free space, a block's width) */
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-1);
+    min-inline-size: 0;
+    color: var(--mu-ink);
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+    letter-spacing: var(--mu-tracking);
+  }
+  :where(.mu-breadcrumb-trail) {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: var(--mu-space-1-5);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* a parent is never squeezed by the row: its link is cut at its own cap (below), so every step keeps whole pixels
+     and the page you are on is the one part that gives way, after them */
+  :where(.mu-breadcrumb-parent) {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--mu-space-1-5);
+    min-inline-size: 0;
+  }
+  /* a parent: quiet words, a 24 target to a pointer (44 to a finger), cut at a reading length */
+  :where(.mu-breadcrumb-link) {
+    position: relative;
+    display: inline-flex;
+    /* whole pixels wide, as the core key, so a link never lands between device pixels (its words' own width where
+       calc-size is missing); a parent cut to fit gives it its room less the chevron, rounded down, and the link never
+       shrinks past that, so a cut link is whole too */
+    flex: none;
+    inline-size: calc-size(fit-content, round(up, size, 1px));
+    min-inline-size: 0;
+    /* a reading length, and a quarter of the bar at most, so two parents leave the page its room */
+    max-inline-size: min(calc(var(--mu-width-sm) * 0.6), round(down, 25cqi, 1px));
+    border-radius: var(--mu-r-check);
+    color: var(--mu-ink-3);
+    text-decoration: none;
+    outline: 0;
+    transition: color var(--mu-hover) var(--mu-ease-out);
+  }
+  :where(.mu-breadcrumb-link)::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc(50% - var(--mu-hit-min) / 2)) calc(-1 * var(--mu-space-0-5));
+  }
+  :where(.mu-breadcrumb-words, .mu-breadcrumb-current) {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(.mu-breadcrumb-link:hover) {
+      color: var(--mu-ink);
+    }
+  }
+  /* an off parent: the core key's link form drawn as a crumb (no well, no padding, the trail's own words) at the
+     core's off step; its reason is its tip */
+  :where(.mu-breadcrumb-link.mu-key) {
+    height: auto;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    font-size: inherit;
+    line-height: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+    color: var(--mu-ink-3);
+    cursor: default;
+  }
+  :where(.mu-breadcrumb-link:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  /* the chevron, its box as narrow as its drawing so the gap on each side is what you see; it mirrors in a
+     right-to-left page */
+  :where(.mu-breadcrumb-sep) {
+    flex: none;
+    inline-size: calc(var(--mu-icon-xs) / 3);
+    block-size: var(--mu-icon-xs);
+    color: var(--mu-ink-3);
+  }
+  /* the core's one icon stroke, at the weight a 16px icon draws it (its 24-unit box scaled by 2/3) */
+  :where(.mu-breadcrumb-sep path) {
+    stroke-width: calc(var(--mu-icon-stroke) * 2 / 3);
+  }
+  :where(.mu-breadcrumb:dir(rtl)) {
+    --mu-breadcrumb-from: 1;
+  }
+  :where(.mu-breadcrumb:dir(rtl) .mu-breadcrumb-sep) {
+    scale: -1 1;
+  }
+  /* the page you are on: plain ink, cut last (the one step that gives way, so its cut width is the row's whole
+     remainder); focused by script after a move, with no ring; whole pixels wide, as a link (its words' own width
+     where calc-size is missing) */
+  :where(.mu-breadcrumb-current) {
+    flex: 0 1 auto;
+    inline-size: calc-size(fit-content, round(up, size, 1px));
+    min-inline-size: round(up, 4ch, 1px);
+    color: var(--mu-ink);
+    outline: 0;
+  }
+  /* it gives way down to 4ch, never past its own words' width: a short page (通知, Roles) stays as wide as its words,
+     so they sit on the box's centre (where calc-size is missing, 4ch in whole pixels, above) */
+  @supports (min-inline-size: calc-size(max-content, size)) {
+    :where(.mu-breadcrumb-current) {
+      min-inline-size: calc-size(max-content, min(size, round(up, 4ch, 1px)));
+    }
+  }
+  :where(.mu-breadcrumb-current[data-arrived]) {
+    animation: mu-breadcrumb-in var(--mu-row) var(--mu-ease-travel) both;
+  }
+  :where(.mu-breadcrumb-drill) {
+    display: flex;
+    flex: none;
+  }
+
+  /* "…": a quiet 24 key in the parents' ink */
+  .mu-breadcrumb-more.mu-key {
+    flex: none;
+    margin-inline: calc((var(--mu-icon-sm) - var(--mu-size-xs)) / 2);
+    color: var(--mu-ink-3);
+  }
+  /* the drill: the raised core key at 24; its chevron turns over while its menu is open */
+  :where(.mu-breadcrumb-drill-glyph) {
+    transition: rotate var(--mu-row) var(--mu-ease-travel);
+  }
+  :where(.mu-breadcrumb-drill-key[aria-expanded="true"] .mu-breadcrumb-drill-glyph) {
+    rotate: 180deg;
+  }
+  /* Back stands in for the trail on a phone only: named for the nearest parent, the first to give way. It gives way
+     to half the row at most, on a whole pixel, and the page you are on takes the rest: shrunk by the row's flex
+     instead, both landed between device pixels */
+  .mu-breadcrumb-back.mu-key {
+    display: none;
+    flex: 0 0 auto;
+    min-inline-size: 0;
+    max-inline-size: round(down, 50cqi, 1px);
+    margin-inline-start: calc(-1 * var(--mu-space-2));
+  }
+  :where(.mu-breadcrumb-back:dir(rtl) svg) {
+    scale: -1 1;
+  }
+  @container (width < 600px) {
+    .mu-breadcrumb-back.mu-key {
+      display: inline-flex;
+    }
+    :where(.mu-breadcrumb-parent) {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-breadcrumb-current[data-arrived]) {
+      animation: none;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts))
+    :where(.mu-breadcrumb-current[data-arrived]) {
+    animation: none;
+  }
+}

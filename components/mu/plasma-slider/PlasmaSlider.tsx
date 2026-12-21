@@ -526,7 +526,7 @@ export function PlasmaSlider({
       >
         <span className="ps-body" aria-hidden="true">
           {/* half resolution on purpose: blurred light (header) */}
-          <canvas ref={glow} className="ps-glow" />
+          <canvas ref={glow} className="ps-glow" data-optical="pixel" />
           <i className="ps-shade" />
           <span ref={track} className="ps-track">
             <span ref={win} className="ps-win" style={{ transform: `translateX(calc(max(${f0}%, ${ih}px) - 100%))` }}>
@@ -534,6 +534,7 @@ export function PlasmaSlider({
                 ref={plasma}
                 className="ps-plasma"
                 // 1 px per CSS px at lg, 2 below, on purpose: soft light, 9× fewer pixels at 3× (header)
+                data-optical="pixel"
                 style={{ transform: `translateX(calc(100% - max(${f0}%, ${ih}px)))` }}
               />
             </span>

@@ -296,6 +296,7 @@ export function ReadReceipts({
               type="button"
               className="rr-retry"
               /* it hugs its words, whose width is fractional and set by the buyer's language */
+              data-optical="pixel"
               aria-disabled={retrying || undefined}
               onClick={retry}
             >

@@ -706,7 +706,7 @@ export function DaylightSwitch({
       >
         <span aria-hidden className="daylight-well">
           {/* the sky is smooth, so it is painted on a 32-row grid (GRID) and shown scaled up */}
-          <canvas />
+          <canvas data-optical="pixel" />
           <canvas />
           <span className="daylight-drift">
             <canvas />
@@ -726,7 +726,7 @@ export function DaylightSwitch({
         >
           {/* at rest the knob sits one inset from every near edge; the soft contact shadow under it is a
               pool of shade, not a surface it sits in, and on hover it leans toward the far end */}
-          <canvas />
+          <canvas data-optical="inset" />
         </m.span>
         <span aria-hidden className="daylight-glass" />
       </m.button>

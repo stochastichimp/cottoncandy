@@ -1,0 +1,21 @@
+/* @mu-release 1.0.0 */
+/* ══ Choice row: this item's own layout ══════════════════════
+   The core radio group draws the cards, each lead's 40 tile, the title and its line (core/radio-group); this sheet
+   only lets the group shrink in a narrow column, and lights the picked card (lit). One look, calm. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-choice-row {
+    min-width: 0;
+  }
+  /* lit: the picked card is the mark, so no dot (the core's dot drawn at nothing); its face on the accent's soft wash
+     under its pick-coloured edge */
+  .mu-choice-row[data-lit] .mu-radio-group {
+    --mu-radio-s: 0px;
+    --mu-radio-d: 0px;
+  }
+  .mu-choice-row[data-lit] .mu-radio-tile[data-checked] {
+    background: var(--mu-accent-soft);
+  }
+}

@@ -1,0 +1,107 @@
+/* @mu-release 1.0.0 */
+/* ══ Search field: this item's own layout ═════════════════════
+   The core field draws the well, its glyph, its keycap and its clear key;
+   this sheet places it, and folds the expanding form into its key. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-search-field) {
+    /* the open field's width when it expands: what the host sets, else the core's 320, or the bar's room before the
+       key's end if that is less (measured to the nearest bar or container, never the key's own cluster), so it never
+       runs off the bar or a phone */
+    --mu-search-field-w: var(--mu-search-field-open, min(var(--mu-width-sm), var(--mu-search-field-room, 100cqi)));
+    /* the key it folds into, on the ladder at the field's step */
+    --mu-search-field-key: var(--mu-size-md);
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+  }
+  :where(.mu-search-field[data-size="36"]) {
+    --mu-search-field-key: var(--mu-size-lg);
+  }
+  :where(.mu-search-field-slot) {
+    display: block;
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* the host's end (end), after the field's own key: words in 13/18 ink-3, tabular; a key in it the field's less 8
+     tall with the concentric corner, at the field's even inset of 4 from its end, and 4 after the clear key or keycap.
+     Plain classes, so they come after the core key's own sizes */
+  .mu-search-field-end {
+    display: flex;
+    flex: none;
+    align-items: center;
+    /* a whole width, held from its end: its keys stay on whole pixels at the field's inset */
+    justify-content: flex-end;
+    width: calc-size(fit-content, round(up, size, 1px));
+    gap: var(--mu-space-1);
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: default;
+  }
+  .mu-search-field-end > .mu-key {
+    --mu-key-h: calc(var(--mu-field-h) - 2 * var(--mu-fbox-in));
+    --mu-key-r: max(0px, var(--mu-field-r) - var(--mu-fbox-in));
+    flex: none;
+  }
+  /* the field's even inset of 4 when a key ends it; words at its end keep the field's own inset */
+  .mu-search-field .mu-fbox:has(> .mu-search-field-end > .mu-key:last-child) {
+    padding-inline-end: var(--mu-fbox-in);
+  }
+  .mu-search-field .mu-fbox:has(> .mu-key, > .mu-keycap) > .mu-search-field-end:not(:has(> .mu-key:last-child)) {
+    margin-inline-end: calc(var(--mu-field-pad) - var(--mu-fbox-in));
+  }
+  .mu-search-field .mu-fbox > :is(.mu-key, .mu-keycap) + .mu-search-field-end {
+    margin-inline-start: calc(var(--mu-space-1) - var(--mu-space-2));
+  }
+
+  /* expanding: the root is the key's box; the field lies over the key and what sits before it, anchored at the
+     key's end, so nothing in the bar moves */
+  :where(.mu-search-field[data-expanding]) {
+    display: inline-flex;
+    justify-content: flex-end;
+    width: auto;
+  }
+  :where(.mu-search-field[data-expanding] .mu-search-field-slot) {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 0;
+    width: var(--mu-search-field-w);
+    translate: 0 -50%;
+    /* folded: clipped to the key's own square at the end, and unseen */
+    clip-path: inset(0 0 0 calc(100% - var(--mu-search-field-key)) round var(--mu-r-field));
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      clip-path var(--mu-float-out) var(--mu-ease-exit),
+      opacity var(--mu-float-out) var(--mu-ease-exit),
+      visibility var(--mu-now) linear var(--mu-float-out);
+  }
+  /* where the field would leave the bar under 8em beside it, it covers the bar's whole room */
+  :where(.mu-search-field[data-expanding][data-cover]) {
+    --mu-search-field-w: var(--mu-search-field-room);
+  }
+  :where(.mu-search-field[data-expanding]:dir(rtl) .mu-search-field-slot) {
+    clip-path: inset(0 calc(100% - var(--mu-search-field-key)) 0 0 round var(--mu-r-field));
+  }
+  /* open: revealed from the key's edge outward on the travel curve */
+  :where(.mu-search-field[data-open] .mu-search-field-slot) {
+    clip-path: inset(0 0 0 0 round var(--mu-r-field));
+    opacity: 1;
+    visibility: inherit;
+    transition:
+      clip-path var(--mu-morph) var(--mu-ease-travel),
+      opacity var(--mu-fast) var(--mu-ease-out),
+      visibility var(--mu-now) linear;
+  }
+  :where(.mu-search-field[data-open] .mu-search-field-opener) {
+    visibility: hidden;
+  }
+}

@@ -852,7 +852,7 @@ export function Metronome(props: MetronomeProps) {
               <span
                 ref={eng.bind("arm")}
                 aria-hidden
-                className="mt-arm absolute bottom-[23.77%] left-[calc(50%-1px)] h-[63.93%] w-0.5"
+                className="mt-arm absolute top-[calc(76.23%-round(63.93%,1px))] left-[calc(50%-1px)] h-[round(63.93%,1px)] w-0.5"
               >
                 <i ref={eng.bind("wt")} className="mt-wt absolute -left-2.75 h-4 w-6 rounded-(--metronome-r-wt)" />
               </span>

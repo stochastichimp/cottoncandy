@@ -1,0 +1,121 @@
+/* @mu-release 1.0.0 */
+/* ══ User menu: this item's own layout ═══════════════════════
+   The core key, menu, segmented, sheet and list draw themselves; this
+   sheet lays out the trigger's face and words, you at the menu's top,
+   and the theme row's segmented at its end. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-user-menu) {
+    display: flex;
+    min-inline-size: 0;
+  }
+  :where(.mu-user-menu[data-compact]) {
+    display: inline-flex;
+  }
+
+  /* the trigger: the ghost key at 40, the 24 face at an even 8 from its edges (the key's radius, so any corner
+     is right there): the quiet key's padding is its own less 4, so 12 here */
+  .mu-user-menu-key.mu-key {
+    --mu-key-pad: calc(var(--mu-space-2) + var(--mu-space-1));
+    --mu-key-gap: var(--mu-space-2);
+    inline-size: 100%;
+    /* your name over your address (the key's words and sub) hold the key's 40 */
+    block-size: var(--mu-key-h);
+    justify-content: flex-start;
+    text-align: start;
+  }
+  /* your name in ink, as the row's title over its description (the address keeps the sub's ink-3, the chevron the
+     key's ink-2) */
+  .mu-user-menu-key.mu-key:not([data-compact]) {
+    color: var(--mu-ink);
+  }
+  :where(.mu-user-menu-turn) {
+    color: var(--mu-ink-2);
+  }
+  /* compact: the face alone on a round 32 key, so the face sits concentric in it (none of the wide key's padding) */
+  .mu-user-menu-key.mu-key[data-compact] {
+    --mu-key-r: var(--mu-r-pill);
+    --mu-key-pad: 0px;
+    inline-size: var(--mu-key-h);
+    justify-content: center;
+  }
+
+  /* your name over your address: 14/20 at 500 in ink, 13/18 in ink-3 (the core row's title over its description), each cut with an ellipsis */
+  :where(.mu-user-menu-who-words) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-inline-size: 0;
+    text-align: start;
+  }
+  :where(.mu-user-menu-name, .mu-user-menu-line) {
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :where(.mu-user-menu-name) {
+    color: var(--mu-ink);
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+  }
+  :where(.mu-user-menu-line) {
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    font-weight: var(--mu-weight-regular);
+    letter-spacing: 0;
+  }
+
+  /* you, at the menu's top: not a row, a 32 face at the rows' own inset (their 8), beside your name */
+  /* a row's keycap reads left to right on a right-to-left page too (",⌘" is no key) */
+  :where(.mu-user-menu-float .mu-keycap) {
+    direction: ltr;
+  }
+  :where(.mu-user-menu-me) {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+    padding: var(--mu-space-1-5) var(--mu-space-2);
+  }
+
+  /* the theme row: its words, then the segmented at its end, the core row's end slot (28 in the 32 row) */
+  :where(.mu-user-menu-seg) {
+    display: flex;
+    flex: none;
+  }
+  /* at the row's end the 28 well stands as far in from the end as from the top and foot (the row's 32 less 28,
+     halved), so it sits concentric in the row's corner as the row's keycap does: its corner the row's less that
+     inset, its key's less the well's own */
+  :where(.mu-menu-item .mu-user-menu-seg) {
+    --mu-user-menu-seg-in: calc((var(--mu-row-sm) - var(--mu-size-sm)) / 2);
+    margin-inline-end: calc(var(--mu-user-menu-seg-in) - var(--mu-space-2));
+  }
+  .mu-menu-item .mu-user-menu-seg .mu-seg {
+    --mu-seg-rad: max(0px, var(--mu-r-row) - var(--mu-user-menu-seg-in) - var(--mu-seg-in));
+    border-radius: max(0px, var(--mu-r-row) - var(--mu-user-menu-seg-in));
+  }
+
+  /* the sheet: Theme over its full-width segmented, then the rows */
+  :where(.mu-user-menu-theme-block) {
+    display: grid;
+    gap: var(--mu-space-2);
+  }
+  :where(.mu-user-menu-theme-label) {
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+  }
+  /* the rows' glyphs line up with the words above them: the list bleeds out by a row's own inset (its height
+     less the 16 glyph, halved: 8 at a desk, 14 to a finger) */
+  :where(.mu-user-menu-rows) {
+    margin-inline: calc((var(--mu-row-sm) - var(--mu-icon-md)) / -2);
+  }
+  @media (pointer: coarse) {
+    :where(.mu-user-menu-rows) {
+      margin-inline: calc((var(--mu-size-touch) - var(--mu-icon-md)) / -2);
+    }
+  }
+}

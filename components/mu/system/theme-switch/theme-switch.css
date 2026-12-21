@@ -1,0 +1,122 @@
+/* @mu-release 1.0.0 */
+/* ══ Theme switch: this item's own layout ═════════════════════
+   The core key and switch draw themselves; this sheet stacks the glyphs in
+   one cell (the one in use fades in from a 2px blur over --mu-morph, the
+   rest fade out) and lays the pill's glyph over the switch's knob: a box
+   the track's height at its start, carried the track's width less its
+   height when dark, on the switch's own glide. Its geometry follows the
+   switch's through the same size tokens: 36 × 20 to a pointer, 40 × 24 to a finger.
+   The segmented form is the core segmented, laid out by the core. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-theme-switch) {
+    --mu-theme-switch-blur: 2px;
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    vertical-align: middle;
+  }
+
+  /* the glyphs: one cell, the one in use on */
+  :where(.mu-theme-switch-glyphs) {
+    display: inline-grid;
+    place-items: center;
+  }
+  :where(.mu-theme-switch-glyph) {
+    grid-area: 1 / 1;
+    opacity: 0;
+    filter: blur(var(--mu-theme-switch-blur));
+    transition:
+      opacity var(--mu-morph) var(--mu-ease-out),
+      filter var(--mu-morph) var(--mu-ease-out);
+  }
+  :where(.mu-theme-switch-glyph[data-on]) {
+    opacity: 1;
+    filter: none;
+  }
+
+  /* the segmented form: to a finger the core segmented takes the full width, its options sharing it, so the switch
+     round it does too (shrunk to its words, its equal options split the shorter words' room and a long one was cut);
+     its one column starts at 0, so on a narrow phone the options give way and cut rather than widen the page */
+  @media (pointer: coarse) {
+    :where(.mu-theme-switch[data-look="segmented"]) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      width: 100%;
+    }
+  }
+
+  /* the pill: the switch's track and knob (16 in a 20 track; 20 in a 24 track to a finger) */
+  :where(.mu-theme-switch[data-look="switch"]) {
+    --mu-theme-switch-w: var(--mu-size-lg);
+    --mu-theme-switch-h: var(--mu-icon-lg);
+    --mu-theme-switch-glyph: var(--mu-icon-xs);
+    --mu-theme-switch-on: 0;
+    --mu-theme-switch-dir: 1;
+  }
+  @media (pointer: coarse) {
+    :where(.mu-theme-switch[data-look="switch"]) {
+      --mu-theme-switch-w: var(--mu-size-xl);
+      --mu-theme-switch-h: var(--mu-size-xs);
+      --mu-theme-switch-glyph: var(--mu-icon-sm);
+    }
+  }
+  :where(.mu-theme-switch[data-look="switch"][data-dark]) {
+    --mu-theme-switch-on: 1;
+  }
+  :where(.mu-theme-switch[data-look="switch"]:dir(rtl)) {
+    --mu-theme-switch-dir: -1;
+  }
+  /* the knob's glyph: over the knob's circle, which is centred in a box the track's height at either end; ink-2 on
+     the raised knob (on-solid by night, where the knob is lifted to a light grey), ink on the solid knob */
+  :where(.mu-theme-switch-knob) {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    display: grid;
+    place-items: center;
+    inline-size: var(--mu-theme-switch-h);
+    block-size: var(--mu-theme-switch-h);
+    color: color-mix(in oklab, var(--mu-on-solid) calc(100% * var(--mu-night)), var(--mu-ink-2));
+    pointer-events: none;
+    translate: calc(
+      (var(--mu-theme-switch-w) - var(--mu-theme-switch-h)) *
+      var(--mu-theme-switch-on) *
+      var(--mu-theme-switch-dir)
+    );
+    transition:
+      translate var(--mu-glide) var(--mu-ease-glide, var(--mu-ease-out)),
+      color var(--mu-morph) var(--mu-ease-out);
+  }
+  :where(.mu-theme-switch[data-dark] .mu-theme-switch-knob) {
+    color: var(--mu-ink);
+  }
+  :where(.mu-theme-switch-knob .mu-theme-switch-glyph) {
+    inline-size: var(--mu-theme-switch-glyph);
+    block-size: var(--mu-theme-switch-glyph);
+  }
+  /* while a hand drags the knob, its glyph steps aside until it lands */
+  :where(.mu-theme-switch:has([data-dragging]) .mu-theme-switch-knob) {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-theme-switch-glyph) {
+      filter: none;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) :where(.mu-theme-switch-glyph) {
+    filter: none;
+  }
+  @media (forced-colors: active) {
+    :where(.mu-theme-switch-knob) {
+      color: Canvas;
+    }
+    /* on (night), the thumb is HighlightText, which most high-contrast themes make Canvas: the moon takes Highlight */
+    :where(.mu-theme-switch[data-dark] .mu-theme-switch-knob) {
+      color: Highlight;
+    }
+  }
+}

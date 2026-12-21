@@ -522,7 +522,7 @@ export function DropPill({
         <button
           type="button"
           className="dp-hit"
- /* it tightens with the body when the file is in, so its ring traces the body */
+          data-optical="size" /* it tightens with the body when the file is in, so its ring traces the body */
           style={multiple ? { left: 0, width: P } : { left: tightL, right: tightR }}
           disabled={disabled}
           aria-label={name}

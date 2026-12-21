@@ -379,6 +379,7 @@ export function SwipeReply({
           type="button"
           className="sr-key"
           /* it sits 8 past the message's far edge, and the message is as wide as its words, so its x is fractional */
+          data-optical="pixel"
           aria-label={words.reply}
           aria-disabled={disabled || busy || undefined}
           onClick={press}

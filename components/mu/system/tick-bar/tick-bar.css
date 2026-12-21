@@ -1,0 +1,335 @@
+/* @mu-release 1.0.0 */
+/* ══ Tick bar: this item's own layout ═════════════════════════
+   Ticks 2 × 14 with round ends across the room the bar is given (never
+   under 96). Once measured, each tick stands on its own whole pixel
+   (--mu-tick-bar-at, counted from the start edge, so a right-to-left page
+   fills from the right). A small whole count draws 6-tall segments a
+   pitch apart instead. Done takes the first series colour, the rest of
+   the value grey (ink at 35%), empty the hairline's 12%, a goal a 20-tall
+   ink tick. The end column keeps a 16 slot for the mint check or, past a
+   limit, the amber bang, then the figure (13/18 at 500, tabular) in a
+   column of its own. In a row the filled ticks rest grey and light with
+   the row. A rise is a wave of lifts --mu-stagger apart. Zero specificity,
+   every size a token or made from one. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-tick-bar) {
+    --mu-tick-bar-done: var(--mu-chart-1);
+    --mu-tick-bar-rest: var(--mu-dot);
+    --mu-tick-bar-empty: var(--mu-wash-on);
+    --mu-tick-bar-goal: var(--mu-ink);
+    --mu-tick-bar-w: var(--mu-space-0-5);
+    /* a tick as tall as the small glyph; the strip never under three md steps; the figure's column five and a half
+       of its own size, in rem, so it grows with the reader's text */
+    --mu-tick-bar-h: var(--mu-icon-sm);
+    --mu-tick-bar-min: calc(var(--mu-size-md) * 3);
+    --mu-tick-bar-figure-w: calc(var(--mu-text-sm) * 5.5);
+    position: relative;
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: var(--mu-space-2-5);
+    color: var(--mu-ink);
+  }
+  /* the strip: spread by flex until measured, then each tick on its own pixel */
+  :where(.mu-tick-bar-ticks) {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    min-width: var(--mu-tick-bar-min);
+    height: var(--mu-icon-lg);
+    align-items: center;
+    justify-content: space-between;
+    border-radius: var(--mu-r-key-sm);
+    outline: none;
+    forced-color-adjust: none;
+  }
+  :where(.mu-tick-bar-ticks[data-placed]) {
+    flex: none;
+    inline-size: var(--mu-tick-bar-strip);
+  }
+  :where(.mu-tick-bar-ticks[data-placed] > .mu-tick-bar-tick) {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--mu-tick-bar-at);
+    margin-block: auto;
+  }
+  :where(.mu-tick-bar-ticks:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  /* a finger's target: 44 tall round the 20 strip */
+  @media (pointer: coarse) {
+    :where(.mu-tick-bar-ticks)::before {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      inset-block: calc(50% - var(--mu-size-touch) / 2);
+    }
+  }
+  :where(.mu-tick-bar-tick) {
+    display: block;
+    flex: none;
+    width: var(--mu-tick-bar-w);
+    height: var(--mu-tick-bar-h);
+    border-radius: var(--mu-r-pill);
+    background: var(--mu-tick-bar-empty);
+    transform-origin: center;
+  }
+  :where(.mu-tick-bar-tick[data-part="done"]) {
+    background: var(--mu-tick-bar-done);
+  }
+  :where(.mu-tick-bar-tick[data-part="rest"]) {
+    background: var(--mu-tick-bar-rest);
+  }
+  :where(.mu-tick-bar-tick[data-part="goal"]) {
+    height: var(--mu-icon-lg);
+    background: var(--mu-tick-bar-goal);
+  }
+
+  /* the rise: each tick in the wave lifts, and a newly filled one takes its colour, its place in the wave later */
+  :where(.mu-tick-bar-tick[data-rise]) {
+    --mu-tick-bar-after: calc(var(--mu-tick-bar-wave, 0) * var(--mu-stagger));
+    transition: background-color calc(var(--mu-morph) / 2) linear var(--mu-tick-bar-after);
+    animation: var(--mu-morph) var(--mu-ease-out) var(--mu-tick-bar-after);
+  }
+  :where(.mu-tick-bar-tick[data-rise="a"]) {
+    animation-name: mu-tick-bar-rise-a;
+  }
+  :where(.mu-tick-bar-tick[data-rise="b"]) {
+    animation-name: mu-tick-bar-rise-b;
+  }
+  /* the mark comes once the wave has reached the last new tick */
+  :where(.mu-tick-bar-check[data-pop]) > * {
+    animation: var(--mu-morph) var(--mu-ease-out) calc(var(--mu-tick-bar-wave, 0) * var(--mu-stagger)) backwards;
+  }
+  :where(.mu-tick-bar-check[data-pop="a"]) > * {
+    animation-name: mu-tick-bar-pop-a;
+  }
+  :where(.mu-tick-bar-check[data-pop="b"]) > * {
+    animation-name: mu-tick-bar-pop-b;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-tick-bar-tick[data-rise], .mu-tick-bar-check[data-pop] > *) {
+      animation: none;
+      transition: none;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts))
+    :where(.mu-tick-bar-tick[data-rise], .mu-tick-bar-check[data-pop] > *) {
+    animation: none;
+    transition: none;
+  }
+
+  /* a small whole count: one segment per step */
+  :where(.mu-tick-bar[data-steps] .mu-tick-bar-ticks) {
+    justify-content: stretch;
+    gap: var(--mu-pitch);
+  }
+  :where(.mu-tick-bar[data-steps] .mu-tick-bar-tick) {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    height: var(--mu-space-1-5);
+  }
+
+  /* in a row: the filled ticks rest grey and light while the row is under the pointer, has focus or is selected */
+  :where(.mu-tick-bar[data-row]) {
+    --mu-tick-bar-done: color-mix(in oklab, var(--mu-ink) 22%, transparent);
+    --mu-tick-bar-rest: color-mix(in oklab, var(--mu-ink) 22%, transparent);
+  }
+  :where(.mu-tick-bar[data-row] .mu-tick-bar-tick:not([data-rise])) {
+    transition: background-color var(--mu-fast) var(--mu-ease-out);
+  }
+  :where(
+    :is(tr, [role="row"], [data-slot="table-row"], [data-slot="row"]):is(
+        :focus-within,
+        [data-selected],
+        [aria-selected="true"]
+      )
+      .mu-tick-bar[data-row]
+  ),
+  :where(.mu-tick-bar[data-row]:focus-within) {
+    --mu-tick-bar-done: var(--mu-chart-1);
+    --mu-tick-bar-rest: var(--mu-dot);
+  }
+  @media (hover: hover) {
+    :where(:is(tr, [role="row"], [data-slot="table-row"], [data-slot="row"]):hover .mu-tick-bar[data-row]),
+    :where(.mu-tick-bar[data-row]:hover) {
+      --mu-tick-bar-done: var(--mu-chart-1);
+      --mu-tick-bar-rest: var(--mu-dot);
+    }
+  }
+
+  /* a cap's use (limit with warn): the used ticks grey (ink-2) under the warn share where full ticks show (alone, or
+     its row under the pointer, focused or picked), the asking amber from it on, at rest in a row too (a warning never
+     waits for a pointer); the figure in the asking ink once the cap is reached */
+  :where(
+    .mu-tick-bar[data-band]:not([data-row]),
+    :is(tr, [role="row"], [data-slot="table-row"], [data-slot="row"]):is(
+        :focus-within,
+        [data-selected],
+        [aria-selected="true"]
+      )
+      .mu-tick-bar[data-band],
+    .mu-tick-bar[data-band]:focus-within
+  ) {
+    --mu-tick-bar-done: var(--mu-ink-2);
+  }
+  @media (hover: hover) {
+    :where(:is(tr, [role="row"], [data-slot="table-row"], [data-slot="row"]):hover .mu-tick-bar[data-band]),
+    :where(.mu-tick-bar[data-band]:hover) {
+      --mu-tick-bar-done: var(--mu-ink-2);
+    }
+  }
+  :where(.mu-tick-bar:is([data-band="near"], [data-band="at"], [data-band="over"])) {
+    --mu-tick-bar-done: var(--mu-ask-mark);
+  }
+  :where(.mu-tick-bar:is([data-band="at"], [data-band="over"])) :where(.mu-tick-bar-figure) {
+    color: var(--mu-ask-ink);
+  }
+
+  /* the end: the mark's slot, always kept, then the figure in a column of its own */
+  :where(.mu-tick-bar-end) {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--mu-space-1-5);
+  }
+  :where(.mu-tick-bar-end[data-figure]) {
+    min-width: var(--mu-tick-bar-figure-w);
+  }
+  :where(.mu-tick-bar-check) {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: var(--mu-icon-md);
+    height: var(--mu-icon-md);
+  }
+  :where(.mu-tick-bar-reached, .mu-tick-bar-over) {
+    display: inline-grid;
+    place-items: center;
+    width: var(--mu-icon-md);
+    height: var(--mu-icon-md);
+    border-radius: var(--mu-r-pill);
+    color: var(--mu-on-solid);
+  }
+  :where(.mu-tick-bar-reached) {
+    --mu-icon-sm: var(--mu-icon-xs);
+    background: var(--mu-mint);
+  }
+  :where(.mu-tick-bar-over) {
+    background: var(--mu-amber);
+  }
+  :where(.mu-tick-bar-bang) {
+    display: inline-grid;
+    width: var(--mu-icon-xs);
+    height: var(--mu-icon-xs);
+  }
+  :where(.mu-tick-bar-bang > svg) {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--mu-icon-stroke);
+    stroke-linecap: round;
+  }
+  :where(.mu-tick-bar-figure) {
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    font-weight: var(--mu-weight-medium);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* a tap's reading: under the bar, so it moves nothing, on the float plate as a small layer in every placement, so it
+     never prints behind what sits there (a note, a button); at the start under a lone bar, at the end in a row */
+  :where(.mu-tick-bar-told) {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: 0;
+    z-index: var(--mu-layer-sticky);
+    width: max-content;
+    max-width: 100%;
+    margin-block-start: var(--mu-space-1);
+    padding: var(--mu-space-1) var(--mu-space-2);
+    border-radius: var(--mu-r-key-sm);
+    background: var(--mu-float);
+    box-shadow: var(--mu-shadow-lift);
+    color: var(--mu-ink-2);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    pointer-events: none;
+    animation: mu-tick-bar-told var(--mu-fast) var(--mu-ease-out);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.mu-tick-bar-told) {
+      animation: none;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) :where(.mu-tick-bar-told) {
+    animation: none;
+  }
+  :where(.mu-tick-bar[data-row] .mu-tick-bar-told) {
+    inset-inline: auto 0;
+  }
+
+  /* forced colours: done is the system's text, the rest half tall, empty grey, the goal the highlight */
+  @media (forced-colors: active) {
+    :where(.mu-tick-bar-tick) {
+      background: GrayText;
+    }
+    :where(.mu-tick-bar-tick:is([data-part="done"], [data-part="rest"])) {
+      background: CanvasText;
+    }
+    :where(.mu-tick-bar-tick[data-part="rest"]) {
+      height: calc(var(--mu-tick-bar-h) / 2);
+    }
+    :where(.mu-tick-bar-tick[data-part="goal"]) {
+      background: Highlight;
+    }
+    :where(.mu-tick-bar-reached, .mu-tick-bar-over) {
+      border: 1px solid CanvasText;
+    }
+  }
+}
+
+/* two names for one lift, so a wave that follows another starts afresh */
+@keyframes mu-tick-bar-rise-a {
+  40% {
+    scale: 1 var(--mu-tick-bar-lift, 1.5);
+  }
+}
+@keyframes mu-tick-bar-rise-b {
+  40% {
+    scale: 1 var(--mu-tick-bar-lift, 1.5);
+  }
+}
+@keyframes mu-tick-bar-pop-a {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes mu-tick-bar-pop-b {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes mu-tick-bar-told {
+  from {
+    opacity: 0;
+  }
+}

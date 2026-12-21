@@ -1,0 +1,207 @@
+/* @mu-release 1.0.0 */
+/* ══ Checklist ═══ the card, a line's three parts on its first line, the meter, the fold and the add line. Every
+   number is a token. */
+
+@layer components {
+  .mu-checklist-card.mu-card {
+    /* where a line's words start: past the grip, the row's inset and the box */
+    --mu-checklist-in: calc(
+      var(--mu-size-xs) +
+      var(--mu-space-1) +
+      var(--mu-space-2-5) +
+      var(--mu-icon-md) +
+      var(--mu-space-2)
+    );
+    display: grid;
+    align-content: start;
+    gap: var(--mu-space-1);
+    padding: var(--mu-space-2);
+    min-inline-size: 0;
+  }
+  .mu-checklist-top {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+    min-block-size: var(--mu-size-lg);
+    padding-inline: var(--mu-space-3);
+  }
+  .mu-checklist-title {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    margin: 0;
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-semibold);
+    color: var(--mu-ink);
+  }
+  .mu-checklist-note,
+  .mu-checklist-figure {
+    flex: none;
+    white-space: nowrap;
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    color: var(--mu-ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .mu-checklist-note {
+    font-size: var(--mu-text-xs);
+  }
+  .mu-checklist-meter {
+    /* the title on a 36 line, as the head without a meter */
+    gap: calc((var(--mu-size-lg) - var(--mu-leading-md)) / 2 + var(--mu-space-1));
+    padding: calc((var(--mu-size-lg) - var(--mu-leading-md)) / 2) var(--mu-space-3) var(--mu-space-2);
+  }
+  .mu-checklist-meter .mu-checklist-figure {
+    line-height: var(--mu-leading-md);
+  }
+  .mu-checklist-meter .mu-checklist-note {
+    margin-inline-end: var(--mu-space-2);
+  }
+  .mu-checklist-list {
+    margin: 0;
+    padding: 0;
+  }
+  /* a line: the grip, the press (box, words, hint) and ⋯ meet on its first line; a long line wraps under its words */
+  .mu-checklist-list li {
+    align-items: start;
+    flex-wrap: wrap;
+    /* the grip, the line and the ⋯ stand 4 apart: to a finger their targets meet halfway, never over a face */
+    --mu-hit-gap-x: var(--mu-space-1);
+  }
+  .mu-checklist-line.mu-list-item {
+    /* the box at the row's radius from its edges, as a pick row's */
+    --mu-list-lead: var(--mu-icon-md);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    row-gap: 0;
+    height: auto;
+    min-block-size: var(--mu-list-h);
+    padding-block: calc((var(--mu-list-h) - var(--mu-leading-md)) / 2);
+    white-space: normal;
+  }
+  .mu-checklist-line > .mu-check-box {
+    grid-row: span 2;
+    margin-block-start: calc((var(--mu-leading-md) - var(--mu-icon-md)) / 2);
+  }
+  .mu-checklist-line :is(.mu-list-words, .mu-list-sub) {
+    grid-column: 2;
+    margin: 0;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    text-box: normal;
+  }
+  .mu-checklist-line .mu-list-sub {
+    margin-block-start: var(--mu-space-0-5);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+  }
+  /* a Japanese line is a short phrase, as a heading: it breaks between phrases, never leaving one kana alone */
+  .mu-checklist-line:lang(ja) .mu-list-words {
+    word-break: auto-phrase;
+  }
+  .mu-checklist-line[data-checked] .mu-list-words {
+    color: var(--mu-ink-3);
+  }
+  .mu-checklist[data-readonly] .mu-checklist-line {
+    cursor: default;
+  }
+  .mu-checklist [data-grip],
+  .mu-checklist-more {
+    flex: none;
+    margin-block-start: calc((var(--mu-row-md) - var(--mu-size-xs)) / 2);
+  }
+  .mu-checklist-list li[data-lifted] {
+    box-shadow: var(--mu-shadow-float);
+  }
+  .mu-checklist-rename {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    padding-block: var(--mu-space-0-5);
+  }
+  .mu-checklist-rename .mu-field,
+  .mu-checklist-add .mu-field {
+    inline-size: 100%;
+  }
+  /* a refused tick, under the line's words */
+  .mu-checklist-why {
+    display: flex;
+    flex: 1 0 100%;
+    align-items: center;
+    gap: var(--mu-space-1-5);
+    margin: 0;
+    padding-block: 0 var(--mu-space-2);
+    padding-inline: var(--mu-checklist-in) var(--mu-space-2);
+    color: var(--mu-fail-ink);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  .mu-checklist-why > svg {
+    flex: none;
+  }
+  .mu-checklist-list li:not(:has(> [data-grip])) > .mu-checklist-why {
+    padding-inline-start: calc(var(--mu-checklist-in) - var(--mu-size-xs) - var(--mu-space-1));
+  }
+  .mu-checklist-add {
+    padding-block-start: var(--mu-space-1);
+    padding-inline-start: calc(var(--mu-size-xs) + var(--mu-space-1));
+    /* the field's corner concentric with the card's: (card − field) radius from its end and its foot */
+    margin-block-end: calc(var(--mu-r-card) - var(--mu-r-field) - var(--mu-space-2));
+    margin-inline-end: calc(var(--mu-r-card) - var(--mu-r-field) - var(--mu-space-2));
+  }
+  .mu-checklist-failed {
+    display: grid;
+    justify-items: start;
+    gap: var(--mu-space-3);
+    /* Try again at one inset from the card's corner */
+    padding: var(--mu-space-2) var(--mu-space-3) var(--mu-space-3);
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+  }
+  .mu-checklist-failed > span {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+  }
+  .mu-checklist-failed > span > svg {
+    color: var(--mu-fail-ink);
+  }
+  .mu-checklist-bones {
+    display: grid;
+    gap: var(--mu-space-3);
+    padding: var(--mu-space-2) var(--mu-space-3) var(--mu-space-3);
+  }
+  .mu-checklist-bone {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2-5);
+  }
+  @media (pointer: coarse) {
+    .mu-checklist-card.mu-card {
+      --mu-checklist-in: calc(
+        var(--mu-size-xs) +
+        var(--mu-space-1) +
+        var(--mu-space-3) +
+        var(--mu-icon-lg) +
+        var(--mu-space-2)
+      );
+    }
+    .mu-checklist-line.mu-list-item {
+      --mu-list-lead: var(--mu-icon-lg);
+    }
+    /* the add line across the card, its corners at one inset from the card's */
+    .mu-checklist-add {
+      margin-inline-start: calc(var(--mu-r-card) - var(--mu-r-field) - var(--mu-space-2));
+      padding-inline-start: 0;
+    }
+    .mu-checklist [data-grip] {
+      margin-block-start: calc((var(--mu-size-touch) - var(--mu-size-xs)) / 2);
+    }
+    .mu-checklist-more {
+      margin-block-start: calc((var(--mu-size-touch) - var(--mu-size-md)) / 2);
+    }
+    .mu-checklist-line > .mu-check-box {
+      margin-block-start: calc((var(--mu-leading-md) - var(--mu-icon-lg)) / 2);
+    }
+  }
+}

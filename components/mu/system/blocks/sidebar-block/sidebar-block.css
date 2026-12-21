@@ -1,0 +1,113 @@
+/* @mu-release 1.0.0 */
+/* ══ Sidebar: this block's own layout ═════════════════════
+   The core's parts style themselves; this sheet only places the list's
+   regions, in the core's --mu-* tokens: the head 8 in (the search and New
+   chat 8 apart, the chips 6 apart over a hairline), the list scrolling on
+   its own 8 in, a folder 4 under the last; folded, an 88 column of 40 keys
+   6 apart. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-sidebar-block {
+    --mu-entity-row-under: var(--mu-card);
+    --mu-bot-cut: var(--mu-card);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
+    color: var(--mu-ink);
+  }
+  .mu-sidebar-block-search {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+    padding: var(--mu-space-2) var(--mu-space-2) var(--mu-space-1-5);
+  }
+  .mu-sidebar-block-search > :first-child {
+    flex: 1;
+    min-inline-size: 0;
+  }
+  /* in the app frame the search stands its inset in from the frame row's corner (--mu-frame-row-r, the row's own):
+     its corner is that corner less the inset, never more than its own; alone it keeps its own */
+  .mu-sidebar-block-search .mu-fbox {
+    --mu-field-r: min(
+      var(--mu-r-field),
+      calc(var(--mu-frame-row-r, calc(var(--mu-r-field) + var(--mu-space-2))) - var(--mu-space-2))
+    );
+  }
+  .mu-sidebar-block-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mu-space-1-5);
+    min-inline-size: 0;
+    margin: 0;
+    border: 0;
+    padding: 0 var(--mu-space-2) var(--mu-space-2);
+    box-shadow: inset 0 -1px 0 var(--mu-wash-edge);
+  }
+  .mu-sidebar-block-list {
+    padding: 0 var(--mu-space-2) var(--mu-space-2);
+  }
+  .mu-sidebar-block-folder {
+    margin-block-start: var(--mu-space-1);
+  }
+  /* the Folders head sits flush under the last row and 4 over the first folder: its New folder key's target reaches
+     its top edge (and meets that row's) and the 4 under it, never a row */
+  .mu-sidebar-block-folders-head {
+    --mu-hit-gap-y: var(--mu-space-4);
+  }
+  .mu-sidebar-block-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mu-sidebar-block-bones {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-4);
+    padding: var(--mu-space-3) var(--mu-space-4);
+  }
+  .mu-sidebar-block-bone {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-3);
+  }
+  .mu-sidebar-block-bone-lines {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--mu-space-2);
+    min-inline-size: 0;
+  }
+  /* the list's body takes what the head leaves and scrolls on its own */
+  .mu-sidebar-block-body {
+    flex: 1;
+    min-block-size: 0;
+    overflow-y: auto;
+  }
+  /* folded: an 88 strip, the New chat key and each agent's face, 6 apart */
+  .mu-sidebar-block[data-folded] {
+    align-items: center;
+    gap: var(--mu-space-1-5);
+    padding-block: var(--mu-space-2);
+  }
+  /* the strip scrolls, so it holds its keys' 44 targets: the strip's full width, and 2 above and below the 40 keys
+     (padded inside it, the same 2 taken back outside, so the faces sit where they did) */
+  .mu-sidebar-block-strip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    align-self: stretch;
+    gap: var(--mu-space-1-5);
+    min-block-size: 0;
+    margin: calc(-1 * var(--mu-space-0-5)) 0;
+    padding: var(--mu-space-0-5) 0;
+    --mu-hit-gap-y: var(--mu-space-1-5);
+    overflow-y: auto;
+    list-style: none;
+  }
+}

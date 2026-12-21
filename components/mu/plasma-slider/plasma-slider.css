@@ -167,8 +167,13 @@
 
   /* ── the nub rides a carriage as wide as the travel, its centre on the carriage's end ── */
   /* the nub stays inside the item's box at both ends: its centre travels from half its width */
+  /* the car is the rail's width, slid left by what is not yet filled: the rail clips it just past the nub's reach (half
+     the nub, its 1.16 stretch while held and its shadow), so the car's empty length never widens the page, which a
+     right-to-left page scrolls to (it ran 44 past at 402, 10 Dec) */
   .ps-rail {
     inset: 0 max(var(--plasma-slider-i), var(--plasma-slider-n) / 2);
+    overflow-x: clip;
+    overflow-clip-margin: calc(var(--plasma-slider-n) / 2 + 12px);
   }
   .ps-car {
     position: absolute;

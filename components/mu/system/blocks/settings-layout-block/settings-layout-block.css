@@ -1,0 +1,262 @@
+/* @mu-release 1.0.0 */
+/* ══ Settings layout: the nav's and the page column's own layout ═════════════════════
+   The core's parts style themselves; this sheet places them in the core's --mu-* tokens. The nav fills the app
+   frame's list: its head 40 tall (--mu-size-xl), 12 down and 16 in, the title and the switch 12 apart; the search 12
+   under it and 8 in; the groups 12 apart, 8 in, scrolling on their own. The page column is 760 at most
+   (--mu-shell-page), centred, 24 in at a desk (16 on a phone), its parts 24 apart; the title row is as tall as a 32
+   key and stands 8 over its line (24 less 16). The page's title is 24/32 (--mu-text-xl) at 600, the line 13/18 in
+   ink-3, 60 characters at most. On a phone frame (the app frame's own width under 600, read by its container) the
+   title row gives way to the phone's bar: a row with a key keeps the key at its end. Calm only. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* ── the nav ─────────────────────────────────────────── */
+  .mu-settings-layout-block-nav {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    block-size: 100%;
+    min-block-size: 0;
+    min-inline-size: 0;
+    color: var(--mu-ink);
+  }
+  .mu-settings-layout-block-nav-head {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-3);
+    min-block-size: var(--mu-size-xl);
+    padding: var(--mu-space-3) var(--mu-space-4) 0;
+  }
+  .mu-settings-layout-block-nav-title {
+    flex: 1;
+    min-inline-size: 0;
+    margin: 0;
+    font-size: var(--mu-text-heading-lg);
+    line-height: var(--mu-leading-heading-lg);
+    font-weight: var(--mu-weight-semibold);
+    letter-spacing: var(--mu-tracking-title);
+  }
+  /* the brand at the list's top (the product's lockup): 16 in, a 48 row; the title then stays for a reader alone */
+  .mu-settings-layout-block-nav-brand {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--mu-size-xl);
+    padding: var(--mu-space-3) var(--mu-space-4) 0;
+  }
+  .mu-settings-layout-block-nav-head[data-brand] {
+    min-block-size: 0;
+    padding-block-start: var(--mu-space-4);
+  }
+  .mu-settings-layout-block-nav-head[data-brand] > [data-slot="segmented"] {
+    flex: 1;
+  }
+  .mu-settings-layout-block-nav-head[data-brand] + .mu-settings-layout-block-nav-body {
+    padding-block-start: var(--mu-space-4);
+  }
+  .mu-settings-layout-block-nav-count {
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .mu-settings-layout-block-nav-search {
+    padding: var(--mu-space-3) var(--mu-space-2) var(--mu-space-2);
+  }
+  .mu-settings-layout-block-nav-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--mu-space-3);
+    min-block-size: 0;
+    padding: 0 var(--mu-space-2) var(--mu-space-4);
+    overflow-y: auto;
+  }
+  .mu-settings-layout-block-nav-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-0-5);
+    min-inline-size: 0;
+  }
+  .mu-settings-layout-block-nav-body > [data-slot="empty-view"] {
+    padding: var(--mu-space-4) var(--mu-space-2);
+  }
+  /* the phone's page: no title, the switch across the column, 8 in as the search is */
+  .mu-settings-layout-block-nav[data-in-page] {
+    block-size: auto;
+    padding-block-start: var(--mu-space-2);
+  }
+  .mu-settings-layout-block-nav[data-in-page] .mu-settings-layout-block-nav-head {
+    min-block-size: 0;
+    padding: 0 var(--mu-space-2);
+  }
+  .mu-settings-layout-block-nav[data-in-page] .mu-settings-layout-block-nav-head > * {
+    flex: 1;
+  }
+
+  /* ── the page column ─────────────────────────────────── */
+  .mu-settings-layout-block {
+    box-sizing: border-box;
+    min-inline-size: 0;
+    padding: var(--mu-space-6);
+    color: var(--mu-ink);
+  }
+  .mu-settings-layout-block[data-nav] {
+    padding: 0;
+  }
+  /* no page open at a desk: the nav is in the list already, so the page stays empty (keep one open there) */
+  @container (width >= 600px) {
+    .mu-settings-layout-block[data-nav] {
+      display: none;
+    }
+  }
+  .mu-settings-layout-block-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-6);
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: var(--mu-shell-page);
+    min-inline-size: 0;
+    margin: 0 auto;
+  }
+  .mu-settings-layout-block-bones {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-4);
+  }
+  /* a bone's drawn width (360, 180) never runs past a phone's column */
+  .mu-settings-layout-block-bones > * {
+    max-inline-size: 100%;
+  }
+  .mu-settings-layout-block-head {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+    min-block-size: var(--mu-size-md);
+    margin-block-end: calc(var(--mu-space-4) * -1);
+  }
+  .mu-settings-layout-block-title {
+    flex: 1;
+    min-inline-size: 0;
+    margin: 0;
+    font-size: var(--mu-text-xl);
+    line-height: var(--mu-leading-xl);
+    font-weight: var(--mu-weight-semibold);
+    letter-spacing: var(--mu-tracking-title);
+  }
+  .mu-settings-layout-block-end {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--mu-space-2);
+    margin-inline-start: auto;
+  }
+  /* the eyebrow over the title: where the page is, 13/18 ink-3, 8 over it */
+  .mu-settings-layout-block-eyebrow {
+    margin: 0 0 calc(var(--mu-space-4) * -1);
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  .mu-settings-layout-block-lede-row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--mu-space-4);
+  }
+  .mu-settings-layout-block-lede-row > .mu-settings-layout-block-lede {
+    flex: 1;
+  }
+  .mu-settings-layout-block-lede-end {
+    flex: none;
+    margin-inline-start: auto;
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  .mu-settings-layout-block-lede {
+    max-inline-size: 60ch;
+    margin: 0;
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+
+  /* the large head: the title at the figure step, its line a step up */
+  .mu-settings-layout-block[data-head="large"] .mu-settings-layout-block-title {
+    font-size: var(--mu-text-figure);
+    line-height: var(--mu-leading-figure);
+  }
+  .mu-settings-layout-block[data-head="large"] .mu-settings-layout-block-head {
+    min-block-size: var(--mu-leading-figure);
+  }
+  .mu-settings-layout-block[data-head="large"] .mu-settings-layout-block-lede {
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+  }
+
+  /* the right panel: the column and the panel side by side, the panel 336 at the page's end and its full height, a
+     hairline at its start; the page's padding moves into each, so the hairline runs from top to foot */
+  .mu-settings-layout-block[data-aside] {
+    display: flex;
+    min-block-size: 100%;
+    padding: 0;
+  }
+  .mu-settings-layout-block[data-aside] > * {
+    flex: 1;
+    min-inline-size: 0;
+  }
+  .mu-settings-layout-block-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(var(--mu-width-sm) + var(--mu-space-4));
+    box-sizing: border-box;
+    block-size: 100%;
+    container-type: inline-size;
+  }
+  .mu-settings-layout-block-split > .mu-settings-layout-block-col {
+    align-self: start;
+    padding: var(--mu-space-6);
+  }
+  .mu-settings-layout-block-aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-6);
+    box-sizing: border-box;
+    min-inline-size: 0;
+    padding: var(--mu-space-6);
+    border-inline-start: 1px solid var(--mu-wash-edge);
+  }
+  @container (width < 960px) {
+    .mu-settings-layout-block-split {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+    }
+    .mu-settings-layout-block-aside {
+      inline-size: 100%;
+      max-inline-size: var(--mu-shell-page);
+      margin-inline: auto;
+      padding-block-start: var(--mu-space-6);
+      border-inline-start: 0;
+      border-block-start: 1px solid var(--mu-wash-edge);
+    }
+  }
+  @container (width < 600px) {
+    .mu-settings-layout-block-split > .mu-settings-layout-block-col,
+    .mu-settings-layout-block-aside {
+      padding-inline: var(--mu-space-4);
+    }
+  }
+
+  /* a phone's frame: the page 16 in; its title row is the phone's bar now, so only a key stays, at the row's end */
+  @container (width < 600px) {
+    .mu-settings-layout-block {
+      padding: var(--mu-space-4);
+    }
+    .mu-settings-layout-block-head:not([data-key]),
+    .mu-settings-layout-block-head > .mu-settings-layout-block-title {
+      display: none;
+    }
+    .mu-settings-layout-block-head[data-key] {
+      margin-block-end: calc(var(--mu-space-2) * -1);
+    }
+  }
+}

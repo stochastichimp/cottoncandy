@@ -1,0 +1,160 @@
+/* @mu-release 1.0.0 */
+/* ══ Avatar upload: this item's own layout ══════════════
+   The core's parts style themselves; this sheet places them. The row: the
+   46 face, its words (14/20 at 500, then 13/18 in ink-3, the fail ink when
+   refused) 12 after it (--mu-space-3), the 28 keys 8 apart at its end,
+   12 above and below and 16 in (the fields' own inset in a settings card).
+   A file held over it washes the row in the well with the field's edge, its
+   corner the well's. When the words would get under 200 the keys wrap under
+   them, on their edge. The crop: the stage up to 280 (7 × the ladder's 40), square, the
+   window 16 in, the scrim the frame's at 62% round it with a 2px card rim,
+   round for a person and the card's corner for the mark. Calm only. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-avatar-upload {
+    min-inline-size: 0;
+    color: var(--mu-ink);
+  }
+  .mu-avatar-upload-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "face body"
+      "face note";
+    align-items: center;
+    justify-items: stretch;
+    column-gap: var(--mu-space-3);
+    padding: var(--mu-space-3) var(--mu-space-4);
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    border-radius: var(--mu-r-well);
+    transition: background-color var(--mu-hover) var(--mu-ease-out);
+  }
+  .mu-avatar-upload-row[data-over] {
+    background: var(--mu-well);
+    box-shadow: inset 0 0 0 1px var(--mu-field-edge);
+  }
+  /* the file pick's own line (a refused kind) sits under the words, on their edge */
+  .mu-avatar-upload-row > .mu-file-pick-note {
+    grid-area: note;
+  }
+  .mu-avatar-upload-face {
+    grid-area: face;
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+  }
+  /* the workspace mark: the avatar's 46, a rounded square in the well, its letters at 600 */
+  .mu-avatar-upload-mark {
+    display: inline-grid;
+    place-items: center;
+    inline-size: calc(var(--mu-size-xl) + var(--mu-space-1-5));
+    block-size: calc(var(--mu-size-xl) + var(--mu-space-1-5));
+    overflow: hidden;
+    border-radius: var(--mu-r-well);
+    background: var(--mu-well);
+    font-size: var(--mu-text-md);
+    font-weight: var(--mu-weight-semibold);
+    line-height: 1;
+  }
+  .mu-avatar-upload-mark img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  /* the ring over the face, on a veil of the card so the face still reads */
+  .mu-avatar-upload-ring {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--mu-card) 55%, transparent);
+  }
+  .mu-avatar-upload[data-mark] .mu-avatar-upload-ring {
+    border-radius: var(--mu-r-well);
+  }
+  /* the words and the keys share a line while the words keep 200 (5 × the ladder's 40); under that the keys wrap
+     under them, on their edge: no container query, as the settings row does */
+  .mu-avatar-upload-body {
+    grid-area: body;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mu-space-2) var(--mu-space-3);
+    min-inline-size: 0;
+  }
+  /* the 200 basis never wider than the body itself: a row narrower than that keeps the words whole across it */
+  .mu-avatar-upload-words {
+    flex: 1 1 min(calc(var(--mu-size-xl) * 5), 100%);
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+  .mu-avatar-upload-title {
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+    font-variant-numeric: tabular-nums;
+  }
+  .mu-avatar-upload-line {
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    color: var(--mu-ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .mu-avatar-upload-line[data-tone="fail"] {
+    color: var(--mu-fail-ink);
+  }
+  /* the keys give way to the body's width: under a narrow row they wrap one under the other, never past it */
+  .mu-avatar-upload-keys {
+    flex: 0 1 auto;
+    max-inline-size: 100%;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--mu-space-2);
+  }
+
+  /* the crop window */
+  .mu-avatar-upload-crop {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-4);
+  }
+  .mu-avatar-upload-stage {
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    max-inline-size: calc(var(--mu-size-xl) * 7);
+    aspect-ratio: 1;
+    margin-inline: auto;
+    overflow: hidden;
+    border-radius: var(--mu-r-well);
+    background: var(--mu-well);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  .mu-avatar-upload-stage:active {
+    cursor: grabbing;
+  }
+  .mu-avatar-upload-stage img {
+    position: absolute;
+    max-inline-size: none;
+    pointer-events: none;
+  }
+  .mu-avatar-upload-window {
+    position: absolute;
+    inset: var(--mu-space-4);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 calc(var(--mu-size-xl) * 4) color-mix(in oklab, var(--mu-frame) 62%, transparent),
+      inset 0 0 0 2px var(--mu-card);
+    pointer-events: none;
+  }
+  .mu-avatar-upload-stage[data-mark] .mu-avatar-upload-window {
+    border-radius: var(--mu-r-card);
+  }
+}

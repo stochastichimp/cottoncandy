@@ -242,6 +242,7 @@
   .ca-badge {
     /* a status dot set on the round bead's 45° line, not a panel nested in its corner: radius = outer − inset
        does not apply to a circle on a circle */
+    --mu-optical: corners inset;
     position: absolute;
     right: 1px; /* on the bead's 45° line, the same in from both edges */
     bottom: 1px;

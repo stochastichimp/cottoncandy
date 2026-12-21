@@ -484,6 +484,7 @@ export function ComposerAttach({
         </button>
         <input
           // focus is the caret and the bar's own material, no ring: its hairline steps up (ink 16%)
+          data-optical="focus"
           className="ca-text"
           name={name}
           value={text}
