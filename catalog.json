@@ -10,7 +10,10 @@
     "requires": [
       "foundation"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/code-input.webp",
+    "previewDark": "previews/dark/code-input.webp",
+    "demo": "https://cottoncandy.dev/components/code-input"
   },
   {
     "id": "composer-attach",
@@ -26,7 +29,10 @@
     ],
     "packages": [
       "motion@^14.14.0"
-    ]
+    ],
+    "preview": "previews/light/composer-attach.webp",
+    "previewDark": "previews/dark/composer-attach.webp",
+    "demo": "https://cottoncandy.dev/components/composer-attach"
   },
   {
     "id": "court-button",
@@ -41,7 +47,10 @@
     ],
     "packages": [
       "motion@^14.14.0"
-    ]
+    ],
+    "preview": "previews/light/court-button.webp",
+    "previewDark": "previews/dark/court-button.webp",
+    "demo": "https://cottoncandy.dev/components/court-button"
   },
   {
     "id": "daylight-switch",
@@ -56,7 +65,10 @@
     ],
     "packages": [
       "motion@^14.14.0"
-    ]
+    ],
+    "preview": "previews/light/daylight-switch.webp",
+    "previewDark": "previews/dark/daylight-switch.webp",
+    "demo": "https://cottoncandy.dev/components/daylight-switch"
   },
   {
     "id": "discovery-field",
@@ -69,7 +81,10 @@
     "requires": [
       "foundation"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/discovery-field.webp",
+    "previewDark": "previews/dark/discovery-field.webp",
+    "demo": "https://cottoncandy.dev/components/discovery-field"
   },
   {
     "id": "drop-pill",
@@ -85,7 +100,10 @@
     ],
     "packages": [
       "motion@^14.14.0"
-    ]
+    ],
+    "preview": "previews/light/drop-pill.webp",
+    "previewDark": "previews/dark/drop-pill.webp",
+    "demo": "https://cottoncandy.dev/components/drop-pill"
   },
   {
     "id": "filter-chips",
@@ -100,7 +118,10 @@
     ],
     "packages": [
       "motion@^14.14.0"
-    ]
+    ],
+    "preview": "previews/light/filter-chips.webp",
+    "previewDark": "previews/dark/filter-chips.webp",
+    "demo": "https://cottoncandy.dev/components/filter-chips"
   },
   {
     "id": "flap-counter",
@@ -115,7 +136,10 @@
     ],
     "packages": [
       "motion@^14.14.0"
-    ]
+    ],
+    "preview": "previews/light/flap-counter.webp",
+    "previewDark": "previews/dark/flap-counter.webp",
+    "demo": "https://cottoncandy.dev/components/flap-counter"
   },
   {
     "id": "flap-picker",
@@ -131,7 +155,10 @@
     ],
     "packages": [
       "motion@^14.14.0"
-    ]
+    ],
+    "preview": "previews/light/flap-picker.webp",
+    "previewDark": "previews/dark/flap-picker.webp",
+    "demo": "https://cottoncandy.dev/components/flap-picker"
   },
   {
     "id": "hold-button",
@@ -146,7 +173,10 @@
     ],
     "packages": [
       "motion@^14.14.0"
-    ]
+    ],
+    "preview": "previews/light/hold-button.webp",
+    "previewDark": "previews/dark/hold-button.webp",
+    "demo": "https://cottoncandy.dev/components/hold-button"
   },
   {
     "id": "join-pile",
@@ -161,7 +191,10 @@
     ],
     "packages": [
       "motion@^14.14.0"
-    ]
+    ],
+    "preview": "previews/light/join-pile.webp",
+    "previewDark": "previews/dark/join-pile.webp",
+    "demo": "https://cottoncandy.dev/components/join-pile"
   },
   {
     "id": "mu-line-chart",
@@ -178,7 +211,10 @@
       "core-format",
       "core-motion"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/mu-line-chart.webp",
+    "previewDark": "previews/dark/mu-line-chart.webp",
+    "demo": "https://cottoncandy.dev/components/mu-line-chart"
   },
   {
     "id": "metronome",
@@ -193,7 +229,10 @@
     ],
     "packages": [
       "motion@^14.14.0"
-    ]
+    ],
+    "preview": "previews/light/metronome.webp",
+    "previewDark": "previews/dark/metronome.webp",
+    "demo": "https://cottoncandy.dev/components/metronome"
   },
   {
     "id": "people-deck",
@@ -208,7 +247,10 @@
     ],
     "packages": [
       "motion@^14.14.0"
-    ]
+    ],
+    "preview": "previews/light/people-deck.webp",
+    "previewDark": "previews/dark/people-deck.webp",
+    "demo": "https://cottoncandy.dev/components/people-deck"
   },
   {
     "id": "plasma-slider",
@@ -223,7 +265,10 @@
     ],
     "packages": [
       "motion@^14.14.0"
-    ]
+    ],
+    "preview": "previews/light/plasma-slider.webp",
+    "previewDark": "previews/dark/plasma-slider.webp",
+    "demo": "https://cottoncandy.dev/components/plasma-slider"
   },
   {
     "id": "progress-button",
@@ -236,7 +281,10 @@
       "foundation",
       "hold-button"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/progress-button.webp",
+    "previewDark": "previews/dark/progress-button.webp",
+    "demo": "https://cottoncandy.dev/components/progress-button"
   },
   {
     "id": "mu-progress-ring",
@@ -252,7 +300,10 @@
       "core-chart",
       "core-format"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/mu-progress-ring.webp",
+    "previewDark": "previews/dark/mu-progress-ring.webp",
+    "demo": "https://cottoncandy.dev/components/mu-progress-ring"
   },
   {
     "id": "react-bubble",
@@ -267,7 +318,10 @@
     ],
     "packages": [
       "motion@^14.14.0"
-    ]
+    ],
+    "preview": "previews/light/react-bubble.webp",
+    "previewDark": "previews/dark/react-bubble.webp",
+    "demo": "https://cottoncandy.dev/components/react-bubble"
   },
   {
     "id": "read-receipts",
@@ -283,7 +337,10 @@
     ],
     "packages": [
       "motion@^14.14.0"
-    ]
+    ],
+    "preview": "previews/light/read-receipts.webp",
+    "previewDark": "previews/dark/read-receipts.webp",
+    "demo": "https://cottoncandy.dev/components/read-receipts"
   },
   {
     "id": "record-button",
@@ -300,7 +357,10 @@
     ],
     "packages": [
       "motion@^14.14.0"
-    ]
+    ],
+    "preview": "previews/light/record-button.webp",
+    "previewDark": "previews/dark/record-button.webp",
+    "demo": "https://cottoncandy.dev/components/record-button"
   },
   {
     "id": "ripple-grid",
@@ -313,7 +373,10 @@
     "requires": [
       "foundation"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/ripple-grid.webp",
+    "previewDark": "previews/dark/ripple-grid.webp",
+    "demo": "https://cottoncandy.dev/components/ripple-grid"
   },
   {
     "id": "segment-meter",
@@ -328,7 +391,10 @@
     ],
     "packages": [
       "motion@^14.14.0"
-    ]
+    ],
+    "preview": "previews/light/segment-meter.webp",
+    "previewDark": "previews/dark/segment-meter.webp",
+    "demo": "https://cottoncandy.dev/components/segment-meter"
   },
   {
     "id": "swipe-reply",
@@ -343,7 +409,10 @@
     ],
     "packages": [
       "motion@^14.14.0"
-    ]
+    ],
+    "preview": "previews/light/swipe-reply.webp",
+    "previewDark": "previews/dark/swipe-reply.webp",
+    "demo": "https://cottoncandy.dev/components/swipe-reply"
   },
   {
     "id": "undo-toast",
@@ -358,7 +427,10 @@
     ],
     "packages": [
       "motion@^14.14.0"
-    ]
+    ],
+    "preview": "previews/light/undo-toast.webp",
+    "previewDark": "previews/dark/undo-toast.webp",
+    "demo": "https://cottoncandy.dev/components/undo-toast"
   },
   {
     "id": "voice-composer",
@@ -371,7 +443,10 @@
     "requires": [
       "foundation"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/voice-composer.webp",
+    "previewDark": "previews/dark/voice-composer.webp",
+    "demo": "https://cottoncandy.dev/components/voice-composer"
   },
   {
     "id": "core-announcer",
@@ -385,7 +460,10 @@
       "core-tokens",
       "core-unseen"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-announcer.webp",
+    "previewDark": "previews/dark/core-announcer.webp",
+    "demo": "https://cottoncandy.dev/system/announcer"
   },
   {
     "id": "core-avatar",
@@ -404,7 +482,10 @@
       "core-tooltip",
       "core-unseen"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-avatar.webp",
+    "previewDark": "previews/dark/core-avatar.webp",
+    "demo": "https://cottoncandy.dev/system/avatar"
   },
   {
     "id": "core-badge",
@@ -420,7 +501,10 @@
       "core-format",
       "core-motion"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-badge.webp",
+    "previewDark": "previews/dark/core-badge.webp",
+    "demo": "https://cottoncandy.dev/system/badge"
   },
   {
     "id": "core-bot",
@@ -508,7 +592,10 @@
       "core-format",
       "core-bot-follow"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-bot.webp",
+    "previewDark": "previews/dark/core-bot.webp",
+    "demo": "https://cottoncandy.dev/system/bot"
   },
   {
     "id": "core-card",
@@ -521,7 +608,10 @@
     "requires": [
       "core-tokens"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-card.webp",
+    "previewDark": "previews/dark/core-card.webp",
+    "demo": "https://cottoncandy.dev/system/card"
   },
   {
     "id": "core-card-footer",
@@ -535,7 +625,10 @@
       "core-tokens",
       "core-unseen"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-card-footer.webp",
+    "previewDark": "previews/dark/core-card-footer.webp",
+    "demo": "https://cottoncandy.dev/system/card-footer"
   },
   {
     "id": "core-card-header",
@@ -551,7 +644,10 @@
       "core-input",
       "core-card"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-card-header.webp",
+    "previewDark": "previews/dark/core-card-header.webp",
+    "demo": "https://cottoncandy.dev/system/card-header"
   },
   {
     "id": "core-checkbox",
@@ -568,7 +664,10 @@
     ],
     "packages": [
       "@base-ui/react@^1.9.0"
-    ]
+    ],
+    "preview": "previews/light/core-checkbox.webp",
+    "previewDark": "previews/dark/core-checkbox.webp",
+    "demo": "https://cottoncandy.dev/system/checkbox"
   },
   {
     "id": "core-chip",
@@ -586,7 +685,10 @@
       "core-motion",
       "core-language"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-chip.webp",
+    "previewDark": "previews/dark/core-chip.webp",
+    "demo": "https://cottoncandy.dev/system/chip"
   },
   {
     "id": "core-chip-row",
@@ -606,7 +708,10 @@
       "core-input",
       "core-language"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-chip-row.webp",
+    "previewDark": "previews/dark/core-chip-row.webp",
+    "demo": "https://cottoncandy.dev/system/chip-row"
   },
   {
     "id": "core-combobox",
@@ -628,7 +733,10 @@
     ],
     "packages": [
       "@base-ui/react@^1.9.0"
-    ]
+    ],
+    "preview": "previews/light/core-combobox.webp",
+    "previewDark": "previews/dark/core-combobox.webp",
+    "demo": "https://cottoncandy.dev/system/combobox"
   },
   {
     "id": "core-context-menu",
@@ -646,7 +754,10 @@
     ],
     "packages": [
       "@base-ui/react@^1.9.0"
-    ]
+    ],
+    "preview": "previews/light/core-context-menu.webp",
+    "previewDark": "previews/dark/core-context-menu.webp",
+    "demo": "https://cottoncandy.dev/system/context-menu"
   },
   {
     "id": "core-copy-key",
@@ -665,7 +776,10 @@
       "core-announcer",
       "core-tooltip"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-copy-key.webp",
+    "previewDark": "previews/dark/core-copy-key.webp",
+    "demo": "https://cottoncandy.dev/system/copy-key"
   },
   {
     "id": "core-dialog",
@@ -690,7 +804,10 @@
     ],
     "packages": [
       "@base-ui/react@^1.9.0"
-    ]
+    ],
+    "preview": "previews/light/core-dialog.webp",
+    "previewDark": "previews/dark/core-dialog.webp",
+    "demo": "https://cottoncandy.dev/system/dialog"
   },
   {
     "id": "core-disclosure",
@@ -708,7 +825,10 @@
       "core-input",
       "core-states"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-disclosure.webp",
+    "previewDark": "previews/dark/core-disclosure.webp",
+    "demo": "https://cottoncandy.dev/system/disclosure"
   },
   {
     "id": "core-field",
@@ -724,7 +844,10 @@
       "core-format",
       "core-key"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-field.webp",
+    "previewDark": "previews/dark/core-field.webp",
+    "demo": "https://cottoncandy.dev/system/field"
   },
   {
     "id": "core-figure",
@@ -746,7 +869,10 @@
       "core-motion",
       "core-tokens"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-figure.webp",
+    "previewDark": "previews/dark/core-figure.webp",
+    "demo": "https://cottoncandy.dev/system/figure"
   },
   {
     "id": "core-file-pick",
@@ -765,7 +891,10 @@
       "core-format",
       "core-language"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-file-pick.webp",
+    "previewDark": "previews/dark/core-file-pick.webp",
+    "demo": "https://cottoncandy.dev/system/file-pick"
   },
   {
     "id": "core-grow-row",
@@ -778,7 +907,10 @@
     "requires": [
       "core-tokens"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-grow-row.webp",
+    "previewDark": "previews/dark/core-grow-row.webp",
+    "demo": "https://cottoncandy.dev/system/grow-row"
   },
   {
     "id": "core-icon",
@@ -794,7 +926,10 @@
     ],
     "packages": [
       "lucide-react@^1.86.0"
-    ]
+    ],
+    "preview": "previews/light/core-icon.webp",
+    "previewDark": "previews/dark/core-icon.webp",
+    "demo": "https://cottoncandy.dev/system/icon"
   },
   {
     "id": "core-key",
@@ -810,7 +945,10 @@
       "core-input",
       "core-tooltip"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-key.webp",
+    "previewDark": "previews/dark/core-key.webp",
+    "demo": "https://cottoncandy.dev/system/key"
   },
   {
     "id": "core-keycap",
@@ -824,7 +962,10 @@
       "core-tokens",
       "core-unseen"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-keycap.webp",
+    "previewDark": "previews/dark/core-keycap.webp",
+    "demo": "https://cottoncandy.dev/system/keycap"
   },
   {
     "id": "core-link",
@@ -841,7 +982,10 @@
     ],
     "packages": [
       "lucide-react@^1.86.0"
-    ]
+    ],
+    "preview": "previews/light/core-link.webp",
+    "previewDark": "previews/dark/core-link.webp",
+    "demo": "https://cottoncandy.dev/system/link"
   },
   {
     "id": "core-list",
@@ -857,7 +1001,10 @@
       "core-input",
       "core-key"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-list.webp",
+    "previewDark": "previews/dark/core-list.webp",
+    "demo": "https://cottoncandy.dev/system/list"
   },
   {
     "id": "core-list-grip",
@@ -877,7 +1024,10 @@
       "core-reorder",
       "core-language"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-list-grip.webp",
+    "previewDark": "previews/dark/core-list-grip.webp",
+    "demo": "https://cottoncandy.dev/system/list-grip"
   },
   {
     "id": "core-marks",
@@ -891,7 +1041,10 @@
       "core-tokens",
       "core-motion"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-marks.webp",
+    "previewDark": "previews/dark/core-marks.webp",
+    "demo": "https://cottoncandy.dev/system/marks"
   },
   {
     "id": "core-menu",
@@ -909,7 +1062,10 @@
     ],
     "packages": [
       "@base-ui/react@^1.9.0"
-    ]
+    ],
+    "preview": "previews/light/core-menu.webp",
+    "previewDark": "previews/dark/core-menu.webp",
+    "demo": "https://cottoncandy.dev/system/menu"
   },
   {
     "id": "core-orb",
@@ -924,7 +1080,10 @@
       "core-key",
       "core-announcer"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-orb.webp",
+    "previewDark": "previews/dark/core-orb.webp",
+    "demo": "https://cottoncandy.dev/system/orb"
   },
   {
     "id": "core-otp-field",
@@ -946,7 +1105,10 @@
       "core-motion",
       "core-language"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-otp-field.webp",
+    "previewDark": "previews/dark/core-otp-field.webp",
+    "demo": "https://cottoncandy.dev/system/otp-field"
   },
   {
     "id": "core-plate",
@@ -960,7 +1122,10 @@
       "core-tokens",
       "core-key"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-plate.webp",
+    "previewDark": "previews/dark/core-plate.webp",
+    "demo": "https://cottoncandy.dev/system/plate"
   },
   {
     "id": "core-popover",
@@ -977,7 +1142,10 @@
     ],
     "packages": [
       "@base-ui/react@^1.9.0"
-    ]
+    ],
+    "preview": "previews/light/core-popover.webp",
+    "previewDark": "previews/dark/core-popover.webp",
+    "demo": "https://cottoncandy.dev/system/popover"
   },
   {
     "id": "core-progress",
@@ -992,7 +1160,10 @@
       "core-format",
       "core-marks"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-progress.webp",
+    "previewDark": "previews/dark/core-progress.webp",
+    "demo": "https://cottoncandy.dev/system/progress"
   },
   {
     "id": "core-radio-group",
@@ -1010,7 +1181,10 @@
     ],
     "packages": [
       "@base-ui/react@^1.9.0"
-    ]
+    ],
+    "preview": "previews/light/core-radio-group.webp",
+    "previewDark": "previews/dark/core-radio-group.webp",
+    "demo": "https://cottoncandy.dev/system/radio-group"
   },
   {
     "id": "core-resizable-split",
@@ -1027,7 +1201,10 @@
       "core-input",
       "core-language"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-resizable-split.webp",
+    "previewDark": "previews/dark/core-resizable-split.webp",
+    "demo": "https://cottoncandy.dev/system/resizable-split"
   },
   {
     "id": "core-row",
@@ -1040,7 +1217,10 @@
     "requires": [
       "core-tokens"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-row.webp",
+    "previewDark": "previews/dark/core-row.webp",
+    "demo": "https://cottoncandy.dev/system/row"
   },
   {
     "id": "core-row-window",
@@ -1052,7 +1232,10 @@
     "requires": [
       "core-tokens"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-row-window.webp",
+    "previewDark": "previews/dark/core-row-window.webp",
+    "demo": "https://cottoncandy.dev/system/row-window"
   },
   {
     "id": "core-save-bar",
@@ -1076,7 +1259,10 @@
       "core-format",
       "core-language"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-save-bar.webp",
+    "previewDark": "previews/dark/core-save-bar.webp",
+    "demo": "https://cottoncandy.dev/system/save-bar"
   },
   {
     "id": "core-screen",
@@ -1091,7 +1277,10 @@
       "core-format",
       "core-toast"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-screen.webp",
+    "previewDark": "previews/dark/core-screen.webp",
+    "demo": "https://cottoncandy.dev/system/screen"
   },
   {
     "id": "core-scroll-area",
@@ -1106,7 +1295,10 @@
     ],
     "packages": [
       "@base-ui/react@^1.9.0"
-    ]
+    ],
+    "preview": "previews/light/core-scroll-area.webp",
+    "previewDark": "previews/dark/core-scroll-area.webp",
+    "demo": "https://cottoncandy.dev/system/scroll-area"
   },
   {
     "id": "core-secret-field",
@@ -1128,7 +1320,10 @@
       "core-action",
       "core-language"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-secret-field.webp",
+    "previewDark": "previews/dark/core-secret-field.webp",
+    "demo": "https://cottoncandy.dev/system/secret-field"
   },
   {
     "id": "core-section-head",
@@ -1150,7 +1345,10 @@
       "core-language",
       "core-unseen"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-section-head.webp",
+    "previewDark": "previews/dark/core-section-head.webp",
+    "demo": "https://cottoncandy.dev/system/section-head"
   },
   {
     "id": "core-segmented",
@@ -1170,7 +1368,10 @@
     ],
     "packages": [
       "@base-ui/react@^1.9.0"
-    ]
+    ],
+    "preview": "previews/light/core-segmented.webp",
+    "previewDark": "previews/dark/core-segmented.webp",
+    "demo": "https://cottoncandy.dev/system/segmented"
   },
   {
     "id": "core-select",
@@ -1190,7 +1391,10 @@
     ],
     "packages": [
       "@base-ui/react@^1.9.0"
-    ]
+    ],
+    "preview": "previews/light/core-select.webp",
+    "previewDark": "previews/dark/core-select.webp",
+    "demo": "https://cottoncandy.dev/system/select"
   },
   {
     "id": "core-separator",
@@ -1203,7 +1407,10 @@
     "requires": [
       "core-tokens"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-separator.webp",
+    "previewDark": "previews/dark/core-separator.webp",
+    "demo": "https://cottoncandy.dev/system/separator"
   },
   {
     "id": "core-sheet",
@@ -1225,7 +1432,10 @@
     ],
     "packages": [
       "@base-ui/react@^1.9.0"
-    ]
+    ],
+    "preview": "previews/light/core-sheet.webp",
+    "previewDark": "previews/dark/core-sheet.webp",
+    "demo": "https://cottoncandy.dev/system/sheet"
   },
   {
     "id": "core-skeleton",
@@ -1243,7 +1453,10 @@
       "core-key",
       "core-language"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-skeleton.webp",
+    "previewDark": "previews/dark/core-skeleton.webp",
+    "demo": "https://cottoncandy.dev/system/skeleton"
   },
   {
     "id": "core-skip-link",
@@ -1261,7 +1474,10 @@
       "core-input",
       "core-language"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-skip-link.webp",
+    "previewDark": "previews/dark/core-skip-link.webp",
+    "demo": "https://cottoncandy.dev/system/skip-link"
   },
   {
     "id": "core-slider",
@@ -1279,7 +1495,10 @@
     ],
     "packages": [
       "@base-ui/react@^1.9.0"
-    ]
+    ],
+    "preview": "previews/light/core-slider.webp",
+    "previewDark": "previews/dark/core-slider.webp",
+    "demo": "https://cottoncandy.dev/system/slider"
   },
   {
     "id": "core-swap-slot",
@@ -1292,7 +1511,10 @@
     "requires": [
       "core-tokens"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-swap-slot.webp",
+    "previewDark": "previews/dark/core-swap-slot.webp",
+    "demo": "https://cottoncandy.dev/system/swap-slot"
   },
   {
     "id": "core-switch",
@@ -1308,7 +1530,10 @@
     ],
     "packages": [
       "@base-ui/react@^1.9.0"
-    ]
+    ],
+    "preview": "previews/light/core-switch.webp",
+    "previewDark": "previews/dark/core-switch.webp",
+    "demo": "https://cottoncandy.dev/system/switch"
   },
   {
     "id": "core-table-parts",
@@ -1326,7 +1551,10 @@
     ],
     "packages": [
       "lucide-react@^1.86.0"
-    ]
+    ],
+    "preview": "previews/light/core-table-parts.webp",
+    "previewDark": "previews/dark/core-table-parts.webp",
+    "demo": "https://cottoncandy.dev/system/table-parts"
   },
   {
     "id": "core-tabs",
@@ -1349,7 +1577,10 @@
     ],
     "packages": [
       "@base-ui/react@^1.9.0"
-    ]
+    ],
+    "preview": "previews/light/core-tabs.webp",
+    "previewDark": "previews/dark/core-tabs.webp",
+    "demo": "https://cottoncandy.dev/system/tabs"
   },
   {
     "id": "core-tag-field",
@@ -1371,7 +1602,10 @@
       "core-input",
       "core-language"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-tag-field.webp",
+    "previewDark": "previews/dark/core-tag-field.webp",
+    "demo": "https://cottoncandy.dev/system/tag-field"
   },
   {
     "id": "core-textarea",
@@ -1386,7 +1620,10 @@
       "core-field",
       "core-input"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-textarea.webp",
+    "previewDark": "previews/dark/core-textarea.webp",
+    "demo": "https://cottoncandy.dev/system/textarea"
   },
   {
     "id": "core-toast",
@@ -1409,7 +1646,10 @@
     ],
     "packages": [
       "@base-ui/react@^1.9.0"
-    ]
+    ],
+    "preview": "previews/light/core-toast.webp",
+    "previewDark": "previews/dark/core-toast.webp",
+    "demo": "https://cottoncandy.dev/system/toast"
   },
   {
     "id": "core-toolbar",
@@ -1426,7 +1666,10 @@
       "core-list",
       "core-separator"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-toolbar.webp",
+    "previewDark": "previews/dark/core-toolbar.webp",
+    "demo": "https://cottoncandy.dev/system/toolbar"
   },
   {
     "id": "core-tooltip",
@@ -1446,7 +1689,10 @@
     ],
     "packages": [
       "@base-ui/react@^1.9.0"
-    ]
+    ],
+    "preview": "previews/light/core-tooltip.webp",
+    "previewDark": "previews/dark/core-tooltip.webp",
+    "demo": "https://cottoncandy.dev/system/tooltip"
   },
   {
     "id": "core-well",
@@ -1459,7 +1705,10 @@
     "requires": [
       "core-tokens"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-well.webp",
+    "previewDark": "previews/dark/core-well.webp",
+    "demo": "https://cottoncandy.dev/system/well"
   },
   {
     "id": "core-working-dots",
@@ -1472,7 +1721,10 @@
     "requires": [
       "core-tokens"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/core-working-dots.webp",
+    "previewDark": "previews/dark/core-working-dots.webp",
+    "demo": "https://cottoncandy.dev/system/working-dots"
   },
   {
     "id": "all-caught-up-figure",
@@ -1485,7 +1737,10 @@
       "core-figure",
       "core-tokens"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/all-caught-up-figure.svg",
+    "previewDark": "previews/dark/all-caught-up-figure.svg",
+    "demo": "https://cottoncandy.dev/illustrations/wins/all-caught-up"
   },
   {
     "id": "check-email-figure",
@@ -1498,7 +1753,10 @@
       "core-figure",
       "core-tokens"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/check-email-figure.svg",
+    "previewDark": "previews/dark/check-email-figure.svg",
+    "demo": "https://cottoncandy.dev/illustrations/account/check-email"
   },
   {
     "id": "drop-files-figure",
@@ -1511,7 +1769,10 @@
       "core-figure",
       "core-tokens"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/drop-files-figure.svg",
+    "previewDark": "previews/dark/drop-files-figure.svg",
+    "demo": "https://cottoncandy.dev/illustrations/empty/drop-files"
   },
   {
     "id": "empty-cart-figure",
@@ -1524,7 +1785,10 @@
       "core-figure",
       "core-tokens"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/empty-cart-figure.svg",
+    "previewDark": "previews/dark/empty-cart-figure.svg",
+    "demo": "https://cottoncandy.dev/illustrations/shop/empty-cart"
   },
   {
     "id": "new-chat-figure",
@@ -1537,7 +1801,10 @@
       "core-figure",
       "core-tokens"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/new-chat-figure.svg",
+    "previewDark": "previews/dark/new-chat-figure.svg",
+    "demo": "https://cottoncandy.dev/illustrations/agents/new-chat"
   },
   {
     "id": "no-results-figure",
@@ -1550,7 +1817,10 @@
       "core-figure",
       "core-tokens"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/no-results-figure.svg",
+    "previewDark": "previews/dark/no-results-figure.svg",
+    "demo": "https://cottoncandy.dev/illustrations/empty/no-results"
   },
   {
     "id": "not-found-figure",
@@ -1563,7 +1833,10 @@
       "core-figure",
       "core-tokens"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/not-found-figure.svg",
+    "previewDark": "previews/dark/not-found-figure.svg",
+    "demo": "https://cottoncandy.dev/illustrations/status/not-found"
   },
   {
     "id": "offline-figure",
@@ -1576,7 +1849,10 @@
       "core-figure",
       "core-tokens"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/offline-figure.svg",
+    "previewDark": "previews/dark/offline-figure.svg",
+    "demo": "https://cottoncandy.dev/illustrations/status/offline"
   },
   {
     "id": "setup-workspace-figure",
@@ -1589,7 +1865,10 @@
       "core-figure",
       "core-tokens"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/setup-workspace-figure.svg",
+    "previewDark": "previews/dark/setup-workspace-figure.svg",
+    "demo": "https://cottoncandy.dev/illustrations/account/setup-workspace"
   },
   {
     "id": "thinking-figure",
@@ -1602,7 +1881,10 @@
       "core-figure",
       "core-tokens"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/thinking-figure.svg",
+    "previewDark": "previews/dark/thinking-figure.svg",
+    "demo": "https://cottoncandy.dev/illustrations/working/thinking"
   },
   {
     "id": "upload-done-figure",
@@ -1615,7 +1897,10 @@
       "core-figure",
       "core-tokens"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/upload-done-figure.svg",
+    "previewDark": "previews/dark/upload-done-figure.svg",
+    "demo": "https://cottoncandy.dev/illustrations/status/upload-done"
   },
   {
     "id": "uploading-figure",
@@ -1628,7 +1913,10 @@
       "core-figure",
       "core-tokens"
     ],
-    "packages": []
+    "packages": [],
+    "preview": "previews/light/uploading-figure.svg",
+    "previewDark": "previews/dark/uploading-figure.svg",
+    "demo": "https://cottoncandy.dev/illustrations/working/uploading"
   },
   {
     "id": "core-action",
