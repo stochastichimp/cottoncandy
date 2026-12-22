@@ -6,19 +6,22 @@
    --mu-shell-top): a lead over the rail and the list (the window's keys,
    then what the host puts there: back, forward, the list's toggle), then
    the page's part: the open chats (agent mode, the host's chat tabs) or
-   the page's title and count (page mode), the run's state, and the
-   host's keys at the end.
+   the page's title and count (page mode), the run's state, the page's
+   tab row (`tabs`), and the host's keys at the end.
 
    Calm, one look. Its arrangement is
    the host's: the block holds the geometry, not the order of the keys
-   (`nav`, the page's part, `run`, `end` are slots), so a host never
+   (`nav`, the page's part, `run`, `tabs`, `end` are slots), so a host never
    fights it. The lead is the rail and the list's width at a desk (the
    list's as the app frame writes it, --mu-shell-sidebar, so it follows a
    resized list; the rail's alone between a phone and a desk), its start 16 in, 4 between
    its keys; the page's part starts 8 past it, 8 between its parts, 12
    from the end. The window's keys (`windowKeys`, a desktop app's) are
    three 12 dots in an ink 22% wash, 8 apart, 16 before the next key:
-   device chrome, never a meaning colour. A model picked mid-run says
+   device chrome, never a meaning colour. The tab row gives way first:
+   it shrinks and scrolls sideways under the scroll area's fade at its
+   end, and stands 16 clear of the keys (a panel tab's gap, so a key
+   never reads as one more tab), so the two never touch. A model picked mid-run says
    "From the next turn" in a sky chip at the start of the keys
    (`nextTurn`). With `scrolled` a hairline stands under it, once the
    page has moved under it, never at rest.
@@ -34,7 +37,7 @@
    words never cut; the agent's name and a
    status line may, with the whole words kept in their accessible name.
 
-   Parts: core-key, core-icon, core-chip, core-skeleton. */
+   Parts: core-key, core-icon, core-chip, core-skeleton, core-scroll-area. */
 
 import "../../core/tokens.css";
 import "./top-bar-block.css";
@@ -46,6 +49,7 @@ import { Icon } from "../../core/icon/Icon";
 import { ChevronLeft } from "../../core/icon/icons";
 import { Key } from "../../core/key/Key";
 import { useWords } from "../../core/language";
+import { ScrollArea } from "../../core/scroll-area/ScrollArea";
 import { Bone, Skeleton } from "../../core/skeleton/Skeleton";
 import type { Region } from "../../core/states";
 
@@ -98,6 +102,9 @@ export type TopBarBlockProps = Omit<ComponentProps<"header">, "children" | "titl
   level?: 1 | 2 | 3;
   /** The run's state, after the chats (a core status badge). */
   run?: ReactNode;
+  /** The page's tab row (core tabs), before the keys at a desk: it scrolls sideways where the row runs out of room,
+   *  16 clear of the keys. */
+  tabs?: ReactNode;
   /** A model picked mid-run: the sky "From the next turn" chip at the start of the keys. */
   nextTurn?: boolean;
   /** The keys at the end, in the host's order (the picker, search, pinned, the panel key). */
@@ -122,6 +129,7 @@ export function TopBarBlock({
   count,
   level = 1,
   run,
+  tabs,
   nextTurn,
   end,
   scrolled,
@@ -227,6 +235,11 @@ export function TopBarBlock({
               children
             )}
             {run != null && <span className="mu-top-bar-block-status">{run}</span>}
+            {tabs != null && tabs !== false && (
+              <ScrollArea orientation="horizontal" className="mu-top-bar-block-tabs">
+                {tabs}
+              </ScrollArea>
+            )}
             <span className="mu-top-bar-block-end">
               {nextTurn && <Chip tone="info">{words.next}</Chip>}
               {end}

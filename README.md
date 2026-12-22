@@ -1,10 +1,10 @@
 # CottonCandy
 
-[![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![React 19](https://img.shields.io/badge/React-19-61dafb.svg)](https://react.dev) [![Tailwind CSS 4](https://img.shields.io/badge/Tailwind-4-38bdf8.svg)](https://tailwindcss.com) [![122 free items](https://img.shields.io/badge/free_items-122-ff69b4.svg)](CATALOG.md) [![Install with shadcn](https://img.shields.io/badge/install-shadcn%20CLI-black.svg)](https://cottoncandy.dev/system)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![React 19](https://img.shields.io/badge/React-19-61dafb.svg)](https://react.dev) [![Tailwind CSS 4](https://img.shields.io/badge/Tailwind-4-38bdf8.svg)](https://tailwindcss.com) [![129 free items](https://img.shields.io/badge/free_items-129-ff69b4.svg)](CATALOG.md) [![Install with shadcn](https://img.shields.io/badge/install-shadcn%20CLI-black.svg)](https://cottoncandy.dev/system)
 
 [Website](https://cottoncandy.dev) · [Visual catalog](CATALOG.md) · [Starter example](examples/Starter.tsx) · [Pro](https://cottoncandy.dev/pricing)
 
-CottonCandy is a React 19, Tailwind CSS 4 and Base UI component system for human and AI-agent products, with TypeScript source you own. This repository holds the free part: 59 primitives, 43 components, 8 starter blocks and 12 state illustrations, MIT licensed. Select an image to open its demo or a name to see the code.
+CottonCandy is a React 19, Tailwind CSS 4 and Base UI component system for human and AI-agent products, with TypeScript source you own. This repository holds the free part: 62 primitives, 47 components, 8 starter blocks and 12 state illustrations, MIT licensed. Select an image to open its demo or a name to see the code.
 
 <table>
   <tr>
@@ -29,9 +29,9 @@ CottonCandy is a React 19, Tailwind CSS 4 and Base UI component system for human
   </tr>
 </table>
 
-**[Browse all 122 previews →](CATALOG.md)**
+**[Browse all 129 previews →](CATALOG.md)**
 
-[43 components](CATALOG.md#components-43) · [8 blocks](CATALOG.md#blocks-8) · [59 primitives](CATALOG.md#primitives-59) · [12 illustrations](CATALOG.md#illustrations-12)
+[47 components](CATALOG.md#components-47) · [8 blocks](CATALOG.md#blocks-8) · [62 primitives](CATALOG.md#primitives-62) · [12 illustrations](CATALOG.md#illustrations-12)
 
 ## Install one piece
 
@@ -41,7 +41,7 @@ npx shadcn@latest add https://cottoncandy.dev/r/settings-row.json
 
 Every entry installs the same way, with its shared parts. Each line below links to the piece's page on cottoncandy.dev, where it runs live.
 
-### Components (43)
+### Components (47)
 
 - [Avatar upload](https://cottoncandy.dev/system/avatar-upload): `npx shadcn@latest add https://cottoncandy.dev/r/avatar-upload.json`
 - [Banner](https://cottoncandy.dev/system/banner): `npx shadcn@latest add https://cottoncandy.dev/r/banner.json`
@@ -51,17 +51,21 @@ Every entry installs the same way, with its shared parts. Each line below links 
 - [Code input](https://cottoncandy.dev/components/code-input): `npx shadcn@latest add https://cottoncandy.dev/r/code-input.json`
 - [Composer attach](https://cottoncandy.dev/components/composer-attach): `npx shadcn@latest add https://cottoncandy.dev/r/composer-attach.json`
 - [Court button](https://cottoncandy.dev/components/court-button): `npx shadcn@latest add https://cottoncandy.dev/r/court-button.json`
+- [Data table](https://cottoncandy.dev/system/data-table): `npx shadcn@latest add https://cottoncandy.dev/r/data-table.json`
 - [Daylight switch](https://cottoncandy.dev/components/daylight-switch): `npx shadcn@latest add https://cottoncandy.dev/r/daylight-switch.json`
 - [Discovery field](https://cottoncandy.dev/components/discovery-field): `npx shadcn@latest add https://cottoncandy.dev/r/discovery-field.json`
 - [Drop pill](https://cottoncandy.dev/components/drop-pill): `npx shadcn@latest add https://cottoncandy.dev/r/drop-pill.json`
 - [Empty view](https://cottoncandy.dev/system/empty-view): `npx shadcn@latest add https://cottoncandy.dev/r/empty-view.json`
 - [Entity row](https://cottoncandy.dev/system/entity-row): `npx shadcn@latest add https://cottoncandy.dev/r/entity-row.json`
+- [Filter bar](https://cottoncandy.dev/system/filter-bar): `npx shadcn@latest add https://cottoncandy.dev/r/filter-bar.json`
 - [Filter chips](https://cottoncandy.dev/components/filter-chips): `npx shadcn@latest add https://cottoncandy.dev/r/filter-chips.json`
 - [Flap counter](https://cottoncandy.dev/components/flap-counter): `npx shadcn@latest add https://cottoncandy.dev/r/flap-counter.json`
 - [Flap picker](https://cottoncandy.dev/components/flap-picker): `npx shadcn@latest add https://cottoncandy.dev/r/flap-picker.json`
 - [Hold button](https://cottoncandy.dev/components/hold-button): `npx shadcn@latest add https://cottoncandy.dev/r/hold-button.json`
 - [Join pile](https://cottoncandy.dev/components/join-pile): `npx shadcn@latest add https://cottoncandy.dev/r/join-pile.json`
 - [Metronome](https://cottoncandy.dev/components/metronome): `npx shadcn@latest add https://cottoncandy.dev/r/metronome.json`
+- [Area chart](https://cottoncandy.dev/components/mu-area-chart): `npx shadcn@latest add https://cottoncandy.dev/r/mu-area-chart.json`
+- [Grouped bars](https://cottoncandy.dev/components/mu-grouped-bars): `npx shadcn@latest add https://cottoncandy.dev/r/mu-grouped-bars.json`
 - [Line chart](https://cottoncandy.dev/components/mu-line-chart): `npx shadcn@latest add https://cottoncandy.dev/r/mu-line-chart.json`
 - [Progress ring](https://cottoncandy.dev/components/mu-progress-ring): `npx shadcn@latest add https://cottoncandy.dev/r/mu-progress-ring.json`
 - [Nav item](https://cottoncandy.dev/system/nav-item): `npx shadcn@latest add https://cottoncandy.dev/r/nav-item.json`
@@ -98,7 +102,7 @@ Every entry installs the same way, with its shared parts. Each line below links 
 - [Top bar](https://cottoncandy.dev/system/top-bar-block): `npx shadcn@latest add https://cottoncandy.dev/r/top-bar-block.json`
 - [Workspace general](https://cottoncandy.dev/system/workspace-general-block): `npx shadcn@latest add https://cottoncandy.dev/r/workspace-general-block.json`
 
-### Primitives (59)
+### Primitives (62)
 
 - [Announcer](https://cottoncandy.dev/system/announcer): `npx shadcn@latest add https://cottoncandy.dev/r/core-announcer.json`
 - [Avatar](https://cottoncandy.dev/system/avatar): `npx shadcn@latest add https://cottoncandy.dev/r/core-avatar.json`
@@ -110,6 +114,8 @@ Every entry installs the same way, with its shared parts. Each line below links 
 - [Checkbox](https://cottoncandy.dev/system/checkbox): `npx shadcn@latest add https://cottoncandy.dev/r/core-checkbox.json`
 - [Chip](https://cottoncandy.dev/system/chip): `npx shadcn@latest add https://cottoncandy.dev/r/core-chip.json`
 - [Chip row](https://cottoncandy.dev/system/chip-row): `npx shadcn@latest add https://cottoncandy.dev/r/core-chip-row.json`
+- [Column grip](https://cottoncandy.dev/system/column-grip): `npx shadcn@latest add https://cottoncandy.dev/r/core-column-grip.json`
+- [Column tools](https://cottoncandy.dev/system/column-tools): `npx shadcn@latest add https://cottoncandy.dev/r/core-column-tools.json`
 - [Combobox](https://cottoncandy.dev/system/combobox): `npx shadcn@latest add https://cottoncandy.dev/r/core-combobox.json`
 - [Context menu](https://cottoncandy.dev/system/context-menu): `npx shadcn@latest add https://cottoncandy.dev/r/core-context-menu.json`
 - [Copy key](https://cottoncandy.dev/system/copy-key): `npx shadcn@latest add https://cottoncandy.dev/r/core-copy-key.json`
@@ -136,6 +142,7 @@ Every entry installs the same way, with its shared parts. Each line below links 
 - [Resizable split](https://cottoncandy.dev/system/resizable-split): `npx shadcn@latest add https://cottoncandy.dev/r/core-resizable-split.json`
 - [Row](https://cottoncandy.dev/system/row): `npx shadcn@latest add https://cottoncandy.dev/r/core-row.json`
 - [Row window](https://cottoncandy.dev/system/row-window): `npx shadcn@latest add https://cottoncandy.dev/r/core-row-window.json`
+- [Rule row](https://cottoncandy.dev/system/rule-row): `npx shadcn@latest add https://cottoncandy.dev/r/core-rule-row.json`
 - [Save bar](https://cottoncandy.dev/system/save-bar): `npx shadcn@latest add https://cottoncandy.dev/r/core-save-bar.json`
 - [Screen](https://cottoncandy.dev/system/screen): `npx shadcn@latest add https://cottoncandy.dev/r/core-screen.json`
 - [Scroll area](https://cottoncandy.dev/system/scroll-area): `npx shadcn@latest add https://cottoncandy.dev/r/core-scroll-area.json`
@@ -177,7 +184,7 @@ Every entry installs the same way, with its shared parts. Each line below links 
 
 ## Try the collection
 
-Use TypeScript with the ES2023 library and browsers that support `Array.prototype.findLast` and `Array.prototype.findLastIndex`. The collection includes 14 shared dependencies. No account or Pro registry is required.
+Use TypeScript with the ES2023 library and browsers that support `Array.prototype.findLast` and `Array.prototype.findLastIndex`. The collection includes 21 shared dependencies. No account or Pro registry is required.
 
 1. Start with a React 19 app configured for Tailwind CSS 4 and the shadcn theme variables. The alias `@/` should point to your source root.
 2. Copy `components/mu` into that root's `components` folder. Check for an existing installation before copying. Keep your existing `lib/utils.ts` if it already exports the shadcn `cn` helper. Otherwise use the included helper.

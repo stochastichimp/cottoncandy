@@ -198,6 +198,50 @@
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/court-button.json"
   },
   {
+    "id": "data-table",
+    "name": "Data table",
+    "group": "Components",
+    "description": "Records a person sorts, picks, moves and acts on: sort headers, row picking with bulk keys, rows and columns dragged into their own order, row menus, and empty, no-match, failed and loading states; a designed list under 600.",
+    "files": [
+      "components/mu/system/data-table/DataTable.tsx",
+      "components/mu/system/data-table/data-table.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-announcer",
+      "core-card",
+      "core-card-header",
+      "core-checkbox",
+      "core-column-grip",
+      "core-format",
+      "core-icon",
+      "core-input",
+      "core-key",
+      "core-menu",
+      "core-reorder",
+      "core-row-window",
+      "core-scroll-area",
+      "core-skeleton",
+      "core-table-parts",
+      "core-states",
+      "core-list",
+      "core-context-menu",
+      "core-filter",
+      "core-column-tools",
+      "core-area-menu",
+      "core-move-history",
+      "core-col-tally",
+      "core-col-filter",
+      "core-table-more",
+      "core-table-tree"
+    ],
+    "packages": [],
+    "preview": "previews/light/data-table.webp",
+    "previewDark": "previews/dark/data-table.webp",
+    "demo": "https://cottoncandy.dev/system/data-table",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/data-table.json"
+  },
+  {
     "id": "daylight-switch",
     "name": "Daylight switch",
     "group": "Components",
@@ -301,6 +345,33 @@
     "packages": [],
     "demo": "https://cottoncandy.dev/system/entity-row",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/entity-row.json"
+  },
+  {
+    "id": "filter-bar",
+    "name": "Filter bar",
+    "group": "Components",
+    "description": "The rules over a table in one row: a chip per rule in core/filter's words, each opening its rule row (a popover on a desk, a bottom sheet on a phone), with Add rule and Clear; the group a data table's rules take.",
+    "files": [
+      "components/mu/system/filter-bar/FilterBar.tsx",
+      "components/mu/system/filter-bar/filter-bar.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-announcer",
+      "core-chip",
+      "core-filter",
+      "core-float",
+      "core-format",
+      "core-icon",
+      "core-input",
+      "core-key",
+      "core-popover",
+      "core-rule-row",
+      "core-sheet"
+    ],
+    "packages": [],
+    "demo": "https://cottoncandy.dev/system/filter-bar",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/filter-bar.json"
   },
   {
     "id": "filter-chips",
@@ -422,6 +493,44 @@
     "previewDark": "previews/dark/metronome.webp",
     "demo": "https://cottoncandy.dev/components/metronome",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/metronome.json"
+  },
+  {
+    "id": "mu-area-chart",
+    "name": "Area chart",
+    "group": "Components",
+    "description": "How a whole is made over time, one band a series stacked into it: hover or step along it to read a day.",
+    "files": [
+      "components/mu/system/mu-area-chart/MuAreaChart.tsx",
+      "components/mu/system/mu-area-chart/mu-area-chart.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-card",
+      "core-chart",
+      "core-format"
+    ],
+    "packages": [],
+    "demo": "https://cottoncandy.dev/components/mu-area-chart",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/mu-area-chart.json"
+  },
+  {
+    "id": "mu-grouped-bars",
+    "name": "Grouped bars",
+    "group": "Components",
+    "description": "Series side by side in each period, one bar a series: hover or step along it to read a period.",
+    "files": [
+      "components/mu/system/mu-grouped-bars/MuGroupedBars.tsx",
+      "components/mu/system/mu-grouped-bars/mu-grouped-bars.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-card",
+      "core-chart",
+      "core-format"
+    ],
+    "packages": [],
+    "demo": "https://cottoncandy.dev/components/mu-grouped-bars",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/mu-grouped-bars.json"
   },
   {
     "id": "mu-line-chart",
@@ -1099,6 +1208,7 @@
       "core-segmented",
       "core-skeleton",
       "core-states",
+      "core-tabs",
       "core-unseen",
       "breadcrumb",
       "empty-view",
@@ -1153,6 +1263,7 @@
       "core-icon",
       "core-chip",
       "core-skeleton",
+      "core-scroll-area",
       "core-action",
       "core-language",
       "core-states"
@@ -1479,6 +1590,48 @@
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-chip-row.json"
   },
   {
+    "id": "core-column-grip",
+    "name": "Column grip",
+    "group": "Primitives",
+    "description": "A table column a person sizes: an 8 strip on a header's end edge, its hairline on hover; a separator that steps 16 on the arrows (Shift 64), Home and End, and fits the column's words on Enter or a double-click.",
+    "files": [
+      "components/mu/system/core/column-grip/ColumnGrip.tsx",
+      "components/mu/system/core/column-grip/column-grip.css",
+      "components/mu/system/core/column-grip/words/ja.ts",
+      "components/mu/system/core/column-grip/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-input",
+      "core-language"
+    ],
+    "packages": [],
+    "demo": "https://cottoncandy.dev/system/column-grip",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-column-grip.json"
+  },
+  {
+    "id": "core-column-tools",
+    "name": "Column tools",
+    "group": "Primitives",
+    "description": "What a person does to a table's columns: a header's menu that sorts, pins or hides its column, a Columns key that shows them again, and a hook that keeps the first columns in view while the table scrolls sideways.",
+    "files": [
+      "components/mu/system/core/column-tools/ColumnTools.tsx",
+      "components/mu/system/core/column-tools/column-tools.css",
+      "components/mu/system/core/column-tools/words/ja.ts",
+      "components/mu/system/core/column-tools/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-icon",
+      "core-key",
+      "core-menu",
+      "core-language"
+    ],
+    "packages": [],
+    "demo": "https://cottoncandy.dev/system/column-tools",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-column-tools.json"
+  },
+  {
     "id": "core-combobox",
     "name": "Combobox",
     "group": "Primitives",
@@ -1571,6 +1724,7 @@
       "core-key",
       "core-keycap",
       "core-plate",
+      "core-field",
       "core-sheet",
       "core-language"
     ],
@@ -2055,6 +2209,31 @@
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-row-window.json"
   },
   {
+    "id": "core-rule-row",
+    "name": "Rule row",
+    "group": "Primitives",
+    "description": "One filter rule edited in place: the field and the operator as core selects as wide as their words, the value as wide as the rest, stacked under 600 of its own width.",
+    "files": [
+      "components/mu/system/core/rule-row/RuleRow.tsx",
+      "components/mu/system/core/rule-row/rule-row.css",
+      "components/mu/system/core/rule-row/words/ja.ts",
+      "components/mu/system/core/rule-row/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-filter",
+      "core-format",
+      "core-dates",
+      "core-key",
+      "core-select",
+      "core-field",
+      "core-language"
+    ],
+    "packages": [],
+    "demo": "https://cottoncandy.dev/system/rule-row",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-rule-row.json"
+  },
+  {
     "id": "core-save-bar",
     "name": "Save bar",
     "group": "Primitives",
@@ -2370,6 +2549,7 @@
     ],
     "requires": [
       "core-tokens",
+      "core-icon",
       "core-input"
     ],
     "packages": [
@@ -2870,6 +3050,69 @@
     "packages": []
   },
   {
+    "id": "core-col-filter",
+    "name": "Column filter",
+    "group": "Shared dependencies",
+    "description": "A column's own filter, from its header: ColumnFilter, a 24 ghost key with a filter glyph that holds the on wash while the column's rule is whole and opens a core popover with the core rule row, its field locked to the column, then Remove and Done; useColumnRules, a table's rules (yours or its own), the fields they read and the rows that pass them; fieldOf and fieldsOf, a column's field from yours or made from the column.",
+    "files": [
+      "components/mu/system/core/col-filter.tsx"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-column-tools",
+      "core-filter",
+      "core-float",
+      "core-icon",
+      "core-key",
+      "core-popover",
+      "core-rule-row"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-col-tally",
+    "name": "Column tally",
+    "group": "Shared dependencies",
+    "description": "A table's totals, with no look of its own: TallyFoot, a foot row under a core table's rows (the row's name in the first column's cell, each tallied column's total in its own, so a figures' column's total ends where its figures do), and tallyOf, a column's total over the rows.",
+    "files": [
+      "components/mu/system/core/col-tally.tsx"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-format"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-dates",
+    "name": "Dates",
+    "group": "Shared dependencies",
+    "description": "Days as YYYY-MM-DD and times as HH:MM, with the math a calendar, a date field, a timeline and a filter share: addDays, addMonths, daysBetween, weekOf, weekNumber, monthRows; parseDay and parseTime for what a person types; packSpans to set crossing things side by side, and brokenLinks for waits that don't hold.",
+    "files": [
+      "components/mu/system/core/dates.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-format"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-filter",
+    "name": "Filter",
+    "group": "Shared dependencies",
+    "description": "One shape for which rows: a group of rules ({ match, rules: [{ field, op, value }] }, groups inside groups), plain JSON a host stores or sends; each kind's operators, applyRule to pick rows (case and accents set aside, a half-built rule picks every row), ruleCount, rulesToWords for the group as a sentence, and parseQuery and queryOf for typed queries like status:open,blocked due:+7d, with where they go wrong.",
+    "files": [
+      "components/mu/system/core/filter.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-format",
+      "core-dates"
+    ],
+    "packages": []
+  },
+  {
     "id": "core-float",
     "name": "Float",
     "group": "Shared dependencies",
@@ -2940,6 +3183,22 @@
     "packages": []
   },
   {
+    "id": "core-move-history",
+    "name": "Move history",
+    "group": "Shared dependencies",
+    "description": "The last moves a person made, taken back and made again: useMoveHistory(root, { keep, run }) keeps up to keep landed moves (0, the default, keeps none and hears no key); ⌘Z or Ctrl+Z takes the last back, ⇧⌘Z, Ctrl+Shift+Z or Ctrl+Y makes it again, heard on the part's own root and never in a field or while an input method composes.",
+    "files": [
+      "components/mu/system/core/move-history.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-input",
+      "core-motion",
+      "core-announcer"
+    ],
+    "packages": []
+  },
+  {
     "id": "core-reorder",
     "name": "Reorder",
     "group": "Shared dependencies",
@@ -2965,6 +3224,42 @@
     ],
     "requires": [
       "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-table-more",
+    "name": "Table more",
+    "group": "Shared dependencies",
+    "description": "A long list drawn a step at a time: useTableMore gives how many rows to draw and the foot under them, where it stands (100 of 480 shown) and a raised key for the next step (Show 100 more, 40 on a phone, 32 off one); pressed, the next rows are drawn, where it stands is said politely and focus goes to the first of them.",
+    "files": [
+      "components/mu/system/core/table-more.tsx"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-announcer",
+      "core-float",
+      "core-format",
+      "core-input",
+      "core-key"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-table-tree",
+    "name": "Table tree",
+    "group": "Shared dependencies",
+    "description": "Rows that hold rows: useTableTree lays a list flat in reading order (a row's own rows under it while it is open), gives the fold key (saying whether its row is open) and inset for its first cell, a row past the top its level in a word only a reader hears, and the keys: right opens, left closes or goes to the row it sits in.",
+    "files": [
+      "components/mu/system/core/table-tree.tsx"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-float",
+      "core-icon",
+      "core-input",
+      "core-key",
+      "core-unseen"
     ],
     "packages": []
   },

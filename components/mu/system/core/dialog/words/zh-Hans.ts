@@ -7,6 +7,8 @@ const zhHans = {
   "core-dialog": {
     cancel: "取消",
     close: "关闭",
+    typeToConfirm: "输入 {name} 以确认",
+    typeFirst: "请先输入 {name}",
   },
 } satisfies WordPack;
 

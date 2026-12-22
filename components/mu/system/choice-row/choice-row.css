@@ -9,8 +9,8 @@
   .mu-choice-row {
     min-width: 0;
   }
-  /* lit: the picked card is the mark, so no dot (the core's dot drawn at nothing); its face on the accent's soft wash
-     under its pick-coloured edge */
+  /* lit: the picked card is the mark, so no dot (the core's dot drawn at nothing); its face on the soft wash (the
+     well in both looks, never the accent) under its pick-coloured edge */
   .mu-choice-row[data-lit] .mu-radio-group {
     --mu-radio-s: 0px;
     --mu-radio-d: 0px;

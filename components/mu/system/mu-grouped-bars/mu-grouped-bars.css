@@ -1,0 +1,27 @@
+/* @mu-release 1.0.0 */
+/* ══ Grouped bars: this item's own art and layout ════════════
+   The shared chart look (the grid, the figures, the legend, the reading) is the base's (core/chart.css); this sheet
+   holds only the bars' own: the top corners, each bar's gradient and the empty plot. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* the bar's top corners: the mark corner (4), on the clip that holds it */
+  :where(.mu-grouped-bars-cap) {
+    rx: var(--mu-plot-corner);
+    ry: var(--mu-plot-corner);
+  }
+  /* a bar's body: full colour at its top to that colour mixed --mu-chart-bar-ink (28%) toward the ink at its foot,
+     opaque so the grid never shows through; every stop holds 3:1 on the card */
+  :where(.mu-grouped-bars-top) {
+    stop-color: var(--mu-c);
+  }
+  :where(.mu-grouped-bars-base) {
+    stop-color: color-mix(in oklab, var(--mu-c), var(--mu-ink) var(--mu-plot-bar-ink));
+  }
+  :where(.mu-grouped-bars-empty) {
+    display: grid;
+    place-items: center;
+    min-height: calc(var(--mu-size-md) * 4.25);
+  }
+}

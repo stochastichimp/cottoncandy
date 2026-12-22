@@ -6,7 +6,11 @@
    (--mu-shell-page), centred, 24 in at a desk (16 on a phone), its parts 24 apart; the title row is as tall as a 32
    key and stands 8 over its line (24 less 16). The page's title is 24/32 (--mu-text-xl) at 600, the line 13/18 in
    ink-3, 60 characters at most. On a phone frame (the app frame's own width under 600, read by its container) the
-   title row gives way to the phone's bar: a row with a key keeps the key at its end. Calm only. */
+   title row gives way to the phone's bar: a row with a key keeps the key at its end. A page split by tabs sets the core
+   page tabs in the column's 24 rhythm, the open section's groups 24 apart in its panel; the side list is as wide as its
+   longest name (200 to 320) at the head's edge, its rows pulled 8 out so their words stand on the title's edge, the section 32 beside it,
+   and the column grows by the list and its gap so the section keeps the page's 760; to a finger a page tab is 44
+   wide at least. Calm only. */
 
 @layer theme, base, components, utilities;
 
@@ -120,6 +124,51 @@
     min-inline-size: 0;
     margin: 0 auto;
   }
+  /* ── a page split into sections ──────────────────────── */
+  .mu-settings-layout-block-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-6);
+    min-inline-size: 0;
+  }
+  .mu-settings-layout-block-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-6);
+    min-inline-size: 0;
+  }
+  .mu-settings-layout-block-col[data-sides] {
+    --mu-settings-side: var(--mu-width-sm);
+    max-inline-size: calc(var(--mu-shell-page) + var(--mu-settings-side) + var(--mu-space-8));
+  }
+  /* the list as wide as its longest name, 200 at least and 320 at most: a row's name never wraps */
+  .mu-settings-layout-block-sides {
+    display: grid;
+    grid-template-columns: auto minmax(0, var(--mu-shell-page));
+    justify-content: start;
+    gap: var(--mu-space-8);
+    align-items: start;
+  }
+  .mu-settings-layout-block-side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-0-5);
+    inline-size: max-content;
+    min-inline-size: calc(var(--mu-space-10) * 5);
+    max-inline-size: var(--mu-settings-side);
+    margin-inline-start: calc(var(--mu-space-2) * -1);
+  }
+  /* whole pixels wide where calc-size is there, so the section beside it lands on the grid */
+  @supports (inline-size: calc-size(max-content, size)) {
+    .mu-settings-layout-block-side {
+      inline-size: calc-size(max-content, round(up, size, 1px));
+    }
+  }
+  /* the Back key is a phone's only, where the list gives way to the section */
+  .mu-settings-layout-block-back {
+    display: none;
+  }
+
   .mu-settings-layout-block-bones {
     display: flex;
     flex-direction: column;
@@ -257,6 +306,39 @@
     }
     .mu-settings-layout-block-head[data-key] {
       margin-block-end: calc(var(--mu-space-2) * -1);
+    }
+    /* the side list is the page: a row pushes its section in the list's place, Back at its top returns */
+    .mu-settings-layout-block-sides {
+      position: relative;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .mu-settings-layout-block-side {
+      inline-size: auto;
+      min-inline-size: 0;
+      max-inline-size: none;
+      margin-inline: calc(var(--mu-space-2) * -1);
+    }
+    /* the pane not shown is out of sight and out of the flow, yet laid out, so what lands in it lands at once */
+    .mu-settings-layout-block-sides:not([data-pushed]) > .mu-settings-layout-block-panel,
+    .mu-settings-layout-block-sides[data-pushed] > .mu-settings-layout-block-side {
+      position: absolute;
+      inset-inline: 0;
+      block-size: 0;
+      overflow: hidden;
+      visibility: hidden;
+    }
+    .mu-settings-layout-block-back {
+      display: inline-flex;
+      align-self: start;
+      /* its glyph on the column's edge, as the rows' words are */
+      margin-inline-start: calc(var(--mu-space-2) * -1);
+      margin-block-end: calc(var(--mu-space-2) * -1);
+    }
+  }
+  /* to a finger a short section name's tab still takes a 44 target */
+  @media (pointer: coarse) {
+    .mu-settings-layout-block-tabs [role="tab"] {
+      min-inline-size: var(--mu-hit-min);
     }
   }
 }

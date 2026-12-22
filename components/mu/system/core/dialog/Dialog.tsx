@@ -32,7 +32,9 @@
    destroys nothing (`intent`). Focus starts in its field, else on
    Cancel, so Enter cancels and ⌘↵ confirms; there is no × and no press
    outside. Busy, Cancel waits; failed, one red line sits over the keys
-   and shakes once. On a phone it stays centred, its keys stacked full
+   and shakes once. `confirmText` asks for a name typed first: a field
+   last, by the keys, and the verb stays off, saying so, until what is
+   typed is that name exactly (case kept, spaces at its ends trimmed). On a phone it stays centred, its keys stacked full
    width at 44 with the verb first. */
 
 import "../tokens.css";
@@ -48,15 +50,17 @@ import {
   type ReactNode,
   useEffect,
   useRef,
+  useState,
 } from "react";
 import { cn } from "@/lib/utils";
+import { Field } from "../field/Field";
 import { carry, giveBack, opener, useOpen, usePhone } from "../float";
 import { Icon } from "../icon/Icon";
 import { Check, ChevronLeft, Trash2, X } from "../icon/icons";
 import { composing, focusBy } from "../input";
 import { Key, type Step } from "../key/Key";
 import { Keycap } from "../keycap/Keycap";
-import { type SomeOf, useWords } from "../language";
+import { fill, type SomeOf, useWords } from "../language";
 import { Plate } from "../plate/Plate";
 import { FIELDS, firstStop, Sheet } from "../sheet/Sheet";
 
@@ -78,9 +82,18 @@ export type DialogVerb = {
   doneLabel?: ReactNode;
 };
 
-/** Its own words: Cancel, and the ×'s name. The alert dialog reads them too. */
-export type DialogLabels = { cancel: string; close: string };
-export const DIALOG_LABELS: DialogLabels = { cancel: "Cancel", close: "Close" };
+/** Its own words: Cancel, and the ×'s name. The alert dialog reads them too, and with `confirmText` the typed
+ *  confirm's label and the verb's reason while the name isn't typed ({name} is the name). */
+export type DialogLabels = { cancel: string; close: string; typeToConfirm?: string; typeFirst?: string };
+export const DIALOG_LABELS: Required<DialogLabels> = {
+  cancel: "Cancel",
+  close: "Close",
+  typeToConfirm: "Type {name} to confirm",
+  typeFirst: "Type {name} first",
+};
+
+/** The typed confirm's one rule: the name exactly, its case kept; spaces at the ends of what is typed don't count. */
+export const typedMatches = (typed: string, name: string) => name.length > 0 && typed.trim() === name;
 
 type Common = Omit<ComponentPropsWithoutRef<"div">, "title" | "children"> & {
   /** What opens it: one element that takes a ref (a Key). Leave it out to open it from state. */
@@ -136,6 +149,10 @@ export type AlertDialogProps = Common & {
   icon?: ReactNode;
   /** The word after ⌘↵ at the keys' start (deletes); left out, no hint. Never on a phone. */
   hint?: ReactNode;
+  /** A name to type before the verb wakes (the workspace's): a field under the words, focus in it, and the verb off
+   *  with its reason until what is typed is this exactly (case kept, spaces at the ends trimmed). A fresh open starts
+   *  empty. */
+  confirmText?: string;
 };
 
 /* run the verb: ⌘↵ anywhere, and in a form a plain Enter in a field; a refused verb sends focus to what to fix. Its
@@ -457,14 +474,22 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function
     intent = "danger",
     icon,
     hint,
+    confirmText,
     onDone,
     className,
     ...rest
   },
   ref,
 ) {
-  const L = useWords("core-dialog", DIALOG_LABELS, labels);
+  const L = useWords<Required<DialogLabels>>("core-dialog", DIALOG_LABELS, labels);
   const [shown, setShown] = useOpen(open, defaultOpen, onOpenChange);
+  // the typed confirm: what is typed, emptied as it closes, so a fresh open starts empty
+  const [typed, setTyped] = useState("");
+  if (!shown && typed) setTyped("");
+  const name = confirmText ?? "";
+  const asks = name !== "";
+  const matches = asks && typedMatches(typed, name);
+  const held = asks && !matches && !verb.disabled;
   const phone = usePhone();
   // the opener, kept through the close: the trigger's merged ref is new each render, so React clears it in the very
   // commit that runs finalFocus; a deleted opener stays here, disconnected, for giveBack's fallback
@@ -473,10 +498,12 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function
   const no = useRef<HTMLButtonElement>(null);
   const busy = !!verb.busy;
   const danger = intent === "danger";
+  // until the name is typed the verb is off, saying what to type (a host's own reason, when it holds the verb off, wins)
+  const said = held ? { ...verb, disabled: true, reason: fill(L.typeFirst, { name }) } : verb;
   // a destructive verb never runs on a plain Enter
-  const { run, onKeyDown, left } = useVerb(verb, popup, !danger, onDone);
+  const { run, onKeyDown, left } = useVerb(said, popup, !danger, onDone);
   const keys = [
-    <Fragment key="v">{verbOf(verb, phone ? 40 : 32, run, danger)}</Fragment>,
+    <Fragment key="v">{verbOf(said, phone ? 40 : 32, run, danger)}</Fragment>,
     <Alert.Close
       key="c"
       ref={no}
@@ -535,7 +562,25 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function
               {description != null && <Alert.Description className="mu-modal-desc">{description}</Alert.Description>}
             </div>
           </div>
-          {children != null && <Form busy={busy}>{children}</Form>}
+          {(children != null || asks) && (
+            <Form busy={busy}>
+              {children}
+              {asks && (
+                <Field
+                  size={36}
+                  label={fill(L.typeToConfirm, { name })}
+                  value={typed}
+                  onChange={(e) => setTyped(e.currentTarget.value)}
+                  valid={matches}
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  data-slot="alert-dialog-confirm"
+                />
+              )}
+            </Form>
+          )}
           {error != null && (
             <p className="mu-modal-error" role="alert">
               {error}

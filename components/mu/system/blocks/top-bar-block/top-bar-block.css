@@ -82,6 +82,38 @@
     display: inline-flex;
     flex: none;
   }
+  /* the page's tab row gives way first: it shrinks (to nothing at the least) and scrolls sideways under the scroll
+     area's fade at its end. Its box stands 16 clear of the keys (the row's 8 and 8 of its own), so what it clips
+     never comes nearer than a panel tab's gap; at rest the last tab stands 24 off, past the list's own room, a group
+     apart from the tabs' 16, so a key never reads as one more tab */
+  /* it shrinks a thousand times faster than the title, so the page's title (system words) keeps its words while the
+     tabs have room to give */
+  .mu-top-bar-block-tabs {
+    flex: 0 1000 auto;
+    min-inline-size: 0;
+    margin-inline: auto var(--mu-space-2);
+  }
+  .mu-top-bar-block-tabs + .mu-top-bar-block-end {
+    margin-inline-start: 0;
+  }
+  /* the list runs as wide as its tabs, the scroll's width at the least, with half a tab's gap (a ring's width at the
+     least) at each end, so the end tabs' rings and targets fit inside it and it scrolls only when the tabs do; its
+     hairline stays under the tabs */
+  .mu-top-bar-block-tabs .mu-tab-list {
+    --mu-top-bar-tabs-in: max(calc(var(--mu-focus-width) + var(--mu-focus-offset)), var(--mu-tab-gap) / 2);
+    box-sizing: border-box;
+    inline-size: max-content;
+    min-inline-size: 100%;
+    padding-inline: var(--mu-top-bar-tabs-in);
+    box-shadow: none;
+  }
+  .mu-top-bar-block-tabs .mu-tab-list::before {
+    content: "";
+    position: absolute;
+    inset: 0 var(--mu-top-bar-tabs-in);
+    box-shadow: inset 0 -1px 0 var(--border, var(--mu-wash-edge));
+    pointer-events: none;
+  }
   .mu-top-bar-block-title {
     display: flex;
     align-items: baseline;

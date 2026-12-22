@@ -7,6 +7,8 @@ const ja = {
   "core-dialog": {
     cancel: "キャンセル",
     close: "閉じる",
+    typeToConfirm: "{name} と入力して確認",
+    typeFirst: "先に {name} と入力してください",
   },
 } satisfies WordPack;
 

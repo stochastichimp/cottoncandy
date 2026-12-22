@@ -1,0 +1,18 @@
+/* @mu-release 1.0.0 */
+/* ══ Area chart: this item's own art and layout ══════════════
+   The shared chart look (the grid, the lines, the bands' wash, the heads, the figures, the legend, the reading) is
+   the base's (core/chart.css); this sheet holds only the area chart's own: the limit band and the empty plot. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* a limit band: the amber of needs-you, as a flat wash at the chart band (10%) */
+  :where(.mu-area-chart-band) {
+    fill: color-mix(in oklab, var(--mu-amber) var(--mu-plot-band), transparent);
+  }
+  :where(.mu-area-chart-empty) {
+    display: grid;
+    place-items: center;
+    min-height: calc(var(--mu-size-md) * 4.25);
+  }
+}

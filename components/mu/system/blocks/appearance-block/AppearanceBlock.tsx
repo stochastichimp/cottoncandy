@@ -114,7 +114,7 @@ export const APPEARANCE_BLOCK_LABELS = {
   night: "Night",
   lightFailed: "Couldn't switch to {next}, so it's back to {now}.",
   theme: "Theme",
-  themeHint: "Modern puts the work on a dark frame, with round buttons and a rose accent.",
+  themeHint: "Modern puts the work on a dark frame, with round buttons and softer shadows.",
   classic: "Classic",
   modern: "Modern",
   movement: "Motion and sound",

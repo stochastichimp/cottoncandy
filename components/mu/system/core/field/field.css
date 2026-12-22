@@ -72,6 +72,20 @@
       line-height: var(--mu-leading-input);
     }
   }
+  /* under a pointer that hovers: a step between rest and focus, the edge 65% of the way to focus (--mu-field-hover)
+     and the well 2.5% toward the ink, so a field answers the pointer before it takes the caret. Never on a field
+     that is read-only, off or held; a wrong field keeps its red edge, and focus (both after this) wins */
+  @media (hover: hover) {
+    :where(
+        .mu-field[data-mu-system]:hover:not(:is(:disabled, [aria-disabled="true"], [readonly], [data-readonly])),
+        .mu-fbox[data-mu-system]:hover:not(
+          :has(> .mu-field:is(:disabled, [aria-disabled="true"], [readonly], [data-readonly]))
+        )
+      ) {
+      background: color-mix(in oklab, var(--mu-well), var(--mu-ink) 2.5%);
+      box-shadow: inset 0 0 0 1px var(--mu-field-hover);
+    }
+  }
   :where(.mu-field)::placeholder {
     color: var(--mu-ink-3);
   }

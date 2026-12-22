@@ -48,6 +48,8 @@
        below); our own are --mu-ours-* ── */
     --mu-ours-mint: #1c7f52;
     --mu-ours-cherry: #c4283d;
+    /* a danger step drawn solid (armed, a hold's fill), under white words: by day the cherry itself (5.6:1) */
+    --mu-ours-danger-solid: var(--mu-ours-cherry);
     --mu-ours-lilac: #6b4fd6;
     --mu-ours-amber: #99590a; /* 5.1:1 on the well, 4.8 on the frame (1.2.0: was #a8620a, 4.38 on the well) */
     --mu-ours-sky: #1f6fd1;
@@ -323,13 +325,16 @@
      theme (surface host) the hook moves only these, our values: your roles are yours to switch there (tokens.md) */
   :where(:is(.dark, [data-theme="dark"]):not([data-mu-theme="light"]), [data-mu-theme="dark"]) {
     --mu-ours-mint: #78e8aa;
-    --mu-ours-cherry: #ff5c70;
+    /* a true red by night, never a pink: 6.1:1 on the card, 5.6 on Modern's; its solid deeper, so white words hold
+       4.8:1 on it */
+    --mu-ours-cherry: #ff5a52;
+    --mu-ours-danger-solid: #d92b2b;
     --mu-ours-lilac: #b49cff;
     --mu-ours-amber: #ffbe5c;
     --mu-ours-sky: #7cc4ff;
     --mu-ours-pink: #ff8fc8;
     --mu-ours-ok-ink: #9ff0c2;
-    --mu-ours-fail-ink: #ff7a8c;
+    --mu-ours-fail-ink: #ff7b70; /* the night's true red, lighter: 4.59:1 or more on a picked row's wash */
     --mu-ours-ask-ink: #ffcf85;
     --mu-ours-ask-mark: #ffbe5c; /* the night's amber */
     /* by night words to 0.7 or more, a mark or a ring to 0.6 or more */
@@ -413,6 +418,12 @@
     /* a field's edge: 52% of your ink, so a warm or tinted canvas still holds 3:1 (48% read 2.92 there) */
     --mu-h-edge: color-mix(in oklab, var(--mu-h-fg) 52%, transparent);
     --mu-h-red: oklch(from color-mix(in oklab, var(--destructive), var(--mu-hg)) var(--mu-w) c h);
+    /* your red drawn solid under white words: the day's as it is, by night held to oklch lightness 0.58 or less (our
+       night solid's), so the words keep 4.5:1 */
+    --mu-h-red-solid: oklch(from var(--mu-h-red) min(l, 1 - 0.42 * var(--mu-night)) c h);
+    /* your primary, read only where you wear your theme: on our own surface the solid step is the ink */
+    --mu-h-solid: color-mix(in oklab, var(--primary), var(--mu-hg));
+    --mu-h-solid-ink: color-mix(in oklab, var(--primary-foreground), var(--mu-h-solid) 0%);
     /* a role your theme lacks (and our lilac, sky and pink) is ours, held by the same floor on your surfaces */
     --mu-h-mint: oklch(from color-mix(in oklab, var(--success, var(--mu-ours-mint)), var(--mu-hg)) var(--mu-w) c h);
     --mu-h-amber: oklch(from color-mix(in oklab, var(--warning, var(--mu-ours-amber)), var(--mu-hg)) var(--mu-w) c h);
@@ -429,6 +440,7 @@
     --mu-raised: var(--mu-float);
     --mu-well: var(--mu-h-well, var(--mu-ours-well));
     --mu-cherry: var(--mu-h-red, var(--mu-ours-cherry));
+    --mu-danger-solid: var(--mu-h-red-solid, var(--mu-ours-danger-solid));
     --mu-fail-ink: var(--mu-h-red, var(--mu-ours-fail-ink));
     --mu-mint: var(--mu-h-mint, var(--mu-ours-mint));
     --mu-ok-ink: var(--mu-h-mint, var(--mu-ours-ok-ink));
@@ -486,6 +498,10 @@
     --mu-r-card: min(var(--mu-r) * 1.6, var(--mu-r) + 6px, 24px);
     --mu-r-key-sm: max(0px, min(var(--mu-r) - 4px, 10px));
     --mu-r-key-md: max(0px, min(var(--mu-r) - 2px, 12px));
+    /* an icon-only key, a keycap: 8 at 32 and up and 6 at 24–28 from the default radius, 10 and 8 at Modern's
+       (never a pill) */
+    --mu-r-cap-md: max(0px, min(var(--mu-r) - 2px, 10px));
+    --mu-r-cap-sm: max(0px, min(var(--mu-r) - 4px, 8px));
     --mu-r-float: min(var(--mu-r) * 1.4, var(--mu-r) + 4px, 20px);
     --mu-r-modal: min(var(--mu-r) * 2, var(--mu-r) + 10px, 28px);
     --mu-r-row: max(0px, var(--mu-r-float) - var(--mu-menu-pad));
@@ -544,6 +560,11 @@
       color-mix(in oklab, var(--mu-rim-ink) calc(50.2% - 12.16% * var(--mu-night)), transparent)
     );
     --mu-field-on: color-mix(in oklab, var(--mu-rim-ink) calc(70.2% - 4.32% * var(--mu-night)), transparent);
+    /* a field under a pointer: its edge 65% of the way from rest to focus (never read-only or off) */
+    --mu-field-hover: color-mix(in oklab, var(--mu-field-edge), var(--mu-field-on) 65%);
+    /* the chosen segment's thumb: its rim (the field's edge, 3:1 on the well) and its paint, the key's */
+    --mu-seg-rim: var(--mu-field-edge);
+    --mu-seg-thumb: var(--mu-key-paint);
     --mu-float-rim: var(
       --mu-h-rim,
       color-mix(in oklab, var(--mu-rim-ink) calc(7.84% + 1.18% * var(--mu-night)), transparent)
@@ -565,11 +586,15 @@
     /* a row that holds coloured words (a file's +/− counts): its hover and its open take the plate's 4%, not the
        8/12% washes, so the ok ink keeps 4.5:1 by day on the card (a 12% wash drops it to 3.65) */
     --mu-wash-tint: var(--mu-plate);
-    /* the one solid step reads the host's primary (near-black by day and near-white by night in shadcn's default,
-       so the look holds); its words the primary's own, and under a pointer 12% toward them */
-    --mu-solid: var(--primary, var(--mu-ink));
-    --mu-solid-ink: var(--primary-foreground, var(--mu-on-solid));
+    /* the one solid step: the ink, neutral day and night, on our own surface (data-mu-surface="ours"), so a page's
+       tinted --primary (a rose one) never reaches ours; where you wear your theme, your primary (near-black by day and
+       near-white by night in shadcn's default, so the look holds). Its words the primary's own, and under a pointer
+       12% toward them */
+    --mu-solid: var(--mu-h-solid, var(--mu-ink));
+    --mu-solid-ink: var(--mu-h-solid-ink, var(--mu-on-solid));
     --mu-solid-hover: color-mix(in oklab, var(--mu-solid) 88%, var(--mu-solid-ink));
+    /* a danger step drawn solid (--mu-danger-solid: armed, a hold's fill) carries white words, day and night */
+    --mu-danger-solid-ink: white;
     /* a group's line in a menu or a sheet: 18% ink on the float, 1.5:1 */
     --mu-rule: color-mix(in oklab, var(--mu-ink) 18%, var(--mu-float));
     /* a link in running words: ink, its underline the meta ink (ink under a pointer) */
@@ -646,8 +671,8 @@
   /* ── Modern, the second theme (data-mu-look="modern" on the page's root or any ancestor; Classic, the default,
      sets nothing). Tokens only: the same parts, layouts, sizes, spacing, type sizes and weights. It moves our
      palette (a dark frame, warm paper, a warmer ink), the radius, key and chip corners (pills), the shadows, the
-     title tracking and the accent (CottonCandy's rose: the focus ring and a chosen option's edge, --mu-pick). The
-     canvas stays light, so words drawn straight on it stay readable. Each block follows the Classic one it answers,
+     title tracking and the accent (CottonCandy's rose, on a rare link out only: never a focus ring, a chosen option,
+     a hover or a press, which stay neutral, the ink by day and the light ink by night). The canvas stays light, so words drawn straight on it stay readable. Each block follows the Classic one it answers,
      so at zero specificity it wins by order. Under your theme (surface host) your roles still win, as in Classic ── */
   :where([data-mu-look="modern"], [data-mu-look="modern"] [data-mu-theme="light"]) {
     --mu-ours-ink: #120f14;
@@ -660,9 +685,10 @@
     --mu-shadow-float: 0 1px 2px #120f140f, 0 20px 44px -14px #120f1438;
     --mu-shadow-modal: 0 2px 4px #120f1414, 0 36px 80px -24px #120f1459;
     --mu-accent: #b92273; /* 5.9:1 on the card, 5.4 on the well */
-    --mu-accent-soft: #fceaf3;
-    /* the sign-in glow: the accent at 22%, fading out before the frame's edge; only words on paper sit over it */
-    --mu-screen-glow: radial-gradient(60% 50% at 50% 40%, #b9227338, #b9227300 70%);
+    --mu-accent-soft: var(--mu-ours-well); /* a chosen option's wash stays neutral, as Classic's */
+    /* the sign-in glow: neutral light, fading out before the frame's edge, never pink (owner, 22 Dec); only words on
+       paper sit over it */
+    --mu-screen-glow: radial-gradient(60% 50% at 50% 40%, #ffffff14, #ffffff00 70%);
   }
   :where(
     [data-mu-look="modern"]:is(.dark, [data-theme="dark"]):not([data-mu-theme="light"]),
@@ -679,8 +705,9 @@
     --mu-shadow-modal: 0 30px 70px -20px #000000b3;
     --mu-shadow-lift: 0 4px 14px -6px #00000080;
     --mu-accent: #ff8fc8;
-    --mu-accent-soft: #3a1f2e;
-    --mu-screen-glow: radial-gradient(60% 50% at 50% 40%, #ff8fc824, #ff8fc800 70%);
+    --mu-accent-soft: var(--mu-ours-well);
+    /* by night the frame's one glow is neutral light too */
+    --mu-screen-glow: radial-gradient(60% 50% at 50% 40%, #ffffff12, #ffffff00 70%);
   }
   /* the chrome: the frame's own parts (the top bar, the rail, the phone's tab bar) are system roots, so their
      palette is made again there by the tiers below, light ink on the dark frame, day and night */
@@ -705,15 +732,35 @@
     --mu-ours-frame: #0b090d;
   }
   /* made where the piece sits: a 12 radius (card 18, well 14, float 16, modal 22, field 12), keys and chips as
-     pills at every height, titles a little tighter, the ring and a chosen option's edge in the accent */
+     pills at every height, titles a little tighter. The ring is the page's ink at 80%, held to 3:1 as Classic's is
+     (--mu-m), whatever the host's --ring: neutral, never the accent. A chosen option's edge (--mu-pick) is the ink, as
+     Classic's is where it is unset. The chosen segment has no rim at rest: its paint (the
+     card by day; by night the ink 15% over the well), its drop and its ink words carry it */
   :where([data-mu-look="modern"] [data-mu-system], [data-mu-look="modern"][data-mu-system]) {
     --mu-r: 0.75rem;
     --mu-r-key-sm: 999px;
     --mu-r-key-md: 999px;
     --mu-r-chip: 999px;
     --mu-tracking-title: -0.032em;
-    --mu-ring: var(--mu-accent);
-    --mu-pick: var(--mu-accent);
+    --mu-ring: oklch(from color-mix(in oklab, var(--mu-ink) 80%, transparent) var(--mu-m) c h / alpha);
+    --mu-pick: var(--mu-ink);
+    --mu-seg-rim: transparent;
+    --mu-seg-thumb: color-mix(
+      in oklab,
+      color-mix(in oklab, var(--mu-ink) 15%, var(--mu-well)) calc(100% * var(--mu-night)),
+      var(--mu-card)
+    );
+  }
+  /* on the frame's own parts, and the core parts inside them, the ring is their light ink, lifted as a night ring is
+     (0.6 or more), so it reads on the dark frame by day too */
+  :where(
+    [data-mu-look="modern"]
+      :is([data-slot="top-bar-block"], [data-slot="nav-rail-block"], [data-slot="tab-bar"], [data-mu-chrome]),
+    [data-mu-look="modern"]
+      :is([data-slot="top-bar-block"], [data-slot="nav-rail-block"], [data-slot="tab-bar"], [data-mu-chrome])
+      [data-mu-system]
+  ) {
+    --mu-ring: oklch(from color-mix(in oklab, var(--mu-ink) 80%, transparent) clamp(0.6, l, 1) c h / alpha);
   }
   @media (pointer: coarse) {
     :where(:root) {

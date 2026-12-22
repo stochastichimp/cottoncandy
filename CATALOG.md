@@ -1,12 +1,12 @@
 # CottonCandy catalog
 
-[Components (43)](#components-43) · [Blocks (8)](#blocks-8) · [Primitives (59)](#primitives-59) · [Illustrations (12)](#illustrations-12) · [Shared dependencies](#shared-dependencies-14)
+[Components (47)](#components-47) · [Blocks (8)](#blocks-8) · [Primitives (62)](#primitives-62) · [Illustrations (12)](#illustrations-12) · [Shared dependencies](#shared-dependencies-21)
 
 Select a preview to open the demo on CottonCandy. Select the name to read the source. Install any entry with the shadcn CLI: `npx shadcn@latest add https://cottoncandy.dev/r/<id>.json`. The previews follow your light or dark color preference. Entries without a preview open their demo page.
 
 [Get started](README.md#try-the-collection) · [JSON catalog](catalog.json) · [Light images](previews/light) · [Dark images](previews/dark)
 
-## Components (43)
+## Components (47)
 
 <table>
   <tr>
@@ -42,27 +42,35 @@ Select a preview to open the demo on CottonCandy. Select the name to read the so
     <td align="center" width="50%"><a href="components/mu/court-button/CourtButton.tsx"><strong>Court button</strong></a> · <a href="https://cottoncandy.dev/components/court-button">Demo</a></td>
   </tr>
   <tr>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/data-table"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/data-table.webp"><img src="previews/light/data-table.webp" width="260" alt="Records a person sorts, picks, moves and acts on: sort headers, row picking with bulk keys, rows and columns dragged into their own order, row menus, and empty, no-match, failed and loading states; a designed list under 600."></picture></a></td>
     <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/components/daylight-switch"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/daylight-switch.webp"><img src="previews/light/daylight-switch.webp" width="260" alt="A sky switch that moves between sun and moon"></picture></a></td>
-    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/components/discovery-field"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/discovery-field.webp"><img src="previews/light/discovery-field.webp" width="260" alt="Four nearby devices arranged around a central point"></picture></a></td>
   </tr>
   <tr>
+    <td align="center" width="50%"><a href="components/mu/system/data-table/DataTable.tsx"><strong>Data table</strong></a> · <a href="https://cottoncandy.dev/system/data-table">Demo</a></td>
     <td align="center" width="50%"><a href="components/mu/daylight-switch/DaylightSwitch.tsx"><strong>Daylight switch</strong></a> · <a href="https://cottoncandy.dev/components/daylight-switch">Demo</a></td>
-    <td align="center" width="50%"><a href="components/mu/discovery-field/DiscoveryField.tsx"><strong>Discovery field</strong></a> · <a href="https://cottoncandy.dev/components/discovery-field">Demo</a></td>
   </tr>
   <tr>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/components/discovery-field"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/discovery-field.webp"><img src="previews/light/discovery-field.webp" width="260" alt="Four nearby devices arranged around a central point"></picture></a></td>
     <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/components/drop-pill"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/drop-pill.webp"><img src="previews/light/drop-pill.webp" width="260" alt="A pill-shaped drop target with an upload icon"></picture></a></td>
-    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/empty-view"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/empty-view.webp"><img src="previews/light/empty-view.webp" width="260" alt="What goes here and the one way to fill it: a glyph, a line, an optional second line and one action, for a list, a table, a search with nothing found or a failed load."></picture></a></td>
   </tr>
   <tr>
+    <td align="center" width="50%"><a href="components/mu/discovery-field/DiscoveryField.tsx"><strong>Discovery field</strong></a> · <a href="https://cottoncandy.dev/components/discovery-field">Demo</a></td>
     <td align="center" width="50%"><a href="components/mu/drop-pill/DropPill.tsx"><strong>Drop pill</strong></a> · <a href="https://cottoncandy.dev/components/drop-pill">Demo</a></td>
-    <td align="center" width="50%"><a href="components/mu/system/empty-view/EmptyView.tsx"><strong>Empty view</strong></a> · <a href="https://cottoncandy.dev/system/empty-view">Demo</a></td>
   </tr>
   <tr>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/empty-view"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/empty-view.webp"><img src="previews/light/empty-view.webp" width="260" alt="What goes here and the one way to fill it: a glyph, a line, an optional second line and one action, for a list, a table, a search with nothing found or a failed load."></picture></a></td>
     <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/entity-row">A row of the chat list: the agent's orb and its state, what it is doing now or its last word, when, and what is unread.</a></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><a href="components/mu/system/empty-view/EmptyView.tsx"><strong>Empty view</strong></a> · <a href="https://cottoncandy.dev/system/empty-view">Demo</a></td>
+    <td align="center" width="50%"><a href="components/mu/system/entity-row/EntityRow.tsx"><strong>Entity row</strong></a> · <a href="https://cottoncandy.dev/system/entity-row">Demo</a></td>
+  </tr>
+  <tr>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/filter-bar">The rules over a table in one row: a chip per rule in core/filter's words, each opening its rule row (a popover on a desk, a bottom sheet on a phone), with Add rule and Clear; the group a data table's rules take.</a></td>
     <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/components/filter-chips"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/filter-chips.webp"><img src="previews/light/filter-chips.webp" width="260" alt="Removable status and owner filters with a result count"></picture></a></td>
   </tr>
   <tr>
-    <td align="center" width="50%"><a href="components/mu/system/entity-row/EntityRow.tsx"><strong>Entity row</strong></a> · <a href="https://cottoncandy.dev/system/entity-row">Demo</a></td>
+    <td align="center" width="50%"><a href="components/mu/system/filter-bar/FilterBar.tsx"><strong>Filter bar</strong></a> · <a href="https://cottoncandy.dev/system/filter-bar">Demo</a></td>
     <td align="center" width="50%"><a href="components/mu/filter-chips/FilterChips.tsx"><strong>Filter chips</strong></a> · <a href="https://cottoncandy.dev/components/filter-chips">Demo</a></td>
   </tr>
   <tr>
@@ -83,10 +91,18 @@ Select a preview to open the demo on CottonCandy. Select the name to read the so
   </tr>
   <tr>
     <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/components/metronome"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/metronome.webp"><img src="previews/light/metronome.webp" width="260" alt="A tempo display and dial with playback controls"></picture></a></td>
-    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/components/mu-line-chart"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/mu-line-chart.webp"><img src="previews/light/mu-line-chart.webp" width="260" alt="Two colored lines tracking plays and saves over time"></picture></a></td>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/components/mu-area-chart">How a whole is made over time, one band a series stacked into it: hover or step along it to read a day.</a></td>
   </tr>
   <tr>
     <td align="center" width="50%"><a href="components/mu/metronome/Metronome.tsx"><strong>Metronome</strong></a> · <a href="https://cottoncandy.dev/components/metronome">Demo</a></td>
+    <td align="center" width="50%"><a href="components/mu/system/mu-area-chart/MuAreaChart.tsx"><strong>Area chart</strong></a> · <a href="https://cottoncandy.dev/components/mu-area-chart">Demo</a></td>
+  </tr>
+  <tr>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/components/mu-grouped-bars">Series side by side in each period, one bar a series: hover or step along it to read a period.</a></td>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/components/mu-line-chart"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/mu-line-chart.webp"><img src="previews/light/mu-line-chart.webp" width="260" alt="Two colored lines tracking plays and saves over time"></picture></a></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><a href="components/mu/system/mu-grouped-bars/MuGroupedBars.tsx"><strong>Grouped bars</strong></a> · <a href="https://cottoncandy.dev/components/mu-grouped-bars">Demo</a></td>
     <td align="center" width="50%"><a href="components/mu/system/mu-line-chart/MuLineChart.tsx"><strong>Line chart</strong></a> · <a href="https://cottoncandy.dev/components/mu-line-chart">Demo</a></td>
   </tr>
   <tr>
@@ -224,7 +240,7 @@ Select a preview to open the demo on CottonCandy. Select the name to read the so
   </tr>
 </table>
 
-## Primitives (59)
+## Primitives (62)
 
 <table>
   <tr>
@@ -259,93 +275,103 @@ Select a preview to open the demo on CottonCandy. Select the name to read the so
   </tr>
   <tr>
     <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/chip-row"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-chip-row.webp"><img src="previews/light/core-chip-row.webp" width="260" alt="Two names with individual remove buttons"></picture></a></td>
-    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/combobox"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-combobox.webp"><img src="previews/light/core-combobox.webp" width="260" alt="A run search with recent results"></picture></a></td>
-    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/context-menu"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-context-menu.webp"><img src="previews/light/core-context-menu.webp" width="260" alt="File actions for opening, copying a path and renaming"></picture></a></td>
+    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/column-grip">A table column a person sizes: an 8 strip on a header's end edge, its hairline on hover; a separator that steps 16 on the arrows (Shift 64), Home and End, and fits the column's words on Enter or a double-click.</a></td>
+    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/column-tools">What a person does to a table's columns: a header's menu that sorts, pins or hides its column, a Columns key that shows them again, and a hook that keeps the first columns in view while the table scrolls sideways.</a></td>
   </tr>
   <tr>
     <td align="center" width="33%"><a href="components/mu/system/core/chip-row/ChipRow.tsx"><strong>Chip row</strong></a> · <a href="https://cottoncandy.dev/system/chip-row">Demo</a></td>
+    <td align="center" width="33%"><a href="components/mu/system/core/column-grip/ColumnGrip.tsx"><strong>Column grip</strong></a> · <a href="https://cottoncandy.dev/system/column-grip">Demo</a></td>
+    <td align="center" width="33%"><a href="components/mu/system/core/column-tools/ColumnTools.tsx"><strong>Column tools</strong></a> · <a href="https://cottoncandy.dev/system/column-tools">Demo</a></td>
+  </tr>
+  <tr>
+    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/combobox"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-combobox.webp"><img src="previews/light/core-combobox.webp" width="260" alt="A run search with recent results"></picture></a></td>
+    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/context-menu"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-context-menu.webp"><img src="previews/light/core-context-menu.webp" width="260" alt="File actions for opening, copying a path and renaming"></picture></a></td>
+    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/copy-key"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-copy-key.webp"><img src="previews/light/core-copy-key.webp" width="260" alt="A short code beside a copy icon"></picture></a></td>
+  </tr>
+  <tr>
     <td align="center" width="33%"><a href="components/mu/system/core/combobox/Combobox.tsx"><strong>Combobox</strong></a> · <a href="https://cottoncandy.dev/system/combobox">Demo</a></td>
     <td align="center" width="33%"><a href="components/mu/system/core/context-menu/ContextMenu.tsx"><strong>Context menu</strong></a> · <a href="https://cottoncandy.dev/system/context-menu">Demo</a></td>
+    <td align="center" width="33%"><a href="components/mu/system/core/copy-key/CopyKey.tsx"><strong>Copy key</strong></a> · <a href="https://cottoncandy.dev/system/copy-key">Demo</a></td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/copy-key"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-copy-key.webp"><img src="previews/light/core-copy-key.webp" width="260" alt="A short code beside a copy icon"></picture></a></td>
     <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/dialog"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-dialog.webp"><img src="previews/light/core-dialog.webp" width="260" alt="A refund approval dialog with two choices"></picture></a></td>
     <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/disclosure"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-disclosure.webp"><img src="previews/light/core-disclosure.webp" width="260" alt="An expanded Advanced section with explanatory text"></picture></a></td>
+    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/field"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-field.webp"><img src="previews/light/core-field.webp" width="260" alt="A key name field showing a duplicate name error"></picture></a></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><a href="components/mu/system/core/copy-key/CopyKey.tsx"><strong>Copy key</strong></a> · <a href="https://cottoncandy.dev/system/copy-key">Demo</a></td>
     <td align="center" width="33%"><a href="components/mu/system/core/dialog/Dialog.tsx"><strong>Dialog</strong></a> · <a href="https://cottoncandy.dev/system/dialog">Demo</a></td>
     <td align="center" width="33%"><a href="components/mu/system/core/disclosure/Disclosure.tsx"><strong>Disclosure</strong></a> · <a href="https://cottoncandy.dev/system/disclosure">Demo</a></td>
+    <td align="center" width="33%"><a href="components/mu/system/core/field/Field.tsx"><strong>Field</strong></a> · <a href="https://cottoncandy.dev/system/field">Demo</a></td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/field"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-field.webp"><img src="previews/light/core-field.webp" width="260" alt="A key name field showing a duplicate name error"></picture></a></td>
     <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/figure"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-figure.webp"><img src="previews/light/core-figure.webp" width="260" alt="Two raised blue keys on a white platform"></picture></a></td>
     <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/file-pick"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-file-pick.webp"><img src="previews/light/core-file-pick.webp" width="260" alt="A file drop zone with a Choose files button"></picture></a></td>
+    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/grow-row"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-grow-row.webp"><img src="previews/light/core-grow-row.webp" width="260" alt="Two policy benefits marked with checkmarks"></picture></a></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><a href="components/mu/system/core/field/Field.tsx"><strong>Field</strong></a> · <a href="https://cottoncandy.dev/system/field">Demo</a></td>
     <td align="center" width="33%"><a href="components/mu/system/core/figure/Figure.tsx"><strong>Figure</strong></a> · <a href="https://cottoncandy.dev/system/figure">Demo</a></td>
     <td align="center" width="33%"><a href="components/mu/system/core/file-pick/FilePick.tsx"><strong>File pick</strong></a> · <a href="https://cottoncandy.dev/system/file-pick">Demo</a></td>
+    <td align="center" width="33%"><a href="components/mu/system/core/grow-row/GrowRow.tsx"><strong>Grow row</strong></a> · <a href="https://cottoncandy.dev/system/grow-row">Demo</a></td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/grow-row"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-grow-row.webp"><img src="previews/light/core-grow-row.webp" width="260" alt="Two policy benefits marked with checkmarks"></picture></a></td>
     <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/icon"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-icon.webp"><img src="previews/light/core-icon.webp" width="260" alt="A bell icon next to its description"></picture></a></td>
     <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/key"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-key.webp"><img src="previews/light/core-key.webp" width="260" alt="A rounded Approve button"></picture></a></td>
+    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/keycap"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-keycap.webp"><img src="previews/light/core-keycap.webp" width="260" alt="Return and Command key symbols"></picture></a></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><a href="components/mu/system/core/grow-row/GrowRow.tsx"><strong>Grow row</strong></a> · <a href="https://cottoncandy.dev/system/grow-row">Demo</a></td>
     <td align="center" width="33%"><a href="components/mu/system/core/icon/Icon.tsx"><strong>Icon</strong></a> · <a href="https://cottoncandy.dev/system/icon">Demo</a></td>
     <td align="center" width="33%"><a href="components/mu/system/core/key/Key.tsx"><strong>Key</strong></a> · <a href="https://cottoncandy.dev/system/key">Demo</a></td>
+    <td align="center" width="33%"><a href="components/mu/system/core/keycap/Keycap.tsx"><strong>Keycap</strong></a> · <a href="https://cottoncandy.dev/system/keycap">Demo</a></td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/keycap"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-keycap.webp"><img src="previews/light/core-keycap.webp" width="260" alt="Return and Command key symbols"></picture></a></td>
     <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/link"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-link.webp"><img src="previews/light/core-link.webp" width="260" alt="A View all runs link with an arrow"></picture></a></td>
     <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/list"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-list.webp"><img src="previews/light/core-list.webp" width="260" alt="Three named runs with timestamps"></picture></a></td>
+    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/list-grip"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-list-grip.webp"><img src="previews/light/core-list-grip.webp" width="260" alt="Drag handles beside three report titles"></picture></a></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><a href="components/mu/system/core/keycap/Keycap.tsx"><strong>Keycap</strong></a> · <a href="https://cottoncandy.dev/system/keycap">Demo</a></td>
     <td align="center" width="33%"><a href="components/mu/system/core/link/Link.tsx"><strong>Link</strong></a> · <a href="https://cottoncandy.dev/system/link">Demo</a></td>
     <td align="center" width="33%"><a href="components/mu/system/core/list/List.tsx"><strong>List</strong></a> · <a href="https://cottoncandy.dev/system/list">Demo</a></td>
+    <td align="center" width="33%"><a href="components/mu/system/core/list-grip/ListGrip.tsx"><strong>List grip</strong></a> · <a href="https://cottoncandy.dev/system/list-grip">Demo</a></td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/list-grip"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-list-grip.webp"><img src="previews/light/core-list-grip.webp" width="260" alt="Drag handles beside three report titles"></picture></a></td>
     <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/marks"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-marks.webp"><img src="previews/light/core-marks.webp" width="260" alt="Symbols for done, failed and asking"></picture></a></td>
     <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/menu"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-menu.webp"><img src="previews/light/core-menu.webp" width="260" alt="A run menu with keyboard shortcuts and submenus"></picture></a></td>
+    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/orb"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-orb.webp"><img src="previews/light/core-orb.webp" width="260" alt="A shaded circular monogram"></picture></a></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><a href="components/mu/system/core/list-grip/ListGrip.tsx"><strong>List grip</strong></a> · <a href="https://cottoncandy.dev/system/list-grip">Demo</a></td>
     <td align="center" width="33%"><a href="components/mu/system/core/marks/Marks.tsx"><strong>Marks</strong></a> · <a href="https://cottoncandy.dev/system/marks">Demo</a></td>
     <td align="center" width="33%"><a href="components/mu/system/core/menu/Menu.tsx"><strong>Menu</strong></a> · <a href="https://cottoncandy.dev/system/menu">Demo</a></td>
+    <td align="center" width="33%"><a href="components/mu/system/core/orb/Orb.tsx"><strong>Orb</strong></a> · <a href="https://cottoncandy.dev/system/orb">Demo</a></td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/orb"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-orb.webp"><img src="previews/light/core-orb.webp" width="260" alt="A shaded circular monogram"></picture></a></td>
     <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/otp-field"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-otp-field.webp"><img src="previews/light/core-otp-field.webp" width="260" alt="A six-digit email code field with a resend option"></picture></a></td>
     <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/plate"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-plate.webp"><img src="previews/light/core-plate.webp" width="260" alt="A green checkmark on a round plate"></picture></a></td>
+    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/popover"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-popover.webp"><img src="previews/light/core-popover.webp" width="260" alt="A scheduling popover with a date, time and actions"></picture></a></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><a href="components/mu/system/core/orb/Orb.tsx"><strong>Orb</strong></a> · <a href="https://cottoncandy.dev/system/orb">Demo</a></td>
     <td align="center" width="33%"><a href="components/mu/system/core/otp-field/OtpField.tsx"><strong>OTP field</strong></a> · <a href="https://cottoncandy.dev/system/otp-field">Demo</a></td>
     <td align="center" width="33%"><a href="components/mu/system/core/plate/Plate.tsx"><strong>Plate</strong></a> · <a href="https://cottoncandy.dev/system/plate">Demo</a></td>
+    <td align="center" width="33%"><a href="components/mu/system/core/popover/Popover.tsx"><strong>Popover</strong></a> · <a href="https://cottoncandy.dev/system/popover">Demo</a></td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/popover"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-popover.webp"><img src="previews/light/core-popover.webp" width="260" alt="A scheduling popover with a date, time and actions"></picture></a></td>
     <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/progress"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-progress.webp"><img src="previews/light/core-progress.webp" width="260" alt="A horizontal upload bar at 62 percent"></picture></a></td>
     <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/radio-group"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-radio-group.webp"><img src="previews/light/core-radio-group.webp" width="260" alt="Two permission choices with Ask first selected"></picture></a></td>
+    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/resizable-split"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-resizable-split.webp"><img src="previews/light/core-resizable-split.webp" width="260" alt="A navigation panel beside release notes"></picture></a></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><a href="components/mu/system/core/popover/Popover.tsx"><strong>Popover</strong></a> · <a href="https://cottoncandy.dev/system/popover">Demo</a></td>
     <td align="center" width="33%"><a href="components/mu/system/core/progress/Progress.tsx"><strong>Progress</strong></a> · <a href="https://cottoncandy.dev/system/progress">Demo</a></td>
     <td align="center" width="33%"><a href="components/mu/system/core/radio-group/RadioGroup.tsx"><strong>Radio group</strong></a> · <a href="https://cottoncandy.dev/system/radio-group">Demo</a></td>
+    <td align="center" width="33%"><a href="components/mu/system/core/resizable-split/ResizableSplit.tsx"><strong>Resizable split</strong></a> · <a href="https://cottoncandy.dev/system/resizable-split">Demo</a></td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/resizable-split"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-resizable-split.webp"><img src="previews/light/core-resizable-split.webp" width="260" alt="A navigation panel beside release notes"></picture></a></td>
     <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/row"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-row.webp"><img src="previews/light/core-row.webp" width="260" alt="A research task with a completion mark and duration"></picture></a></td>
     <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/row-window"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-row-window.webp"><img src="previews/light/core-row-window.webp" width="260" alt="A scrollable window of numbered rows"></picture></a></td>
+    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/rule-row">One filter rule edited in place: the field and the operator as core selects as wide as their words, the value as wide as the rest, stacked under 600 of its own width.</a></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><a href="components/mu/system/core/resizable-split/ResizableSplit.tsx"><strong>Resizable split</strong></a> · <a href="https://cottoncandy.dev/system/resizable-split">Demo</a></td>
     <td align="center" width="33%"><a href="components/mu/system/core/row/Row.tsx"><strong>Row</strong></a> · <a href="https://cottoncandy.dev/system/row">Demo</a></td>
     <td align="center" width="33%"><a href="components/mu/system/core/row-window/RowWindow.tsx"><strong>Row window</strong></a> · <a href="https://cottoncandy.dev/system/row-window">Demo</a></td>
+    <td align="center" width="33%"><a href="components/mu/system/core/rule-row/RuleRow.tsx"><strong>Rule row</strong></a> · <a href="https://cottoncandy.dev/system/rule-row">Demo</a></td>
   </tr>
   <tr>
     <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/save-bar"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-save-bar.webp"><img src="previews/light/core-save-bar.webp" width="260" alt="An unsaved change with Discard and Save actions"></picture></a></td>
@@ -474,7 +500,7 @@ Select a preview to open the demo on CottonCandy. Select the name to read the so
   </tr>
 </table>
 
-## Shared dependencies (14)
+## Shared dependencies (21)
 
 Installed automatically with the entries above.
 
@@ -482,13 +508,20 @@ Installed automatically with the entries above.
 - `core-area-menu`: 1 file
 - `core-bot-follow`: 1 file
 - `core-chart`: 2 files
+- `core-col-filter`: 1 file
+- `core-col-tally`: 1 file
+- `core-dates`: 1 file
+- `core-filter`: 1 file
 - `core-float`: 2 files
 - `core-format`: 2 files
 - `core-input`: 1 file
 - `core-language`: 2 files
 - `core-motion`: 1 file
+- `core-move-history`: 1 file
 - `core-reorder`: 1 file
 - `core-states`: 1 file
+- `core-table-more`: 1 file
+- `core-table-tree`: 1 file
 - `core-tokens`: 1 file
 - `core-unseen`: 2 files
 - `foundation`: 3 files

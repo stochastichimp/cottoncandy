@@ -1,0 +1,61 @@
+/* @mu-release 1.0.0 */
+/* ══ Column grip ═══ an 8 strip on a header cell's end edge, a hairline on hover. Zero specificity (:where); every
+   number is a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* a table with a sized column lays out by its headers' widths; the others share the rest */
+  :where(.mu-table:has(.mu-col-grip)) {
+    table-layout: fixed;
+  }
+  :where(.mu-col-grip) {
+    position: absolute;
+    /* inside its own cell, 4 in from its edges: the next header (sticky, a layer of its own) would cover the rest, and
+       the ring (2 off, 2 wide) ends on the cell's edge, never under the next header or the scroll's top */
+    inset-block: var(--mu-space-1);
+    inset-inline-end: var(--mu-space-1);
+    z-index: var(--mu-layer-sticky); /* above the header's own press (a sort) */
+    width: var(--mu-space-2);
+    height: auto;
+    margin: 0;
+    border: 0;
+    background: none;
+    cursor: col-resize;
+    touch-action: none;
+    outline: none;
+  }
+  :where(.mu-col-grip)::before {
+    content: "";
+    position: absolute;
+    inset-block: calc(50% - var(--mu-space-2));
+    inset-inline-end: calc(-1 * var(--mu-space-1)); /* on the cell's edge */
+    width: 1px;
+    background: color-mix(in oklab, var(--mu-ink) 24%, transparent);
+    opacity: 0;
+    transition: opacity var(--mu-hover) var(--mu-ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(.mu-col-grip:hover)::before {
+      opacity: 1;
+    }
+  }
+  /* a finger has no hover: the line shows at rest, its strip 24 wide (the header's padding and a little more) */
+  @media (pointer: coarse) {
+    :where(.mu-col-grip) {
+      width: var(--mu-space-6);
+    }
+    :where(.mu-col-grip)::before {
+      opacity: 1;
+    }
+  }
+  :where(.mu-col-grip:is(:focus-visible, [data-drag]))::before {
+    opacity: 1;
+    background: color-mix(in oklab, var(--mu-ink) 60%, transparent);
+  }
+  :where(.mu-col-grip:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+    border-radius: var(--mu-r-check);
+  }
+}

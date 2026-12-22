@@ -139,10 +139,14 @@
       color: var(--mu-ink-2);
     }
   }
-  /* the options touch inside the track, so the ring is inset (as rows edge to edge) and never lies over the next */
+  /* keyboard focus: the ring goes round the track, clear of it by the focus offset, never on the thumb's paint or
+     rim. The arrows move and choose at once, so the focused option is always the chosen one, under the thumb */
   :where(.mu-seg-opt:focus-visible) {
+    outline: 0;
+  }
+  :where(.mu-seg:has(.mu-seg-opt:focus-visible)) {
     outline: var(--mu-focus-width) solid var(--mu-ring);
-    outline-offset: calc(-1 * var(--mu-focus-width));
+    outline-offset: var(--mu-focus-offset);
   }
   :where(.mu-seg-opt[data-disabled]) {
     opacity: var(--mu-disabled);
@@ -180,8 +184,8 @@
   :where(.mu-seg-drop > span)::before {
     background: var(--mu-key-drop);
   }
-  /* the rim: 1 outside the paint, in the field's edge, so the choice reads at 3:1 on the well (M16); the paint
-     alone can't */
+  /* the rim: 1 outside the paint, --mu-seg-rim (the field's edge, so the choice reads at 3:1 on the well, M16; the
+     paint alone can't). Modern has none at rest: its paint, drop and ink words carry the choice */
   :where(.mu-seg-key) {
     clip-path: inset(
       calc(var(--mu-seg-in) - 1px) calc(var(--mu-seg-r) - 1px) calc(var(--mu-seg-in) - 1px) calc(var(--mu-seg-l) - 1px)
@@ -189,15 +193,15 @@
     );
   }
   :where(.mu-seg-key)::before {
-    background: var(--mu-field-edge);
+    background: var(--mu-seg-rim);
   }
-  /* the key's top light, then its paint 1 below it */
+  /* the key's top light, then its paint (--mu-seg-thumb, the key's) 1 below it */
   :where(.mu-seg-key > span)::before {
-    background: linear-gradient(var(--mu-key-lit), var(--mu-key-lit)), var(--mu-key-paint);
+    background: linear-gradient(var(--mu-key-lit), var(--mu-key-lit)), var(--mu-seg-thumb);
     clip-path: var(--mu-seg-clip);
   }
   :where(.mu-seg-key > span)::after {
-    background: var(--mu-key-paint);
+    background: var(--mu-seg-thumb);
     clip-path: inset(
       calc(var(--mu-seg-in) + 1px) var(--mu-seg-r) var(--mu-seg-in) var(--mu-seg-l) round var(--mu-seg-rad)
     );

@@ -18,8 +18,9 @@
    lost hold, puts the thumb back and changes nothing. `busy` turns a spinner in the thumb while the
    server confirms, and presses wait. Off, it stays focusable (presses
    do nothing and its value leaves the form); with a `reason` it says why.
-   Read-only (`readOnly`), it is at full ink and flat, presses and drags
-   change nothing, and its value stays in the form. The target is 24 tall, 44 to a finger.
+   Read-only (`readOnly`), it is drawn, not dimmed: a hollow track and a
+   flat thumb (ink on, ink-3 off), a row adds a 12 lock after its words;
+   presses and drags change nothing, and its value stays in the form. The target is 24 tall, 44 to a finger.
    With `label` (and `hint`) it is a settings row: words first, the
    switch at the row's end, the whole row flips; the track stands on
    the label's first line.
@@ -39,6 +40,7 @@ import {
   useState,
 } from "react";
 import { cn } from "@/lib/utils";
+import { Lock } from "../icon/icons";
 import { pinInput } from "../input";
 
 export type SwitchProps = Omit<ComponentPropsWithoutRef<"button">, "children" | "defaultChecked" | "onChange"> & {
@@ -58,7 +60,8 @@ export type SwitchProps = Omit<ComponentPropsWithoutRef<"button">, "children" | 
   hint?: ReactNode;
   /** Why it can't flip now (with `disabled`): it stays focusable and says so in the hint's place. */
   reason?: string;
-  /** Read, not changed (`data-readonly`): full ink, no flip and no drag; its value stays in the form. */
+  /** Read, not changed (`data-readonly`): a hollow track and a flat thumb, a row's lock after its words; no flip and
+   * no drag; its value stays in the form. */
   readOnly?: boolean;
   /** The form field's name. */
   name?: string;
@@ -209,7 +212,10 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
   return (
     <div data-mu-system="core" className={cn("mu-switch-row", className)} data-disabled={disabled || undefined}>
       <label htmlFor={fid} className="mu-switch-words">
-        <span className="mu-switch-label">{label}</span>
+        <span className="mu-switch-label">
+          {label}
+          {readOnly && !held && !busy && <Lock className="mu-switch-lock" aria-hidden="true" />}
+        </span>
         {note != null && (
           <span id={`${fid}-hint`} className="mu-switch-hint">
             {note}

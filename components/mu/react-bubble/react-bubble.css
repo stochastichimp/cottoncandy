@@ -57,9 +57,7 @@
     display: inline-flex;
     flex-direction: column;
     width: fit-content;
-    /* the opener sits beside it, so its column keeps that room: a long message on a 320 phone once put the opener
-       44 past the page (10 Dec) */
-    max-width: calc(100% - var(--react-bubble-opener) - var(--react-bubble-apart));
+    max-width: 100%;
     color: var(--card-foreground);
   }
   :where(.dark, [data-theme="dark"]) .react-bubble,
@@ -140,7 +138,7 @@
   .rb-open {
     position: absolute;
     top: calc(50% - var(--react-bubble-opener) / 2); /* on the message's vertical centre, however many lines */
-    inset-inline-start: calc(100% + var(--react-bubble-apart));
+    left: calc(100% + var(--react-bubble-apart));
     display: grid;
     place-items: center;
     width: var(--react-bubble-opener);

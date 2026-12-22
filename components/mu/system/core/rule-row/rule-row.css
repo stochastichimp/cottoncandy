@@ -1,0 +1,65 @@
+/* @mu-release 1.0.0 */
+/* ══ Rule row ═══ a filter rule's field, operator and value. Zero specificity (:where); every number is a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* a fieldset with no frame of its own; a container has no width of its own, so the row spans whatever holds it
+     (a panel, a popover, a grid cell) */
+  :where(.mu-rule-row) {
+    container: mu-rule-row / inline-size;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: grid;
+    gap: var(--mu-space-1-5);
+  }
+  /* the field and the operator as wide as their widest words, the value the rest; tops lined up, so an error line
+     under one control never moves the others */
+  :where(.mu-rule-row-line) {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--mu-space-2);
+    min-inline-size: 0;
+  }
+  :where(.mu-rule-row-line > *) {
+    flex: none;
+    min-inline-size: 0;
+  }
+  :where(.mu-rule-row-line > .mu-rule-row-value) {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* the typed value keeps its field's frame, so its error line takes no room until it says something (the line is
+     the core field's, which draws it as a flex line at zero specificity: the class here outweighs it in any order) */
+  :where(.mu-rule-row-value) .mu-field-error:empty {
+    display: none;
+  }
+  /* held: every control carries the reason for a reader; the eye reads it once, under the row, at its start edge */
+  :where(.mu-rule-row[data-held] .mu-field-hint) {
+    display: none;
+  }
+  :where(.mu-rule-row-why) {
+    margin: 0;
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    color: var(--mu-ink-3);
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+  /* under 600 of its own width (a phone, a narrow panel): one under another, each the row's full width */
+  @container mu-rule-row (width < 600px) {
+    :where(.mu-rule-row-line) {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    /* a select as wide as its words is as wide as the row here (a floor outweighs its width) */
+    :where(.mu-rule-row-line .mu-select) {
+      min-inline-size: 100%;
+    }
+  }
+}

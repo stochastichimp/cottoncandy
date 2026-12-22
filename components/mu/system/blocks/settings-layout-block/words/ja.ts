@@ -17,6 +17,8 @@ const ja = {
     loadFailed: "このページを読み込めませんでした",
     retry: "再試行",
     rolledBack: "変更を保存できませんでした。元の設定に戻しました。",
+    sections: "セクション",
+    back: "戻る",
   },
 } satisfies WordPack;
 

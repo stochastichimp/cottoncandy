@@ -15,7 +15,7 @@ const zh = {
     night: "夜间",
     lightFailed: "无法切换到{next}，已恢复为{now}。",
     theme: "主题",
-    themeHint: "现代主题将工作区放在深色外框上，按钮更圆，强调色为玫瑰色。",
+    themeHint: "现代主题将工作区放在深色外框上，按钮更圆，阴影更柔和。",
     classic: "经典",
     modern: "现代",
     movement: "动效与声音",

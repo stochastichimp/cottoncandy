@@ -1,0 +1,148 @@
+/* @mu-release 1.0.0 */
+/* ══ Column tools ═══ a header's ⋯ key, and the pinned columns that hold at the table's start while it scrolls
+   sideways. Zero specificity (:where); every number is a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-table) {
+    /* a pinned body cell over the cells that scroll under it; a pinned header over the headers and the pinned cells */
+    --mu-stick-z: 1;
+    --mu-stick-head-z: calc(var(--mu-layer-sticky) + 1);
+    --mu-stick-under: -1; /* the pinned cell's face, under its words */
+  }
+  /* the ⋯ key (and a column's filter key) hangs from the line's top, centred on it, and its margins give back what it stands past the line: it
+     never grows the line, so the header's words keep the row's baseline (a sort key's line is 2 taller) */
+  :where(.mu-table :is([data-slot="column-menu"], [data-slot="column-filter"])) {
+    vertical-align: top;
+    margin-block: calc((var(--mu-leading-xs) - var(--mu-size-xs)) / 2);
+    margin-inline-start: var(--mu-space-1);
+  }
+  :where(.mu-table .mu-sort ~ :is([data-slot="column-menu"], [data-slot="column-filter"])) {
+    margin-block: calc((var(--mu-leading-xs) + 2 * var(--mu-space-0-5) - var(--mu-size-xs)) / 2);
+  }
+  /* a plain header's words (and its pin) before its ⋯: whole pixels wide, so the key after them lands on a whole
+     pixel */
+  :where(.mu-table [data-slot="column-words"]) {
+    display: inline-block;
+    width: calc-size(fit-content, round(up, size, 1px));
+  }
+  /* a figures' column: its words (or its sort key) end where the figures do, and the ⋯ stands before them */
+  :where(
+    .mu-table
+      [data-numeric]
+      > :is(.mu-sort, [data-slot="column-words"]):has(~ :is([data-slot="column-menu"], [data-slot="column-filter"]))
+  ) {
+    float: inline-end;
+  }
+  :where(.mu-table [data-numeric] > :is([data-slot="column-menu"], [data-slot="column-filter"])) {
+    margin-inline: 0 var(--mu-space-1);
+  }
+  /* with a filter key, both keys float beside the words too, so the ⋯ stays outermost, as in a words' column */
+  :where(.mu-table [data-numeric]:has(> [data-slot="column-filter"]) > [data-slot^="column-"]) {
+    float: inline-end;
+  }
+  /* the keys never wrap or spill: past a narrow column's room the words give way first, cut with an ellipsis (each
+     key takes its 24 and a 4; a sort key's margins give back its 4 a side) */
+  :where(.mu-table th:has(> [data-slot="column-menu"], > [data-slot="column-filter"]) > [data-slot="column-words"]) {
+    max-width: calc(100% - var(--mu-size-xs) - var(--mu-space-1));
+  }
+  :where(.mu-table th:has(> [data-slot="column-menu"], > [data-slot="column-filter"]) > .mu-sort) {
+    max-width: calc(100% - var(--mu-size-xs) + var(--mu-space-1));
+  }
+  :where(
+    .mu-table th:has(> [data-slot="column-menu"]):has(> [data-slot="column-filter"]) > [data-slot="column-words"]
+  ) {
+    max-width: calc(100% - 2 * var(--mu-size-xs) - 2 * var(--mu-space-1));
+  }
+  :where(.mu-table th:has(> [data-slot="column-menu"]):has(> [data-slot="column-filter"]) > .mu-sort) {
+    max-width: calc(100% - 2 * var(--mu-size-xs));
+  }
+  :where(.mu-table th [data-slot="column-words"]) {
+    min-width: 0;
+    overflow: clip;
+    text-overflow: ellipsis;
+  }
+  /* a column's filter key holds the "on" wash while its rule is whole; its popover's Remove and Done stand 8 apart
+     at its end, 12 under the rule (the popover's own gap, as the filter bar's) */
+  :where(.mu-key[data-slot="column-filter"][data-on]) {
+    background: var(--mu-wash-on);
+    color: var(--mu-ink);
+  }
+  :where(.mu-pop [data-slot="column-filter-keys"]) {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--mu-space-2);
+  }
+  /* a pinned column's 12 pin a 4 after its header's words, in ink-3: lifted off the baseline so its middle sits on
+     the words' capitals' middle, on a whole pixel */
+  :where(.mu-table [data-slot="pin-mark"]) {
+    color: var(--mu-ink-3);
+  }
+  :where(.mu-table th > [data-slot="pin-mark"]) {
+    margin-inline-start: var(--mu-space-1);
+    vertical-align: round(nearest, 0.5cap - var(--mu-icon-xs) / 2, 1px);
+  }
+  /* in the words' box (whole pixels wide) it stands in room kept at the box's end, so on a whole pixel too, and
+     stays in sight on the words' line while they give way to an ellipsis; centred on the line */
+  :where(.mu-table [data-slot="column-words"]:has(> [data-slot="pin-mark"])) {
+    position: relative;
+    padding-inline-end: calc(var(--mu-space-1) + var(--mu-icon-xs));
+  }
+  :where(.mu-table [data-slot="column-words"] > [data-slot="pin-mark"]) {
+    position: absolute;
+    inset-block-start: calc((1lh - var(--mu-icon-xs)) / 2);
+    inset-inline-end: 0;
+  }
+  /* more than one order: a sorted header's place, a small figure past its arrow (before it in a figures' column,
+     whose key runs the other way), in ink-2 */
+  :where(.mu-sort > [data-slot="sort-at"]) {
+    order: 1;
+    color: var(--mu-ink-2);
+    font-size: var(--mu-text-caps);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--mu-leading-caps); /* as tall as the words: centred, it lands on whole pixels */
+    width: calc-size(fit-content, round(up, size, 1px)); /* and whole pixels wide, so the arrow beside it does too */
+  }
+  /* a pinned cell holds at its start (the cells before it), over the cells that scroll under it */
+  :where(.mu-table [data-stuck]) {
+    position: sticky;
+    inset-inline-start: var(--mu-stick-at, 0);
+    z-index: var(--mu-stick-z);
+  }
+  :where(.mu-table th[data-stuck]) {
+    z-index: var(--mu-stick-head-z);
+  }
+  /* a body cell's own wash is see-through: under its words lies the table's face, then the row's wash over it */
+  :where(.mu-table td[data-stuck])::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: var(--mu-stick-under);
+    background: var(--mu-table-bg, var(--mu-card));
+    box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--mu-ink) 6%, transparent);
+  }
+  :where(.mu-table tbody tr:last-child > td[data-stuck])::before {
+    box-shadow: none;
+  }
+  :where(.mu-table-row[data-selected] > td[data-stuck])::before {
+    background:
+      linear-gradient(color-mix(in oklab, var(--mu-ink) 6%, transparent) 0 0), var(--mu-table-bg, var(--mu-card));
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(.mu-table-row:not([data-selected]):hover > td[data-stuck])::before {
+      background:
+        linear-gradient(color-mix(in oklab, var(--mu-ink) 4%, transparent) 0 0), var(--mu-table-bg, var(--mu-card));
+    }
+  }
+  /* the last pinned column's end: a line the scrolled cells pass under */
+  :where(.mu-table [data-stuck="last"])::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 1px;
+    background: var(--border, var(--mu-wash-edge));
+    pointer-events: none;
+  }
+}

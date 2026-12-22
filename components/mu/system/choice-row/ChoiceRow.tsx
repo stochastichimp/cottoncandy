@@ -14,7 +14,7 @@
    run shows in its 460 column is stacked.
 
    `lit`: the picked card lights itself and there is no dot: its edge in the pick colour (`--mu-pick`, the ink in
-   Classic, the accent in Modern), its face on the accent's soft wash.
+   both looks), its face on the soft wash (`--mu-accent-soft`, the well in both looks): neutral, never the accent.
 
    Built on the core: RadioGroup (variant cards, each option's lead and hint). */
 

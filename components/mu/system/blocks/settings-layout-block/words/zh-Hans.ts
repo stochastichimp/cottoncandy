@@ -17,6 +17,8 @@ const zhHans = {
     loadFailed: "无法加载此页面",
     retry: "重试",
     rolledBack: "无法保存更改，已恢复原设置。",
+    sections: "分区",
+    back: "返回",
   },
 } satisfies WordPack;
 

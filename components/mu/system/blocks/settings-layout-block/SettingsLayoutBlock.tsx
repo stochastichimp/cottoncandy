@@ -26,24 +26,32 @@
    the page's full height, holding what the page reads beside its groups (the next invoice, an open delivery); under
    960 of the page it stands under the groups, the hairline above it.
 
+   `tabs` splits one page into sections (Profile, Security, Notifications, Billing), the page's groups the slot for the
+   one open (`tab`, `onTabChange`). `nav="tabs"` (the default) sets the core page tabs between the head and the
+   groups, 24 under the line and 24 over the groups; on a phone they scroll sideways with the core's fade at the end.
+   `nav="side"` sets them as a list at the head's left edge, as wide as its longest name (200 to 320), rows of 32
+   (44 to a finger), its words on the head's edge, the groups 32 beside it in a column of the page's 760, so the page
+   grows by the list; on a phone the list is the page, and a row pushes its section in place of the list, with a Back key (32, quiet) at its top that
+   returns to it.
+
    A block: typed data in, callbacks out (onNavigate, onScopeChange, onSearch), the page a slot. No fetch, no router,
    no store, nothing set globally. Where the page is (`region`): `loading` stands the page's bones (a title line, its
    line, a group, another) under the nav; `empty` is the nav finding nothing; the run words keep the page (the save
    bar says where a save stands); a failed load (`loadFailed`) says so with its code and Try again. Calm, one look.
 
    Parts: core-segmented, core-row, core-section-head, core-skeleton, core-save-bar, core-key, core-icon,
-   core-action, core-float, core-input, core-language, search-field, breadcrumb, empty-view. */
+   core-action, core-float, core-input, core-language, core-tabs, search-field, breadcrumb, empty-view. */
 
 import "../../core/tokens.css";
 import "./settings-layout-block.css";
-import { type ComponentProps, type ReactNode, type RefObject, useEffect, useMemo, useState } from "react";
+import { type ComponentProps, type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Breadcrumb, type BreadcrumbCrumb } from "../../breadcrumb/Breadcrumb";
 import { useAction } from "../../core/action";
 import { useValue } from "../../core/float";
 import { Icon } from "../../core/icon/Icon";
-import { CloudOff, Search, X } from "../../core/icon/icons";
-import { keyTaken } from "../../core/input";
+import { ChevronLeft, CloudOff, Search, X } from "../../core/icon/icons";
+import { focusBy, keyTaken } from "../../core/input";
 import { Key } from "../../core/key/Key";
 import { fill, useWords } from "../../core/language";
 import { Row } from "../../core/row/Row";
@@ -52,6 +60,7 @@ import { SectionHead } from "../../core/section-head/SectionHead";
 import { Segmented } from "../../core/segmented/Segmented";
 import { Bone, Skeleton } from "../../core/skeleton/Skeleton";
 import type { Pressable, Region } from "../../core/states";
+import { Tab, TabList, TabPanel, Tabs } from "../../core/tabs/Tabs";
 import { UNSEEN } from "../../core/unseen";
 import { EmptyView } from "../../empty-view/EmptyView";
 import { SearchField } from "../../search-field/SearchField";
@@ -103,6 +112,8 @@ export type SettingsLayoutBlockLabels = {
   loadFailed?: string;
   retry?: string;
   rolledBack?: string;
+  sections?: string;
+  back?: string;
 };
 
 export const SETTINGS_LAYOUT_BLOCK_LABELS: Required<SettingsLayoutBlockLabels> = {
@@ -118,7 +129,12 @@ export const SETTINGS_LAYOUT_BLOCK_LABELS: Required<SettingsLayoutBlockLabels> =
   loadFailed: "Couldn't load this page",
   retry: "Try again",
   rolledBack: "Couldn't save the change. It's back to how it was.",
+  sections: "Sections",
+  back: "Back",
 };
+
+/** One section of a page split by `tabs`: its words, and a 16 glyph for the side list. */
+export type SettingsLayoutTab = { id: string; label: string; icon?: ReactNode };
 
 /** What the nav and the page share: the pages, whose they are, which is open, and the search. */
 export type SettingsLayoutNavProps = {
@@ -568,6 +584,21 @@ export type SettingsLayoutBlockProps = Omit<ComponentProps<"section">, "children
     /** The page's right panel (336 at a desk, a hairline at its start, the page's full height): what the page reads
      *  beside its groups (the next invoice, an open delivery). Under 960 of the page it stands under the groups. */
     aside?: ReactNode;
+    /** The page's sections (Profile, Security, Notifications, Billing): the groups (children) are the open one's. */
+    tabs?: readonly SettingsLayoutTab[];
+    /** The open section's id, held by you (with onTabChange) or by the block; the first at first. */
+    tab?: string;
+    defaultTab?: string;
+    /** A section picked. */
+    onTabChange?: (tab: string) => void;
+    /** How the sections are reached: `tabs` (the default), the core page tabs under the head; `side`, a list at the
+     *  head's left edge, which on a phone is the page and pushes the section in its place, with Back. */
+    nav?: "tabs" | "side";
+    /** With `nav="side"` on a phone: the section is pushed in place of the list, held by you (with
+     *  onShowPanelChange) or by the block; the list at first. */
+    showPanel?: boolean;
+    defaultShowPanel?: boolean;
+    onShowPanelChange?: (shown: boolean) => void;
   };
 
 /** The settings page column: title row, line and the page's groups (a slot), the save bar; on a phone with no page
@@ -602,10 +633,22 @@ export function SettingsLayoutBlock({
   aside,
   eyebrow,
   ledeEnd,
+  tabs,
+  tab,
+  defaultTab,
+  onTabChange,
+  nav = "tabs",
+  showPanel,
+  defaultShowPanel = false,
+  onShowPanelChange,
   className,
   ...rest
 }: SettingsLayoutBlockProps) {
   const words = useWords("settings-layout-block", SETTINGS_LAYOUT_BLOCK_LABELS, labels);
+  const [open, setOpen] = useValue<string>(tab, defaultTab ?? tabs?.[0]?.id ?? "", onTabChange);
+  const [pushed, setPushed] = useValue<boolean>(showPanel, defaultShowPanel, onShowPanelChange);
+  const back = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
+  const side = useRef<HTMLElement>(null);
   const page = at ? [...pagesOf(data, "yours"), ...pagesOf(data, "workspace")].find((p) => p.id === at) : undefined;
   const name = page?.label ?? words.title;
   const loading = !!at && region === "loading" && !loadFailed;
@@ -646,10 +689,83 @@ export function SettingsLayoutBlock({
       </div>
     );
   else {
+    const sections = tabs?.length ? tabs : undefined;
+    const current = sections?.find((t) => t.id === open) ?? sections?.[0];
+    let groups: ReactNode = children;
+    if (sections && current && nav === "side")
+      groups = (
+        <div className="mu-settings-layout-block-sides" data-pushed={pushed || undefined}>
+          <nav ref={side} className="mu-settings-layout-block-side" aria-label={words.sections}>
+            {sections.map((t) => (
+              <Row
+                key={t.id}
+                size={32}
+                leadSize={16}
+                lead={t.icon}
+                current={t.id === current.id}
+                render={
+                  <a
+                    href={`#${t.id}`}
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                      e.preventDefault();
+                      setOpen(t.id);
+                      setPushed(true);
+                      // on a phone the list gives way to the section: focus goes to its Back key, never to the page
+                      requestAnimationFrame(() => {
+                        if (back.current?.checkVisibility()) focusBy(back.current);
+                      });
+                    }}
+                  >
+                    {t.label}
+                  </a>
+                }
+              >
+                {t.label}
+              </Row>
+            ))}
+          </nav>
+          <section className="mu-settings-layout-block-panel" aria-label={current.label}>
+            <Key
+              ref={back}
+              intent="ghost"
+              size={32}
+              icon={<Icon icon={ChevronLeft} />}
+              className="mu-settings-layout-block-back"
+              onClick={() => {
+                setPushed(false);
+                // back on the list, focus on the section it left
+                requestAnimationFrame(() => {
+                  const row = side.current?.querySelector<HTMLElement>("[aria-current=page]");
+                  if (row?.checkVisibility()) focusBy(row);
+                });
+              }}
+            >
+              {words.back}
+            </Key>
+            {children}
+          </section>
+        </div>
+      );
+    else if (sections && current)
+      groups = (
+        <Tabs value={current.id} onValueChange={setOpen} variant="page" className="mu-settings-layout-block-tabs">
+          <TabList label={words.sections}>
+            {sections.map((t) => (
+              <Tab key={t.id} value={t.id}>
+                {t.label}
+              </Tab>
+            ))}
+          </TabList>
+          <TabPanel value={current.id} className="mu-settings-layout-block-panel">
+            {children}
+          </TabPanel>
+        </Tabs>
+      );
     const col = (
-      <div className="mu-settings-layout-block-col">
+      <div className="mu-settings-layout-block-col" data-sides={(sections && nav === "side") || undefined}>
         <SettingsLayoutHead title={title} lede={lede} end={end} eyebrow={eyebrow} ledeEnd={ledeEnd} level={level} />
-        {children}
+        {groups}
         {save && <SaveBar {...save} onActionError={onActionError} />}
       </div>
     );

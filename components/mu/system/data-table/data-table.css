@@ -1,0 +1,610 @@
+/* @mu-release 1.0.0 */
+/* ══ Data table: this item's own layout ═══════════════════════
+   The core's table parts, checkbox, menu, scroll area and skeleton draw
+   themselves; this sheet sets the card it sits on, the pick and actions
+   columns, the scroll's height, and the narrow list. Every number a token.
+   Its own rules are zero specificity (:where); where it sets what a core
+   part already sets (a cell's padding, a row's wash, the header's line) it
+   holds one class, the item's root (.mu-data-table :where(...)), so it wins
+   over the core's sheet whatever order the two load in, and a host's
+   utilities still win over both. The card (inside the item's own root) is
+   its own width's container: under 600 (the core's first container
+   threshold) the table gives way to the list.
+
+   The look: the card's own ground and one 1px key-rim ring, its 16 corner;
+   cells 14 each side, the first and last on a 24 gutter; 42 rows (34
+   compact), a 40 header (32 compact) at 12 medium ink-3 whose line shows
+   only once the body has scrolled under it; row lines 6% ink; ink-2 words,
+   ink-3 quiet ones; the plate under the pointer, a plain wash on a picked
+   row, the keyboard's focus ring inside the row. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* the item's root holds the card; it fills its row, so a shrink-to-fit parent (a flex row, a grid's auto track)
+     never squeezes the card's container to nothing */
+  :where(.mu-data-table) {
+    inline-size: 100%;
+    min-width: 0;
+    /* the look's own measures, each from tokens */
+    --mu-data-table-gutter: var(--mu-space-6); /* 24: the first and last cells' outer gutter */
+    --mu-data-table-pad: calc(var(--mu-space-3) + var(--mu-space-0-5)); /* 14: a cell's sides */
+    --mu-data-table-row: calc(var(--mu-row-md) + var(--mu-space-1-5)); /* 42: the 36 row and 6 */
+    --mu-data-table-head: var(--mu-size-xl); /* 40 */
+    --mu-data-table-key-in: calc((var(--mu-size-sm) - var(--mu-icon-sm)) / 2); /* a 28 ghost key's glyph inset */
+  }
+  /* compact: 34 rows (the compact 32 and 2), a 32 header */
+  :where(
+    .mu-data-table:is([data-mu-density="compact"], [data-density="compact"]),
+    :is([data-mu-density="compact"], [data-density="compact"]) .mu-data-table
+  ) {
+    --mu-data-table-row: calc(var(--mu-row-md) + var(--mu-space-0-5));
+    --mu-data-table-head: var(--mu-size-md);
+  }
+  /* the card, flush (the core card's inset="none"): what it holds sits inside its rim, clipped to the rim's inner
+     corner, so the sticky header never covers the rim. It is its own width's container, which takes no width from
+     what it holds. Its ground is the plain card, its edge one 1px key-rim ring on its 16 corner */
+  .mu-data-table-card.mu-card {
+    container-type: inline-size;
+    min-width: 0;
+    background: var(--mu-card);
+  }
+  .mu-data-table-card.mu-card::after {
+    box-shadow: inset 0 0 0 1px var(--mu-key-rim);
+  }
+  /* `heading`: a 44 row first in the card (the core card header): the name, its quiet count 6 after it, your keys at
+     the end, their glyphs on the 24 gutter */
+  .mu-data-table :where(.mu-data-table-top) {
+    gap: var(--mu-space-1-5);
+    min-block-size: var(--mu-size-touch);
+    padding-inline: var(--mu-data-table-gutter) calc(var(--mu-data-table-gutter) - var(--mu-data-table-key-in));
+  }
+  .mu-data-table :where(.mu-data-table-top > :has(> [data-slot="card-header-status"])) {
+    gap: var(--mu-space-1-5);
+  }
+  .mu-data-table :where(.mu-data-table-top [data-slot="card-header-status"]) {
+    color: var(--mu-ink);
+  }
+  .mu-data-table :where(.mu-data-table-top [data-slot="card-header-count"]) {
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+  }
+  /* your keys 2 apart: their targets meet halfway */
+  .mu-data-table :where(.mu-data-table-top [data-slot="card-header-meta"]) {
+    align-items: center;
+    gap: var(--mu-space-0-5);
+    --mu-hit-gap-x: var(--mu-space-0-5);
+  }
+  .mu-data-table :where(.mu-data-table-top [data-slot="card-header-meta"] .mu-key) {
+    color: var(--mu-ink-3);
+  }
+  /* `below`: your pager or count under the rows, on the 24 gutter (a 28 key's glyph on it at the end), a rule over
+     it */
+  :where(.mu-data-table-below) {
+    padding-block: var(--mu-space-2);
+    padding-inline: var(--mu-data-table-gutter) calc(var(--mu-data-table-gutter) - var(--mu-data-table-key-in));
+    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--mu-ink) 6%, transparent);
+  }
+  /* the scroll: the header and eight rows by default (--mu-data-table-height) */
+  .mu-data-table-scroll.mu-scroll {
+    max-height: var(--mu-data-table-height, calc(var(--mu-data-table-head) + 8 * var(--mu-data-table-row)));
+  }
+  /* the end fades 24 while more lies past it sideways */
+  .mu-data-table :where(.mu-scroll[data-overflow-x-end] > [data-slot="scroll-area-view"]) {
+    mask-image: linear-gradient(to left, transparent, var(--mu-ink) var(--mu-data-table-gutter));
+  }
+  .mu-data-table :where(.mu-scroll[data-overflow-x-end]:dir(rtl) > [data-slot="scroll-area-view"]) {
+    mask-image: linear-gradient(to right, transparent, var(--mu-ink) var(--mu-data-table-gutter));
+  }
+
+  /* ── cells: 14 each side, the first and last on the 24 gutter; ink-2 words on 42 rows ── */
+  .mu-data-table :where(.mu-table :is(th, td)) {
+    padding-inline: var(--mu-data-table-pad);
+  }
+  .mu-data-table :where(.mu-table tr > :first-child) {
+    padding-inline-start: var(--mu-data-table-gutter);
+  }
+  .mu-data-table :where(.mu-table tr > :last-child) {
+    padding-inline-end: var(--mu-data-table-gutter);
+  }
+  .mu-data-table :where(.mu-table td) {
+    height: var(--mu-data-table-row);
+    color: var(--mu-ink-2);
+  }
+  /* figures and short words (a time) stay on one line, so only the names wrap */
+  :where(.mu-data-table .mu-table td:is([data-numeric], [data-nowrap])) {
+    white-space: nowrap;
+  }
+  /* a quiet column: ink-3, lit to ink-2 on the row under the pointer or the keyboard */
+  .mu-data-table :where(.mu-table td[data-quiet]) {
+    color: var(--mu-ink-3);
+    transition: color var(--mu-fast) var(--mu-ease-out);
+  }
+  .mu-data-table :where(.mu-table tr:is(:focus-visible, [data-selected]) > td[data-quiet]) {
+    color: var(--mu-ink-2);
+  }
+  @media (hover: hover) {
+    .mu-data-table :where(.mu-table tr:hover > td[data-quiet]) {
+      color: var(--mu-ink-2);
+    }
+  }
+
+  /* ── the sticky 40 header: its line only once the body has scrolled under it ── */
+  .mu-data-table :where(.mu-table th) {
+    height: var(--mu-data-table-head);
+    box-shadow: none;
+  }
+  /* the line rides a pseudo-element and fades on opacity, so nothing repaints */
+  .mu-data-table :where(.mu-table th)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 -1px 0 var(--border, var(--mu-wash-edge));
+    opacity: 0;
+    transition: opacity var(--mu-fast) var(--mu-ease-out);
+    pointer-events: none;
+  }
+  .mu-data-table :where(.mu-scroll[data-overflow-y-start] .mu-table th)::before {
+    opacity: 1;
+  }
+  /* the sort arrow turns over on --mu-fast */
+  .mu-data-table :where([data-slot="sort-header"] > button > svg) {
+    transition:
+      opacity var(--mu-hover) var(--mu-ease-out),
+      rotate var(--mu-fast) var(--mu-ease-out);
+  }
+  /* a column whose cells lead with a 14 mark (a status, a trigger): its header's words start on the cells' words, past
+     the mark and its 6 */
+  .mu-data-table .mu-table th[data-marked] {
+    padding-inline-start: calc(var(--mu-data-table-pad) + var(--mu-icon-sm) + var(--mu-space-1-5));
+  }
+  .mu-data-table .mu-table tr > th[data-marked]:first-child {
+    padding-inline-start: calc(var(--mu-data-table-gutter) + var(--mu-icon-sm) + var(--mu-space-1-5));
+  }
+  /* a status pill in a cell: 8 each side, a 10% wash; the line's height, so it stands at the line's top (centred in
+     the row, not on the word's baseline a fraction low), and whole pixels wide */
+  .mu-data-table :where(.mu-table .mu-status[data-tone]) {
+    vertical-align: top;
+    width: calc-size(fit-content, round(up, size, 1px));
+    padding-inline: var(--mu-space-2);
+    background: color-mix(in oklab, var(--mu-status) 10%, transparent);
+  }
+
+  /* ── the pick and actions columns ── */
+  /* the pick column, 46: the 16 box on the 24 gutter, then 6 (the next cell's 14 after it) */
+  .mu-data-table :where(.mu-table .mu-data-table-pick) {
+    width: calc(var(--mu-data-table-gutter) + var(--mu-icon-md) + var(--mu-space-1-5));
+    padding-inline: var(--mu-data-table-gutter) 0;
+    line-height: 0;
+  }
+  /* after the grip column: 6 before the box */
+  .mu-data-table :where(.mu-table .mu-data-table-grip + .mu-data-table-pick) {
+    width: calc(var(--mu-space-1-5) + var(--mu-icon-md) + var(--mu-space-1-5));
+    padding-inline: var(--mu-space-1-5) 0;
+  }
+  /* the actions column: a ghost 28 key whose dots land on the 24 gutter (the key's own glyph inset, then the rest of
+     the gutter) */
+  .mu-data-table .mu-table tr > .mu-data-table-act {
+    width: calc(var(--mu-space-1) + var(--mu-size-sm) + var(--mu-data-table-gutter) - var(--mu-data-table-key-in));
+    padding-inline: var(--mu-space-1) calc(var(--mu-data-table-gutter) - var(--mu-data-table-key-in));
+    text-align: end;
+    line-height: 0;
+  }
+  /* ── the totals row (a column's tally): the body's words at 500 in ink under a line, held at the scroll's foot;
+     its cells their own ground (no pinned face, no header line) ── */
+  .mu-data-table :where(.mu-table tfoot :is(th, td)) {
+    position: sticky;
+    inset-block: auto 0;
+    z-index: var(--mu-layer-sticky);
+    height: var(--mu-data-table-row);
+    background: var(--mu-table-bg, var(--mu-card));
+    box-shadow: inset 0 1px 0 var(--border, var(--mu-wash-edge));
+    color: var(--mu-ink);
+    font: inherit;
+    font-weight: var(--mu-weight-medium);
+  }
+  .mu-data-table :where(.mu-table tfoot [data-stuck]) {
+    z-index: var(--mu-stick-head-z);
+  }
+  .mu-data-table :where(.mu-table tfoot :is(th, td))::before {
+    content: none;
+  }
+
+  /* ── rows: the plate under the pointer, a plain wash when picked, the keyboard's ring inside the row ── */
+  @media (hover: hover) and (pointer: fine) {
+    .mu-data-table :where(.mu-table-row:not([data-selected]):hover > td) {
+      background: var(--mu-plate);
+    }
+    .mu-data-table :where(.mu-table-row:not([data-selected]):hover > td[data-stuck])::before {
+      background: linear-gradient(var(--mu-plate), var(--mu-plate)), var(--mu-table-bg, var(--mu-card));
+    }
+  }
+  .mu-data-table :where(.mu-table-row[data-selected] > td) {
+    background: var(--mu-wash-hover);
+  }
+  .mu-data-table :where(.mu-table-row[data-selected] > td[data-stuck]) {
+    background: none;
+  }
+  .mu-data-table :where(.mu-table-row[data-selected] > td[data-stuck])::before {
+    background: linear-gradient(var(--mu-wash-hover), var(--mu-wash-hover)), var(--mu-table-bg, var(--mu-card));
+  }
+  /* a row that opens: the pointer says so; the keyboard's row takes the focus ring inside its cells' band */
+  :where(.mu-data-table [data-opens]) {
+    cursor: pointer;
+  }
+  :where(.mu-data-table :is([data-opens], [data-row-key][tabindex]):focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: calc(-1 * var(--mu-focus-width));
+  }
+  /* the ring over the pinned cells too: on their face, which stands over the row's own outline */
+  .mu-data-table :where(.mu-table-row:focus-visible > td[data-stuck])::before {
+    box-shadow:
+      inset 0 var(--mu-focus-width) 0 var(--mu-ring),
+      inset 0 calc(-1 * var(--mu-focus-width)) 0 var(--mu-ring);
+  }
+  .mu-data-table :where(.mu-table-row:focus-visible > td[data-stuck]:first-child)::before {
+    box-shadow:
+      inset 0 var(--mu-focus-width) 0 var(--mu-ring),
+      inset 0 calc(-1 * var(--mu-focus-width)) 0 var(--mu-ring),
+      inset var(--mu-focus-width) 0 0 var(--mu-ring);
+  }
+  /* pinned: the last pinned column casts a soft 12 shadow, only while the table is scrolled sideways */
+  .mu-data-table :where(.mu-table [data-stuck="last"])::after {
+    inset-inline-end: calc(-1 * var(--mu-space-3));
+    width: var(--mu-space-3);
+    background: linear-gradient(to right, color-mix(in oklab, var(--mu-ink) 8%, transparent), transparent);
+    opacity: 0;
+    transition: opacity var(--mu-fast) var(--mu-ease-out);
+  }
+  .mu-data-table :where(.mu-table [data-stuck="last"]:dir(rtl))::after {
+    background: linear-gradient(to left, color-mix(in oklab, var(--mu-ink) 8%, transparent), transparent);
+  }
+  .mu-data-table :where(.mu-scroll[data-overflow-x-start] .mu-table [data-stuck="last"])::after {
+    opacity: 1;
+  }
+  /* the resize grip: a 2 line, 40% on hover, ink while held, the ring's colour on focus */
+  .mu-data-table :where([data-slot="column-grip"])::before {
+    inset-inline-end: calc(-1 * (var(--mu-space-1) + var(--mu-space-0-5) / 2));
+    width: var(--mu-space-0-5);
+    background: color-mix(in oklab, var(--mu-ink) 40%, transparent);
+  }
+  .mu-data-table :where([data-slot="column-grip"][data-drag])::before {
+    background: var(--mu-ink);
+  }
+  .mu-data-table :where([data-slot="column-grip"]:focus-visible)::before {
+    opacity: 1;
+    background: var(--mu-ring);
+  }
+
+  /* picked: the column names give way to the count in ink, then a ghost Clear and your bulk keys at the end, in the
+     header's own 40, so nothing below moves (the count before the keys: what is picked, then what to do with it; the
+     keys set from the end, so a count's words never leave them off the pixel grid). The bar and its keys stay in the
+     page, hidden while nothing is picked, so a pick puts nothing new in the header */
+  /* moving: a grip column (its 24 key 8 in, quiet ink-3 until the row is pointed at); a column moves by its
+     header (grab cursor). What is carried lies flat (no ground of its own) over the one strip the core reorder draws
+     round it, which holds the raised ground and the float shadow on an 8 corner (the carried header's) */
+  .mu-data-table :where(.mu-table .mu-data-table-grip) {
+    width: calc(var(--mu-space-2) + var(--mu-size-xs));
+    padding-inline: var(--mu-space-2) 0;
+    line-height: 0;
+  }
+  :where(.mu-data-table-grip .mu-key) {
+    color: var(--mu-ink-3);
+    cursor: grab;
+    touch-action: none;
+  }
+  :where(.mu-data-table .mu-table tr:is(:focus-within, [aria-selected="true"]) .mu-data-table-grip .mu-key) {
+    color: var(--mu-ink-2);
+  }
+  @media (hover: hover) {
+    :where(.mu-data-table .mu-table tr:hover .mu-data-table-grip .mu-key) {
+      color: var(--mu-ink-2);
+    }
+  }
+  :where(.mu-data-table .mu-table th[data-reorder]) {
+    cursor: grab;
+  }
+  :where(.mu-data-table .mu-table th[data-reorder]:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: calc(-1 * var(--mu-focus-width));
+  }
+  :where(.mu-data-table [data-reordering]) {
+    cursor: grabbing;
+  }
+  :where(.mu-data-table [data-reordering] .mu-key, .mu-data-table [data-reordering] th[data-reorder]) {
+    cursor: grabbing;
+  }
+  /* the carried cells stand over the strip (sticky + 2), the strip over their neighbours */
+  .mu-data-table :where(.mu-table :is(td, th)[data-lifted]) {
+    z-index: calc(var(--mu-layer-sticky) + 3);
+    background: none;
+  }
+  .mu-data-table :where(.mu-table td[data-lifted]) {
+    position: relative;
+    box-shadow: none;
+  }
+  .mu-data-table :where(.mu-table th[data-lifted]) {
+    border-radius: var(--mu-r-key-sm);
+  }
+  .mu-data-table :where([data-slot="reorder-lift"]) {
+    background: var(--mu-raised);
+  }
+  /* the bar lies over the column names from the pick column's end (--mu-data-table-reach, measured), on the header's
+     own ground; the names stay under it for a screen reader. Its cell stands over a pinned header after it */
+  .mu-data-table :where(.mu-table tr[data-picked] > th.mu-data-table-pick) {
+    z-index: calc(var(--mu-layer-sticky) + 2);
+  }
+  :where(.mu-data-table-picked:not([hidden])) {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 100%;
+    inline-size: var(--mu-data-table-reach, 0px);
+    display: flex;
+    align-items: center;
+    padding-inline-start: var(--mu-data-table-pad);
+    background: var(--mu-table-bg, var(--mu-card));
+    color: var(--mu-ink-2);
+    line-height: normal;
+    text-align: start;
+  }
+  /* its line, as the header's: only once the body has scrolled under it */
+  .mu-data-table :where(.mu-scroll[data-overflow-y-start] .mu-data-table-picked:not([hidden])) {
+    box-shadow: inset 0 -1px 0 var(--border, var(--mu-wash-edge));
+  }
+  :where(.mu-data-table-picked-row) {
+    --mu-hit-gap-x: var(--mu-space-1);
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-1);
+    flex: 1 1 auto;
+    min-height: var(--mu-row-sm);
+  }
+  /* its capitals' middle on the row's centre, as the keys' words and the box's centre are: all on one baseline */
+  :where(.mu-data-table-count) {
+    text-box: trim-both cap alphabetic;
+    margin-inline-end: var(--mu-space-2);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    font-weight: 500;
+    color: var(--mu-ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  :where(.mu-data-table-bulk:not([hidden]), .mu-data-table-picked-keys) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mu-space-1);
+  }
+  /* the last key's words end on the 24 gutter (its own 8 inside) */
+  :where(.mu-data-table-picked-keys) {
+    margin-inline-start: auto;
+    padding-inline-end: calc(var(--mu-data-table-gutter) - var(--mu-space-2));
+  }
+  :where(.mu-data-table-bone-end) {
+    margin-inline-start: auto;
+  }
+
+  /* ── the narrow list ── */
+  /* clipped to the card's corner, so a picked last record's fill never paints past its round */
+  :where(.mu-data-table-narrow) {
+    display: none;
+    overflow: clip;
+    border-radius: var(--mu-r-card);
+  }
+  @container (width < 600px) {
+    :where(.mu-data-table-wide) {
+      display: none;
+    }
+    :where(.mu-data-table-narrow) {
+      display: block;
+    }
+  }
+  /* the bar: Select all on the card's inset, the sort key's glyph on it at the end, a thin line under */
+  /* to a finger it is 44 tall, so its keys' targets stay inside it and never reach over the first row */
+  :where(.mu-data-table-bar) {
+    --mu-hit-gap-x: var(--mu-space-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mu-space-3);
+    min-height: var(--mu-row-md);
+    padding-block: var(--mu-space-1);
+    padding-inline: var(--mu-inset) var(--mu-space-2);
+    box-shadow: inset 0 -1px 0 var(--border, var(--mu-wash-edge));
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    color: var(--mu-ink-2);
+  }
+  /* the count ("2 selected") on one line, never under the bulk keys */
+  :where(.mu-data-table-bar > .mu-check-row) {
+    flex: none;
+    white-space: nowrap;
+  }
+  /* while some are picked the sort key keeps its glyph alone beside your bulk keys (DataTable.tsx), so nothing
+     leaves the bar; where the count and the keys still can't share its row (a long count, a 320 phone) the keys take
+     a row of their own under it, together, at the end */
+  :where(.mu-data-table-bar) {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: var(--mu-space-1);
+  }
+  /* the box and its words at the start, the keys at the end */
+  :where(.mu-data-table-bar > .mu-check-row) {
+    margin-inline-end: auto;
+  }
+  :where(.mu-data-table-bar-keys) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mu-space-3);
+  }
+  /* there the sort key sits 8 in from the card's corner on both sides, so its corner follows the card's curve */
+  @media (pointer: coarse) {
+    /* a row of keys is 8 + 28 + 8 = 44 (the finger's), so on one row or two each key's target stays inside the bar */
+    :where(.mu-data-table-bar) {
+      min-height: var(--mu-size-touch);
+      padding-block: var(--mu-space-2);
+    }
+    /* the count's row (a 20 box on a 20 line) is a key's 28 too, so the box's 44 target meets the bar's top when the
+       keys go under it */
+    :where(.mu-data-table-bar > .mu-check-row) {
+      padding-block: var(--mu-space-1);
+    }
+    .mu-data-table-sort.mu-key {
+      --mu-key-r: max(0px, calc(var(--mu-r-card) - var(--mu-space-2)));
+    }
+    /* the glyph alone beside your bulk keys: its target reaches 8 out each side, to the card's edge and to the bulk
+       keys' own (12 apart, 4 of it theirs), so it is 44 square */
+    :where(.mu-data-table-bulk:not([hidden])) + .mu-data-table-sort.mu-key {
+      --mu-hit-gap-x: var(--mu-space-4);
+    }
+  }
+  :where(.mu-data-table-bar-bone) {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2-5);
+  }
+  :where(.mu-data-table-list) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* a record: the box, its title over one quiet line, its figure, the actions key; 10 above and below. The box, the
+     figure and the key stand on the title's line (the 20 box fills the 20 line), not halfway down the two */
+  :where(.mu-data-table-item) {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--mu-space-3);
+    min-height: var(--mu-size-touch);
+    padding-block: var(--mu-space-2-5);
+    padding-inline: var(--mu-inset) var(--mu-space-2);
+    box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--mu-ink) 6%, transparent);
+    font-variant-numeric: tabular-nums;
+  }
+  /* to a finger the title's 20 line stands in the middle of a 44 (12 above it), so the 44 targets of the keys on it
+     stop at the row's top and never reach over the row before */
+  @media (pointer: coarse) {
+    :where(.mu-data-table-item) {
+      padding-block-start: calc((var(--mu-size-touch) - var(--mu-leading-md)) / 2);
+    }
+  }
+  :where(.mu-data-table-item:last-child) {
+    box-shadow: none;
+  }
+  :where(.mu-data-table-item[data-selected]) {
+    background: var(--mu-wash-hover);
+  }
+  /* the 28 actions key centred on the title's 20 line */
+  .mu-data-table :where(.mu-data-table-item > .mu-data-table-more) {
+    margin-block: calc((var(--mu-leading-md) - var(--mu-size-sm)) / 2);
+  }
+  :where(.mu-data-table-words) {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  :where(.mu-data-table-title) {
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+    color: var(--mu-ink);
+  }
+  /* a title that leads with a 20 mark (the core avatar, alone or first in your cell): the quiet line starts under its
+     words, past the mark and its 8, as the core row lays a title over a description */
+  .mu-data-table
+    :where(
+      .mu-data-table-words:has(
+          > .mu-data-table-title > [data-slot="avatar"][data-size="20"]:first-child,
+          > .mu-data-table-title > :first-child > [data-slot="avatar"][data-size="20"]:first-child
+        )
+        > .mu-data-table-detail
+    ) {
+    padding-inline-start: calc(var(--mu-icon-lg) + var(--mu-space-2));
+  }
+  /* a status in the quiet line keeps to the line: its mark and word inline, on the line's top as the words are */
+  :where(.mu-data-table-detail .mu-table-status) {
+    display: inline-flex;
+    vertical-align: top;
+  }
+  /* a status pill there is its dot and word, 6 apart, in the line's own type, with no pill round it */
+  .mu-data-table :where(.mu-data-table-detail .mu-status) {
+    display: inline-flex;
+    height: auto;
+    padding: 0;
+    gap: var(--mu-space-1-5);
+    background: none;
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    vertical-align: top;
+  }
+  /* the quiet line: one line with a cut. Each part after the first, with the " · " that leads it, is one box the cut
+     takes whole, so the line ends on words and its ellipsis, never on a dot */
+  :where(.mu-data-table-detail) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    color: var(--mu-ink-3);
+  }
+  :where(.mu-data-table-part + .mu-data-table-part) {
+    display: inline-block;
+  }
+  :where(.mu-data-table-dot) {
+    white-space: pre;
+  }
+  :where(.mu-data-table-end) {
+    flex: none;
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    color: var(--mu-ink);
+  }
+  /* nothing: the core empty row's words, on the card's inset */
+  :where(.mu-data-table-none) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--mu-inset);
+    text-align: center;
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+  }
+  :where(.mu-data-table-none > b) {
+    font-weight: var(--mu-weight-medium);
+  }
+  :where(.mu-data-table-none > span) {
+    margin-block-end: var(--mu-space-2-5);
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  /* more to draw (listRows): under the list's line, where it stands in ink-3, the key 8 under it, centred */
+  :where(.mu-data-table [data-slot="table-more"]) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--mu-space-2);
+    padding: var(--mu-inset);
+    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--mu-ink) 6%, transparent);
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  /* rows that hold rows (subRows): the fold key's 24 before the first cell's words, a leaf keeping the room, so the
+     words of one depth start on one line */
+  :where(.mu-data-table [data-slot="table-tree"]) {
+    display: inline-flex;
+    vertical-align: top;
+    min-inline-size: var(--mu-space-6);
+    margin-block: calc((1lh - var(--mu-space-6)) / 2);
+    margin-inline-end: var(--mu-space-1);
+  }
+  /* in the list too: centred on the title's 20 line, 4 before it (the row's 12 gap given back) */
+  :where(.mu-data-table-item > [data-slot="table-tree"]) {
+    margin-block: calc((var(--mu-leading-md) - var(--mu-space-6)) / 2);
+    margin-inline-end: calc(var(--mu-space-1) - var(--mu-space-3));
+  }
+}

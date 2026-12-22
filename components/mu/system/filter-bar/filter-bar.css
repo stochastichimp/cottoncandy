@@ -1,0 +1,80 @@
+/* @mu-release 1.0.0 */
+/* ══ Filter bar ═══ a chip per rule, Add rule and Clear, in one row that wraps. Zero specificity (:where); every
+   number is a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* one row on the keys' 28 line: the chips (24) and the keys on its centre, a wrapped line 4 under the last; the end
+     stays on the first line's centre when the chips wrap */
+  :where(.mu-filter-bar) {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--mu-space-1) var(--mu-space-2);
+    min-inline-size: 0;
+  }
+  :where(.mu-filter-bar-list) {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mu-space-1);
+    min-inline-size: 0;
+    min-block-size: var(--mu-size-sm);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* each on a 28 line, so a line of chips alone keeps the keys' pitch and the end stays on the first line's centre */
+  :where(.mu-filter-bar-item) {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--mu-size-sm);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  /* to a finger a chip's × reaches across the 6 before it to the face of the words that open it, never over them */
+  :where(.mu-filter-bar-item:has([data-slot="chip"] > button + button)) {
+    --mu-hit-gap-x: calc(2 * var(--mu-space-1-5));
+  }
+  /* Add rule and Clear: their glyph or words 8 in, as a chip's words are, so a key wrapped to a line's start starts
+     where the chips' words do */
+  .mu-filter-bar :where(.mu-filter-bar-item > .mu-key[data-quiet]) {
+    --mu-key-pad-q: var(--mu-space-2);
+  }
+  /* "Any of": the chip's own words, quiet, before the first */
+  :where(.mu-filter-bar-any) {
+    flex: none;
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    color: var(--mu-ink-3);
+  }
+  /* yours, at the row's end, in the quiet words of a count */
+  /* whole pixels wide, so the chips' line beside it ends on a whole pixel too */
+  :where(.mu-filter-bar-end) {
+    flex: none;
+    width: calc-size(fit-content, round(up, size, 1px));
+    display: flex;
+    align-items: center;
+    min-block-size: var(--mu-size-sm);
+    gap: var(--mu-space-2);
+    font-size: var(--mu-text-sm);
+    color: var(--mu-ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  /* the popover's keys at its end, under the rule */
+  :where(.mu-filter-bar-keys) {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--mu-space-2);
+  }
+  /* to a finger each line is 44, a chip's target: the targets of two lines meet, never over the other line's chips */
+  @media (pointer: coarse) {
+    :where(.mu-filter-bar-list) {
+      row-gap: 0;
+    }
+    :where(.mu-filter-bar-list, .mu-filter-bar-item, .mu-filter-bar-end) {
+      min-block-size: var(--mu-size-touch);
+    }
+  }
+}

@@ -86,14 +86,17 @@
     opacity: var(--mu-disabled);
     cursor: not-allowed;
   }
-  /* read-only (data-readonly): full ink, the off track flat (its edge at 3:1, --mu-readonly-edge), no hover or press
-     (above). Held (off) it keeps the disabled look, and busy (read-only while it waits) its own */
+  /* read-only (data-readonly) is drawn, not dimmed: a hollow track, its edge at 3:1 (--mu-readonly-edge), and a flat
+     thumb 4 in from every side (no paint, rim or drop), ink when on and ink-3 when off; no hover or press (above). A
+     row says it with a lock after its words. Held (off) it keeps the disabled look, and busy (read-only while it
+     waits) its own */
   :where(.mu-switch[data-readonly]:not([aria-disabled="true"], [aria-busy="true"])) {
-    --mu-field-edge: var(--mu-readonly-edge);
+    --mu-sw-in: var(--mu-space-1);
     opacity: var(--mu-readonly);
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--mu-readonly-edge);
     cursor: default;
   }
-
   /* the thumb: the key's paint, rim and drop (night lifts it to 72% ink so it reads on a dark track);
      on-solid and its drop alone when on */
   :where(.mu-switch-thumb) {
@@ -135,6 +138,18 @@
     opacity: var(--mu-sw-on);
     transition: opacity var(--mu-morph) var(--mu-ease-out);
   }
+  /* read-only: the thumb flat, ink when on and ink-3 when off (after its paint, so it wins) */
+  :where(.mu-switch[data-readonly]:not([aria-disabled="true"], [aria-busy="true"]) .mu-switch-thumb) {
+    background: var(--mu-ink-3);
+    box-shadow: none;
+  }
+  :where(.mu-switch[data-readonly][data-checked]:not([aria-disabled="true"], [aria-busy="true"]) .mu-switch-thumb) {
+    background: var(--mu-ink);
+  }
+  :where(.mu-switch[data-readonly]:not([aria-disabled="true"], [aria-busy="true"]) .mu-switch-thumb)::before {
+    content: none;
+  }
+
   /* busy: a quarter on a faint ring turning in the thumb's middle */
   :where(.mu-switch-spin) {
     position: absolute;
@@ -189,6 +204,21 @@
     font-size: var(--mu-text-md);
     line-height: var(--mu-leading-md);
     font-weight: var(--mu-weight-medium);
+  }
+  /* read-only: a 12 lock after the words, in the meta ink, its middle on the capitals'. A glyph in the running words
+     (inline): it follows the last word of a wrapped title and sits where the words put it */
+  :where(.mu-switch-lock) {
+    display: inline;
+    width: var(--mu-icon-xs);
+    height: var(--mu-icon-xs);
+    margin-inline-start: var(--mu-space-1-5);
+    vertical-align: calc((1cap - var(--mu-icon-xs)) / 2);
+    color: var(--mu-ink-3);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--mu-icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   :where(.mu-switch-hint) {
     color: var(--mu-ink-3);

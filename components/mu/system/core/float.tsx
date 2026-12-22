@@ -132,7 +132,8 @@ function lay(from: Element, to: HTMLElement, laid: Laid) {
   const near = from.closest(THEMED);
   const theme = near?.getAttribute("data-mu-theme");
   attr("data-mu-theme", "theme", theme);
-  const dark = !theme && !!near && !to.parentElement?.closest(NIGHT);
+  // a float wearing a look (data-mu-look on it) meets that look's day on itself, so it says the night again
+  const dark = !theme && !!near && (to.hasAttribute("data-mu-look") || !to.parentElement?.closest(NIGHT));
   // .dark taken off only when carry put it there (a float's own stays)
   if (dark && !to.classList.contains("dark")) {
     to.classList.add("dark");

@@ -87,10 +87,12 @@
     color: var(--mu-ink-2);
   }
   :where(.mu-key:is([data-intent="danger"], [data-confirm="twice"])) {
-    --mu-key-fill: var(--mu-cherry);
-    --mu-key-on: var(--mu-on-solid);
-    /* its hover leans to the ink, away from its words (toward them, the day's red falls under 4.5:1) */
-    --mu-key-toward: var(--mu-ink);
+    /* drawn solid (armed, a hold's fill) in --mu-danger-solid, a true red, under white words day and night */
+    --mu-key-fill: var(--mu-danger-solid);
+    --mu-key-on: var(--mu-danger-solid-ink);
+    /* its hover leans away from its white words: to the ink by day, to black by night (toward them, the red falls
+       under 4.5:1) */
+    --mu-key-toward: color-mix(in oklab, black calc(100% * var(--mu-night)), var(--mu-ink));
     --mu-key-wash: color-mix(in oklab, var(--mu-cherry) 8%, transparent);
     /* a danger key's ring is the danger colour, unless the host sets one ring for all; held to 3:1 as the root ring is
        (unheld under a tokens file older than 3.0, which has no --mu-m) */
@@ -103,6 +105,21 @@
   :where(.mu-key[data-square]) {
     width: var(--mu-key-h);
     padding: 0;
+  }
+  /* a raised icon-only key is a keycap, never a pill: its own corner (--mu-r-cap-sm at 24–28, --mu-r-cap-md above), a
+     firmer rim (22% by day, 16% by night), a 2 lip at its foot, and a closer drop. Hover still firms the rim */
+  :where(.mu-key[data-square][data-intent="raised"]) {
+    --mu-key-r: var(--mu-r-cap-sm);
+    --mu-key-rim: var(--mu-h-rim, color-mix(in oklab, var(--mu-rim-ink) calc(22% - 6% * var(--mu-night)), transparent));
+    box-shadow:
+      inset 0 0 0 1px var(--mu-key-rim),
+      inset 0 calc(-1 * var(--mu-space-0-5)) 0
+      color-mix(in oklab, var(--mu-rim-ink) calc(7% + 4% * var(--mu-night)), transparent),
+      inset 0 calc(2px - var(--mu-night) * 1px) 0 var(--mu-key-lit),
+      0 1px 2px var(--mu-key-drop);
+  }
+  :where(.mu-key[data-square][data-intent="raised"]:is([data-size="32"], [data-size="36"], [data-size="40"])) {
+    --mu-key-r: var(--mu-r-cap-md);
   }
   :where(.mu-key[data-square]:is([data-size="36"], [data-size="40"])) {
     --mu-key-glyph: var(--mu-icon-lg);
@@ -374,13 +391,26 @@
   }
 
   /* hold to confirm: a flat fill in the key's intent colour runs from the start edge over the hold (--mu-hold-p, 0
-     to 1, linear), with the words again over it in their own contrast; let go early and it springs back. Nothing
-     shows at rest */
+     to 1, linear), with the words again over it in their own contrast; let go early and it springs back. A danger
+     hold rests on the danger wash (8%, so its red words keep 4.5:1 on a well too) inside a 28% red edge, at the
+     step's full padding; its fill is --mu-danger-solid under white words */
   /* a long press holds; it never selects the words or opens a callout */
   :where(.mu-key[data-confirm="hold"]) {
     -webkit-touch-callout: none;
     -webkit-user-select: none;
     user-select: none;
+  }
+  :where(.mu-key[data-confirm="hold"][data-intent="danger"]) {
+    padding: 0 var(--mu-key-pad);
+    background: var(--mu-key-wash);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--mu-cherry) 28%, transparent);
+  }
+  /* under a pointer its edge firms; the wash stays, so the words keep their contrast */
+  @media (hover: hover) and (pointer: fine) {
+    :where(.mu-key[data-confirm="hold"][data-intent="danger"]:hover:not([aria-disabled="true"])) {
+      background: var(--mu-key-wash);
+      box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--mu-cherry) 48%, transparent);
+    }
   }
   :where(.mu-key[data-holding]) {
     --mu-hold-p: 1;
@@ -407,17 +437,22 @@
   :where(.mu-key-fill:dir(rtl)) {
     clip-path: inset(0 0 0 calc(100% - var(--mu-hold-p) * 100%));
   }
-  /* reduced motion: no edge travels; the whole fill comes up over the hold instead */
+  /* reduced motion: no edge travels; the fill steps in four opaque quarters over the hold (never a fade, which reads
+     as a tint of the red) */
   @media (prefers-reduced-motion: reduce) {
     :where(.mu-key-fill) {
-      clip-path: none;
-      opacity: var(--mu-hold-p);
+      clip-path: inset(0 calc(100% - round(down, var(--mu-hold-p) * 4, 1) * 25%) 0 0);
+    }
+    :where(.mu-key-fill:dir(rtl)) {
+      clip-path: inset(0 0 0 calc(100% - round(down, var(--mu-hold-p) * 4, 1) * 25%));
     }
   }
   /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
   :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) :where(.mu-key-fill) {
-    clip-path: none;
-    opacity: var(--mu-hold-p);
+    clip-path: inset(0 calc(100% - round(down, var(--mu-hold-p) * 4, 1) * 25%) 0 0);
+  }
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) :where(.mu-key-fill:dir(rtl)) {
+    clip-path: inset(0 0 0 calc(100% - round(down, var(--mu-hold-p) * 4, 1) * 25%));
   }
 }
 

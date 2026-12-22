@@ -17,7 +17,7 @@ const by = new Map(flat.items.map((i) => [i.name, i]));
 const list = JSON.parse(readFileSync(LIST, "utf8")).free;
 const extras = JSON.parse(readFileSync(path.join(SITE, "scripts/free-extra.json"), "utf8")).ids;
 const isFree = (id) => extras.includes(id) || list.includes(id) || list.some((f) => f.endsWith("*") && id.startsWith(f.slice(0, -1)));
-const dep = (d) => d.match(/\/r\/([a-z0-9-]+)\.json$/)?.[1] ?? d.match(/^@mu-pro\/([a-z0-9-]+)$/)?.[1] ?? null;
+const dep = (d) => d.match(/\/r\/([a-z0-9-]+)\.json$/)?.[1] ?? d.match(/^@(?:cottoncandy-pro|mu-pro)\/([a-z0-9-]+)$/)?.[1] ?? null;
 
 /* what the repo's catalogue lists (cards), in the order of the old catalogue: the page-bearing free items */
 const old = JSON.parse(readFileSync(path.join(ROOT, "catalog.json"), "utf8"));
@@ -76,6 +76,8 @@ const dsSlug = (id) => id.replace(/^(core|mu)-/, "");
 const groupOf = (i) => (i.name.startsWith("core-") ? "Primitives" : i.name.endsWith("-figure") ? "Illustrations" : i.meta?.layer === "block" ? "Blocks" : "Components");
 const demoOf = (i) => {
   const o = oldBy.get(i.name); if (o?.demo) return o.demo;
+  /* a system chart lives in the components jar (its /system page is not shown) */
+  if (i.categories?.includes("charts")) return `${BASE}/components/${i.name}`;
   return i.meta?.side === "system" ? `${BASE}/system/${dsSlug(i.name)}` : `${BASE}/components/${i.name}`;
 };
 const pkgVer = JSON.parse(readFileSync(path.join(LIB, "package.json"), "utf8"));
