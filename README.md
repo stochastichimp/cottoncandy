@@ -19,7 +19,7 @@ CottonCandy is a React 19, Tailwind CSS 4 and Base UI component system for human
   </tr>
   <tr>
     <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/components/mu-line-chart"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/mu-line-chart.webp"><img src="previews/light/mu-line-chart.webp" width="260" alt="Two colored lines tracking plays and saves over time"></picture></a></td>
-    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/top-bar-block">The app's top row: window keys and the list's toggle over the rail, the open chats or the page's title, the run's state and its keys; a phone's bar with back, the agent and where it stands.</a></td>
+    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/top-bar-block"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/top-bar-block.webp"><img src="previews/light/top-bar-block.webp" width="260" alt="The app's top row: window keys and the list's toggle over the rail, the open chats or the page's title, the run's state and its keys; a phone's bar with back, the agent and where it stands."></picture></a></td>
     <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/illustrations/empty/no-results"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/no-results-figure.svg"><img src="previews/light/no-results-figure.svg" width="260" alt="A magnifying glass on a search panel"></picture></a></td>
   </tr>
   <tr>

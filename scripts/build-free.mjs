@@ -61,7 +61,7 @@ for (const id of closure) {
 
 /* previews: keep ours, add the site's card images where it has them */
 const prevDir = (m) => path.join(ROOT, "previews", m);
-const sitePrev = (id, m) => path.join(SITE, "public/ds-cards", `${id}-${m === "light" ? "day" : "night"}.webp`);
+const sitePrev = (id, m) => path.join(SITE, "public/sys", `${id}-${m === "light" ? "day" : "night"}.webp`); /* the site's current posters (22 Dec) */
 const previewOf = (id) => {
   const ext = ["webp", "svg"].find((e) => existsSync(path.join(prevDir("light"), `${id}.${e}`)));
   if (ext) return { preview: `previews/light/${id}.${ext}`, previewDark: `previews/dark/${id}.${ext}` };

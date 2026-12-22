@@ -10,7 +10,7 @@ Select a preview to open the demo on CottonCandy. Select the name to read the so
 
 <table>
   <tr>
-    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/avatar-upload">Set a person's photo or the workspace mark: pick or drop a picture, crop it, and see it upload.</a></td>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/avatar-upload"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/avatar-upload.webp"><img src="previews/light/avatar-upload.webp" width="260" alt="Set a person's photo or the workspace mark: pick or drop a picture, crop it, and see it upload."></picture></a></td>
     <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/banner"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/banner.webp"><img src="previews/light/banner.webp" width="260" alt="Something a person should know before they act here: a tone with its glyph and words, an optional code, one action and a dismiss."></picture></a></td>
   </tr>
   <tr>
@@ -19,14 +19,14 @@ Select a preview to open the demo on CottonCandy. Select the name to read the so
   </tr>
   <tr>
     <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/breadcrumb"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/breadcrumb.webp"><img src="previews/light/breadcrumb.webp" width="260" alt="Where this page sits: quiet parent links, a chevron between, the page in ink; a deep trail folds its middle, and a phone gets one Back key."></picture></a></td>
-    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/checklist">Lines a person ticks, adds to, renames, removes and puts in order: the whole line ticks, a grip moves it, a menu after it; a meter, ticked lines folded, a refused tick said in place, an add line that stays open; its own empty, loading and failed.</a></td>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/checklist"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/checklist.webp"><img src="previews/light/checklist.webp" width="260" alt="Lines a person ticks, adds to, renames, removes and puts in order: the whole line ticks, a grip moves it, a menu after it; a meter, ticked lines folded, a refused tick said in place, an add line that stays open; its own empty, loading and failed."></picture></a></td>
   </tr>
   <tr>
     <td align="center" width="50%"><a href="components/mu/system/breadcrumb/Breadcrumb.tsx"><strong>Breadcrumb</strong></a> · <a href="https://cottoncandy.dev/system/breadcrumb">Demo</a></td>
     <td align="center" width="50%"><a href="components/mu/system/checklist/Checklist.tsx"><strong>Checklist</strong></a> · <a href="https://cottoncandy.dev/system/checklist">Demo</a></td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/choice-row">Pick one of a few choices, each a card with a glyph tile, a title and a line beside it.</a></td>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/choice-row"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/choice-row.webp"><img src="previews/light/choice-row.webp" width="260" alt="Pick one of a few choices, each a card with a glyph tile, a title and a line beside it."></picture></a></td>
     <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/components/code-input"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/code-input.webp"><img src="previews/light/code-input.webp" width="260" alt="Six round cells for an email verification code"></picture></a></td>
   </tr>
   <tr>
@@ -59,14 +59,14 @@ Select a preview to open the demo on CottonCandy. Select the name to read the so
   </tr>
   <tr>
     <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/empty-view"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/empty-view.webp"><img src="previews/light/empty-view.webp" width="260" alt="What goes here and the one way to fill it: a glyph, a line, an optional second line and one action, for a list, a table, a search with nothing found or a failed load."></picture></a></td>
-    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/entity-row">A row of the chat list: the agent's orb and its state, what it is doing now or its last word, when, and what is unread.</a></td>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/entity-row"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/entity-row.webp"><img src="previews/light/entity-row.webp" width="260" alt="A row of the chat list: the agent's orb and its state, what it is doing now or its last word, when, and what is unread."></picture></a></td>
   </tr>
   <tr>
     <td align="center" width="50%"><a href="components/mu/system/empty-view/EmptyView.tsx"><strong>Empty view</strong></a> · <a href="https://cottoncandy.dev/system/empty-view">Demo</a></td>
     <td align="center" width="50%"><a href="components/mu/system/entity-row/EntityRow.tsx"><strong>Entity row</strong></a> · <a href="https://cottoncandy.dev/system/entity-row">Demo</a></td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/filter-bar">The rules over a table in one row: a chip per rule in core/filter's words, each opening its rule row (a popover on a desk, a bottom sheet on a phone), with Add rule and Clear; the group a data table's rules take.</a></td>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/filter-bar"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/filter-bar.webp"><img src="previews/light/filter-bar.webp" width="260" alt="The rules over a table in one row: a chip per rule in core/filter's words, each opening its rule row (a popover on a desk, a bottom sheet on a phone), with Add rule and Clear; the group a data table's rules take."></picture></a></td>
     <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/components/filter-chips"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/filter-chips.webp"><img src="previews/light/filter-chips.webp" width="260" alt="Removable status and owner filters with a result count"></picture></a></td>
   </tr>
   <tr>
@@ -107,14 +107,14 @@ Select a preview to open the demo on CottonCandy. Select the name to read the so
   </tr>
   <tr>
     <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/components/mu-progress-ring"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/mu-progress-ring.webp"><img src="previews/light/mu-progress-ring.webp" width="260" alt="A purple circular gauge showing 72 percent of quota used"></picture></a></td>
-    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/nav-item">A place in the app's rail: a 40 icon key, the current one washed, a dot when something there needs you.</a></td>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/nav-item"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/nav-item.webp"><img src="previews/light/nav-item.webp" width="260" alt="A place in the app's rail: a 40 icon key, the current one washed, a dot when something there needs you."></picture></a></td>
   </tr>
   <tr>
     <td align="center" width="50%"><a href="components/mu/system/mu-progress-ring/MuProgressRing.tsx"><strong>Progress ring</strong></a> · <a href="https://cottoncandy.dev/components/mu-progress-ring">Demo</a></td>
     <td align="center" width="50%"><a href="components/mu/system/nav-item/NavItem.tsx"><strong>Nav item</strong></a> · <a href="https://cottoncandy.dev/system/nav-item">Demo</a></td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/password-strength">How strong a new password is as you type it, and each rule it meets, live under the field.</a></td>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/password-strength"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/password-strength.webp"><img src="previews/light/password-strength.webp" width="260" alt="How strong a new password is as you type it, and each rule it meets, live under the field."></picture></a></td>
     <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/components/people-deck"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/people-deck.webp"><img src="previews/light/people-deck.webp" width="260" alt="A profile card with a capybara portrait and navigation arrows"></picture></a></td>
   </tr>
   <tr>
@@ -130,7 +130,7 @@ Select a preview to open the demo on CottonCandy. Select the name to read the so
     <td align="center" width="50%"><a href="components/mu/progress-button/ProgressButton.tsx"><strong>Progress button</strong></a> · <a href="https://cottoncandy.dev/components/progress-button">Demo</a></td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/qr-code">A matrix code a phone's camera reads, on its own light ground, with a mark in its middle.</a></td>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/qr-code"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/qr-code.webp"><img src="previews/light/qr-code.webp" width="260" alt="A matrix code a phone's camera reads, on its own light ground, with a mark in its middle."></picture></a></td>
     <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/components/react-bubble"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/react-bubble.webp"><img src="previews/light/react-bubble.webp" width="260" alt="Emoji reactions beneath a chat message"></picture></a></td>
   </tr>
   <tr>
@@ -155,14 +155,14 @@ Select a preview to open the demo on CottonCandy. Select the name to read the so
   </tr>
   <tr>
     <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/components/segment-meter"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/segment-meter.webp"><img src="previews/light/segment-meter.webp" width="260" alt="A segmented credit meter with a top-up button"></picture></a></td>
-    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/settings-row">One setting in a group card: its title, a line on what it does, and its one control, with saving, failed and off.</a></td>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/settings-row"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/settings-row.webp"><img src="previews/light/settings-row.webp" width="260" alt="One setting in a group card: its title, a line on what it does, and its one control, with saving, failed and off."></picture></a></td>
   </tr>
   <tr>
     <td align="center" width="50%"><a href="components/mu/segment-meter/SegmentMeter.tsx"><strong>Segment meter</strong></a> · <a href="https://cottoncandy.dev/components/segment-meter">Demo</a></td>
     <td align="center" width="50%"><a href="components/mu/system/settings-row/SettingsRow.tsx"><strong>Settings row</strong></a> · <a href="https://cottoncandy.dev/system/settings-row">Demo</a></td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/shortcut-sheet">Every keyboard shortcut in one sheet, grouped by job, with a search over them.</a></td>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/shortcut-sheet"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/shortcut-sheet.webp"><img src="previews/light/shortcut-sheet.webp" width="260" alt="Every keyboard shortcut in one sheet, grouped by job, with a search over them."></picture></a></td>
     <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/components/swipe-reply"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/swipe-reply.webp"><img src="previews/light/swipe-reply.webp" width="260" alt="A conversation with a swipe-to-reply hint"></picture></a></td>
   </tr>
   <tr>
@@ -207,32 +207,32 @@ Select a preview to open the demo on CottonCandy. Select the name to read the so
 
 <table>
   <tr>
-    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/appearance-block">How the app looks and moves on this device: light, motion, playful moments and sounds, each saved on change.</a></td>
-    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/danger-zone-block">Transfer a workspace or delete it for good: the address typed exactly first, and held while an export is still being made.</a></td>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/appearance-block"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/appearance-block.webp"><img src="previews/light/appearance-block.webp" width="260" alt="How the app looks and moves on this device: light, motion, playful moments and sounds, each saved on change."></picture></a></td>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/danger-zone-block"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/danger-zone-block.webp"><img src="previews/light/danger-zone-block.webp" width="260" alt="Transfer a workspace or delete it for good: the address typed exactly first, and held while an export is still being made."></picture></a></td>
   </tr>
   <tr>
     <td align="center" width="50%"><a href="components/mu/system/blocks/appearance-block/AppearanceBlock.tsx"><strong>Appearance</strong></a> · <a href="https://cottoncandy.dev/system/appearance-block">Demo</a></td>
     <td align="center" width="50%"><a href="components/mu/system/blocks/danger-zone-block/DangerZoneBlock.tsx"><strong>Danger zone</strong></a> · <a href="https://cottoncandy.dev/system/danger-zone-block">Demo</a></td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/nav-rail-block">The app's rail: its places, the bell and Help at its foot, the workspace's mark, and a phone's tab bar.</a></td>
-    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/profile-block">Your photo, name and email, and the time zone and language that are about you, saved together.</a></td>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/nav-rail-block"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/nav-rail-block.webp"><img src="previews/light/nav-rail-block.webp" width="260" alt="The app's rail: its places, the bell and Help at its foot, the workspace's mark, and a phone's tab bar."></picture></a></td>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/profile-block"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/profile-block.webp"><img src="previews/light/profile-block.webp" width="260" alt="Your photo, name and email, and the time zone and language that are about you, saved together."></picture></a></td>
   </tr>
   <tr>
     <td align="center" width="50%"><a href="components/mu/system/blocks/nav-rail-block/NavRailBlock.tsx"><strong>Nav rail</strong></a> · <a href="https://cottoncandy.dev/system/nav-rail-block">Demo</a></td>
     <td align="center" width="50%"><a href="components/mu/system/blocks/profile-block/ProfileBlock.tsx"><strong>Profile</strong></a> · <a href="https://cottoncandy.dev/system/profile-block">Demo</a></td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/settings-layout-block">Find a setting by its job and change it in place, each change saved or put back.</a></td>
-    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/sidebar-block">The app's list of chats: search and New chat, the views, folders that fold, each agent's row with its state, and a strip of faces when folded.</a></td>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/settings-layout-block"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/settings-layout-block.webp"><img src="previews/light/settings-layout-block.webp" width="260" alt="Find a setting by its job and change it in place, each change saved or put back."></picture></a></td>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/sidebar-block"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/sidebar-block.webp"><img src="previews/light/sidebar-block.webp" width="260" alt="The app's list of chats: search and New chat, the views, folders that fold, each agent's row with its state, and a strip of faces when folded."></picture></a></td>
   </tr>
   <tr>
     <td align="center" width="50%"><a href="components/mu/system/blocks/settings-layout-block/SettingsLayoutBlock.tsx"><strong>Settings layout</strong></a> · <a href="https://cottoncandy.dev/system/settings-layout-block">Demo</a></td>
     <td align="center" width="50%"><a href="components/mu/system/blocks/sidebar-block/SidebarBlock.tsx"><strong>Sidebar</strong></a> · <a href="https://cottoncandy.dev/system/sidebar-block">Demo</a></td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/top-bar-block">The app's top row: window keys and the list's toggle over the rail, the open chats or the page's title, the run's state and its keys; a phone's bar with back, the agent and where it stands.</a></td>
-    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/workspace-general-block">The workspace's mark, name and address, the defaults new people start with, and where its data lives.</a></td>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/top-bar-block"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/top-bar-block.webp"><img src="previews/light/top-bar-block.webp" width="260" alt="The app's top row: window keys and the list's toggle over the rail, the open chats or the page's title, the run's state and its keys; a phone's bar with back, the agent and where it stands."></picture></a></td>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/system/workspace-general-block"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/workspace-general-block.webp"><img src="previews/light/workspace-general-block.webp" width="260" alt="The workspace's mark, name and address, the defaults new people start with, and where its data lives."></picture></a></td>
   </tr>
   <tr>
     <td align="center" width="50%"><a href="components/mu/system/blocks/top-bar-block/TopBarBlock.tsx"><strong>Top bar</strong></a> · <a href="https://cottoncandy.dev/system/top-bar-block">Demo</a></td>
@@ -275,8 +275,8 @@ Select a preview to open the demo on CottonCandy. Select the name to read the so
   </tr>
   <tr>
     <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/chip-row"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-chip-row.webp"><img src="previews/light/core-chip-row.webp" width="260" alt="Two names with individual remove buttons"></picture></a></td>
-    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/column-grip">A table column a person sizes: an 8 strip on a header's end edge, its hairline on hover; a separator that steps 16 on the arrows (Shift 64), Home and End, and fits the column's words on Enter or a double-click.</a></td>
-    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/column-tools">What a person does to a table's columns: a header's menu that sorts, pins or hides its column, a Columns key that shows them again, and a hook that keeps the first columns in view while the table scrolls sideways.</a></td>
+    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/column-grip"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-column-grip.webp"><img src="previews/light/core-column-grip.webp" width="260" alt="A table column a person sizes: an 8 strip on a header's end edge, its hairline on hover; a separator that steps 16 on the arrows (Shift 64), Home and End, and fits the column's words on Enter or a double-click."></picture></a></td>
+    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/column-tools"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-column-tools.webp"><img src="previews/light/core-column-tools.webp" width="260" alt="What a person does to a table's columns: a header's menu that sorts, pins or hides its column, a Columns key that shows them again, and a hook that keeps the first columns in view while the table scrolls sideways."></picture></a></td>
   </tr>
   <tr>
     <td align="center" width="33%"><a href="components/mu/system/core/chip-row/ChipRow.tsx"><strong>Chip row</strong></a> · <a href="https://cottoncandy.dev/system/chip-row">Demo</a></td>
@@ -366,7 +366,7 @@ Select a preview to open the demo on CottonCandy. Select the name to read the so
   <tr>
     <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/row"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-row.webp"><img src="previews/light/core-row.webp" width="260" alt="A research task with a completion mark and duration"></picture></a></td>
     <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/row-window"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-row-window.webp"><img src="previews/light/core-row-window.webp" width="260" alt="A scrollable window of numbered rows"></picture></a></td>
-    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/rule-row">One filter rule edited in place: the field and the operator as core selects as wide as their words, the value as wide as the rest, stacked under 600 of its own width.</a></td>
+    <td align="center" valign="middle" width="33%"><a href="https://cottoncandy.dev/system/rule-row"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-rule-row.webp"><img src="previews/light/core-rule-row.webp" width="260" alt="One filter rule edited in place: the field and the operator as core selects as wide as their words, the value as wide as the rest, stacked under 600 of its own width."></picture></a></td>
   </tr>
   <tr>
     <td align="center" width="33%"><a href="components/mu/system/core/row/Row.tsx"><strong>Row</strong></a> · <a href="https://cottoncandy.dev/system/row">Demo</a></td>

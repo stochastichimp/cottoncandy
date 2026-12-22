@@ -26,6 +26,8 @@
       "core-marks"
     ],
     "packages": [],
+    "preview": "previews/light/avatar-upload.webp",
+    "previewDark": "previews/dark/avatar-upload.webp",
     "demo": "https://cottoncandy.dev/system/avatar-upload",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/avatar-upload.json"
   },
@@ -117,6 +119,8 @@
       "core-toast"
     ],
     "packages": [],
+    "preview": "previews/light/checklist.webp",
+    "previewDark": "previews/dark/checklist.webp",
     "demo": "https://cottoncandy.dev/system/checklist",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/checklist.json"
   },
@@ -135,6 +139,8 @@
       "core-icon"
     ],
     "packages": [],
+    "preview": "previews/light/choice-row.webp",
+    "previewDark": "previews/dark/choice-row.webp",
     "demo": "https://cottoncandy.dev/system/choice-row",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/choice-row.json"
   },
@@ -343,6 +349,8 @@
       "core-unseen"
     ],
     "packages": [],
+    "preview": "previews/light/entity-row.webp",
+    "previewDark": "previews/dark/entity-row.webp",
     "demo": "https://cottoncandy.dev/system/entity-row",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/entity-row.json"
   },
@@ -370,6 +378,8 @@
       "core-sheet"
     ],
     "packages": [],
+    "preview": "previews/light/filter-bar.webp",
+    "previewDark": "previews/dark/filter-bar.webp",
     "demo": "https://cottoncandy.dev/system/filter-bar",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/filter-bar.json"
   },
@@ -592,6 +602,8 @@
       "core-icon"
     ],
     "packages": [],
+    "preview": "previews/light/nav-item.webp",
+    "previewDark": "previews/dark/nav-item.webp",
     "demo": "https://cottoncandy.dev/system/nav-item",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/nav-item.json"
   },
@@ -612,6 +624,8 @@
       "core-marks"
     ],
     "packages": [],
+    "preview": "previews/light/password-strength.webp",
+    "previewDark": "previews/dark/password-strength.webp",
     "demo": "https://cottoncandy.dev/system/password-strength",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/password-strength.json"
   },
@@ -692,6 +706,8 @@
       "core-well"
     ],
     "packages": [],
+    "preview": "previews/light/qr-code.webp",
+    "previewDark": "previews/dark/qr-code.webp",
     "demo": "https://cottoncandy.dev/system/qr-code",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/qr-code.json"
   },
@@ -843,6 +859,8 @@
       "core-unseen"
     ],
     "packages": [],
+    "preview": "previews/light/settings-row.webp",
+    "previewDark": "previews/dark/settings-row.webp",
     "demo": "https://cottoncandy.dev/system/settings-row",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/settings-row.json"
   },
@@ -873,6 +891,8 @@
       "search-field"
     ],
     "packages": [],
+    "preview": "previews/light/shortcut-sheet.webp",
+    "previewDark": "previews/dark/shortcut-sheet.webp",
     "demo": "https://cottoncandy.dev/system/shortcut-sheet",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/shortcut-sheet.json"
   },
@@ -1092,6 +1112,8 @@
       "settings-row"
     ],
     "packages": [],
+    "preview": "previews/light/appearance-block.webp",
+    "previewDark": "previews/dark/appearance-block.webp",
     "demo": "https://cottoncandy.dev/system/appearance-block",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/appearance-block.json"
   },
@@ -1120,6 +1142,8 @@
       "settings-row"
     ],
     "packages": [],
+    "preview": "previews/light/danger-zone-block.webp",
+    "previewDark": "previews/dark/danger-zone-block.webp",
     "demo": "https://cottoncandy.dev/system/danger-zone-block",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/danger-zone-block.json"
   },
@@ -1148,6 +1172,8 @@
       "workspace-switcher"
     ],
     "packages": [],
+    "preview": "previews/light/nav-rail-block.webp",
+    "previewDark": "previews/dark/nav-rail-block.webp",
     "demo": "https://cottoncandy.dev/system/nav-rail-block",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/nav-rail-block.json"
   },
@@ -1180,6 +1206,8 @@
       "settings-row"
     ],
     "packages": [],
+    "preview": "previews/light/profile-block.webp",
+    "previewDark": "previews/dark/profile-block.webp",
     "demo": "https://cottoncandy.dev/system/profile-block",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/profile-block.json"
   },
@@ -1215,6 +1243,8 @@
       "search-field"
     ],
     "packages": [],
+    "preview": "previews/light/settings-layout-block.webp",
+    "previewDark": "previews/dark/settings-layout-block.webp",
     "demo": "https://cottoncandy.dev/system/settings-layout-block",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/settings-layout-block.json"
   },
@@ -1245,6 +1275,8 @@
       "empty-view"
     ],
     "packages": [],
+    "preview": "previews/light/sidebar-block.webp",
+    "previewDark": "previews/dark/sidebar-block.webp",
     "demo": "https://cottoncandy.dev/system/sidebar-block",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/sidebar-block.json"
   },
@@ -1269,6 +1301,8 @@
       "core-states"
     ],
     "packages": [],
+    "preview": "previews/light/top-bar-block.webp",
+    "previewDark": "previews/dark/top-bar-block.webp",
     "demo": "https://cottoncandy.dev/system/top-bar-block",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/top-bar-block.json"
   },
@@ -1301,6 +1335,8 @@
       "settings-row"
     ],
     "packages": [],
+    "preview": "previews/light/workspace-general-block.webp",
+    "previewDark": "previews/dark/workspace-general-block.webp",
     "demo": "https://cottoncandy.dev/system/workspace-general-block",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/workspace-general-block.json"
   },
@@ -1606,6 +1642,8 @@
       "core-language"
     ],
     "packages": [],
+    "preview": "previews/light/core-column-grip.webp",
+    "previewDark": "previews/dark/core-column-grip.webp",
     "demo": "https://cottoncandy.dev/system/column-grip",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-column-grip.json"
   },
@@ -1628,6 +1666,8 @@
       "core-language"
     ],
     "packages": [],
+    "preview": "previews/light/core-column-tools.webp",
+    "previewDark": "previews/dark/core-column-tools.webp",
     "demo": "https://cottoncandy.dev/system/column-tools",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-column-tools.json"
   },
@@ -2230,6 +2270,8 @@
       "core-language"
     ],
     "packages": [],
+    "preview": "previews/light/core-rule-row.webp",
+    "previewDark": "previews/dark/core-rule-row.webp",
     "demo": "https://cottoncandy.dev/system/rule-row",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-rule-row.json"
   },
