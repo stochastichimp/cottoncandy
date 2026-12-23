@@ -15,12 +15,12 @@ const browser = await chromium.launch();
 let bad = 0;
 for (const [name, scene] of Object.entries(SCENES)) {
   if (only && !only.includes(name)) continue;
-  for (const form of Object.keys(scene.size)) for (const sky of ["day", "night"]) {
-    const page = await browser.newPage({ viewport: { width: scene.size[form], height: 900 }, deviceScaleFactor: form === "phone" ? 3 : 2, reducedMotion: "reduce", colorScheme: sky === "night" ? "dark" : "light", locale: "en-GB" });
+  for (const form of Object.keys(scene.size)) for (const sky of scene.sky ? [scene.sky] : ["day", "night"]) {
+    const page = await browser.newPage({ viewport: { width: scene.size[form], height: 900 }, deviceScaleFactor: scene.dsf ?? (form === "phone" ? 3 : 2), reducedMotion: "reduce", colorScheme: sky === "night" ? "dark" : "light", locale: "en-GB" });
     page.on("pageerror", (e) => { bad++; console.error(name, form, sky, String(e)); });
     page.on("console", (m) => m.type() === "error" && (bad++, console.error(name, form, sky, m.text())));
     await page.goto(`${BASE}/scripts/pictures/index.html?scene=${name}&form=${form}&sky=${sky}`);
-    await page.waitForSelector("html[data-ready]", { timeout: 30_000 });
+    await page.waitForSelector("html[data-ready]", { state: "attached", timeout: 30_000 });
     await page.waitForTimeout(600);
     const png = path.join(OUT, `${name}-${form}-${sky}.png`);
     await page.locator("#shot").screenshot({ path: png, omitBackground: true });

@@ -18,6 +18,8 @@ const ids = JSON.parse(readFileSync(path.join(ROOT, "catalog.json"), "utf8")).fi
 /* a few show themselves only once used */
 const USE = {
   "code-input": async (p) => { await p.locator("input").first().click(); await p.keyboard.type("4821", { delay: 60 }); },
+  "undo-toast": async (p) => { await p.getByRole("button", { name: /archive/i }).click(); await p.mouse.move(2, 2); },
+  "core-skip-link": async (p) => { await p.keyboard.press("Tab"); },
 };
 const browser = await chromium.launch();
 const failed = [];
@@ -46,7 +48,7 @@ for (const sky of ["day", "night"]) {
         const g = c.getContext("2d"); g.drawImage(im, 0, 0);
         const d = g.getImageData(0, 0, c.width, c.height).data;
         let [l, t, r, b] = [c.width, c.height, 0, 0];
-        for (let y = 0; y < c.height; y += 2) for (let x = 0; x < c.width; x += 2) if (d[(y * c.width + x) * 4 + 3] > 40) { l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); }
+        for (let y = 0; y < c.height; y += 2) for (let x = 0; x < c.width; x += 2) if (d[(y * c.width + x) * 4 + 3] > 12) { l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); }
         const w = (r - l + 2) / 2, h = (b - t + 2) / 2, s = Math.min(1, (W - PAD * 2) / w, (H - PAD * 2) / h);
         const o = document.querySelector("canvas"); o.width = Math.round(w * s * 2); o.height = Math.round(h * s * 2);
         o.style.width = `${o.width / 2}px`;

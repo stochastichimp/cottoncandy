@@ -27,6 +27,16 @@ const DRAW: Record<string, React.ReactNode> = {
       <span>Pro</span>
     </div>
   ),
+  social: (
+    <div className="pic-social">
+      <div>
+        <img src="/previews/brand/mark-night.svg" alt="" style={{ width: 68, borderRadius: 0, boxShadow: "none" }} />
+        <h1>CottonCandy</h1>
+        <p>Free React components for apps that people and AI agents use together.</p>
+      </div>
+      <img src="/previews/page/orders-desk-day.webp" alt="" />
+    </div>
+  ),
   "first-days": <FirstDays form={form} face="/people/lucia.avif" />,
 };
 
@@ -56,7 +66,7 @@ function Marks() {
   }, []);
   return at.map((m) => <span key={m.n} className="pic-mark" data-dark={m.dark || undefined} style={{ left: m.x, top: m.y }}>{m.n}</span>);
 }
-/* ?loop=metronome&sky=day|night : one piece in its tile, for record.mjs */
+/* ?loop=undo-toast&sky=day|night : one piece in its tile, for record.mjs */
 const root = createRoot(document.getElementById("root")!);
 const card = q.get("card");
 if (card) root.render(<CardDemo id={card} />);

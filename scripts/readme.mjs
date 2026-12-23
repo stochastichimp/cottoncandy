@@ -82,7 +82,8 @@ const key = (name) => SCENES[name].marks.filter((m) => m.on !== "phone").map((m)
 const link = (id) => `[${by.get(id).name}](${by.get(id).demo})`;
 const slug = (s) => s.toLowerCase().replaceAll(" ", "-");
 const groups = [...new Set(listed.map((e) => e.group))];
-const command = (name) => `npx shadcn@latest add ${SCENES[name].needs.map((id) => `${BASE}/r/${id}.json`).join(" ")}`;
+const needs = (name) => SCENES[name].needs ?? SCENES[name].marks.map((m) => m.id);
+const command = (name) => `npx shadcn@latest add ${needs(name).map((id) => `${BASE}/r/${id}.json`).join(" ")}`;
 const set = (name) => `\`\`\`bash\n${command(name)}\n\`\`\`\n\nBrings ${SCENES[name].needs.map(link).join(", ")}. The screen is [${path.basename(SCENES[name].file)}](${SCENES[name].file}), with its [stylesheet](examples/screens.css).`;
 
 /* the packages the pieces bring, and how many pieces carry their own words */
@@ -91,9 +92,9 @@ const WORDED = listed.filter((e) => e.files.some((f) => f.endsWith("/words/ja.ts
 
 const LOOPS = [
   ["daylight-switch", "The daylight switch: a pointer presses it, the moon rolls away and the day comes up, then night returns"],
-  ["hold-button", "The hold button: a pointer holds it, light fills it from the left, and it says Sent"],
+  ["hold-button", "The hold button: a pointer holds it, light rises inside it, and it says Sent"],
   ["plasma-slider", "The plasma slider: a pointer drags it from 80 percent down and back, and its light cools and warms"],
-  ["metronome", "The metronome: a pointer presses Run and a light swings from side to side, one beat at a time"],
+  ["undo-toast", "The undo toast: a pointer presses Packed, an order folds away and a message drops out of the button. Undo brings the order back"],
 ];
 const loop = ([id, alt]) => `<a href="${by.get(id).demo}"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/loops/${id}-night.webp"><img src="previews/loops/${id}-day.webp" width="412" height="300" alt="${alt}"></picture></a>`;
 
@@ -113,9 +114,9 @@ const JOBS = [
 const fence = (lang, code) => `\`\`\`${lang}\n${code}\n\`\`\``;
 /* every answer here was tried in a new app before it was written down */
 const PROBLEMS = [
-  ["shadcn says it can't find a components.json", `Your project isn't set up for shadcn yet. Run this inside it once, then add the piece again:\n\n${fence("bash", "npx shadcn@latest init")}`],
+  ["shadcn asks to create a components.json", `It does that in a project where shadcn isn't set up yet. Say yes, or set it up first and add the piece again:\n\n${fence("bash", "npx shadcn@latest init")}`],
   ["Unknown registry @cottoncandy", `shadcn doesn't know our short names in this project yet. [Tell it once](#short-names), or use the piece's full address, which needs no setup.`],
-  ["Cannot find module \"@/components/…\"", `Your project doesn't know what \`@\` stands for. Add it to \`tsconfig.json\`, and in Vite to \`tsconfig.app.json\` and \`vite.config.ts\` too:\n\n${fence("json", `"compilerOptions": {\n  "paths": { "@/*": ["./src/*"] }\n}`)}\n\n${fence("ts", `resolve: { alias: { "@": path.resolve(__dirname, "./src") } }`)}\n\nNext.js without a \`src\` folder uses \`"./*"\`. A new app made with \`shadcn init\` has all of this already.`],
+  ["Cannot find module \"@/components/…\", or a folder called @ appears", `Your project doesn't know what \`@\` stands for. Delete that folder if you have it, then name \`@\` in \`tsconfig.json\`, and in Vite to \`tsconfig.app.json\` and \`vite.config.ts\` too:\n\n${fence("json", `"compilerOptions": {\n  "paths": { "@/*": ["./src/*"] }\n}`)}\n\n${fence("ts", `resolve: { alias: { "@": path.resolve(__dirname, "./src") } }`)}\n\nNext.js without a \`src\` folder uses \`"./*"\`. Then add the piece again. A new app made with \`shadcn init\` has all of this already.`],
   ["A piece has no colours, or the wrong ones", `App pieces wear your theme when it sets \`--card\`, \`--foreground\` and \`--background\`. Without all three they wear our own colours. Check two things:\n\n- Your theme's colours are whole colours, such as \`oklch(…)\`, \`hsl(…)\` or a hex. Bare numbers such as \`0 0% 100%\`, from older shadcn themes, can't be read. Wrap them in \`hsl(…)\`.\n- Your page isn't changing \`--mu-\` names by hand.\n\nTo see a piece in our colours, put \`data-mu-surface="ours"\` on it or around it.`],
   ["Dark mode doesn't switch", `Pieces look for \`class="dark"\` or \`data-theme="dark"\`, best on \`<html>\`. They don't follow the device by themselves, because your app may not. With next-themes, use \`<ThemeProvider attribute="class">\`.`],
   ["Tailwind classes do nothing", `Pieces need Tailwind CSS 4. Your main CSS file should start with \`@import "tailwindcss";\`, and your app should load that file. If Tailwind is told where to look with \`source(…)\`, make sure \`components/mu\` is inside that place.`],
@@ -141,6 +142,13 @@ ${scenePic("orders", "An orders screen for a small shop. On the left: a workspac
 **Every piece in this picture is free, and its source is in this repository.** The whole screen is yours to copy too: [OrdersScreen.tsx](examples/OrdersScreen.tsx) and its [stylesheet](examples/orders-screen.css).
 
 ${key("orders")} &ensp; and, on a phone, ${one("tab-bar", 9)}
+
+<details>
+<summary>Add everything in this picture</summary>
+
+${fence("bash", command("orders"))}
+
+</details>
 
 ${CONTENTS}
 
@@ -184,7 +192,7 @@ ${set("customers")}
 
 The code from the email, a password that says how strong it is, and a short list for day one.
 
-${scenePic("first-days", "Three cards. Check your email: a drawing of an open envelope over a six-digit code, half typed. About you: a photo, a password marked strong with three rules met, and a Save and go on button. Your first day: a checklist with two of six ticked.")}
+${scenePic("first-days", "Three cards. Check your email: a drawing of an open envelope over a six-digit code, half typed. About you: a photo, a password marked strong with three rules met, and a Save and go on button. Your first day: a checklist with two of eight ticked.")}
 
 ${set("first-days")}
 
@@ -386,7 +394,7 @@ ${scenePic("pro", "Marked Pro: the agent workspace, a whole app. A list of agent
 
 ## Licence
 
-[MIT](LICENSE). Use the pieces in your own work and your clients', free or paid. CottonCandy, its people and its customers are made up for the pictures. If a sample shows a real company's name or logo, it belongs to that company, and it doesn't mean they use or endorse this.
+[MIT](LICENSE). Use the pieces in your own work and your clients', free or paid. The shop, the people and the customers in the pictures are made up. If a sample shows a real company's name or logo, it belongs to that company, and it doesn't mean they use or endorse this.
 
 If a piece here saved you an afternoon, a star helps the next person find it.
 `;

@@ -36,7 +36,7 @@ export function RefundCard({ onRefund }: { onRefund: (refund: Refund) => Promise
         ]}
       />
       <Field label="Note to Levin Books" placeholder="Sorry about the bent corner" value={note} onChange={(e) => setNote(e.target.value)} />
-      <Key intent="solid" size={40} fill busy={busy} busyLabel="Refunding" onClick={send}>
+      <Key intent="solid" size={40} className="w-full" busy={busy} busyLabel="Refunding" onClick={send}>
         Refund £86.50
       </Key>
     </Card>

@@ -38,14 +38,15 @@ export function FirstDays({ form = "desk", face }: FirstDaysProps) {
   const dayOne = (
     <Checklist
       label="Your first day"
-      onAdd={() => {}}
       defaultLines={[
         { id: "mail", text: "Check your email", checked: true },
         { id: "word", text: "Choose a password", checked: true },
         { id: "shop", text: "Add your first shop", hint: "Its name and address are enough", checked: false },
-        { id: "price", text: "Set the prices", checked: false },
+        { id: "price", text: "Set the prices", hint: "Atlas can suggest a start", checked: false },
         { id: "team", text: "Invite someone", hint: "They get a link that works for a week", checked: false },
-        { id: "order", text: "Send a test order", checked: false },
+        { id: "order", text: "Send a test order", hint: "Nobody is charged", checked: false },
+        { id: "phone", text: "Put it on your phone", checked: false },
+        { id: "open", text: "Open the doors", checked: false },
       ]}
     />
   );

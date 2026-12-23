@@ -13,10 +13,10 @@ mkdirSync(OUT, { recursive: true });
 
 /* what the hand does: each starts and ends with the piece at rest and the pointer away */
 const HANDS = {
-  "daylight-switch": async (h) => { await h.to(206, 150, 500); await h.press(); await h.wait(1700); await h.press(); await h.wait(1300); await h.away(); },
-  "hold-button": async (h) => { await h.to(206, 152, 500); await h.down(); await h.wait(1650); await h.up(); await h.wait(1500); await h.away(); },
-  metronome: async (h) => { await h.on(/^run/i, 500); await h.press(); await h.wait(2450); await h.press(); await h.wait(500); await h.away(); },
-  "plasma-slider": async (h) => { await h.on("slider", 500, 0.8); await h.down(); await h.drag(-200, 1500); await h.wait(350); await h.drag(200, 1400); await h.up(); await h.wait(400); await h.away(); },
+  "daylight-switch": async (h) => { await h.to(214, 160, 500); await h.press(); await h.wait(1700); await h.press(); await h.wait(1300); await h.away(); },
+  "hold-button": async (h) => { await h.to(318, 160, 500); await h.down(); await h.wait(1650); await h.up(); await h.wait(1500); await h.away(); },
+  "undo-toast": async (h) => { await h.on(/^packed$/i, 500); await h.press(); await h.wait(1300); await h.on(/undo/i, 550); await h.press(); await h.wait(1500); await h.away(); },
+  "plasma-slider": async (h) => { await h.to(299, 158, 500); await h.down(); await h.drag(-196, 1500); await h.wait(350); await h.drag(196, 1400); await h.up(); await h.wait(400); await h.away(); },
 };
 const POINTER = `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="26" viewBox="0 0 22 26"><path d="M3 2.5v17l4.4-4 2.9 6.6 3.4-1.5-2.9-6.5h6z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 const only = process.argv[2]?.split(",");
@@ -32,7 +32,7 @@ for (const [name, act] of Object.entries(HANDS)) {
       p.style.cssText = "position:fixed;left:0;top:0;z-index:99;pointer-events:none;translate:360px 320px";
       p.innerHTML = svg;
       document.body.append(p);
-      addEventListener("mousemove", (e) => (p.style.translate = `${e.clientX - 3}px ${e.clientY - 2}px`), true);
+      addEventListener("pointermove", (e) => (p.style.translate = `${e.clientX - 3}px ${e.clientY - 2}px`), true);
     }, POINTER);
     await page.mouse.move(360, 320);
     await page.waitForTimeout(1500);

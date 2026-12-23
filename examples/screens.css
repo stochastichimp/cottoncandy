@@ -114,3 +114,7 @@
   grid-template-columns: minmax(0, 1fr);
   padding: 16px;
 }
+/* the settings page brings its own margins */
+.screen[data-form="phone"] .screen-settings {
+  padding: 0;
+}

@@ -112,3 +112,36 @@
   font-weight: 600;
   line-height: 20px;
 }
+/* the picture a shared link shows: 1280 by 640 */
+.pic-social {
+  display: grid;
+  grid-template-columns: 470px 1fr;
+  align-items: center;
+  width: 1280px;
+  height: 640px;
+  overflow: hidden;
+  background: #100d12;
+  color: #f4f3f6;
+}
+.pic-social > div {
+  padding-inline-start: 72px;
+}
+.pic-social h1 {
+  margin: 28px 0 0;
+  font-size: 52px;
+  font-weight: 600;
+  line-height: 60px;
+  letter-spacing: -0.03em;
+}
+.pic-social p {
+  margin: 16px 0 0;
+  max-width: 330px;
+  color: #b9b5c0;
+  font-size: 24px;
+  line-height: 34px;
+}
+.pic-social img {
+  width: 760px;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px #3a3740;
+}

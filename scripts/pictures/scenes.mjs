@@ -25,4 +25,6 @@ export const SCENES = {
   "first-days": { file: "examples/FirstDays.tsx", needs: ["core-otp-field", "password-strength", "avatar-upload", "checklist", "core-card", "check-email-figure", "core-secret-field"], size: { desk: 1024, phone: 390 }, marks: [] },
   /* what Pro looks like: the website's own published picture, with its mark */
   pro: { size: { desk: 1024 }, marks: [] },
+  /* the picture a shared link shows; it is set by hand in the repository's settings */
+  social: { size: { desk: 1280 }, marks: [], sky: "night", dsf: 1 },
 };
