@@ -11,7 +11,7 @@ export function ThemePair({ form }: { form: "desk" | "phone" }) {
       </figure>
       <figure className="theme-pair-yours">
         <RefundCard onRefund={later} />
-        <figcaption>The same card, two lines changed</figcaption>
+        <figcaption>The same card, its colour and corners changed</figcaption>
       </figure>
     </div>
   );

@@ -63,7 +63,7 @@ for (const [name, act] of Object.entries(HANDS)) {
     /* melt the end into the start */
     for (let k = 0; k < SOFT; k++) { const f = path.join(dir, `${String(n - SOFT + k).padStart(3, "0")}.png`); execFileSync("ffmpeg", ["-v", "error", "-y", "-i", f, "-i", path.join(dir, "000.png"), "-filter_complex", `blend=all_expr='A*(1-${(k + 1) / (SOFT + 1)})+B*${(k + 1) / (SOFT + 1)}'`, `${f}.png`]); execFileSync("mv", [`${f}.png`, f]); }
     const frames = Array.from({ length: n }, (_, k) => path.join(dir, `${String(k).padStart(3, "0")}.png`));
-    execFileSync("img2webp", ["-loop", "0", "-mixed", "-d", String(1000 / FPS), "-q", "72", "-m", "4", ...frames, "-o", path.join(OUT, `${name}-${sky}.webp`)], { stdio: "ignore" });
+    execFileSync("img2webp", ["-loop", "0", "-lossy", "-d", String(1000 / FPS), "-q", "92", "-m", "6", ...frames, "-o", path.join(OUT, `${name}-${sky}.webp`)], { stdio: "ignore" });
     console.log(name, sky, `${(n / FPS).toFixed(1)}s`, `${film.length} frames filmed`);
     if (!process.env.KEEP) rmSync(dir, { recursive: true });
   }

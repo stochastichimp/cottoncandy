@@ -118,12 +118,12 @@ const PROBLEMS = [
   ["Unknown registry @cottoncandy", `shadcn doesn't know our short names in this project yet. [Tell it once](#short-names), or use the piece's full address, which needs no setup.`],
   ["Cannot find module \"@/components/…\", or a folder called @ appears", `Your project doesn't know what \`@\` stands for. Delete that folder if you have it, then name \`@\` in \`tsconfig.json\`, and in Vite to \`tsconfig.app.json\` and \`vite.config.ts\` too:\n\n${fence("json", `"compilerOptions": {\n  "paths": { "@/*": ["./src/*"] }\n}`)}\n\n${fence("ts", `resolve: { alias: { "@": path.resolve(__dirname, "./src") } }`)}\n\nNext.js without a \`src\` folder uses \`"./*"\`. Then add the piece again. A new app made with \`shadcn init\` has all of this already.`],
   ["A piece has no colours, or the wrong ones", `App pieces wear your theme when it sets \`--card\`, \`--foreground\` and \`--background\`. Without all three they wear our own colours. Check two things:\n\n- Your theme's colours are whole colours, such as \`oklch(…)\`, \`hsl(…)\` or a hex. Bare numbers such as \`0 0% 100%\`, from older shadcn themes, can't be read. Wrap them in \`hsl(…)\`.\n- Your page isn't changing \`--mu-\` names by hand.\n\nTo see a piece in our colours, put \`data-mu-surface="ours"\` on it or around it.`],
-  ["Dark mode doesn't switch", `Pieces look for \`class="dark"\` or \`data-theme="dark"\`, best on \`<html>\`. They don't follow the device by themselves, because your app may not. With next-themes, use \`<ThemeProvider attribute="class">\`.`],
+  ["Dark mode doesn't switch", `Put \`class="dark"\` on \`<html>\`. That is what shadcn's own theme switches on, and our pieces follow it. With next-themes, use \`<ThemeProvider attribute="class">\`. They don't follow the device by themselves, because your app may not. If your theme switches on \`data-theme="dark"\` instead, they follow that too.`],
   ["Tailwind classes do nothing", `Pieces need Tailwind CSS 4. Your main CSS file should start with \`@import "tailwindcss";\`, and your app should load that file. If Tailwind is told where to look with \`source(…)\`, make sure \`components/mu\` is inside that place.`],
   ["Event handlers cannot be passed to Client Component props", `Next.js says this when a server page hands a piece a function. Put \`"use client";\` at the top of the file that does it, or move that part into a small file of its own.`],
   ["My shadcn style isn't the same as yours", `It doesn't matter. Our pieces don't use your shadcn components, so any style, icon set or base works beside them.`],
-  ["I changed a piece. How do I update it without losing that?", `Commit first. Then look at the difference with \`--diff\`, accept the new files with \`--overwrite\`, and put your change back from git. To need this less often, change a piece from outside: through its props, its \`labels\`, \`className\` or [your theme](#make-it-yours).`],
-  ["Can I use it with React 18, or the Pages Router?", `No. Pieces need React ${major("react")}. The Pages Router won't take CSS that a component imports for itself. The App Router and Vite will.`],
+  ["I changed a piece. How do I update it without losing that?", `Commit first. Then look at the difference with \`--diff\` and the file's name, accept the new files with \`--overwrite\`, and put your change back from git. To need this less often, change a piece from outside: through its props, its \`labels\`, \`className\` or [your theme](#make-it-yours).`],
+  ["Can I use it with React 18, or the Next.js Pages Router?", `Not with React 18: pieces need React ${major("react")}. The Pages Router isn't something we check. A plain button did build there in Next.js 16 when we tried, but the App Router and Vite are what we test and fix.`],
 ];
 
 const CONTENTS = ["Add a piece", "Start from what you're building", "Press these", "Why use it", "Set up", "Use one", "Make it yours", "Every piece", "With your coding agent", "When something doesn't work", "Updates", "Pro", "Join in"]
@@ -221,7 +221,7 @@ ${JOBS.map(([job, ids]) => `| ${job} | ${ids.map(link).join(", ")} |`).join("\n"
 
 ## Set up
 
-**You need** React ${major("react")}, Tailwind CSS ${major("tailwindcss")}, and [shadcn](https://ui.shadcn.com/docs/installation) in your project. Next.js needs the App Router. Any other React app works if its bundler accepts CSS imports.
+**You need** React ${major("react")}, Tailwind CSS ${major("tailwindcss")}, and [shadcn](https://ui.shadcn.com/docs/installation) in your project. We check every piece on Vite and the Next.js App Router. Other React apps should work if their bundler accepts CSS imports.
 
 ### Next.js
 
@@ -285,7 +285,7 @@ Every piece has a page with its props, its keys and what a screen reader hears. 
 
 ## Make it yours
 
-Here is that card in shadcn's own theme, then with two lines of the theme changed.
+Here is that card in shadcn's own theme, then with one colour and the corners changed.
 
 ${scenePic("theme", "The same refund card twice. The first has a black button and small corners. In the second the button is deep green and every corner is rounder.")}
 
@@ -293,6 +293,9 @@ ${scenePic("theme", "The same refund card twice. The first has a black button an
 :root {
   --primary: oklch(0.45 0.09 165);
   --radius: 1.25rem;
+}
+.dark {
+  --primary: oklch(0.8 0.13 165);
 }
 \`\`\`
 
@@ -338,7 +341,7 @@ ${listed.length} pieces, last updated ${UPDATED}. Select a name to try it. Prefe
 
 ${groups.map((g) => `[${g}](#${slug(g)})`).join(" &ensp; ")}
 
-${groups.map((g) => `### ${g}\n\n| Piece | Add it |\n| --- | --- |\n${listed.filter((e) => e.group === g).map((e) => `| **[${e.name}](${e.demo})**<br>${e.line} | \`${e.install}\` |`).join("\n")}`).join("\n\n")}
+${groups.map((g) => `### ${g}\n\n${listed.filter((e) => e.group === g).map((e) => `- **[${e.name}](${e.demo})** &ensp;${e.line}<br>\`${e.install}\``).join("\n")}`).join("\n\n")}
 
 ## With your coding agent
 
@@ -348,7 +351,7 @@ Your agent can look through the pieces and add them for you, using shadcn's own 
 npx shadcn@latest mcp init --client cursor    # or vscode, or codex
 \`\`\`
 
-Then ask in plain words:
+Cursor and VS Code are set up at once. For Codex it prints the lines to paste into its settings. Then ask in plain words:
 
 > Show me what @cottoncandy has for tables. Add the data table, and use it on the customers page with our own columns.
 
@@ -363,10 +366,10 @@ Still stuck? [Tell us what happened](https://github.com/stochastichimp/cottoncan
 
 ## Updates
 
-Run a piece's add command again to get its newest version. Commit your work first, look at what would change with \`--diff\`, then accept it with \`--overwrite\`:
+Run a piece's add command again to get its newest version. Commit your work first, look at what would change with \`--diff\` and a file's name, then accept it with \`--overwrite\`:
 
 \`\`\`bash
-npx shadcn@latest add ${BASE}/r/data-table.json --diff
+npx shadcn@latest add ${BASE}/r/data-table.json --diff DataTable.tsx
 npx shadcn@latest add ${BASE}/r/data-table.json --overwrite
 \`\`\`
 
@@ -382,7 +385,7 @@ The app pieces share the parts in \`components/mu/system/core\` and carry one ve
 
 ## Pro
 
-Everything listed above is free, under the MIT licence. [Pro](${BASE}/pricing) is the rest of CottonCandy, and it is not in this repository: whole apps you can run, screens and flows in order, the parts for working with agents, such as approvals, runs and conversations, and many more charts and playful pieces.
+Everything listed above is free, under the MIT licence. [Pro](${BASE}/pricing) is the rest of CottonCandy, and it is not in this repository: whole apps you can run, finished screens and step-by-step flows, the parts for working with agents, such as approvals, runs and conversations, and many more charts and playful pieces.
 
 ${scenePic("pro", "Marked Pro: the agent workspace, a whole app. A list of agents, a conversation in which Atlas asks before placing an order, and a panel with the steps of the run.")}
 

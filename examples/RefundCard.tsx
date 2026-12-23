@@ -8,7 +8,9 @@ import { Segmented } from "@/components/mu/system/core/segmented/Segmented";
 
 type Refund = { part: "all" | "some"; note: string };
 
-export function RefundCard({ onRefund }: { onRefund: (refund: Refund) => Promise<void> }) {
+type RefundCardProps = { onRefund: (refund: Refund) => Promise<void> };
+
+export function RefundCard({ onRefund }: RefundCardProps) {
   const [part, setPart] = useState<Refund["part"]>("all");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -35,8 +37,20 @@ export function RefundCard({ onRefund }: { onRefund: (refund: Refund) => Promise
           { value: "some", children: "Some of it" },
         ]}
       />
-      <Field label="Note to Levin Books" placeholder="Sorry about the bent corner" value={note} onChange={(e) => setNote(e.target.value)} />
-      <Key intent="solid" size={40} className="w-full" busy={busy} busyLabel="Refunding" onClick={send}>
+      <Field
+        label="Note to Levin Books"
+        placeholder="Sorry about the bent corner"
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+      />
+      <Key
+        intent="solid"
+        size={40}
+        className="w-full"
+        busy={busy}
+        busyLabel="Refunding"
+        onClick={send}
+      >
         Refund £86.50
       </Key>
     </Card>
