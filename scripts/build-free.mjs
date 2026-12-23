@@ -2,6 +2,7 @@
 //   LIB=<library tree> SITE=<site dir> LIST=<free list json> node scripts/build-free.mjs [--hold id,id]
 // Copies the source of every free item and what it stands on, writes catalog.json, CATALOG.md, README.md (readme.mjs) and
 // package.json, then checks that no non-free item's file is in the repo. Never reads Pro source into the repo.
+import { FAMILIES, WORDS } from "./words.mjs";
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -59,21 +60,12 @@ for (const id of closure) {
   filesOf.set(id, out);
 }
 
-/* previews: keep ours, add the site's card images where it has them */
+/* previews: made by scripts/pictures/cards.mjs, one size for all */
 const prevDir = (m) => path.join(ROOT, "previews", m);
-const sitePrev = (id, m) => path.join(SITE, "public/sys", `${id}-${m === "light" ? "day" : "night"}.webp`); /* the site's current posters (22 Dec) */
-const previewOf = (id) => {
-  const ext = ["webp", "svg"].find((e) => existsSync(path.join(prevDir("light"), `${id}.${e}`)));
-  if (ext) return { preview: `previews/light/${id}.${ext}`, previewDark: `previews/dark/${id}.${ext}` };
-  if (existsSync(sitePrev(id, "light")) && existsSync(sitePrev(id, "dark"))) {
-    for (const m of ["light", "dark"]) cpSync(sitePrev(id, m), path.join(prevDir(m), `${id}.webp`));
-    return { preview: `previews/light/${id}.webp`, previewDark: `previews/dark/${id}.webp` };
-  }
-  return null;
-};
+const previewOf = (id) => (["light", "dark"].every((m) => existsSync(path.join(prevDir(m), `${id}.webp`))) ? { preview: `previews/light/${id}.webp`, previewDark: `previews/dark/${id}.webp` } : null);
 
 const dsSlug = (id) => id.replace(/^(core|mu)-/, "");
-const groupOf = (i) => (i.name.startsWith("core-") ? "Primitives" : i.name.endsWith("-figure") ? "Illustrations" : i.meta?.layer === "block" ? "Blocks" : "Components");
+const groupOf = (i) => FAMILIES.find((f) => f.ids.includes(i.name))?.name ?? "More";
 const demoOf = (i) => {
   const o = oldBy.get(i.name); if (o?.demo) return o.demo;
   /* a system chart lives in the components jar (its /system page is not shown) */
@@ -86,13 +78,14 @@ const ver = (d) => { const [n, v] = split(d); return `${n}@${v ?? pkgVer.depende
 const entry = (id, group) => {
   const i = by.get(id);
   const direct = (i.registryDependencies ?? []).map(dep).filter((x) => x && by.has(x));
-  const e = { id, name: i.title, group, description: (i.description ?? "").split(/(?<=\.)\s/)[0], files: filesOf.get(id), requires: direct, packages: (i.dependencies ?? []).map(ver) };
+  const e = { id, name: WORDS[id]?.[0] ?? i.title, group, ...(group !== "Shared dependencies" && { line: WORDS[id]?.[1] ?? i.description.split(/[:.]\s/)[0] }), description: (i.description ?? "").split(/(?<=\.)\s/)[0], files: filesOf.get(id), requires: direct, packages: (i.dependencies ?? []).map(ver) };
   if (group !== "Shared dependencies") { Object.assign(e, previewOf(id) ?? {}); e.demo = demoOf(i); e.install = `npx shadcn@latest add ${BASE}/r/${id}.json`; }
   return e;
 };
-const order = ["Components", "Blocks", "Primitives", "Illustrations"];
+const order = [...FAMILIES.map((f) => f.name), "More"];
+const at = (id) => FAMILIES.flatMap((f) => f.ids).indexOf(id);
 const catalog = [];
-for (const g of order) for (const id of cards.filter((x) => groupOf(by.get(x)) === g).sort()) catalog.push(entry(id, g));
+for (const g of order) for (const id of cards.filter((x) => groupOf(by.get(x)) === g).sort((a, b) => at(a) - at(b))) catalog.push(entry(id, g));
 for (const id of [...closure].filter((x) => !cards.includes(x)).sort()) catalog.push(entry(id, "Shared dependencies"));
 writeFileSync(path.join(ROOT, "catalog.json"), `${JSON.stringify(catalog, null, 2)}\n`);
 
@@ -106,32 +99,11 @@ const need = new Set(catalog.flatMap((e) => e.packages.map((p) => split(p)[0])))
 for (const n of need) if (!pk.dependencies[n]) pk.dependencies[n] = pkgVer.dependencies?.[n] ?? "latest";
 writeFileSync(path.join(ROOT, "package.json"), `${JSON.stringify(pk, null, 2)}\n`);
 
-/* docs */
-const oldAlt = new Map([...readFileSync(path.join(ROOT, "CATALOG.md"), "utf8").matchAll(/previews\/light\/([a-z0-9-]+)\.\w+" width="\d+" alt="([^"]*)"/g)].map((m) => [m[1], m[2]]));
-const alt = (e) => oldAlt.get(e.id) ?? e.description.replace(/"/g, "'");
-const count = (g) => catalog.filter((e) => e.group === g).length;
-const N = cards.length;
-const cell = (e, w, pairs) => {
-  const src = by.get(e.id).meta?.side === "system";
-  const code = `<a href="${e.files[0]}"><strong>${e.name}</strong></a> · <a href="${e.demo}">Demo</a>`;
-  const img = e.preview ? `<a href="${e.demo}"><picture><source media="(prefers-color-scheme: dark)" srcset="${e.previewDark}"><img src="${e.preview}" width="${Math.min(300, w)}" alt="${alt(e)}"></picture></a>` : `<a href="${e.demo}">${e.description}</a>`;
-  return { img, code };
-};
-const grid = (es, cols) => {
-  let o = "<table>\n";
-  for (let i = 0; i < es.length; i += cols) {
-    const row = es.slice(i, i + cols).map((e) => cell(e, 260));
-    while (row.length < cols) row.push({ img: "", code: "" });
-    o += `  <tr>\n${row.map((c) => `    <td align="center" valign="middle" width="${Math.floor(100 / cols)}%">${c.img}</td>`).join("\n")}\n  </tr>\n  <tr>\n${row.map((c) => `    <td align="center" width="${Math.floor(100 / cols)}%">${c.code}</td>`).join("\n")}\n  </tr>\n`;
-  }
-  return `${o}</table>\n`;
-};
-let md = `# CottonCandy catalog\n\n${order.map((g) => `[${g} (${count(g)})](#${g.toLowerCase()}-${count(g)})`).join(" · ")} · [Shared dependencies](#shared-dependencies-${count("Shared dependencies")})\n\nSelect a preview to open the demo on CottonCandy. Select the name to read the source. Install any entry with the shadcn CLI: \`npx shadcn@latest add ${BASE}/r/<id>.json\`. The previews follow your light or dark color preference. Entries without a preview open their demo page.\n\n[Get started](README.md#try-the-collection) · [JSON catalog](catalog.json) · [Light images](previews/light) · [Dark images](previews/dark)\n\n`;
-for (const g of order) { const es = catalog.filter((e) => e.group === g); md += `## ${g} (${es.length})\n\n${grid(es, g === "Primitives" || g === "Illustrations" ? 3 : 2)}\n`; }
-md += `## Shared dependencies (${count("Shared dependencies")})\n\nInstalled automatically with the entries above.\n\n${catalog.filter((e) => e.group === "Shared dependencies").map((e) => `- \`${e.id}\`: ${e.files.length} file${e.files.length > 1 ? "s" : ""}`).join("\n")}\n`;
-writeFileSync(path.join(ROOT, "CATALOG.md"), md);
+const bare = cards.filter((id) => !WORDS[id] || !previewOf(id));
+if (bare.length) console.warn(`write words (scripts/words.mjs) or make pictures (scripts/pictures/cards.mjs) for: ${bare.join(", ")}`);
 
-/* README.md, from the catalogue just written */
+/* CATALOG.md and README.md, from the catalogue just written */
+await import("./catalog-page.mjs");
 await import("./readme.mjs");
 
 /* the no-Pro-leak check: every file under components/ and public/ belongs to a free item in the closure */
@@ -141,5 +113,5 @@ const walkDir = (d) => readdirSync(d).flatMap((n) => { const p = path.join(d, n)
 const present = [...walkDir(path.join(ROOT, "components")), ...walkDir(path.join(ROOT, "public"))];
 const stray = present.filter((f) => !owner.has(f));
 const nonFree = [...new Set(present.map((f) => owner.get(f)))].filter((id) => !isFree(id));
-console.log(JSON.stringify({ cards: N, closure: closure.size, files: present.length, stray, nonFree, shared: count("Shared dependencies") }));
+console.log(JSON.stringify({ cards: cards.length, closure: closure.size, files: present.length, stray, nonFree, shared: catalog.filter((e) => e.group === "Shared dependencies").length }));
 if (stray.length || nonFree.length) process.exit(1);
