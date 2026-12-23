@@ -1,0 +1,75 @@
+/* Where the pieces stand; every colour and size is the library's own token. */
+.orders-screen {
+  --mu-shell-rail: 0px;
+  --mu-shell-sidebar: 232px;
+  --mu-top-bar-lead: 232px;
+  display: grid;
+  grid-template: "top top" auto "side page" 1fr / 232px minmax(0, 1fr);
+  background: var(--mu-frame);
+  color: var(--mu-ink);
+  font-size: var(--mu-text-md);
+  line-height: var(--mu-leading-md);
+}
+.orders-screen > [data-slot="top-bar-block"] {
+  /* the bar is dark by day too: its tabs' line is the piece's own, not the light page's border */
+  --border: var(--mu-wash-edge);
+  grid-area: top;
+}
+.orders-screen-side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 4px 8px 8px;
+}
+.orders-screen-agents > p {
+  margin: 8px 8px 4px;
+  color: var(--mu-ink-3);
+  font-size: var(--mu-text-sm);
+  line-height: var(--mu-leading-sm);
+}
+.orders-screen-me {
+  margin-top: auto;
+}
+.orders-screen-page {
+  grid-area: page;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  margin: 0 6px 6px 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--mu-card);
+}
+.orders-screen-figures {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 236px;
+  gap: 12px;
+}
+.orders-screen-page > *,
+.orders-screen-figures > * {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+.orders-screen-figures .mu-card {
+  height: 100%;
+  box-sizing: border-box;
+}
+/* on a phone: one column, the places at its foot */
+.orders-screen[data-form="phone"] {
+  grid-template: "top" auto "page" 1fr "foot" auto / minmax(0, 1fr);
+}
+.orders-screen[data-form="phone"] > [data-slot="top-bar-block"] {
+  padding-inline-start: 16px;
+  background: var(--mu-frame);
+}
+.orders-screen[data-form="phone"] .orders-screen-page {
+  margin: 0;
+  border-radius: 0;
+}
+.orders-screen[data-form="phone"] .orders-screen-figures {
+  grid-template-columns: minmax(0, 1fr);
+}

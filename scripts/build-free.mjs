@@ -1,6 +1,6 @@
 // Builds this repo's content from the CottonCandy library for the free set (the site's free-list.json).
 //   LIB=<library tree> SITE=<site dir> LIST=<free list json> node scripts/build-free.mjs [--hold id,id]
-// Copies the source of every free item and what it stands on, writes catalog.json, CATALOG.md, README.md and
+// Copies the source of every free item and what it stands on, writes catalog.json, CATALOG.md, README.md (readme.mjs) and
 // package.json, then checks that no non-free item's file is in the repo. Never reads Pro source into the repo.
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -131,61 +131,8 @@ for (const g of order) { const es = catalog.filter((e) => e.group === g); md += 
 md += `## Shared dependencies (${count("Shared dependencies")})\n\nInstalled automatically with the entries above.\n\n${catalog.filter((e) => e.group === "Shared dependencies").map((e) => `- \`${e.id}\`: ${e.files.length} file${e.files.length > 1 ? "s" : ""}`).join("\n")}\n`;
 writeFileSync(path.join(ROOT, "CATALOG.md"), md);
 
-const feat = ["daylight-switch", "metronome", "court-button", "mu-line-chart", "top-bar-block", "no-results-figure"].filter((x) => cards.includes(x)).map((x) => catalog.find((e) => e.id === x));
-const rd = `# CottonCandy
-
-[![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![React 19](https://img.shields.io/badge/React-19-61dafb.svg)](https://react.dev) [![Tailwind CSS 4](https://img.shields.io/badge/Tailwind-4-38bdf8.svg)](https://tailwindcss.com) [![${N} free items](https://img.shields.io/badge/free_items-${N}-ff69b4.svg)](CATALOG.md) [![Install with shadcn](https://img.shields.io/badge/install-shadcn%20CLI-black.svg)](${BASE}/system)
-
-[Website](${BASE}) · [Visual catalog](CATALOG.md) · [Starter example](examples/Starter.tsx) · [Pro](${BASE}/pricing)
-
-CottonCandy is a React 19, Tailwind CSS 4 and Base UI component system for human and AI-agent products, with TypeScript source you own. This repository holds the free part: ${count("Primitives")} primitives, ${count("Components")} components, ${count("Blocks")} starter blocks and ${count("Illustrations")} state illustrations, MIT licensed. Select an image to open its demo or a name to see the code.
-
-${grid(feat, 3)}
-**[Browse all ${N} previews →](CATALOG.md)**
-
-[${count("Components")} components](CATALOG.md#components-${count("Components")}) · [${count("Blocks")} blocks](CATALOG.md#blocks-${count("Blocks")}) · [${count("Primitives")} primitives](CATALOG.md#primitives-${count("Primitives")}) · [${count("Illustrations")} illustrations](CATALOG.md#illustrations-${count("Illustrations")})
-
-## Install one piece
-
-\`\`\`bash
-npx shadcn@latest add ${BASE}/r/settings-row.json
-\`\`\`
-
-Every entry installs the same way, with its shared parts. Each line below links to the piece's page on cottoncandy.dev, where it runs live.
-
-${order.map((g) => `### ${g} (${count(g)})\n\n${catalog.filter((e) => e.group === g).map((e) => `- [${e.name}](${e.demo}): \`npx shadcn@latest add ${BASE}/r/${e.id}.json\``).join("\n")}\n`).join("\n")}
-## Try the collection
-
-Use TypeScript with the ES2023 library and browsers that support \`Array.prototype.findLast\` and \`Array.prototype.findLastIndex\`. The collection includes ${count("Shared dependencies")} shared dependencies. No account or Pro registry is required.
-
-1. Start with a React 19 app configured for Tailwind CSS 4 and the shadcn theme variables. The alias \`@/\` should point to your source root.
-2. Copy \`components/mu\` into that root's \`components\` folder. Check for an existing installation before copying. Keep your existing \`lib/utils.ts\` if it already exports the shadcn \`cn\` helper. Otherwise use the included helper.
-3. Install the dependencies listed in [package.json](package.json). Copy the contents of \`public/mu\` into your app's \`public/mu\` directory for the Bot artwork. Keep the original file paths.
-4. Copy [Starter.tsx](examples/Starter.tsx) into your app and render \`<Starter />\`. The components import their own CSS. Load the app's Tailwind stylesheet as usual.
-
-## Use individual pieces
-
-Find the entry in [catalog.json](catalog.json). Each entry lists its files, the entries it \`requires\` (follow them recursively), its npm \`packages\`, its \`demo\` page and its \`install\` line. Visual entries add \`preview\` and \`previewDark\` image paths.
-
-## Pro
-
-CottonCandy Pro is one payment and unlocks everything else: every full app, screen, flow and kit, the agent and AI components, app shells and the rich blocks, the other charts and the full illustration library, and everything added later. [See Pro and pricing →](${BASE}/pricing)
-
-## Check the source
-
-In this directory run \`npm install\` followed by \`npm run typecheck\`. This is a source collection for a host application. It does not run a website or publish an npm package.
-
-## Rebuild from the library
-
-\`scripts/build-free.mjs\` writes this repository from the CottonCandy library and the website's free list, and stops if any file outside the free set would be copied.
-
-## License
-
-The files in this repository are available under the [MIT License](LICENSE). Keep the copyright and license notice with copies or substantial portions. Third-party dependencies retain their own licenses.
-
-This collection covers the free items listed in the [catalog](CATALOG.md). The license applies to this repository only. CottonCandy Pro items are outside this collection.
-`;
-writeFileSync(path.join(ROOT, "README.md"), rd);
+/* README.md, from the catalogue just written */
+await import("./readme.mjs");
 
 /* the no-Pro-leak check: every file under components/ and public/ belongs to a free item in the closure */
 const owner = new Map();
