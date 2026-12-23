@@ -1,0 +1,22 @@
+name: I wish it could…
+description: A new piece, or something a piece can't do yet.
+title: "Wish: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: building
+    attributes:
+      label: What are you building?
+      description: The screen, and the moment where you got stuck.
+    validations:
+      required: true
+  - type: textarea
+    id: wish
+    attributes:
+      label: What would help?
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What do you do today instead?
