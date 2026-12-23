@@ -50,9 +50,9 @@ for (const sky of ["day", "night"]) {
         let [l, t, r, b] = [c.width, c.height, 0, 0];
         for (let y = 0; y < c.height; y += 2) for (let x = 0; x < c.width; x += 2) if (d[(y * c.width + x) * 4 + 3] > 12) { l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); }
         const w = (r - l + 2) / 2, h = (b - t + 2) / 2, s = Math.min(1, (W - PAD * 2) / w, (H - PAD * 2) / h);
-        const o = document.querySelector("canvas"); o.width = Math.round(w * s * 2); o.height = Math.round(h * s * 2);
-        o.style.width = `${o.width / 2}px`;
-        const q = o.getContext("2d"); q.imageSmoothingQuality = "high"; q.drawImage(c, l, t, r - l + 2, b - t + 2, 0, 0, o.width, o.height);
+        /* the whole shot is drawn, set so what is seen stands in the middle: a soft shadow then ends by itself */
+        const o = document.querySelector("canvas"); o.width = W * 2; o.height = H * 2; o.style.width = `${W}px`;
+        const q = o.getContext("2d"); q.imageSmoothingQuality = "high"; q.drawImage(c, W - ((l + r + 2) / 2) * s, H - ((t + b + 2) / 2) * s, c.width * s, c.height * s);
       }, [`data:image/png;base64,${png}`, W, H, PAD]);
       const file = path.join(OUT, sky === "night" ? "dark" : "light", `${id}.png`);
       await tile.locator("#t").screenshot({ path: file, omitBackground: true });

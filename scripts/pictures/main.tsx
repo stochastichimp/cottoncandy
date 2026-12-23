@@ -34,7 +34,9 @@ const DRAW: Record<string, React.ReactNode> = {
         <h1>CottonCandy</h1>
         <p>Free React components for apps that people and AI agents use together.</p>
       </div>
-      <img src="/previews/page/orders-desk-day.webp" alt="" />
+      <div className="pic-social-app">
+        <OrdersScreen form="desk" mark="/press/cottoncandy-mark-white.svg" face="/people/lucia.avif" />
+      </div>
     </div>
   ),
   "first-days": <FirstDays form={form} face="/people/lucia.avif" />,

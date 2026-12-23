@@ -323,17 +323,17 @@ There is no second theme to learn. The app pieces read the names your shadcn the
 
 ## What we hold every piece to
 
-Pieces are tried in a real browser before they ship. This is what those checks cover, and where they stop.
+Pieces are tried in a real browser before they ship. Here is what that covers, and what it doesn't.
 
-| | What is checked | Where it stops |
-| --- | --- | --- |
-| **Keyboard** | Everything you can press can be reached and worked from the keyboard, with a focus ring you can see. | |
-| **Screen readers** | Names, roles and states are checked by a tool. | We don't yet sit with a screen reader for every piece. |
-| **Contrast** | Words meet WCAG AA by day and by night, in our colours. | Your own theme decides its own. |
-| **Reduced motion** | A piece lands in the same place without the movement. | |
-| **Sizes** | Drawn from 320 pixels wide up to a desktop, in Chromium and WebKit. | Firefox isn't part of the run. |
-| **Installing** | Each piece is added alone to a new app, type checked and built. | React 18 isn't supported. |
-| **Languages** | ${WORDED} pieces carry their own words in Japanese and Simplified Chinese as well as English. | For the others you pass your own words. |
+| | What is checked |
+| --- | --- |
+| **Keyboard** | Everything you can press can be reached and worked from the keyboard, with a focus ring you can see. |
+| **Screen readers** | Names, roles and states are checked by a tool.<br>*We don't yet sit with a screen reader for every piece.* |
+| **Contrast** | Words meet WCAG AA by day and by night, in our colours.<br>*Your own theme decides its own.* |
+| **Reduced motion** | A piece lands in the same place without the movement. |
+| **Sizes** | Drawn from 320 pixels wide up to a desktop, in Chromium and WebKit.<br>*Firefox isn't part of the run.* |
+| **Installing** | Each piece is added alone to a new app, type checked and built.<br>*React 18 isn't supported.* |
+| **Languages** | ${WORDED} pieces carry their own words in Japanese and Simplified Chinese as well as English.<br>*For the others you pass your own words.* |
 
 ## Every piece
 
