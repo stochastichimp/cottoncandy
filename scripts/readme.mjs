@@ -126,7 +126,7 @@ const PROBLEMS = [
   ["Can I use it with React 18, or the Next.js Pages Router?", `Not with React 18: pieces need React ${major("react")}. The Pages Router isn't something we check. A plain button did build there in Next.js 16 when we tried, but the App Router and Vite are what we test and fix.`],
 ];
 
-const CONTENTS = ["Add a piece", "Start from what you're building", "Press these", "Why use it", "Set up", "Use one", "Make it yours", "Every piece", "With your coding agent", "When something doesn't work", "Updates", "Pro", "Join in"]
+const CONTENTS = ["Add a piece", "Start from what you're building", "Press these", "Why use it", "Set up", "Use one", "Make it yours", "What we hold every piece to", "Every piece", "With your coding agent", "When something doesn't work", "Updates", "Pro", "Join in"]
   .map((h) => `[${h}](#${slug(h).replaceAll("'", "")})`).join(" &ensp; ");
 
 const top = `<h1><picture><source media="(prefers-color-scheme: dark)" srcset="previews/brand/mark-night.svg"><img src="previews/brand/mark-day.svg" width="34" height="40" align="top" alt=""></picture> CottonCandy</h1>
