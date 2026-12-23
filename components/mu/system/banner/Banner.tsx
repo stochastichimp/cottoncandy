@@ -19,9 +19,9 @@
    first line is centred on the plate's 28 ((28 − 20) / 2 above it), and
    every part is top-aligned on that line, so a long fact never moves them.
 
-   Fail and ask draw the card's own tone edge on the well (cherry 35%,
-   amber 30%), and fail washes the well 5% cherry; ok and info stay
-   neutral, so only news a person must act on is coloured.
+   Fail and ask draw the card's own tone edge on the plain well (cherry
+   35%, amber 30%), with no wash; ok and info stay neutral, so only news
+   a person must act on is coloured.
 
    Two variants: inline (the well, rounded, in a column or a stack) and
    band (across a region: square, a hairline above and below, the card's

@@ -234,7 +234,11 @@ export const Sheet = forwardRef<HTMLDivElement, SheetProps>(function Sheet(
               dir={rtl ? "rtl" : undefined}
               {...rest}
               ref={mount}
-              initialFocus={() => firstStop(body.current, x.current)}
+              // with no × to land on (a dialog held open), the foot's first key
+              initialFocus={() => {
+                const foot = x.current?.closest(".mu-sheet")?.querySelector<HTMLElement>(".mu-sheet-foot .mu-key");
+                return firstStop(body.current, x.current?.offsetWidth ? x.current : (foot ?? null));
+              }}
               finalFocus={giveBack(from)}
               data-mu-system="core"
               data-side={at}

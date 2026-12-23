@@ -18,7 +18,7 @@
 
 import "../../core/tokens.css";
 import "./danger-zone-block.css";
-import { type ComponentProps, useImperativeHandle, useRef, useState } from "react";
+import { type ComponentProps, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useAction } from "../../core/action";
 import { AlertDialog, Dialog } from "../../core/dialog/Dialog";
@@ -72,6 +72,8 @@ export type DangerZoneBlockLabels = {
   deleting?: string;
   transferring?: string;
   onlyOwner?: string;
+  /** A refused transfer, in its dialog. */
+  transferRefused?: string;
 };
 
 export const DANGER_ZONE_BLOCK_LABELS = {
@@ -94,6 +96,7 @@ export const DANGER_ZONE_BLOCK_LABELS = {
   deleting: "Deleting",
   transferring: "Transferring",
   onlyOwner: "Only {owner}, the owner, can do this",
+  transferRefused: "Couldn't transfer it. Nothing changed; you still own the workspace.",
 } satisfies Required<DangerZoneBlockLabels>;
 
 /** The typed confirm's one rule: the address exactly, letter for letter; never a prefix, never with spaces. */
@@ -153,6 +156,11 @@ export function DangerZoneBlock({
   const [to, setTo] = useState("");
   const del = useAction(onDelete, { onError: onActionError, root });
   const move = useAction(onTransfer, { onError: onActionError, root });
+  // a refusal belongs to one opening of the transfer
+  const { reset } = move;
+  useLayoutEffect(() => {
+    if (moving) reset();
+  }, [moving, reset]);
   const why = readOnly ? fill(words.onlyOwner, { owner: data.owner ?? "" }) : undefined;
 
   const visible = deleting && !readOnly;
@@ -264,6 +272,7 @@ export function DangerZoneBlock({
           size="md"
           title={words.transferTitle}
           description={words.transferLine}
+          error={move.failed ? words.transferRefused : undefined}
           verb={{
             label: person
               ? fill(words.transferTo, { name: person.label.split(" · ")[0] ?? person.label })

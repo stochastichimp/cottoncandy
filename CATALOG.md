@@ -91,14 +91,14 @@ Select a preview to open the demo on CottonCandy. Select the name to read the so
   </tr>
   <tr>
     <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/components/metronome"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/metronome.webp"><img src="previews/light/metronome.webp" width="260" alt="A tempo display and dial with playback controls"></picture></a></td>
-    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/components/mu-area-chart">How a whole is made over time, one band a series stacked into it: hover or step along it to read a day.</a></td>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/components/mu-area-chart"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/mu-area-chart.webp"><img src="previews/light/mu-area-chart.webp" width="260" alt="How a whole is made over time, one band a series stacked into it: hover or step along it to read a day."></picture></a></td>
   </tr>
   <tr>
     <td align="center" width="50%"><a href="components/mu/metronome/Metronome.tsx"><strong>Metronome</strong></a> · <a href="https://cottoncandy.dev/components/metronome">Demo</a></td>
     <td align="center" width="50%"><a href="components/mu/system/mu-area-chart/MuAreaChart.tsx"><strong>Area chart</strong></a> · <a href="https://cottoncandy.dev/components/mu-area-chart">Demo</a></td>
   </tr>
   <tr>
-    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/components/mu-grouped-bars">Series side by side in each period, one bar a series: hover or step along it to read a period.</a></td>
+    <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/components/mu-grouped-bars"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/mu-grouped-bars.webp"><img src="previews/light/mu-grouped-bars.webp" width="260" alt="Series side by side in each period, one bar a series: hover or step along it to read a period."></picture></a></td>
     <td align="center" valign="middle" width="50%"><a href="https://cottoncandy.dev/components/mu-line-chart"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/mu-line-chart.webp"><img src="previews/light/mu-line-chart.webp" width="260" alt="Two colored lines tracking plays and saves over time"></picture></a></td>
   </tr>
   <tr>

@@ -96,12 +96,11 @@
     margin-inline-start: calc(var(--mu-space-2) - var(--mu-space-2-5));
   }
 
-  /* ask and fail: the card's own tone edge on the well; fail also a 5% cherry wash, so the worst news reads first */
+  /* ask and fail: the card's own tone edge on the plain well; no wash (a cherry one read as pink on white) */
   .mu-banner[data-tone="ask"] .mu-banner-well {
     box-shadow: inset 0 0 0 1px var(--mu-tone-ask);
   }
   .mu-banner[data-tone="fail"] .mu-banner-well {
-    background: color-mix(in oklab, var(--mu-cherry) 5%, var(--mu-well));
     box-shadow: inset 0 0 0 1px var(--mu-tone-fail);
   }
 

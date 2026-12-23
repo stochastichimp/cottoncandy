@@ -25,6 +25,7 @@ const ja = {
     deleting: "削除中",
     transferring: "移行中",
     onlyOwner: "オーナーの{owner}のみが実行できます",
+    transferRefused: "所有権を移せませんでした。何も変わっておらず、オーナーはそのままです。",
   },
 } satisfies WordPack;
 

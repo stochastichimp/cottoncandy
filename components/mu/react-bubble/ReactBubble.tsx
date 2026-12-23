@@ -502,9 +502,10 @@ export function ReactBubble({
           aria-expanded={shown}
           aria-controls={menu}
           aria-disabled={disabled || undefined}
-          onClick={() => {
+          onClick={(e) => {
             if (disabled) return;
-            setKeyed(true);
+            /* a key's click has no pointer behind it (detail 0): only then does focus move into the menu and back */
+            setKeyed(e.detail === 0);
             sfx("peel");
             want(!shown);
           }}

@@ -52,7 +52,9 @@ import {
   forwardRef,
   type ReactElement,
   type ReactNode,
+  type Ref,
   type SyntheticEvent,
+  useCallback,
   useContext,
   useEffect,
   useImperativeHandle,
@@ -60,7 +62,7 @@ import {
   useState,
 } from "react";
 import { cn } from "@/lib/utils";
-import { composing, gave } from "../input";
+import { composing, focusBy, gave } from "../input";
 import { InTooltip, OffReason, useNameTip } from "../tooltip/tip";
 import { UNSEEN, Unseen } from "../unseen";
 
@@ -261,6 +263,7 @@ export const Key = forwardRef<HTMLButtonElement | HTMLAnchorElement, KeyProps>(f
     y: number;
     pass?: boolean;
     said?: boolean;
+    held?: boolean;
   }).current;
   // aria-disabled from a caller holds it as disabled does: presses, Enter and Space do nothing
   const off = disabled || busy || `${rest["aria-disabled"]}` === "true";
@@ -291,8 +294,10 @@ export const Key = forwardRef<HTMLButtonElement | HTMLAnchorElement, KeyProps>(f
     h.said = true;
     later(() => {
       set("held");
+      // the pass is this click's alone: a key that went off meanwhile keeps none for the next press
       h.pass = true;
       el.current?.click();
+      h.pass = false;
       later(() => set(""));
     }, ms);
   };
@@ -356,11 +361,28 @@ export const Key = forwardRef<HTMLButtonElement | HTMLAnchorElement, KeyProps>(f
     onBlur: on("onBlur", () => (st === "again" ? set("") : stop(false))),
   };
   const armOn = arms && { onBlur: on("onBlur", () => armed && set("")) };
+  const mine = render?.props as
+    | { href?: string; onClick?: (e: Ev) => void; type?: "button"; ref?: Ref<HTMLElement> }
+    | undefined;
+  // the node goes to the rendered element's own ref too; and a node drawn again in place of the focused one (a router's
+  // link gone off) takes the focus it lost
+  const theirs = mine?.ref;
+  const node = useCallback(
+    (n: HTMLButtonElement | null) => {
+      if (!n) h.held = !!el.current && el.current === document.activeElement;
+      else if (h.held && document.activeElement === document.body) focusBy(n);
+      el.current = n;
+      if (typeof theirs === "function") theirs(n);
+      else if (theirs) theirs.current = n;
+    },
+    [theirs, h],
+  );
   const click = (e: Ev) => {
     if (off) return e.preventDefault();
     if (hold && !h.pass) {
       // a pointer's click after a hold: the timer acts, never the click; an assistive press asks once more
       if (e.detail || st !== "again") {
+        e.preventDefault(); // nothing is followed or sent until the hold is kept
         if (!e.detail) {
           set("again");
           say(L.again);
@@ -377,6 +399,10 @@ export const Key = forwardRef<HTMLButtonElement | HTMLAnchorElement, KeyProps>(f
     }
     if (armed) set("");
     h.pass = false;
+    // the rendered element's own press, then the key's, unless a router's link was told not to go (a plain element that
+    // prevents its default goes its own way, so the key's still runs)
+    mine?.onClick?.(e);
+    if (mine?.onClick && e.defaultPrevented && typeof render?.type !== "string") return;
     rest.onClick?.(e as never);
   };
   // an icon-only key's name (or a shortcut) in the core tooltip, unless one is round it, it is off with a reason (that
@@ -522,16 +548,19 @@ export const Key = forwardRef<HTMLButtonElement | HTMLAnchorElement, KeyProps>(f
   // twice armed is drawn solid at danger's quiet padding, so arming never moves its width
   const shown =
     (confirm === true && intent === "danger") || armed ? "solid" : hold && intent === "solid" ? "raised" : intent;
-  const link = href != null;
+  // a rendered link keeps its own address (yours on the key wins), and is a link here too; an element with none is
+  // never handed an empty one
+  const to = href ?? mine?.href;
+  const link = to != null;
   const all = {
     "data-slot": "key",
     ...rest,
     ...holdOn,
     ...armOn,
-    ref: el,
+    ref: node,
     "data-mu-system": "core",
-    type: link || render ? rest.type : (rest.type ?? "button"),
-    href: off ? undefined : href,
+    type: link || render ? (rest.type ?? mine?.type) : (rest.type ?? "button"),
+    ...(link && { href: off ? undefined : to }),
     role: link && off ? "link" : rest.role,
     tabIndex: link && off ? 0 : rest.tabIndex,
     "data-size": size,
@@ -558,6 +587,8 @@ export const Key = forwardRef<HTMLButtonElement | HTMLAnchorElement, KeyProps>(f
     // the core target and, but for a hold (it answers with its fill), the core press
     className: cn("mu-key", "mu-hit", !hold && "mu-press", className),
     onClick: click,
+    // a middle press is no click: it opens no address while the key is off, or asks for a hold or a second press
+    ...((off || hold || arms) && { onAuxClick: on("onAuxClick", (e) => e.preventDefault()) }),
     onPointerEnter: peek,
     // a focus a script gave opens no tip (the pointer's rest, later, still does)
     onFocusCapture: (e: FocusEvent<HTMLButtonElement>) => {
@@ -584,11 +615,13 @@ export const Key = forwardRef<HTMLButtonElement | HTMLAnchorElement, KeyProps>(f
     </>
   );
   const Tag = (link ? "a" : "button") as "button";
-  const body = render ? (
-    cloneElement(render, all, content)
-  ) : (
-    <Tag {...(all as ComponentPropsWithoutRef<"button">)}>{content}</Tag>
-  );
+  // off, a router's link gives way to a plain one: it may refuse to draw with no address
+  const body =
+    render && !(link && off && typeof render.type !== "string") ? (
+      cloneElement(render, all, content)
+    ) : (
+      <Tag {...(all as ComponentPropsWithoutRef<"button">)}>{content}</Tag>
+    );
   return named ? (
     <InTooltip.Provider value>
       {body}

@@ -68,7 +68,7 @@ export type AvatarProps = Omit<ComponentPropsWithoutRef<"span">, "children"> & {
   name?: string;
   /** An agent's glyph (an Icon) in place of initials. */
   glyph?: ReactNode;
-  /** The identity tint the expressive level shows: pink by default, sky for an agent. */
+  /** The identity tint the expressive level shows: none by default (the ink, neutral), sky for an agent. */
   tint?: AvatarTint;
   /** The state mark at its corner. */
   mark?: AvatarMark;
@@ -161,7 +161,7 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
       data-mu-system="core"
       data-size={size}
       data-kind={kind}
-      style={{ ...sized(size), "--mu-avatar-tint": v(tint ?? (glyph ? "sky" : "pink")), ...style } as CSSProperties}
+      style={{ ...sized(size), "--mu-avatar-tint": v(tint ?? (glyph ? "sky" : "ink")), ...style } as CSSProperties}
       className={cn("mu-avatar", className)}
     >
       {picture && <img ref={img} src={src} alt="" onError={() => setFailed(src)} />}

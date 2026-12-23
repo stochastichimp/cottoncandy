@@ -136,6 +136,9 @@ export type DialogProps = Common & {
   footNote?: ReactNode;
   /** No Cancel: the step has its own way out (back, or the ×). */
   noCancel?: boolean;
+  /** Only its own keys end it (a secret shown once, and its Done): no ×, and Escape, a press outside and a swipe leave
+   *  it open. */
+  held?: boolean;
 };
 
 export type AlertDialogProps = Common & {
@@ -251,6 +254,7 @@ export const Dialog = forwardRef<HTMLDivElement, DialogProps>(function Dialog(
     back,
     footNote,
     noCancel,
+    held,
     onDone,
     className,
     ...rest
@@ -302,7 +306,8 @@ export const Dialog = forwardRef<HTMLDivElement, DialogProps>(function Dialog(
         open={shown}
         onOpenChange={setShown}
         onOpenChangeComplete={left}
-        held={busy}
+        held={busy || held}
+        data-held={held || undefined}
         labels={labels}
         footer={
           (backKey || verbKey) && (
@@ -338,8 +343,9 @@ export const Dialog = forwardRef<HTMLDivElement, DialogProps>(function Dialog(
     <Base.Root
       open={shown}
       onOpenChange={(o, d) => {
-        // a stray press outside never throws away a form, and nothing closes it while its verb runs
-        if (!o && (busy || (!bare && d.reason === "outside-press" && popup.current?.querySelector(FIELDS)))) return;
+        // a stray press outside never throws away a form, and nothing closes it while its verb runs or it is held
+        if (!o && (busy || held || (!bare && d.reason === "outside-press" && popup.current?.querySelector(FIELDS))))
+          return;
         setShown(o);
       }}
       onOpenChangeComplete={left}
@@ -390,18 +396,20 @@ export const Dialog = forwardRef<HTMLDivElement, DialogProps>(function Dialog(
             /* the head row: the title, then the × in its end slot, on the title's line */
             <div className="mu-modal-head">
               <Base.Title className="mu-modal-title">{title}</Base.Title>
-              <Base.Close
-                ref={x}
-                render={
-                  <Key
-                    intent="ghost"
-                    size={28}
-                    icon={<Icon icon={X} size={14} />}
-                    label={L.close}
-                    className="mu-modal-x"
-                  />
-                }
-              />
+              {!held && (
+                <Base.Close
+                  ref={x}
+                  render={
+                    <Key
+                      intent="ghost"
+                      size={28}
+                      icon={<Icon icon={X} size={14} />}
+                      label={L.close}
+                      className="mu-modal-x"
+                    />
+                  }
+                />
+              )}
             </div>
           )}
           {!bare && description != null && <Base.Description className="mu-modal-desc">{description}</Base.Description>}

@@ -24,6 +24,7 @@ const zhHans = {
     deleting: "正在删除",
     transferring: "正在转让",
     onlyOwner: "只有所有者 {owner} 可以操作",
+    transferRefused: "无法转让所有权。未做任何更改，你仍是工作区的所有者。",
   },
 } satisfies WordPack;
 

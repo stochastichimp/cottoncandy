@@ -99,7 +99,7 @@
     /* ── where a screen sits: the frame around it, the canvas cards rest on, the sidebar beside it, a raised part ── */
     --mu-ours-frame: #efeef1;
     --mu-ours-canvas: #f8f7f9;
-    /* Classic has no accent of its own: the ink and the well (Modern sets its rose below) */
+    /* Classic has no accent of its own: the ink and the well (Modern's is its own ink, below) */
     --mu-accent: var(--mu-ours-ink);
     --mu-accent-soft: var(--mu-ours-well);
     /* a screen's one playful glow behind a centred card on the frame (sign-in); Classic has none */
@@ -670,10 +670,12 @@
   }
   /* ── Modern, the second theme (data-mu-look="modern" on the page's root or any ancestor; Classic, the default,
      sets nothing). Tokens only: the same parts, layouts, sizes, spacing, type sizes and weights. It moves our
-     palette (a dark frame, warm paper, a warmer ink), the radius, key and chip corners (pills), the shadows, the
-     title tracking and the accent (CottonCandy's rose, on a rare link out only: never a focus ring, a chosen option,
-     a hover or a press, which stay neutral, the ink by day and the light ink by night). The canvas stays light, so words drawn straight on it stay readable. Each block follows the Classic one it answers,
-     so at zero specificity it wins by order. Under your theme (surface host) your roles still win, as in Classic ── */
+     palette (a dark frame, warm paper, a warmer ink), the radius, key and chip corners (pills), the shadows and the
+     title tracking. The accent (a rare link out only) is the ink, day and night, as Classic's: no pink anywhere, in
+     either look (owner, 22 Dec); a focus ring, a chosen option, a hover and a press stay neutral too, the ink by day
+     and the light ink by night. The canvas stays light, so words drawn straight on it stay readable. Each block
+     follows the Classic one it answers, so at zero specificity it wins by order. Under your theme (surface host) your
+     roles still win, as in Classic ── */
   :where([data-mu-look="modern"], [data-mu-look="modern"] [data-mu-theme="light"]) {
     --mu-ours-ink: #120f14;
     --mu-ours-card: #ffffff;
@@ -684,7 +686,8 @@
     --mu-shadow-lift: 0 1px 2px #120f140f, 0 6px 16px -8px #120f141f;
     --mu-shadow-float: 0 1px 2px #120f140f, 0 20px 44px -14px #120f1438;
     --mu-shadow-modal: 0 2px 4px #120f1414, 0 36px 80px -24px #120f1459;
-    --mu-accent: #b92273; /* 5.9:1 on the card, 5.4 on the well */
+    /* made again here, so it reads Modern's ink where the look is set below the root */
+    --mu-accent: var(--mu-ours-ink);
     --mu-accent-soft: var(--mu-ours-well); /* a chosen option's wash stays neutral, as Classic's */
     /* the sign-in glow: neutral light, fading out before the frame's edge, never pink (owner, 22 Dec); only words on
        paper sit over it */
@@ -704,7 +707,7 @@
     --mu-shadow-float: 0 18px 40px -12px #000000a6; /* Classic's night drops */
     --mu-shadow-modal: 0 30px 70px -20px #000000b3;
     --mu-shadow-lift: 0 4px 14px -6px #00000080;
-    --mu-accent: #ff8fc8;
+    --mu-accent: var(--mu-ours-ink); /* the light ink: never pink by night */
     --mu-accent-soft: var(--mu-ours-well);
     /* by night the frame's one glow is neutral light too */
     --mu-screen-glow: radial-gradient(60% 50% at 50% 40%, #ffffff12, #ffffff00 70%);

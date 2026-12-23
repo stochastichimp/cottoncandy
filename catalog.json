@@ -520,6 +520,8 @@
       "core-format"
     ],
     "packages": [],
+    "preview": "previews/light/mu-area-chart.webp",
+    "previewDark": "previews/dark/mu-area-chart.webp",
     "demo": "https://cottoncandy.dev/components/mu-area-chart",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/mu-area-chart.json"
   },
@@ -539,6 +541,8 @@
       "core-format"
     ],
     "packages": [],
+    "preview": "previews/light/mu-grouped-bars.webp",
+    "previewDark": "previews/dark/mu-grouped-bars.webp",
     "demo": "https://cottoncandy.dev/components/mu-grouped-bars",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/mu-grouped-bars.json"
   },

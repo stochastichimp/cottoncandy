@@ -71,8 +71,10 @@ export function NavItem({
     label,
     dot: needsYou ? "ask" : !!news,
   } as const;
+  // off, a press on it reaches no one
+  const still = disabled || off != null ? { onClick: undefined } : undefined;
   return (
-    <span data-mu-system data-slot="nav-item" {...rest} className={cn("mu-nav-item", className)}>
+    <span data-mu-system data-slot="nav-item" {...rest} {...still} className={cn("mu-nav-item", className)}>
       {disabled || off != null ? (
         // off says why on a rest, a focus or a tap: the core key shows its reason in the core tooltip
         <Key {...shared} disabled reason={reason ?? off} />

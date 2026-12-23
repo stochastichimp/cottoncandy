@@ -79,6 +79,13 @@
   :where(.mu-modal-head > .mu-modal-x) {
     margin-block: calc(-1 * var(--mu-modal-out));
   }
+  /* held, on a phone: only its own keys end it, so the sheet's × is gone (a desk never draws it), and its grab unseen */
+  .mu-sheet[data-held] > .mu-sheet-head > .mu-key {
+    display: none;
+  }
+  .mu-sheet[data-held] > .mu-sheet-grab {
+    visibility: hidden;
+  }
   :where(.mu-modal-desc) {
     margin: var(--mu-space-2) 0 0;
     color: var(--mu-ink-2);
