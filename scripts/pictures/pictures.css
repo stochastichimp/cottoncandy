@@ -123,17 +123,17 @@
   background: #100d12;
   color: #f4f3f6;
 }
-.pic-social > div {
+.pic-social-words {
   padding-inline-start: 72px;
 }
-.pic-social h1 {
+.pic-social-words h1 {
   margin: 28px 0 0;
   font-size: 52px;
   font-weight: 600;
   line-height: 60px;
   letter-spacing: -0.03em;
 }
-.pic-social p {
+.pic-social-words p {
   margin: 16px 0 0;
   max-width: 330px;
   color: #b9b5c0;
@@ -146,4 +146,9 @@
   overflow: hidden;
   border-radius: 18px;
   box-shadow: 0 0 0 1.5px #3a3740;
+}
+.pic:has(> .pic-social),
+.pic:has(> .pic-social)::after {
+  border-radius: 0;
+  box-shadow: none;
 }

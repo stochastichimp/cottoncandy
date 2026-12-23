@@ -29,7 +29,7 @@ const DRAW: Record<string, React.ReactNode> = {
   ),
   social: (
     <div className="pic-social">
-      <div>
+      <div className="pic-social-words">
         <img src="/previews/brand/mark-night.svg" alt="" style={{ width: 68, borderRadius: 0, boxShadow: "none" }} />
         <h1>CottonCandy</h1>
         <p>Free React components for apps that people and AI agents use together.</p>
