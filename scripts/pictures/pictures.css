@@ -35,3 +35,80 @@
   color: #16151a;
   box-shadow: 0 0 0 2px #17161b;
 }
+/* a loop's tile: the piece alone on a quiet ground; the pointer is drawn, so a hand is seen at work */
+.pic-loop {
+  display: grid;
+  place-items: center;
+  width: 412px;
+  height: 300px;
+  background: #f4f4f6;
+  color: var(--foreground);
+  font-family: "Geist Variable", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.dark .pic-loop {
+  background: #17171a;
+}
+/* a card's piece: at its own size, in the middle of a page as wide as a column */
+.pic-card {
+  display: grid;
+  place-items: center;
+  width: 720px;
+  min-height: 420px;
+  padding: 24px;
+  box-sizing: border-box;
+  color: var(--foreground);
+  font-family: "Geist Variable", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+/* the same card, twice */
+.theme-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f4f4f6;
+  color: var(--foreground);
+}
+.dark .theme-pair {
+  background: #17171a;
+}
+.theme-pair[data-form="phone"] {
+  grid-template-columns: 1fr;
+}
+.theme-pair figure {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  margin: 0;
+  padding: 40px 24px 24px;
+}
+.theme-pair figcaption {
+  color: var(--muted-foreground);
+  font-size: 14px;
+  line-height: 20px;
+}
+.theme-pair figure:first-child {
+  --radius: 0.625rem;
+}
+.theme-pair-yours {
+  --primary: oklch(0.45 0.09 165);
+  --radius: 1.25rem;
+}
+.dark .theme-pair-yours {
+  --primary: oklch(0.8 0.13 165);
+}
+.pic-pro img {
+  display: block;
+  width: 100%;
+}
+.pic-pro span {
+  position: absolute;
+  top: 7px;
+  left: 74px;
+  padding: 0 9px;
+  border-radius: 99px;
+  background: #f4f3f6;
+  color: #16151a;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+}

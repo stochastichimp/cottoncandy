@@ -17,4 +17,12 @@ export const SCENES = {
       { n: 9, id: "tab-bar", on: "phone", find: ".mu-tab-bar", at: [0.6, 0, 0, 0] },
     ],
   },
+  /* the same card in two themes; in the look a new app gets, not ours */
+  theme: { file: "examples/RefundCard.tsx", needs: ["core-card", "core-field", "core-key", "core-segmented"], size: { desk: 1024, phone: 390 }, marks: [] },
+  /* the three starting sets: `needs` is what one command installs; readme.mjs stops if a scene uses more than it brings */
+  settings: { file: "examples/SettingsScreen.tsx", needs: ["settings-layout-block", "profile-block", "appearance-block", "workspace-general-block", "top-bar-block", "empty-view"], size: { desk: 1024, phone: 390 }, marks: [] },
+  customers: { file: "examples/CustomersScreen.tsx", needs: ["data-table", "filter-bar", "search-field", "breadcrumb", "top-bar-block", "core-avatar", "core-chip"], size: { desk: 1024, phone: 390 }, marks: [] },
+  "first-days": { file: "examples/FirstDays.tsx", needs: ["core-otp-field", "password-strength", "avatar-upload", "checklist", "core-card", "check-email-figure", "core-secret-field"], size: { desk: 1024, phone: 390 }, marks: [] },
+  /* what Pro looks like: the website's own published picture, with its mark */
+  pro: { size: { desk: 1024 }, marks: [] },
 };

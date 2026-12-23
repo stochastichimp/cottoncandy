@@ -1,16 +1,33 @@
 /* ?scene=orders&form=desk|phone&sky=day|night&marks=1 */
 import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
+import { CustomersScreen } from "../../examples/CustomersScreen";
+import { FirstDays } from "../../examples/FirstDays";
 import { OrdersScreen } from "../../examples/OrdersScreen";
+import { SettingsScreen } from "../../examples/SettingsScreen";
+import { CardDemo } from "./card-demo";
+import { LOOPS_DRAW } from "./loops";
 import { SCENES } from "./scenes.mjs";
+import { ThemePair } from "./theme-pair";
 import "./host.css";
 import "./pictures.css";
 
 const q = new URLSearchParams(location.search);
+const loop = q.get("loop");
 const scene = SCENES[q.get("scene") ?? "orders"]!;
 const form = q.get("form") === "phone" ? "phone" : "desk";
 const DRAW: Record<string, React.ReactNode> = {
   orders: <OrdersScreen form={form} mark="/press/cottoncandy-mark-white.svg" face="/people/lucia.avif" />,
+  settings: <SettingsScreen form={form} face="/people/lucia.avif" />,
+  customers: <CustomersScreen form={form} faces={Object.fromEntries([["levin", "noa"], ["ruiz", "mateo"], ["iyer", "asha"], ["webb", "arthur"], ["chen", "wei"], ["hart", "callum"]].map(([who, face]) => [who, `/people/${face}.avif`]))} />,
+  theme: <ThemePair form={form} />,
+  pro: (
+    <div className="pic-pro">
+      <img src={`/sys/agent-workspace-app-${q.get("sky") === "night" ? "night" : "day"}.webp`} alt="" />
+      <span>Pro</span>
+    </div>
+  ),
+  "first-days": <FirstDays form={form} face="/people/lucia.avif" />,
 };
 
 type At = { n: number; x: number; y: number; dark: boolean };
@@ -39,9 +56,15 @@ function Marks() {
   }, []);
   return at.map((m) => <span key={m.n} className="pic-mark" data-dark={m.dark || undefined} style={{ left: m.x, top: m.y }}>{m.n}</span>);
 }
-createRoot(document.getElementById("root")!).render(
-  <div id="shot" className="pic" data-form={form} style={{ width: scene.size[form] }}>
-    {DRAW[q.get("scene") ?? "orders"]}
-    {q.get("marks") !== "0" && <Marks />}
-  </div>,
-);
+/* ?loop=metronome&sky=day|night : one piece in its tile, for record.mjs */
+const root = createRoot(document.getElementById("root")!);
+const card = q.get("card");
+if (card) root.render(<CardDemo id={card} />);
+else if (loop) root.render(<div id="shot" className="pic-loop">{LOOPS_DRAW[loop]}</div>);
+else
+  root.render(
+    <div id="shot" className="pic" data-form={form} style={{ width: scene.size[form] }}>
+      {DRAW[q.get("scene") ?? "orders"]}
+      {q.get("marks") !== "0" && <Marks />}
+    </div>,
+  );
