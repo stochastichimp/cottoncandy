@@ -18,6 +18,9 @@ export const WORDS = {
   "theme-switch": ["Theme switch", "Light, dark or the device's own, as a button or a switch"],
   "core-keycap": ["Keyboard key", "A key's name in a hint or a menu, like ⌘ K or Esc"],
   "core-field": ["Text field", "One line of text, like a name"],
+  "core-number-field": ["Number input", "A figure you type or step up and down, held inside its limits"],
+  "core-date-field": ["Date picker", "A day, typed in plain words or picked from a calendar"],
+  "core-time-field": ["Time picker", "A time of day, typed loosely or picked from a list"],
   "core-textarea": ["Text area", "Several lines of text that grow as you type"],
   "core-secret-field": ["Secret input", "A password or API key, hidden until you choose to show it"],
   "password-strength": ["Password strength", "Shows how strong a new password is as you type"],
@@ -142,7 +145,7 @@ export const WORDS = {
 export const FAMILIES = [
   { name: "Blocks", ids: ["settings-layout-block", "profile-block", "appearance-block", "workspace-general-block", "danger-zone-block", "top-bar-block", "sidebar-block", "nav-rail-block"] },
   { name: "Buttons and actions", ids: ["core-key", "core-copy-key", "core-link", "core-toolbar", "core-save-bar", "theme-switch", "core-keycap"] },
-  { name: "Inputs", ids: ["core-field", "core-textarea", "core-secret-field", "password-strength", "core-otp-field", "core-tag-field", "search-field", "core-file-pick", "avatar-upload"] },
+  { name: "Inputs", ids: ["core-field", "core-textarea", "core-number-field", "core-date-field", "core-time-field", "core-secret-field", "password-strength", "core-otp-field", "core-tag-field", "search-field", "core-file-pick", "avatar-upload"] },
   { name: "Choosing", ids: ["core-select", "core-combobox", "core-checkbox", "core-radio-group", "core-calendar", "choice-row", "core-switch", "core-segmented", "core-slider"] },
   { name: "Getting around", ids: ["core-tabs", "breadcrumb", "nav-item", "tab-bar", "user-menu", "workspace-switcher"] },
   { name: "Menus and overlays", ids: ["core-menu", "core-context-menu", "core-dialog", "core-sheet", "core-popover", "core-tooltip", "core-toast", "shortcut-sheet"] },

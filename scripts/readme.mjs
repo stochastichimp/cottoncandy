@@ -101,6 +101,7 @@ const loop = ([id, alt]) => `<a href="${by.get(id).demo}"><picture><source media
 const JOBS = [
   ["Run an action", ["core-key", "hold-button", "core-toolbar"]],
   ["Ask for a word, a code or a file", ["core-field", "core-otp-field", "core-file-pick"]],
+  ["Ask for a number, a day or a time", ["core-number-field", "core-date-field", "core-time-field", "core-calendar"]],
   ["Offer a choice", ["core-select", "core-combobox", "core-radio-group", "core-segmented"]],
   ["Show many things at once", ["data-table", "filter-bar", "core-list"]],
   ["Show money and logged time", ["money-amount", "paper-page", "timer-control", "time-entry-row"]],

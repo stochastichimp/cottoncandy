@@ -1,6 +1,6 @@
 # Every free piece
 
-136 pieces, each with its picture, what it is for, and the command that adds it to your app. Pictures follow your light or dark setting. New here? Start with the [front page](README.md).
+139 pieces, each with its picture, what it is for, and the command that adds it to your app. Pictures follow your light or dark setting. New here? Start with the [front page](README.md).
 
 [Blocks](#blocks) &ensp; [Buttons and actions](#buttons-and-actions) &ensp; [Inputs](#inputs) &ensp; [Choosing](#choosing) &ensp; [Getting around](#getting-around) &ensp; [Menus and overlays](#menus-and-overlays) &ensp; [Tables and lists](#tables-and-lists) &ensp; [Charts and progress](#charts-and-progress) &ensp; [Money and time](#money-and-time) &ensp; [Status and messages](#status-and-messages) &ensp; [People and agents](#people-and-agents) &ensp; [Layout](#layout) &ensp; [Playful](#playful) &ensp; [Illustrations](#illustrations)
 
@@ -211,6 +211,42 @@ Several lines of text that grow as you type.
 `npx shadcn@latest add https://cottoncandy.dev/r/core-textarea.json`
 
 [Try it](https://cottoncandy.dev/system/textarea) &ensp; [Read the source](components/mu/system/core/textarea/Textarea.tsx) &ensp; [Props and keyboard](https://cottoncandy.dev/md/core-textarea.md)
+
+<br clear="all">
+
+<a href="https://cottoncandy.dev/system/number-field"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-number-field.webp"><img src="previews/light/core-number-field.webp" width="352" height="220" align="left" hspace="20" alt="Number input, drawn in use"></picture></a>
+
+### Number input
+
+A figure you type or step up and down, held inside its limits.
+
+`npx shadcn@latest add https://cottoncandy.dev/r/core-number-field.json`
+
+[Try it](https://cottoncandy.dev/system/number-field) &ensp; [Read the source](components/mu/system/core/number-field/NumberField.tsx) &ensp; [Props and keyboard](https://cottoncandy.dev/md/core-number-field.md)
+
+<br clear="all">
+
+<a href="https://cottoncandy.dev/system/date-field"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-date-field.webp"><img src="previews/light/core-date-field.webp" width="352" height="220" align="left" hspace="20" alt="Date picker, drawn in use"></picture></a>
+
+### Date picker
+
+A day, typed in plain words or picked from a calendar.
+
+`npx shadcn@latest add https://cottoncandy.dev/r/core-date-field.json`
+
+[Try it](https://cottoncandy.dev/system/date-field) &ensp; [Read the source](components/mu/system/core/date-field/DateField.tsx) &ensp; [Props and keyboard](https://cottoncandy.dev/md/core-date-field.md)
+
+<br clear="all">
+
+<a href="https://cottoncandy.dev/system/time-field"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-time-field.webp"><img src="previews/light/core-time-field.webp" width="352" height="220" align="left" hspace="20" alt="Time picker, drawn in use"></picture></a>
+
+### Time picker
+
+A time of day, typed loosely or picked from a list.
+
+`npx shadcn@latest add https://cottoncandy.dev/r/core-time-field.json`
+
+[Try it](https://cottoncandy.dev/system/time-field) &ensp; [Read the source](components/mu/system/core/time-field/TimeField.tsx) &ensp; [Props and keyboard](https://cottoncandy.dev/md/core-time-field.md)
 
 <br clear="all">
 
@@ -1668,6 +1704,6 @@ Draws the line illustrations and lets you export them.
 
 These arrive by themselves with the pieces that stand on them. You never add one by hand.
 
-`core-action` &ensp; `core-area-menu` &ensp; `core-bot-follow` &ensp; `core-chart` &ensp; `core-col-filter` &ensp; `core-col-tally` &ensp; `core-dates` &ensp; `core-day-words` &ensp; `core-filter` &ensp; `core-float` &ensp; `core-fold` &ensp; `core-format` &ensp; `core-input` &ensp; `core-language` &ensp; `core-motion` &ensp; `core-move-history` &ensp; `core-reorder` &ensp; `core-states` &ensp; `core-table-more` &ensp; `core-table-tree` &ensp; `core-time-field` &ensp; `core-timer` &ensp; `core-tokens` &ensp; `core-unseen` &ensp; `foundation`
+`core-action` &ensp; `core-area-menu` &ensp; `core-bot-follow` &ensp; `core-chart` &ensp; `core-col-filter` &ensp; `core-col-tally` &ensp; `core-dates` &ensp; `core-day-words` &ensp; `core-filter` &ensp; `core-float` &ensp; `core-fold` &ensp; `core-format` &ensp; `core-input` &ensp; `core-language` &ensp; `core-motion` &ensp; `core-move-history` &ensp; `core-reorder` &ensp; `core-states` &ensp; `core-table-more` &ensp; `core-table-tree` &ensp; `core-timer` &ensp; `core-tokens` &ensp; `core-unseen` &ensp; `foundation`
 
 The same list for a script to read: [catalog.json](catalog.json).

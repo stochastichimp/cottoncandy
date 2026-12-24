@@ -5,6 +5,7 @@ What changed in the free pieces, newest first. Dates are the day it reached this
 ## 24 December 2026
 
 **New**
+- `Number input`, `Date picker` and `Time picker`. Type "tomorrow", "+3" or "930p" and they know what you mean.
 - `Calendar` and `Tree`, each on its own: a month to pick from, and folders you move through with the keyboard.
 - `Avatar` can say someone is away (`mark="away"`): the face goes grey, with a hollow ring.
 - `Icon sidebar` opens (`folds`): the icons stay where they are and their names and counts come out beside them. A key, ⌘B or Ctrl+B does it, and the device remembers.

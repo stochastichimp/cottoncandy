@@ -1,0 +1,73 @@
+/* @mu-release 1.0.0 */
+/* ══ Date field ═══ the core field with its end keys (clear, the calendar) and the layer the calendar key opens: the
+   quick picks beside the month at a desk, chips over it on a phone's sheet. Zero specificity (:where); every number is
+   a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* two keys at the field's end stand 4 apart (the field's even inset), not the well's own 8 */
+  :where(.mu-date-key + .mu-date-key) {
+    margin-inline-start: calc(var(--mu-space-1) - var(--mu-space-2));
+  }
+  /* a day's figures keep their columns as it is typed and written, and a narrow place shows all of it that fits: an
+     ellipsis would take the day's own figures */
+  :where(.mu-date .mu-field, .mu-field.mu-date) {
+    text-overflow: clip;
+    font-variant-numeric: tabular-nums;
+  }
+  /* the layer: the float's own 6 in, as wide as what it holds; the quick picks, a 1px rule, the month */
+  :where(.mu-date-pop) {
+    display: flex;
+    align-items: start;
+    gap: var(--mu-space-1-5);
+    width: max-content;
+    padding: var(--mu-menu-pad);
+  }
+  /* the last month's step key stands in the layer's corner, 6 in: its corner is the layer's less that 6 */
+  :where(.mu-date-pop) .mu-cal-pane:last-child .mu-cal-step:last-child {
+    --mu-key-r: var(--mu-r-row);
+  }
+  /* the quick picks: as wide as the longest words and their date at the row's end, and never under 192 */
+  :where(.mu-date-offers) {
+    align-self: stretch;
+    box-sizing: border-box;
+    /* whole pixels wide, so the months after it stand on the device grid (its own width where calc-size is missing) */
+    width: calc-size(max-content, round(up, size, 1px));
+    min-width: calc(var(--mu-space-16) * 3);
+    padding-inline-end: var(--mu-space-1-5);
+    border-inline-end: 1px solid var(--mu-wash-edge);
+  }
+  /* the layer is as wide as its longest row, so a pick's date is never held to half of it and cut */
+  :where(.mu-date-offers .mu-list-end) {
+    max-width: none;
+  }
+  /* a pick that lands on an off day: its words and date faded on one line, why on the next (the list's own reason,
+     which a row says at its end, has no room beside a date here) */
+  :where(.mu-date-offers .mu-list-item[aria-disabled="true"]) {
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: var(--mu-space-2);
+    height: auto;
+    min-height: calc(var(--mu-list-h) * 1.5);
+  }
+  :where(.mu-date-offers .mu-list-item[aria-disabled="true"] > .mu-list-sub) {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  :where(.mu-date-offers .mu-list-item[aria-disabled="true"] > .mu-list-end) {
+    flex: 1 0 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  /* to a finger the quick picks are chips, each with its date after the words */
+  :where(.mu-date-chips) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mu-space-1-5);
+  }
+  :where(.mu-date-chip-day) {
+    font-variant-numeric: tabular-nums;
+  }
+}

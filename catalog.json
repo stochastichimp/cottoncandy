@@ -500,6 +500,103 @@
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-textarea.json"
   },
   {
+    "id": "core-number-field",
+    "name": "Number input",
+    "group": "Inputs",
+    "line": "A figure you type or step up and down, held inside its limits",
+    "description": "A figure in the core field's well, written and read in the person's locale, with two quiet keys at its end, fewer and more, 4 apart and out of the Tab order: the arrow keys step, Shift or the page keys step by ten, Home and End go to the limits, a held key repeats; at a limit that key turns off and says why, and a typed figure past one goes back to it and says so.",
+    "files": [
+      "components/mu/system/core/number-field/NumberField.tsx",
+      "components/mu/system/core/number-field/number-field.css",
+      "components/mu/system/core/number-field/words/ja.ts",
+      "components/mu/system/core/number-field/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-field",
+      "core-key",
+      "core-icon",
+      "core-float",
+      "core-format",
+      "core-input",
+      "core-announcer",
+      "core-language"
+    ],
+    "packages": [],
+    "preview": "previews/light/core-number-field.webp",
+    "previewDark": "previews/dark/core-number-field.webp",
+    "demo": "https://cottoncandy.dev/system/number-field",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-number-field.json"
+  },
+  {
+    "id": "core-date-field",
+    "name": "Date picker",
+    "group": "Inputs",
+    "line": "A day, typed in plain words or picked from a calendar",
+    "description": "A day typed in the person's own order, or as today, tomorrow, next fri, and written out in words; the line under it says the day Enter takes before it is taken, and what is wrong with an example.",
+    "files": [
+      "components/mu/system/core/date-field/DateField.tsx",
+      "components/mu/system/core/date-field/date-field.css",
+      "components/mu/system/core/date-field/words/ja.ts",
+      "components/mu/system/core/date-field/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-calendar",
+      "core-field",
+      "core-popover",
+      "core-sheet",
+      "core-list",
+      "core-chip",
+      "core-key",
+      "core-icon",
+      "core-day-words",
+      "core-dates",
+      "core-format",
+      "core-float",
+      "core-input",
+      "core-language"
+    ],
+    "packages": [],
+    "preview": "previews/light/core-date-field.webp",
+    "previewDark": "previews/dark/core-date-field.webp",
+    "demo": "https://cottoncandy.dev/system/date-field",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-date-field.json"
+  },
+  {
+    "id": "core-time-field",
+    "name": "Time picker",
+    "group": "Inputs",
+    "line": "A time of day, typed loosely or picked from a list",
+    "description": "A time of day in the core field's well, typed loosely or picked from the day's times, in the person's own clock (12-hour with the locale's marks, or 24-hour); the line under it says what Enter takes; the list hangs under the field at a desk and is a bottom sheet on a phone; an off time stays in the list with its reason; it sends HH:MM.",
+    "files": [
+      "components/mu/system/core/time-field/TimeField.tsx",
+      "components/mu/system/core/time-field/time-field.css",
+      "components/mu/system/core/time-field/words/ja.ts",
+      "components/mu/system/core/time-field/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-field",
+      "core-key",
+      "core-icon",
+      "core-float",
+      "core-format",
+      "core-dates",
+      "core-input",
+      "core-list",
+      "core-row",
+      "core-popover",
+      "core-sheet",
+      "core-language"
+    ],
+    "packages": [],
+    "preview": "previews/light/core-time-field.webp",
+    "previewDark": "previews/dark/core-time-field.webp",
+    "demo": "https://cottoncandy.dev/system/time-field",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-time-field.json"
+  },
+  {
     "id": "core-secret-field",
     "name": "Secret input",
     "group": "Inputs",
@@ -3839,34 +3936,6 @@
       "core-input",
       "core-key",
       "core-unseen",
-      "core-language"
-    ],
-    "packages": []
-  },
-  {
-    "id": "core-time-field",
-    "name": "Time field",
-    "group": "Shared dependencies",
-    "description": "A time of day in the core field's well, typed loosely or picked from the day's times, in the person's own clock (12-hour with the locale's marks, or 24-hour); the line under it says what Enter takes; the list hangs under the field at a desk and is a bottom sheet on a phone; an off time stays in the list with its reason; it sends HH:MM.",
-    "files": [
-      "components/mu/system/core/time-field/TimeField.tsx",
-      "components/mu/system/core/time-field/time-field.css",
-      "components/mu/system/core/time-field/words/ja.ts",
-      "components/mu/system/core/time-field/words/zh-Hans.ts"
-    ],
-    "requires": [
-      "core-tokens",
-      "core-field",
-      "core-key",
-      "core-icon",
-      "core-float",
-      "core-format",
-      "core-dates",
-      "core-input",
-      "core-list",
-      "core-row",
-      "core-popover",
-      "core-sheet",
       "core-language"
     ],
     "packages": []

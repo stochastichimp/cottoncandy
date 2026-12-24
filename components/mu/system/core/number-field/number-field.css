@@ -1,0 +1,42 @@
+/* @mu-release 1.0.0 */
+/* ══ Number field ═══ a figure in the core field's well, and two quiet keys at its end, 4 apart. Zero specificity
+   (:where); every number is a token. The well, the label and the lines are the core field's own. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* figures keep their width as they change, so nothing in the well shifts under a held key */
+  :where(.mu-field.mu-number-field, .mu-number-field .mu-field) {
+    font-variant-numeric: tabular-nums;
+  }
+  /* a unit after the figure, in the hint's ink, never pressed */
+  :where(.mu-number-field-end) {
+    flex: none;
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    white-space: nowrap;
+    /* whole pixels wide, so the figure's field beside it ends on the device grid (its own width where calc-size is
+       missing) */
+    width: calc-size(fit-content, round(up, size, 1px));
+  }
+  /* the two keys are a pair: 4 apart (the well's own even inset), not the well's 8 */
+  :where(.mu-number-field-key + .mu-number-field-key) {
+    margin-inline-start: calc(var(--mu-space-1) - var(--mu-space-2));
+  }
+  /* held down, a key keeps the quiet key's "on" wash while it repeats */
+  :where(.mu-number-field-key[data-stepping]) {
+    background: var(--mu-wash-on);
+    color: var(--mu-ink);
+  }
+  /* to a finger each key's target is 44 tall and stops at the middle of the 4 between the pair, so the two never
+     overlap; its other side reaches the core's full 4 */
+  @media (pointer: coarse) {
+    :where(.mu-number-field-key:has(+ .mu-number-field-key))::after {
+      inset-inline-end: calc(var(--mu-space-1) / -2);
+    }
+    :where(.mu-number-field-key + .mu-number-field-key)::after {
+      inset-inline-start: calc(var(--mu-space-1) / -2);
+    }
+  }
+}
