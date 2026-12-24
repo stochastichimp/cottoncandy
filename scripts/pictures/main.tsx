@@ -23,7 +23,7 @@ const DRAW: Record<string, React.ReactNode> = {
   theme: <ThemePair form={form} />,
   pro: (
     <div className="pic-pro">
-      <img src={`/sys/agent-workspace-app-${q.get("sky") === "night" ? "night" : "day"}.webp`} alt="" />
+      <img src={`/.shots/pro-${q.get("sky") === "night" ? "night" : "day"}.png`} alt="" />
       <span>Pro</span>
     </div>
   ),
