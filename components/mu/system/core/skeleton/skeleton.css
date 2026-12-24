@@ -37,10 +37,10 @@
   :where(.mu-skeleton[data-away] > .mu-skeleton-shape) {
     animation-play-state: paused;
   }
-  /* failed: the shape holds its box, still and stepped back; the content stays hidden; one line on its centre */
+  /* failed: the shape holds its box, unseen, so the line that says why never stands on bones; the content stays
+     hidden; one line on its centre */
   :where(.mu-skeleton[data-failed] > .mu-skeleton-shape) {
-    visibility: visible;
-    opacity: 0.55;
+    visibility: hidden;
     animation: none;
   }
   :where(.mu-skeleton[data-failed] > .mu-skeleton-content) {

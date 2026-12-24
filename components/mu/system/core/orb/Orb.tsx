@@ -46,6 +46,7 @@ import {
 import { cn } from "@/lib/utils";
 import { announce } from "../announcer/Announcer";
 import type { Step } from "../key/Key";
+import { useWords } from "../language";
 
 /** An agent's identity: one of the eight two-hue pairs of --mu-id-*. */
 export type OrbTint = "lemon" | "lime" | "jade" | "lagoon" | "azure" | "orchid" | "fuchsia" | "opal";
@@ -105,7 +106,8 @@ export const Orb = forwardRef<HTMLSpanElement, OrbProps>(function Orb(
   const el = useRef<HTMLSpanElement | null>(null);
   useImperativeHandle(ref, () => el.current as HTMLSpanElement);
   const at = mood ?? mark;
-  const word = at ? ({ ...ORB_WORDS, ...words }[at] ?? "") : "";
+  const W = useWords("core-orb", ORB_WORDS, words);
+  const word = at ? W[at] : "";
   useStateWord(el, word, say);
   // a mood that turns or breathes on its own pauses off screen
   const moving = mood === "thinking" || (mood === "speaking" && output == null);

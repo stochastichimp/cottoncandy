@@ -25,7 +25,7 @@
 
 import "../../core/tokens.css";
 import "./profile-block.css";
-import { type ComponentProps, useImperativeHandle, useRef } from "react";
+import { type ComponentProps, type ReactNode, useImperativeHandle, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { AvatarUpload, type AvatarUploadLabels, type AvatarUploadPicture } from "../../avatar-upload/AvatarUpload";
 import { Banner } from "../../banner/Banner";
@@ -123,6 +123,8 @@ export const PROFILE_BLOCK_LABELS = {
 } satisfies Required<ProfileBlockLabels>;
 
 export type ProfileBlockProps = Omit<ComponentProps<"section">, "children" | "title"> & {
+  /** Your own groups under these, over the save bar (how they sign in). */
+  children?: ReactNode;
   /** You, as saved. */
   person: ProfileBlockPerson;
   /** The time zones to choose from. */
@@ -202,6 +204,7 @@ export function ProfileBlock({
   labels,
   photoLabels,
   onActionError,
+  children,
   className,
   ref,
   ...rest
@@ -317,6 +320,7 @@ export function ProfileBlock({
           <SettingsRow title={words.zone} hint={words.zoneHint} control={pick("zone", zones)} />
           <SettingsRow title={words.language} hint={words.languageHint} control={pick("language", languages)} />
         </SettingsGroup>
+        {children}
         {!readOnly && (
           <SaveBar
             count={count}

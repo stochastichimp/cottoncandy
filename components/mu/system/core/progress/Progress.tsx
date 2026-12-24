@@ -70,8 +70,10 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 import { formatNumber, formatPercent } from "../format";
+import { useWords } from "../language";
 import { useLocale } from "../locale";
 import type { RunState } from "../marks/Marks";
+import { durationOf } from "../motion";
 
 /** Where its work is: running or failed (the run states a bar draws; done is its value at max), or paused, a bar's own. */
 export type ProgressState = Extract<RunState, "running" | "failed"> | "paused";
@@ -85,6 +87,8 @@ type Shared = {
   /** The value in words, for a screen reader ("4 of 9 files"). */
   valueText?: string;
   state?: ProgressState;
+  /** `blue`: our blue (a chart's first colour) while it runs, so the one still moving stands out among the done. */
+  tone?: "blue";
 };
 
 /** While the value moves (a change lands over --mu-morph), the element carries data-move: the expressive front
@@ -95,9 +99,7 @@ function useMoving(value: number | null, el: RefObject<Element | null>) {
     const node = el.current;
     if (was.current === value || !node) return;
     was.current = value;
-    // in ms, read with its unit: shipped (minified) CSS says .3s for 300ms
-    const v = getComputedStyle(node).getPropertyValue("--mu-morph").trim();
-    const t = parseFloat(v) * (/[^m]s$/.test(v) ? 1000 : 1);
+    const t = durationOf(node, "--mu-morph");
     if (!t) return;
     node.setAttribute("data-move", "");
     const off = setTimeout(() => node.removeAttribute("data-move"), t);
@@ -108,7 +110,7 @@ function useMoving(value: number | null, el: RefObject<Element | null>) {
 const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 /* the share of the track: 0 for nothing to measure against (0 of 0 files), never NaN */
 const share = (value: number | null, max: number | null = 100) =>
-  max == null || !(max > 0) || !Number.isFinite(max) ? 0 : Math.min(1, Math.max(0, (value ?? 0) / max));
+  max && max > 0 ? Math.min(1, Math.max(0, (value ?? 0) / max)) : 0;
 const aria = (
   { value, max = 100, valueText }: Shared & { max: number },
   labelledby?: string,
@@ -153,6 +155,9 @@ const meterOf = (value: number | null, max: number | null, nearAt: number): Mete
 /* a meter's amount in its words: whole, or to one place (2.6 left) */
 const amount = (n: number, loc?: string) => formatNumber(n, { maximumFractionDigits: 1 }, loc);
 
+/** A meter's words, for a language pack ("core-progress"). */
+export const PROGRESS_LABELS = { left: "{n} left", full: "Full", over: "{n} over", unlimited: "Unlimited" };
+
 export const Progress = forwardRef<HTMLDivElement, ProgressProps>(function Progress(
   {
     value,
@@ -160,6 +165,7 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(function Progr
     kind,
     valueText,
     state = "running",
+    tone,
     label,
     figure,
     error,
@@ -177,26 +183,20 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(function Progr
   const track = useRef<HTMLDivElement>(null);
   useMoving(value, track);
   const meter = kind === "meter" ? meterOf(value, max, nearAt) : undefined;
-  const L = { left: "{n} left", full: "Full", over: "{n} over", unlimited: "Unlimited", ...labels };
+  const L = useWords("core-progress", PROGRESS_LABELS, labels);
   const v =
     meter === "over"
       ? (max as number) / (value as number)
       : meter === "unlimited"
-        ? (value ?? 0) > 0
+        ? value
           ? 0.62
           : 0
         : share(value, max);
-  // meterOf names near and over only with both numbers
-  const words =
-    meter === "near"
-      ? L.left.replace("{n}", amount((max as number) - (value as number), loc))
-      : meter === "full"
-        ? L.full
-        : meter === "over"
-          ? L.over.replace("{n}", amount((value as number) - (max as number), loc))
-          : meter === "unlimited"
-            ? L.unlimited
-            : undefined;
+  // near says what is left, over what is past the max; "unknown" has no words
+  const words = (L as Partial<Record<string, string>>)[meter === "near" ? "left" : (meter as string)]?.replace(
+    "{n}",
+    amount(Math.abs((max ?? 0) - (value ?? 0)), loc),
+  );
   const plain = meter === "unlimited" || meter === "unknown";
   const shown = figure ?? (value == null ? null : plain ? amount(value, loc) : formatPercent(share(value, max), loc));
   // a meter can't pass its max, nor have none: over, unlimited or unknown it is a picture named by its words
@@ -209,6 +209,7 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(function Progr
       ref={ref}
       data-mu-system="core"
       data-state={state}
+      data-tone={v < 1 ? tone : undefined}
       data-meter={meter}
       className={cn("mu-progress", className)}
       style={{ "--mu-progress-v": v, ...style } as CSSProperties}
@@ -302,6 +303,7 @@ export const ProgressRing = forwardRef<SVGSVGElement, ProgressRingProps>(functio
     kind,
     valueText,
     state = "running",
+    tone,
     size = 16,
     label,
     minBusy = 400,
@@ -367,6 +369,7 @@ export const ProgressRing = forwardRef<SVGSVGElement, ProgressRingProps>(functio
       data-mu-system="core"
       data-size={size}
       data-state={shown === "done" ? "done" : state === "failed" && held ? "running" : state}
+      data-tone={tone}
       data-arrive={(shown && arrived) || undefined}
       data-meter={near ? "near" : undefined}
       data-indeterminate={value == null || undefined}

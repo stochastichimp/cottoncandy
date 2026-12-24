@@ -53,6 +53,7 @@ import {
 } from "react";
 import { announce } from "./announcer/Announcer";
 import { composing, type KeyLike } from "./input";
+import { useWords } from "./language";
 import { durationOf, ease, useLatest } from "./motion";
 
 /** A key from React or the DOM: the handle's keys can be heard on another element (a row that keeps the Tab stop). */
@@ -85,6 +86,15 @@ export const REORDER_MOVED = "{name}, {at} of {count}";
 export const REORDER_BACK = "{name} put back, {at} of {count}";
 /** What describes each handle unless `hint` says otherwise: {keys} is the arrows along the line. */
 export const REORDER_HINT = "To move it, hold Alt and press {keys}.";
+
+/** Its words, for a language pack ("core-reorder"): the three above, and what {keys} says along a row and a column. */
+export const REORDER_LABELS = {
+  moved: REORDER_MOVED,
+  back: REORDER_BACK,
+  hint: REORDER_HINT,
+  across: "the left or right arrow",
+  down: "the up or down arrow",
+};
 
 /** A copy of `order` where `key` sits at place `to` (clamped to the list). A key not yet in `order` is put in. */
 export function moveKey(order: readonly string[], key: string, to: number): string[] {
@@ -349,6 +359,8 @@ function stepOf(key: string, axis: "x" | "y", flip: 1 | -1) {
 /** One line of things a person reorders by hand or by keys. */
 export function useReorder(frameRef: RefObject<HTMLElement | null>, options: ReorderOptions) {
   const opts = useLatest(options);
+  const own = useWords("core-reorder", REORDER_LABELS);
+  const said = useLatest(own);
   const hand = useCarry();
   const mem = useRef({
     trip: null as Trip | null,
@@ -389,7 +401,7 @@ export function useReorder(frameRef: RefObject<HTMLElement | null>, options: Reo
   const tell = (key: string, next: readonly string[], back = false) =>
     announce(
       frameRef.current,
-      words((back ? opts.current.back : opts.current.moved) ?? (back ? REORDER_BACK : REORDER_MOVED), {
+      words((back ? opts.current.back : opts.current.moved) ?? (back ? said.current.back : said.current.moved), {
         name: opts.current.name(key),
         at: String(next.indexOf(key) + 1),
         count: String(next.length),
@@ -629,8 +641,8 @@ export function useReorder(frameRef: RefObject<HTMLElement | null>, options: Reo
 
   // the hint lives once per line, hidden at the end of the page (a tablist or a list holds its own items only)
   const hintId = `mu-reorder-${useId().replace(/:/g, "")}`;
-  const hint = options.disabled || options.hint === false ? "" : (options.hint ?? REORDER_HINT);
-  const keys = options.axis === "x" ? "the left or right arrow" : "the up or down arrow";
+  const hint = options.disabled || options.hint === false ? "" : (options.hint ?? own.hint);
+  const keys = options.axis === "x" ? own.across : own.down;
   useEffect(() => {
     if (!hint) return;
     const el = document.createElement("span");

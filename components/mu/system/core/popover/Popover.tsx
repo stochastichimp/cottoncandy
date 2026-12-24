@@ -43,6 +43,7 @@
    and leaves with the float. */
 
 import "../tokens.css";
+import "../float"; // first, so the panel's own 16 and 320 (in popover.css) come after the float's
 import "./popover.css";
 import { Popover as Base } from "@base-ui/react/popover";
 import { PreviewCard } from "@base-ui/react/preview-card";

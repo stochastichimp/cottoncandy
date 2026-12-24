@@ -15,6 +15,17 @@
   :where(.mu-menu:has(.mu-menu-item > .mu-menu-words:not(:first-child))) {
     --mu-menu-col: calc(var(--mu-icon-md) + var(--mu-space-2));
   }
+  /* a face in the rows (an avatar, a bot, an orb at 20, 24 or 28): the column is the face's, so a second line, and a
+     row with no face, start under the words */
+  :where(.mu-menu:has(.mu-menu-item > [data-size="20"]:first-child)) {
+    --mu-menu-col: calc(var(--mu-space-5) + var(--mu-space-2));
+  }
+  :where(.mu-menu:has(.mu-menu-item > [data-size="24"]:first-child)) {
+    --mu-menu-col: calc(var(--mu-size-xs) + var(--mu-space-2));
+  }
+  :where(.mu-menu:has(.mu-menu-item > [data-size="28"]:first-child)) {
+    --mu-menu-col: calc(var(--mu-size-sm) + var(--mu-space-2));
+  }
   :where(.mu-menu-item > .mu-menu-words:first-child) {
     margin-inline-start: var(--mu-menu-col, 0px);
   }

@@ -26,6 +26,10 @@ import {
   PLINTH,
   WEIGHT,
 } from "../core/figure/Figure";
+import { useWords } from "../core/language";
+
+/** Its name and each part's words, for a language pack ("not-found-figure"). */
+const WORDS = { label: "A chain of two links, broken apart", say: { link: "the loose link, falling short" } };
 
 const THICK = 2.8;
 /** A link: the straight run between its round ends, its outer and inner radius. */
@@ -50,9 +54,9 @@ function stadium(c: P2, r: number): P2[] {
 
 export const notFound: FigureDef<{ apart: number }> = {
   id: "not-found-figure",
-  label: "A chain of two links, broken apart",
+  label: WORDS.label,
   parts: ["link"],
-  say: { link: "the loose link, falling short" },
+  say: WORDS.say,
   rest: { apart: 0 },
   answer: (part, reach) => ({ apart: part === "link" ? mixN(1.2, 1.8, reach) : 0 }),
   christmas: { accent: "gold", red: false },
@@ -78,7 +82,11 @@ export const notFound: FigureDef<{ apart: number }> = {
 /** Its props: a div's (its root's, so a className, a style, an id or a handler lands on it) and the figure's own. */
 export type NotFoundFigureProps = Omit<ComponentProps<"div">, "children" | "defaultValue" | "ref"> & FigureOwnProps;
 
-export const NotFoundFigure = forwardRef<FigureHandle, NotFoundFigureProps>(function NotFoundFigure({ ...rest }, ref) {
+export const NotFoundFigure = forwardRef<FigureHandle, NotFoundFigureProps>(function NotFoundFigure(
+  { label, labels, ...rest },
+  ref,
+) {
+  const { label: name, say } = useWords("not-found-figure", WORDS, { label, say: labels });
   // the root is the core figure's: it carries data-mu-system and every prop given here
-  return <Figure ref={ref} def={notFound} data-mu-system="core" {...rest} />;
+  return <Figure ref={ref} def={notFound} label={name} labels={say} data-mu-system="core" {...rest} />;
 });

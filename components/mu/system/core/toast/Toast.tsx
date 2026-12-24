@@ -99,6 +99,8 @@ export type ToastOptions = {
   countdown?: { ms: number; label: (seconds: number) => string };
   /** How long it stays, in ms; 0 until closed. Ok and news 6000; the rest 0. */
   ms?: number;
+  /** Shown, not read out: a screen reader has heard it already, from the key that was refused. */
+  silent?: boolean;
 };
 type Data = ToastOptions & { at: number };
 /** What toast.promise shows: the toast while it runs, then the one for its answer (or one made from it). */
@@ -161,7 +163,7 @@ export function createToaster() {
       id,
       title: o.title,
       timeout: 0,
-      priority: failed ? "high" : undefined,
+      priority: failed && !o.silent ? "high" : undefined,
       data: { ...o, at: Date.now() },
       onClose: () => live.delete(id),
     } as const;
@@ -423,6 +425,7 @@ function List({
     return (
       <Base.Root
         key={t.id}
+        aria-live={d.silent ? "off" : undefined}
         toast={t}
         data-id={t.id}
         data-slot="toast"

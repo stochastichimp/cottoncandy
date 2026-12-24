@@ -58,6 +58,7 @@ import {
 import { cn } from "@/lib/utils";
 import { announce } from "../core/announcer/Announcer";
 import { formatPercent } from "../core/format";
+import { useWords } from "../core/language";
 import { useLocale } from "../core/locale";
 import { glyph, Mark } from "../core/marks/Marks";
 import { durationOf, useLatest, useStill } from "../core/motion";
@@ -229,7 +230,7 @@ export const TickBar = forwardRef<HTMLSpanElement, TickBarProps>(function TickBa
             : "under";
 
   // the reading: the percent of the end (130% past it), or the host's words; past a limit, said so in words
-  const words = { ...TICK_BAR_LABELS, ...labels };
+  const words = useWords("tick-bar", TICK_BAR_LABELS, labels);
   const loc = useLocale();
   const amount = valueText ?? formatPercent(end > 0 ? value / end : 0, loc);
   const named = `${label}: ${amount}`;

@@ -196,7 +196,15 @@ export const StatusBadge = forwardRef<HTMLSpanElement, StatusBadgeProps>(functio
     if (!last || last.key === key) return;
     const morph = ms(el, "--mu-morph");
     if (!morph) return;
-    el.animate?.([{ width: `${last.w}px` }, { width: `${w}px` }], { duration: morph, easing: OUT });
+    // words that stand on one line stay on it while the pill widens to them (to a finger they may wrap)
+    const line = say.offsetHeight < 1.5 * parseFloat(getComputedStyle(say).lineHeight) && { whiteSpace: "nowrap" };
+    el.animate?.(
+      [
+        { width: `${last.w}px`, ...line },
+        { width: `${w}px`, ...line },
+      ],
+      { duration: morph, easing: OUT },
+    );
     say.animate?.(
       [
         { transform: "translateY(45%)", opacity: 0 },

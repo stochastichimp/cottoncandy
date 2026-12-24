@@ -44,6 +44,20 @@
     translate: var(--mu-sheet-at);
     transition: translate var(--mu-sheet-in) var(--mu-ease-travel);
   }
+  /* a form's width and a page's: 1.75 and 2.125 of the ladder's sm (560, 680) */
+  :where(.mu-sheet[data-size="560"]) {
+    width: min(var(--mu-width-sm) * 1.75, 100% - 2 * var(--mu-space-2));
+  }
+  :where(.mu-sheet[data-size="680"]) {
+    width: min(var(--mu-width-sm) * 2.125, 100% - 2 * var(--mu-space-2));
+  }
+  :where(.mu-sheet[data-side="bottom"]:is([data-size="560"], [data-size="680"])) {
+    width: auto;
+  }
+  /* a light scrim: half the shade, so the page behind can still be read */
+  :where(.mu-scrim[data-scrim="light"]) {
+    background: color-mix(in oklab, var(--mu-backdrop) 50%, transparent);
+  }
   /* the start edge (a phone's list of chats): 8 from the window's start instead, travelling from it (the sheet sets
      --mu-sheet-x to -1 when its edge is the window's left, the start or, in a right-to-left page, the end) */
   :where(.mu-sheet[data-side="start"]) {
@@ -84,18 +98,25 @@
     border-radius: var(--mu-space-0-5);
     background: color-mix(in oklab, var(--mu-ink) 22%, transparent);
   }
-  /* the header: 64, the title 16/22 at 500 and the × at 20 from the end (12 to a 44 × on a phone, 52 tall) */
+  /* the header: 64, the title 16/22 at 500 on its middle line and the × at 20 from the end (12 to a 44 × on a phone, 52
+     tall). A line under the title makes it taller at the foot only: the title and the keys beside it stay on the first
+     line, as far from the top as with no line under it */
   :where(.mu-sheet-head) {
+    --mu-sheet-line: calc(var(--mu-space-8) * 2);
+    --mu-sheet-key: var(--mu-size-sm);
     flex: none;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--mu-space-2);
-    min-height: calc(var(--mu-space-8) * 2);
     padding: 0 calc(var(--mu-space-4) + var(--mu-space-1)) 0 var(--mu-space-6);
   }
   :where(.mu-sheet[data-side="bottom"] .mu-sheet-head) {
-    min-height: calc(var(--mu-space-8) + var(--mu-space-4) + var(--mu-space-1));
+    --mu-sheet-line: calc(var(--mu-space-8) + var(--mu-space-4) + var(--mu-space-1));
+    --mu-sheet-key: var(--mu-size-touch);
     padding-inline-end: var(--mu-space-3);
+  }
+  :where(.mu-sheet-head > button) {
+    margin-block: calc((var(--mu-sheet-line) - var(--mu-sheet-key)) / 2);
   }
   /* a step back before the title, as far in as the × is from the end */
   :where(.mu-sheet-head:has(> .mu-sheet-back)) {
@@ -112,6 +133,7 @@
     flex: none;
     display: flex;
     align-items: center;
+    min-height: var(--mu-sheet-line);
     gap: var(--mu-space-1);
   }
   /* the title and, directly under it, the description */
@@ -119,9 +141,11 @@
     flex: 1;
     min-width: 0;
     display: grid;
-    align-content: center;
     gap: var(--mu-space-0-5);
-    padding-block: var(--mu-space-3);
+    padding-block: calc((var(--mu-sheet-line) - var(--mu-leading-lg)) / 2);
+  }
+  :where(.mu-sheet-words:has(> .mu-sheet-desc)) {
+    padding-block-end: var(--mu-space-3);
   }
   :where(.mu-sheet-title) {
     min-width: 0;
@@ -196,6 +220,18 @@
     gap: var(--mu-space-2);
     padding: var(--mu-space-4) var(--mu-space-6);
     box-shadow: inset 0 1px 0 var(--border, var(--mu-wash-edge));
+  }
+  /* a page's head, body and foot share a margin of 40, so what it holds lines up with its title and its keys. Below
+     the plain rules, as every rule here weighs nothing and the later one stands */
+  :where(.mu-sheet[data-size="680"]:not([data-side="bottom"]) > :is(.mu-sheet-head, .mu-sheet-body, .mu-sheet-foot)) {
+    padding-inline: var(--mu-space-10);
+  }
+  :where(.mu-sheet[data-size="680"]:not([data-side="bottom"]) > .mu-sheet-head) {
+    /* the × keeps its glyph on the margin */
+    padding-inline-end: var(--mu-space-8);
+  }
+  :where(.mu-sheet[data-size="680"]:not([data-side="bottom"]) > .mu-sheet-body) {
+    padding-block: var(--mu-space-4) var(--mu-space-10);
   }
   /* (a min-width, so it holds whichever part's width rule comes later) */
   :where(.mu-sheet[data-side="bottom"] .mu-sheet-foot > *) {

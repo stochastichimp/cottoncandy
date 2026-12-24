@@ -189,6 +189,10 @@
   :where(.mu-avatar-stack > [data-kind="more"]) {
     --mu-loud: 0;
   }
+  /* it is no face, so it stands 4 clear of the last one: that face, and its dot, are whole */
+  :where(.mu-avatar-stack > .mu-avatar ~ [data-kind="more"]) {
+    margin-inline-start: var(--mu-space-1);
+  }
   /* the "+N" keeps 4 either side of its figures: a disc while they fit, a pill as wide as they need past that ("99+"
      at 24), never words to its rim */
   :where(.mu-avatar[data-kind="more"]) {

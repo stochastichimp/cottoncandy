@@ -2,9 +2,17 @@
 /* ══ Slider ═══ a 4 track, an ink fill, a raised round thumb. Zero specificity (:where); every number is a token.
    The fill is the track's width clipped to the value; the thumb moves by translate across the track's own width
    (a size container, 100cqi), each from a variable on itself, so nothing lays out as they move. A key's move and
-   a let-go glide the thumb and the clip on spring.glide; held, they follow the hand with no glide. */
+   a let-go glide the thumb and the clip on spring.glide; held, they follow the hand with no glide. What glides is
+   the thumb's fraction, never its translate: a length in cqi, that one glided on every resize too, and the browser
+   kept the page as wide as the glide's first frame (320 stayed 324). */
 
 @layer theme, base, components, utilities;
+
+@property --mu-sl-now {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
 
 @layer components {
   :where(.mu-slider) {
@@ -109,7 +117,8 @@
   /* the thumb: 16, the key's paint, rim and drop; its move glides when a key moves it */
   :where(.mu-sl-thumb) {
     /* its place: the hand's fraction while held, else its value's, across the track, centred on it */
-    --mu-sl-move: calc(var(--mu-sl-dir) * (var(--mu-sl-hand, var(--mu-sl-p, 0)) * 100cqi - 50%)) -50%;
+    --mu-sl-now: var(--mu-sl-hand, var(--mu-sl-p, 0));
+    --mu-sl-move: calc(var(--mu-sl-dir) * (var(--mu-sl-now) * 100cqi - 50%)) -50%;
     box-sizing: border-box;
     width: var(--mu-icon-md);
     height: var(--mu-icon-md);
@@ -120,7 +129,7 @@
       0 0 0 1px var(--mu-sl-rim, var(--mu-sl-edge)),
       0 1px 3px var(--mu-key-drop);
     transition:
-      translate var(--mu-sl-glide) var(--mu-ease-glide, var(--mu-ease-out)),
+      --mu-sl-now var(--mu-sl-glide) var(--mu-ease-glide, var(--mu-ease-out)),
       scale var(--mu-key-up) var(--mu-ease-out);
   }
   /* the target is the core's (mu-hit), 24 and 44 to a finger, round */

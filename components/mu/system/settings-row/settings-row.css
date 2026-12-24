@@ -24,6 +24,14 @@
     flex: 1 1 calc((var(--mu-width-sm) - 100%) * 999);
     min-width: 0;
   }
+  /* a switch is small and says on or off for its row, so it stays at the row's end at every width: only a field, a
+     select or a segmented goes under the words */
+  .mu-settings-row:has(> .mu-settings-row-end > [data-slot="switch"]) {
+    flex-wrap: nowrap;
+  }
+  .mu-settings-row:has(> .mu-settings-row-end > [data-slot="switch"]) > .mu-settings-row-words {
+    flex-basis: 0;
+  }
   .mu-settings-row-title {
     font-size: var(--mu-text-md);
     line-height: var(--mu-leading-md);
@@ -43,11 +51,20 @@
     min-width: 0;
     max-width: 100%;
   }
+  /* under the words, a link's value starts on their edge: its key's own 6 goes outside it (beside them, nothing moves) */
+  .mu-settings-row-end:has(.mu-settings-row-value) {
+    margin-inline-start: calc(-1 * var(--mu-space-1-5));
+  }
   /* a select at least four 40 steps wide, so a short value never makes a stub of it; whole pixels wide, so it never
      lands between device pixels (calc-size is read by one engine; the others drop the line and keep its own width) */
   .mu-settings-row-end [data-slot="select"] {
     min-width: calc(var(--mu-size-xl) * 4);
     width: calc-size(fit-content, round(up, size, 1px));
+  }
+  /* off with a reason: the row's own line says it already, so the select doesn't say it again under itself (it would
+     widen the row's end and leave the selects ragged) */
+  .mu-settings-row-end [data-slot="select"][aria-disabled="true"] ~ [data-slot="field-hint"] {
+    display: none;
   }
   /* a switch sits on the title's first line, both from the row's top (to a finger the switch is 24 on a 20 line, so
      the words come down by half the difference and the two share one middle) */
@@ -109,10 +126,12 @@
     gap: var(--mu-space-2);
     min-width: 0;
   }
+  /* a title too long to stand beside what is at its end takes its own line, and the end goes under it */
   .mu-settings-group-bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--mu-space-3);
+    gap: 0 var(--mu-space-3);
     min-block-size: var(--mu-size-md);
   }
   .mu-settings-group-title {

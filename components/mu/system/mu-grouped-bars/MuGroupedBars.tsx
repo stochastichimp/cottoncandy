@@ -30,6 +30,7 @@ import { Card } from "../core/card/Card";
 import {
   AxisX,
   AxisY,
+  axisUnit,
   ChartHead,
   type Direction,
   type Format,
@@ -51,6 +52,7 @@ import {
   useTrio,
   useWidth,
 } from "../core/chart";
+import { useWords } from "../core/language";
 import { useLocale } from "../core/locale";
 
 export type { ChartTone, Direction, Format, Kpi, Series } from "../core/chart";
@@ -75,8 +77,14 @@ export type MuGroupedBarsProps = Omit<ComponentProps<"figure">, "children" | "ti
   title: string;
   /** One word under each group, along the x axis. */
   categories?: string[];
+  /** The groups are things side by side (a category, a person), not dates: every one keeps its name, on
+      two lines in turn where one has no room; dates name every second or third there. */
+  things?: boolean;
   /** One bar a series in every group, side by side in order. */
   series?: Series[];
+  /** A colour a group, when the groups are things with colours of their own (a category's): every bar of the group
+      wears it, but one whose series is `tone: "was"` stays grey. Left out, each series has its colour. */
+  colors?: readonly (string | undefined)[];
   /** The figures under the plot; one that names a series (`series`) carries its key. */
   kpis?: Kpi[];
   /** Which way is good for every figure's change; left out, a change is never coloured. */
@@ -98,10 +106,14 @@ export type MuGroupedBarsProps = Omit<ComponentProps<"figure">, "children" | "ti
   defaultHidden?: number[];
   onHiddenChange?: (hidden: number[]) => void;
   format?: Format;
+  /** The axis' unit, a template round each tick: "£{v}k" for a chart in thousands of pounds. */
+  axis?: string;
+  /** The plot's height in px, its axis words not counted (`168`): less, for a chart on a page that has to end in a laptop's window. */
+  height?: number;
   labels?: Partial<MuGroupedBarsLabels>;
 };
 
-const H = 168; // the plot's height
+const PLOT = 168; // the plot's height, left out
 const YW = 40; // the axis words' column at the plot's end
 const AIRX = 8; // between the plot and its axis words
 const PAD = 8; // above the top and under the floor
@@ -115,10 +127,20 @@ const NO_KPIS: Kpi[] = [];
 const NO_HIDDEN: number[] = [];
 const size = (v: number | null | undefined) => (v != null && Number.isFinite(v) ? Math.max(0, v) : 0);
 
+// a bar's body, from its colour to the same taken toward the ink
+const Fill = ({ id }: { id: string }) => (
+  <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" className="mu-grouped-bars-top" />
+    <stop offset="1" className="mu-grouped-bars-base" />
+  </linearGradient>
+);
+
 export function MuGroupedBars({
   title,
   categories = NO_WORDS,
-  series = NO_SERIES,
+  things,
+  series: given = NO_SERIES,
+  colors,
   kpis = NO_KPIS,
   deltaGood,
   meta,
@@ -134,12 +156,19 @@ export function MuGroupedBars({
   defaultHidden = NO_HIDDEN,
   onHiddenChange,
   format,
+  axis,
+  height: H = PLOT,
   labels,
   className,
   ref,
   ...rest
 }: MuGroupedBarsProps) {
-  const W = { ...MU_GROUPED_BARS_LABELS, ...labels };
+  const W = useWords("mu-grouped-bars", MU_GROUPED_BARS_LABELS, labels);
+  // a group's own colour is on its bars, so its series' key is plain ink
+  const series = useMemo<Series[]>(
+    () => (colors ? given.map((s) => (s.tone === "was" ? s : { ...s, tone: "ink" })) : given),
+    [given, colors],
+  );
   const uid = useId().replace(/[^\w-]/g, "");
   const [rangeV, setRange] = useTrio(range, defaultRange ?? ranges?.[0] ?? "", onRangeChange);
   const [act, setAct] = useTrio<number | null>(active, defaultActive, onActiveChange);
@@ -205,8 +234,8 @@ export function MuGroupedBars({
           W.missing,
         );
   const tallest = (i: number) => Math.min(y0, ...series.flatMap((s, j) => (shown[j] ? [y(size(s.values[i]))] : [])));
-  // the x words: at most WORDS (every k-th); the core's axis hides more while two would meet
-  const every = Math.max(1, Math.ceil(n / WORDS));
+  // the x words: at most WORDS (every k-th); the core's axis hides more while two would meet. Things are all named
+  const every = things ? 1 : Math.max(1, Math.ceil(n / WORDS));
   const xw = Array.from({ length: n }, (_, i) => i).filter((i) => i % every === 0);
   const empty = !n || !series.length;
   // the legend whenever a series has no figure naming it (the core's rule, the line chart's), so every series drawn
@@ -242,22 +271,25 @@ export function MuGroupedBars({
             <svg width="100%" height={H} aria-hidden="true">
               {w > 0 && (
                 <>
-                  <AxisY ticks={sc.ticks} y={y} width={w} plot={pw} />
+                  <AxisY ticks={sc.ticks} y={y} width={w} plot={pw} word={axisUnit(axis, loc)} />
                   {series.map((s, j) => {
                     const tops = drawn[2 * j + 1] ?? [];
                     const at = drawn[2 * j + 2]?.[0] ?? place[j] ?? 0;
                     return (
-                      <g key={sk[j]} style={{ "--mu-c": toneOf(s, j) } as CSSProperties}>
-                        <linearGradient id={`${uid}g${j}`} x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0" className="mu-grouped-bars-top" />
-                          <stop offset="1" className="mu-grouped-bars-base" />
-                        </linearGradient>
+                      <g
+                        key={sk[j]}
+                        data-was={s.tone === "was" || undefined}
+                        style={{ "--mu-c": toneOf(s, j) } as CSSProperties}
+                      >
+                        <Fill id={`${uid}g${j}`} />
                         {tops.map((t, i) => {
                           if (y0 - t < 0.5) return null;
                           const bx = left(i, kd, at);
                           const id = `${uid}c${j}x${i}`;
+                          const own = s.tone === "was" ? undefined : colors?.[i];
                           return (
-                            <g key={ck[i]}>
+                            <g key={ck[i]} style={own ? ({ "--mu-c": own } as CSSProperties) : undefined}>
+                              {own && <Fill id={`${uid}g${j}x${i}`} />}
                               <clipPath id={id}>
                                 {/* the bar's top corners rounded (rx reads the mark corner); it runs past the base
                                     line so the bottom corners stay square */}
@@ -266,7 +298,7 @@ export function MuGroupedBars({
                               <rect
                                 data-mark=""
                                 clipPath={`url(#${id})`}
-                                fill={`url(#${uid}g${j})`}
+                                fill={`url(#${uid}g${j}${own ? `x${i}` : ""})`}
                                 x={bx}
                                 y={t}
                                 width={bd}
@@ -285,6 +317,7 @@ export function MuGroupedBars({
           {!empty && (
             <>
               <AxisX
+                steps={things && "all"}
                 words={xw.map((i) => [categories[i] ?? "", pw ? x(i) / pw : 0.5] as [string, number])}
                 width={pw}
               />

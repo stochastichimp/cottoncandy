@@ -25,6 +25,10 @@ import {
   PLINTH,
   WEIGHT,
 } from "../core/figure/Figure";
+import { useWords } from "../core/language";
+
+/** Its name and each part's words, for a language pack ("offline-figure"). */
+const WORDS = { label: "An antenna with its signal arcs dashed", say: { antenna: "the antenna, trying for a signal" } };
 
 const BASE = PLINTH + 3.5;
 const TIP = BASE + 19;
@@ -33,9 +37,9 @@ type Pose = { a0: number; a1: number; a2: number };
 
 export const offline: FigureDef<Pose> = {
   id: "offline-figure",
-  label: "An antenna with its signal arcs dashed",
+  label: WORDS.label,
   parts: ["antenna"],
-  say: { antenna: "the antenna, trying for a signal" },
+  say: WORDS.say,
   rest: { a0: 0, a1: 0, a2: 0 },
   answer: (part) => (part === "antenna" ? { a0: 1, a1: 1, a2: 1 } : { a0: 0, a1: 0, a2: 0 }),
   spread: (part, key) => (part === "antenna" ? 140 * Number(key.slice(1)) : 0),
@@ -77,7 +81,11 @@ export const offline: FigureDef<Pose> = {
 /** Its props: a div's (its root's, so a className, a style, an id or a handler lands on it) and the figure's own. */
 export type OfflineFigureProps = Omit<ComponentProps<"div">, "children" | "defaultValue" | "ref"> & FigureOwnProps;
 
-export const OfflineFigure = forwardRef<FigureHandle, OfflineFigureProps>(function OfflineFigure({ ...rest }, ref) {
+export const OfflineFigure = forwardRef<FigureHandle, OfflineFigureProps>(function OfflineFigure(
+  { label, labels, ...rest },
+  ref,
+) {
+  const { label: name, say } = useWords("offline-figure", WORDS, { label, say: labels });
   // the root is the core figure's: it carries data-mu-system and every prop given here
-  return <Figure ref={ref} def={offline} data-mu-system="core" {...rest} />;
+  return <Figure ref={ref} def={offline} label={name} labels={say} data-mu-system="core" {...rest} />;
 });

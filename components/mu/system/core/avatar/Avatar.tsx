@@ -48,6 +48,7 @@ import {
 import { cn } from "@/lib/utils";
 import { announce as say } from "../announcer/Announcer";
 import { Badge } from "../badge/Badge";
+import { useWords } from "../language";
 import { Mark } from "../marks/Marks";
 import { Popover } from "../popover/Popover";
 import { Tooltip } from "../tooltip/Tooltip";
@@ -144,9 +145,8 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
     const i = img.current;
     if (src && i?.complete && i.naturalWidth === 0) setFailed(src);
   }, [src, loading]);
-  const word = mark
-    ? ({ ...AVATAR_MARK_WORDS, ...labels }[mark] ?? "").replace("{n}", unread != null ? String(unread) : "").trim()
-    : "";
+  const marks = useWords("core-avatar", AVATAR_MARK_WORDS, labels);
+  const word = mark ? (marks[mark] ?? "").replace("{n}", unread != null ? String(unread) : "").trim() : "";
   const named = label ?? (announce ? name : undefined);
   // named, it is one image with its mark's word; beside a name only the word is said
   const said = named && (word ? `${named}, ${word}` : named);
@@ -192,6 +192,8 @@ export type AvatarPerson = Pick<AvatarProps, "src" | "glyph" | "tint"> & {
 export type AvatarStackLabels = {
   /** ends the phrase: "{n} more" */
   more: string;
+  /** stands between its parts, but before the last: ", " */
+  comma: string;
   /** joins its last part: " and " */
   and: string;
   /** a face that is here now: "{name} (online)" */
@@ -207,6 +209,7 @@ export type AvatarStackLabels = {
 };
 const STACK_WORDS: AvatarStackLabels = {
   more: "{n} more",
+  comma: ", ",
   and: " and ",
   online: "{name} (online)",
   joined: "{name} joined",
@@ -234,7 +237,7 @@ export const AvatarStack = forwardRef<HTMLSpanElement, AvatarStackProps>(functio
 ) {
   const own = useRef<HTMLSpanElement>(null);
   useImperativeHandle(ref, () => own.current as HTMLSpanElement);
-  const words = { ...STACK_WORDS, ...labels };
+  const words = useWords("core-avatar-stack", STACK_WORDS, labels);
   const shown = people.slice(0, max);
   const others = people.slice(max);
   const rest_ = others.length;
@@ -242,7 +245,7 @@ export const AvatarStack = forwardRef<HTMLSpanElement, AvatarStackProps>(functio
   const said = (p: AvatarPerson) => (p.online ? fill(words.online, "name", p.name) : p.name);
   const names = shown.map(said);
   const last = rest_ > 0 ? fill(words.more, "n", rest_) : names.pop();
-  const phrase = names.length ? `${names.join(", ")}${words.and}${last}` : (last ?? "");
+  const phrase = names.length ? `${names.join(words.comma)}${words.and}${last}` : (last ?? "");
   // the faces on the first render are simply there; one that joins later lands, and a join or a leave is said
   const seen = useRef<Set<string> | null>(null);
   useEffect(() => {

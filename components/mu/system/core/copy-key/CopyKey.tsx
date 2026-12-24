@@ -47,6 +47,7 @@ import { announce } from "../announcer/Announcer";
 import { Icon, type IconGlyph } from "../icon/Icon";
 import { Check, Copy, X } from "../icon/icons";
 import { Key, type Step } from "../key/Key";
+import { useWords } from "../language";
 import { durationOf } from "../motion";
 import { Tooltip } from "../tooltip/Tooltip";
 
@@ -112,6 +113,9 @@ async function toClipboard(text: string, source?: HTMLElement | null) {
   }
 }
 
+/** Its words; `refused` says `failed` unless you pass your own. */
+export const COPY_KEY_LABELS = { copy: "Copy", copied: "Copied", failed: "Couldn't copy" };
+
 /** The key that copies a text: a 24 quiet icon key; pressed, the mint tick and "Copied" for --mu-dwell. */
 export const CopyKey = forwardRef<HTMLButtonElement, CopyKeyProps>(function CopyKey(
   {
@@ -140,9 +144,7 @@ export const CopyKey = forwardRef<HTMLButtonElement, CopyKeyProps>(function Copy
     const t = setTimeout(() => setSaid((s) => ({ ...s, is: "" })), durationOf(at.current, "--mu-dwell", 1400));
     return () => clearTimeout(t);
   }, [said]);
-  const copied = labels?.copied ?? "Copied";
-  const failed = labels?.failed ?? "Couldn't copy";
-  const idle = labels?.copy ?? "Copy";
+  const { copy: idle, copied, failed } = useWords("core-copy-key", COPY_KEY_LABELS, labels);
   const tell = (is: Exclude<Said, "">, words: string) => {
     setSaid((s) => ({ is, n: s.n + 1 }));
     announce(at.current, words);

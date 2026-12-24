@@ -22,9 +22,10 @@ import { usePhone } from "./float";
 import { formatNumber } from "./format";
 import { focusBy } from "./input";
 import { Key } from "./key/Key";
+import { useWords } from "./language";
 
 /** What it says ({n} rows, of {total}). Pass your own through `labels`. */
-export const TABLE_MORE_LABELS = { more: "Show {n} more", shown: "{n} of {total} shown" } as const;
+export const TABLE_MORE_LABELS = { more: "Show {n} more", shown: "{n} of {total} shown" };
 
 export type TableMoreLabels = { [K in keyof typeof TABLE_MORE_LABELS]?: string };
 
@@ -46,35 +47,34 @@ export function useTableMore(
   const land = useRef(-1);
   const phone = usePhone();
   useEffect(() => {
-    const at = land.current;
-    const row = list.current?.children[at] as HTMLElement | undefined;
+    const row = list.current?.children[land.current] as HTMLElement | undefined;
     if (!row) return;
     land.current = -1;
     const to = row.hasAttribute("tabindex") ? row : row.querySelector<HTMLElement>(FOCUSABLE);
     if (!to) row.setAttribute("tabindex", "-1");
-    focusBy(to ?? row, { preventScroll: false });
+    focusBy(to || row, { preventScroll: false });
   });
-  if (!step) return { upTo: total, foot: null };
+  const L = useWords("core-table-more", TABLE_MORE_LABELS, labels);
   // never fewer than a step, so a step set after the first draw still draws its rows
-  const n = Math.min(Math.max(seen.upTo, step), total);
-  const L = { ...TABLE_MORE_LABELS, ...labels };
-  const say = (x: number) => formatNumber(x, undefined, locale);
-  const shown = (x: number) => L.shown.replace("{n}", say(x)).replace("{total}", say(total));
+  const n = step ? Math.min(Math.max(seen.upTo, step), total) : total;
+  const next = Math.min(n + (step ?? 0), total);
+  const say = (words: string, x: number) =>
+    words.replace("{n}", formatNumber(x, undefined, locale)).replace("{total}", formatNumber(total, undefined, locale));
   return {
     upTo: n,
     foot: n < total && (
       <div data-slot="table-more" data-mu-system="core">
-        <span>{shown(n)}</span>
+        <span>{say(L.shown, n)}</span>
         <Key
           size={phone ? 40 : 32}
           intent="raised"
           onClick={() => {
             land.current = n;
-            setSeen({ upTo: n + step, total });
-            announce(list.current, shown(Math.min(n + step, total)));
+            setSeen({ upTo: next, total });
+            announce(list.current, say(L.shown, next));
           }}
         >
-          {L.more.replace("{n}", say(Math.min(step, total - n)))}
+          {say(L.more, next - n)}
         </Key>
       </div>
     ),

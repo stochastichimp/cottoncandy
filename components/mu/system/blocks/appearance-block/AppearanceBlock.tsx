@@ -21,11 +21,11 @@
    Daily settings stay calm: no playful layer of its own. One look.
 
    Parts: core-card, core-segmented, core-select, core-switch, core-skeleton, core-icon, core-language, core-motion,
-   core-states, settings-row, settings-layout-block (useSettingSave), empty-view. */
+   core-states, settings-row, settings-layout-block (useSettingSave), empty-view, theme-switch (useTheme). */
 
 import "../../core/tokens.css";
 import "./appearance-block.css";
-import { type ComponentProps, useImperativeHandle, useRef, useState } from "react";
+import { type ComponentProps, useImperativeHandle, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 import { Card } from "../../core/card/Card";
 import { Icon } from "../../core/icon/Icon";
@@ -39,6 +39,8 @@ import type { Region } from "../../core/states";
 import { Switch } from "../../core/switch/Switch";
 import { EmptyView } from "../../empty-view/EmptyView";
 import { SettingsGroup, SettingsRow } from "../../settings-row/SettingsRow";
+import { applyTheme, useTheme } from "../../theme-switch/ThemeSwitch";
+import { THEME_DARK_QUERY, type ThemeChoice } from "../../theme-switch/theme";
 import { useSettingSave } from "../settings-layout-block/SettingsLayoutBlock";
 
 /** Where the region is: the six words every block shares (core/states.ts Region); it rests on `done`. */
@@ -70,6 +72,47 @@ export const APPEARANCE_DEFAULTS: AppearanceBlockValues = {
   playful: true,
   sounds: false,
 };
+
+const CHOICE = { device: "system", day: "light", night: "dark" } as const satisfies Record<
+  AppearanceBlockLight,
+  ThemeChoice
+>;
+const nightWorn = () => document.documentElement.classList.contains("dark");
+const watchWorn = (change: () => void) => {
+  const seen = new MutationObserver(change);
+  seen.observe(document.documentElement, { attributeFilter: ["class"] });
+  return () => seen.disconnect();
+};
+const nothing = () => () => {};
+const day = () => false;
+const followed = (): ThemeChoice => "system";
+/** What the page wore when the hook first read it: the device's own light, or a day or night your page set itself. */
+const wornAtFirst = () => {
+  let first: ThemeChoice | undefined;
+  return () => {
+    first ??= nightWorn() === matchMedia(THEME_DARK_QUERY).matches ? "system" : nightWorn() ? "dark" : "light";
+    return first;
+  };
+};
+
+/** The light this window shows, and what changes it: hand the first to `values.light` and call the second from
+ *  `onSave("light", …)`. The choice is worn at once (`.dark` and `color-scheme` on `<html>`) and kept on this device,
+ *  as the theme switch keeps it (its useTheme), so the two always agree. With nothing kept the page's own light stands;
+ *  a light your page puts on by itself later is said too, so the row never says Night by day. */
+export function useAppearanceLight() {
+  const [read] = useState(wornAtFirst);
+  const defaultValue = useSyncExternalStore(nothing, read, followed);
+  const { theme, resolved, setTheme } = useTheme({ defaultValue });
+  const night = useSyncExternalStore(watchWorn, nightWorn, day);
+  const worn: AppearanceBlockLight = night ? "night" : "day";
+  const light = theme === "system" && night === (resolved === "dark") ? "device" : worn;
+  const setLight = (next: AppearanceBlockLight) => {
+    setTheme(CHOICE[next]);
+    // worn here too: where your page put its own light on since, the choice kept is no news to useTheme
+    applyTheme(CHOICE[next]);
+  };
+  return [light, setLight] as const;
+}
 
 /** Its words; a pack gives them as "appearance-block" (core-language). */
 export type AppearanceBlockLabels = {

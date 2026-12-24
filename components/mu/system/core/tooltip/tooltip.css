@@ -22,7 +22,7 @@
       inset 0 0 0 1px color-mix(in oklab, var(--mu-tip-ink) 10%, transparent),
       0 var(--mu-space-0-5) 0 color-mix(in oklab, var(--mu-tip-ink) 14%, transparent);
     --mu-keycap-ink: color-mix(in oklab, var(--mu-tip-ink) 82%, transparent);
-    --mu-keycap-r: max(0px, var(--mu-r-key-sm) - var(--mu-space-1));
+    --mu-keycap-r: max(0px, var(--mu-r-cap-sm) - var(--mu-space-1));
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;

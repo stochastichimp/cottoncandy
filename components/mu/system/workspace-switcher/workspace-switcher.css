@@ -53,6 +53,10 @@
     gap: 0;
     padding: 0;
   }
+  /* it hangs from its key and is as wide as it; from the mark alone (a rail) it keeps the popover's own width */
+  .mu-ws-pop[data-slot="popover"]:not([data-mark]) {
+    width: max(var(--anchor-width), calc(var(--mu-space-16) * 3.75));
+  }
   /* the field concentric in the float: inset by the float's corner less the field's */
   :where(.mu-ws-find) {
     padding: calc(var(--mu-r-float) - var(--mu-r-field));
@@ -62,6 +66,14 @@
     display: grid;
     gap: var(--mu-space-1);
     padding: var(--mu-space-0-5) var(--mu-menu-pad) var(--mu-menu-pad);
+  }
+  /* a plan with under 4em of room steps out whole (still read with its name), never a stub of a word */
+  :where(.mu-ws-plan) {
+    display: block;
+    inline-size: clamp(0px, (100% - 4em) * 999, 100%);
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    text-box: inherit;
   }
   :where(.mu-ws-sep) {
     display: grid;

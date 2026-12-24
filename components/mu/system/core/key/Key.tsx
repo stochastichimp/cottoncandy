@@ -30,7 +30,7 @@
    solid in cherry and saying "Confirm"; the second acts. 3s, Escape, a
    press elsewhere or leaving it disarms. A result (`state`, written as
    data-state): done shows a tick in the ok ink and `doneLabel`, failed
-   the fail edge, a faint cherry and `failLabel`, each a face of its own
+   the fail edge, the fail ink and `failLabel`, each a face of its own
    in the one cell, so the width holds.
 
    Hold to confirm (`confirm="hold"`, a step with no undo): held by a
@@ -63,6 +63,7 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 import { composing, focusBy, gave } from "../input";
+import { useWords } from "../language";
 import { InTooltip, OffReason, useNameTip } from "../tooltip/tip";
 import { UNSEEN, Unseen } from "../unseen";
 
@@ -87,6 +88,30 @@ export const INTENTS = ["raised", "ghost", "solid", "danger"] as const;
 export type KeyIntent = (typeof INTENTS)[number];
 /** The key's height: a step of the ladder. */
 export type KeySize = Step;
+
+/* a hold acts while the pointer or the key is still down: the rest of that press (its click as it lifts, the key's
+   repeats) is spent, so a key that takes this one's place never takes it for a press of its own */
+const spend = () => {
+  const eat = (e: Event) => {
+    const k = (e as KeyboardEvent).key;
+    if (!e.isTrusted || (e.type !== "click" && k !== " " && k !== "Enter")) return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  const eaten = ["click", "keydown", "keyup"];
+  const lifts = ["pointerup", "pointercancel", "keyup", "blur"];
+  const end = (e: Event) => {
+    // the key that takes the focus blurs this one: only the window's own blur ends the press
+    if (e.type === "blur" && e.target !== window) return;
+    for (const n of lifts) window.removeEventListener(n, end, true);
+    // the click of this press comes with its lift
+    setTimeout(() => {
+      for (const n of eaten) window.removeEventListener(n, eat, true);
+    });
+  };
+  for (const n of eaten) window.addEventListener(n, eat, true);
+  for (const n of lifts) window.addEventListener(n, end, true);
+};
 
 type Hold = { confirm: "hold"; holdMs?: number };
 type NoHold = { holdMs?: never };
@@ -215,6 +240,9 @@ const wrap = (n: ReactNode) =>
 // biome-ignore lint/suspicious/noExplicitAny: one handler type for a button, a link or a rendered element
 type Ev = SyntheticEvent<any> & Record<string, any>;
 
+/** Its words while it is held or armed, for a language pack ("core-key"). */
+export const KEY_LABELS = { keep: "Keep holding", again: "Press again", armed: "Confirm", hold: "Hold for {s} s" };
+
 export const Key = forwardRef<HTMLButtonElement | HTMLAnchorElement, KeyProps>(function Key(props, ref) {
   const {
     children,
@@ -272,7 +300,7 @@ export const Key = forwardRef<HTMLButtonElement | HTMLAnchorElement, KeyProps>(f
   // twice arms on the first press: only danger's "twice", never a dialog's confirming verb (true)
   const arms = confirm === "twice" && intent === "danger";
   const armed = st === "armed";
-  const L = { keep: "Keep holding", again: "Press again", armed: "Confirm", ...labels };
+  const L = useWords("core-key", KEY_LABELS, labels);
   // a result: the prop, or the data-state a caller wrote by hand (core/action.md)
   const at = (rest as Record<string, unknown>)["data-state"];
   const result = state ?? (at === "done" || at === "failed" ? at : undefined);
@@ -290,12 +318,13 @@ export const Key = forwardRef<HTMLButtonElement | HTMLAnchorElement, KeyProps>(f
     if (off || st === "holding") return;
     const ms = holdMs ?? time(el.current, "--mu-hold");
     set("holding");
-    if (!h.said) say(L.hold ?? `Hold for ${ms / 1000} s`);
+    if (!h.said) say((L.hold ?? "").replace("{s}", `${ms / 1000}`));
     h.said = true;
     later(() => {
       set("held");
       // the pass is this click's alone: a key that went off meanwhile keeps none for the next press
       h.pass = true;
+      spend();
       el.current?.click();
       h.pass = false;
       later(() => set(""));

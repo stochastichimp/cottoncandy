@@ -36,7 +36,7 @@ import {
   type FilterSpan,
   opsFor,
 } from "../filter";
-import { parseNumber } from "../format";
+import { formatNumber, parseNumber } from "../format";
 import type { Step } from "../key/Key";
 import { type SomeOf, useWords } from "../language";
 import { Select, SelectItem } from "../select/Select";
@@ -132,17 +132,19 @@ export const ruleType = (field: FilterField, op: FilterOp): RuleType =>
 // A number is read in the page's locale (core/format), as the rest of the system reads one
 const num = (t: string) => {
   const n = parseNumber(t);
-  return Number.isFinite(n) ? n : undefined;
+  return Number.isNaN(n) ? undefined : n;
 };
+const written = (v: unknown) =>
+  typeof v === "number" ? formatNumber(v, { useGrouping: false, maximumFractionDigits: 20 }) : `${v ?? ""}`;
 // a range as core/filter holds it, { from, to }, for numbers and days alike: either end may be open, never both
 const ends = <T,>(read: (x: string) => T | undefined): [(v: unknown) => string, (t: string) => unknown] => [
-  (v) => (v ? `${(v as FilterRange).from ?? ""}..${(v as FilterRange).to ?? ""}` : ""),
+  (v) => (v ? `${written((v as FilterRange).from)}..${written((v as FilterRange).to)}` : ""),
   (t) => {
     const [a = "", b = "", more] = t.split("..");
     // an end left blank is open (null); one it can't read is undefined
     const from = a.trim() ? read(a) : null;
     const to = b.trim() ? read(b) : null;
-    return more === undefined && t.includes("..") && from !== undefined && to !== undefined && (from ?? to) != null
+    return more === undefined && t.includes("..") && (from ?? to) != null && from !== undefined && to !== undefined
       ? { from: from ?? undefined, to: to ?? undefined }
       : undefined;
   },
@@ -150,16 +152,16 @@ const ends = <T,>(read: (x: string) => T | undefined): [(v: unknown) => string, 
 const day = (t: string) => parseDay(t) ?? undefined;
 const UNITS: Record<string, FilterSpan["unit"]> = { d: "day", w: "week", m: "month" };
 const TYPED: Record<string, [(v: unknown) => string, (t: string) => unknown]> = {
-  number: [(v) => (v == null ? "" : String(v)), num],
+  number: [written, num],
   numbers: ends(num),
-  date: [(v) => String(v ?? ""), day],
+  date: [written, day],
   range: ends(day),
   span: [
     (v) => (v ? `${(v as FilterSpan).n}${(v as FilterSpan).unit[0]}` : ""),
     (t) => {
       // a span of none is no span
       const m = /^\s*([1-9]\d*)\s*([dwm])\s*$/i.exec(t);
-      return m && { n: +(m[1] ?? 0), unit: UNITS[(m[2] ?? "d").toLowerCase()] };
+      return m && { n: +(m[1] ?? 0), unit: UNITS[m[2]?.toLowerCase() ?? ""] };
     },
   ],
 };
@@ -179,16 +181,17 @@ function Typed({
   wrong,
   ...rest
 }: RuleEditorProps & { type: RuleType; example?: string; wrong: string }) {
-  const [show, read] = TYPED[type] ?? [(v: unknown) => String(v ?? ""), (t: string) => t || undefined];
+  const [show, read] = TYPED[type] ?? [written, (t: string) => t || undefined];
   const [text, setText] = useState(() => show(value));
   const [was, setWas] = useState(value);
-  const [left, setLeft] = useState(false);
+  // the words it was left with: said once it is left, never while a figure is half typed
+  const [left, setLeft] = useState<string>();
   // a value set from outside (another field picked, a rule loaded) puts its words back; its own echo never does
   if (!same(value, was)) {
     setWas(value);
     if (!same(value, read(text))) setText(show(value));
   }
-  const bad = !!text.trim() && read(text) == null;
+  const bad = text.trim() && read(text) == null;
   return (
     <Field
       {...rest}
@@ -197,8 +200,8 @@ function Typed({
       value={text}
       // never undefined, so the field keeps its frame and is never remade (nor loses focus) as the words turn wrong
       // and right; an empty line takes no room (rule-row.css)
-      error={error ?? (left && bad ? wrong.replace("{example}", example ?? "") : null)}
-      onBlur={() => setLeft(true)}
+      error={error ?? (left === text && bad ? wrong.replace("{example}", example ?? "") : null)}
+      onBlur={() => setLeft(text)}
       onChange={(e) => {
         setText(e.target.value);
         const v = read(e.target.value) ?? undefined;

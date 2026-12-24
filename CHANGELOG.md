@@ -2,6 +2,22 @@
 
 What changed in the free pieces, newest first. Dates are the day it reached this repository. The app pieces share one version, 1.0.0 today.
 
+## 24 December 2026
+
+**New**
+- Japanese and Simplified Chinese in every app piece that says something of its own, down to the words only a screen reader hears. They sit in a `words` folder beside the piece. English stays as it was, and your own words still win.
+- `Grouped bar chart` can compare things as well as dates (`things`). Every name is shown, on two lines where one has no room.
+- `Save bar` can say what still stops a save (`problem`).
+- `Appearance settings` brings `useAppearanceLight()`, which applies day, night or the device's own on your page.
+
+**Fixed**
+- Charts read their width before they are first drawn, so they no longer grow as a page loads.
+- `Button`, held to confirm: one long press can no longer carry on into the button that takes its place.
+- `Settings row` on a phone: a switch stays at the end of its row.
+- `Checkbox` keeps its square corners in a very round theme, so it never looks like a radio.
+- `Slider` no longer leaves a page a few pixels too wide when the window narrows.
+- `Settings layout` and `Sidebar`: the scroll bar lies over the list's edge, so a lit row keeps its full width.
+
 ## 23 December 2026
 
 **New**

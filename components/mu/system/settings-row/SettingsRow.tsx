@@ -12,8 +12,8 @@
 
    Kinds: a switch (20), a select (32, at least 160 wide so a short value never makes a stub), a segmented (28), a
    link (the value in ink-3 and a chevron, the whole key one press), and a value with its copy key (the core
-   CopyCode). The row is at least 62 (--mu-row-lg) and grows with its words; under 320 the control drops under the
-   words, start-aligned, so a long title never squeezes it.
+   CopyCode). The row is at least 62 (--mu-row-lg) and grows with its words; under 320 a select, a segmented or a
+   link drops under the words, start-aligned, so a long title never squeezes it; a switch stays at the row's end.
 
    The group: a section's title (16/22 at 600) with a count and an end slot, a 13/18 line 4 under it, then the
    core card 8 under that, its rows on core separators, 16 in from the card's sides. Its card can be left out
@@ -31,6 +31,7 @@ import { CopyCode } from "../core/copy-key/CopyKey";
 import { Icon } from "../core/icon/Icon";
 import { ChevronRight } from "../core/icon/icons";
 import { Key } from "../core/key/Key";
+import { useWords } from "../core/language";
 import { Mark } from "../core/marks/Marks";
 import { Separator } from "../core/separator/Separator";
 import { UNSEEN } from "../core/unseen";
@@ -99,7 +100,7 @@ export function SettingsRow({
   className,
   ...rest
 }: SettingsRowProps) {
-  const L = { ...SETTINGS_ROW_LABELS, ...labels };
+  const L = useWords("settings-row", SETTINGS_ROW_LABELS, labels);
   const id = useId();
   const off = disabled;
   const failed = error != null && error !== false;

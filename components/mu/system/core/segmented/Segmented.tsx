@@ -66,6 +66,13 @@ const ends = (e: KeyboardEvent<HTMLElement>) => {
   to.click();
 };
 
+/** How large a box is drawn against how it is laid out: 1 at rest, less while a float it stands in scales in. A place
+    measured on screen is divided by it, so it lands where the box will rest. */
+const drawnAt = (el: HTMLElement) => {
+  const laid = Number.parseFloat(getComputedStyle(el).width);
+  return laid ? el.getBoundingClientRect().width / laid || 1 : 1;
+};
+
 /** Options that share a finger's full-width track (CSS gives them a flex-grow), or that give way in a narrow one
     (their words really overflow, read from the words themselves, never from a fractional width, which an engine
     without calc-size gives every option), land on whole pixels, as the key does: each edge of the shares the track
@@ -80,11 +87,16 @@ export function snapShares(items: HTMLElement[]) {
     const t = i.querySelector<HTMLElement>(".mu-seg-text") ?? i.querySelector<HTMLElement>(".mu-seg-words");
     return !!t && t.scrollWidth > t.clientWidth;
   });
-  if (!first || !parent || (getComputedStyle(first).flexGrow === "0" && !cut)) return;
+  if (!first || !parent) return;
+  const shared = getComputedStyle(first).flexGrow !== "0";
+  if (!shared && !cut) return;
+  // equal shares that cut a word: each has its own words' width first, and they share what is left
+  if (shared && cut) for (const i of items) i.style.flex = "1 1 auto";
+  const k = drawnAt(parent);
   const at = parent.getBoundingClientRect().left;
   const edges = items.map((i) => {
     const r = i.getBoundingClientRect();
-    return [Math.round(r.left - at), Math.round(r.right - at)];
+    return [Math.round((r.left - at) / k), Math.round((r.right - at) / k)];
   });
   items.forEach((i, n) => {
     const [l, r] = edges[n] as [number, number];
@@ -223,10 +235,11 @@ function SegmentedInner<V extends string>(
       snapShares([...el.querySelectorAll<HTMLElement>(":scope > .mu-seg-opt")]);
       const on = el.querySelector<HTMLElement>("[data-checked]");
       if (!on) return;
+      const k = drawnAt(el);
       const b = el.getBoundingClientRect();
       const o = on.getBoundingClientRect();
-      el.style.setProperty("--mu-seg-l", `${o.left - b.left - el.clientLeft}px`);
-      el.style.setProperty("--mu-seg-r", `${b.right - o.right - el.clientLeft}px`);
+      el.style.setProperty("--mu-seg-l", `${(o.left - b.left) / k - el.clientLeft}px`);
+      el.style.setProperty("--mu-seg-r", `${(b.right - o.right) / k - el.clientLeft}px`);
     };
     place();
     const ro = new ResizeObserver(place);

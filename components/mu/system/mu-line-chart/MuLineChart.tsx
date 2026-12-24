@@ -23,6 +23,10 @@
    change (a range, a series switched) the lines travel on --mu-grow and the figures and axis words swap (core/chart). A
    lone reading between two gaps draws its dot.
 
+   Expected (`expected`, the first reading still to come): the line goes on past the newest real reading in the quiet
+   grey, its wash with it, the live mark stays on the newest real one, and the legend names the two. A reading there
+   says it is expected. Left out, nothing changes.
+
    Not here yet: mirror, a table under the plot and the tile size. */
 
 import "../core/tokens.css";
@@ -33,6 +37,7 @@ import { Card } from "../core/card/Card";
 import {
   AxisX,
   AxisY,
+  axisUnit,
   ChartHead,
   type Curve,
   type Direction,
@@ -56,6 +61,7 @@ import {
   useTrio,
   useWidth,
 } from "../core/chart";
+import { useWords } from "../core/language";
 import { useLocale } from "../core/locale";
 import { useLatest } from "../core/motion";
 
@@ -71,12 +77,17 @@ export type MuLineChartLabels = {
   missing: string;
   /** One series in a reading: {name} and its figure, {v}. */
   value: string;
+  /** With `expected`: the readings that came in, and those still to come. */
+  actual: string;
+  expected: string;
 };
 export const MU_LINE_CHART_LABELS: MuLineChartLabels = {
   ranges: "Range",
   empty: "No data yet",
   missing: "No reading",
   value: "{name} {v}",
+  actual: "So far",
+  expected: "Expected",
 };
 
 export type MuLineChartProps = Omit<ComponentProps<"figure">, "children" | "title"> & {
@@ -88,6 +99,8 @@ export type MuLineChartProps = Omit<ComponentProps<"figure">, "children" | "titl
   kpis?: Kpi[];
   curve?: Curve;
   band?: Band;
+  /** The index of the first reading that hasn't happened yet: from the one before it the line is drawn in grey. */
+  expected?: number;
   /** Which way is good for every figure's change (a cost: "down"); left out, a change is never coloured. */
   deltaGood?: Direction;
   /** The span on a screen, whose page holds the one range ("30 days"); shown when there is no range control. */
@@ -114,10 +127,14 @@ export type MuLineChartProps = Omit<ComponentProps<"figure">, "children" | "titl
   /** Live: how many readings show; left out, as many as were given. */
   span?: number;
   format?: Format;
+  /** The axis' unit, a template round each tick: "£{v}k" for a chart in thousands of pounds. */
+  axis?: string;
+  /** The plot's height in px, its axis words not counted (`168`): less, for a chart on a page that has to end in a laptop's window. */
+  height?: number;
   labels?: Partial<MuLineChartLabels>;
 };
 
-const H = 168; // the plot's height
+const PLOT = 168; // the plot's height, left out
 const YW = 40; // the axis words' column at the plot's end
 const AIRX = 8; // between the plot and its axis words
 const PAD = 8; // above the top and under the floor, so the head's ring stays inside
@@ -182,6 +199,7 @@ export function MuLineChart({
   kpis = [],
   curve = "smooth",
   band,
+  expected,
   deltaGood,
   meta,
   ranges,
@@ -199,12 +217,14 @@ export function MuLineChart({
   subscribe,
   span,
   format,
+  axis,
+  height: H = PLOT,
   labels,
   className,
   ref,
   ...rest
 }: MuLineChartProps) {
-  const W = { ...MU_LINE_CHART_LABELS, ...labels };
+  const W = useWords("mu-line-chart", MU_LINE_CHART_LABELS, labels);
   // the readings given, and any that arrive live after them (the last span)
   const { categories, series, quiet } = useLive(given, readings, subscribe, span);
   const uid = useId().replace(/[^\w-]/g, "");
@@ -219,8 +239,9 @@ export function MuLineChart({
   const shown = series.map((_, j) => !off.includes(j));
   const sc = useMemo(() => {
     const vals = series.flatMap((s, j) => (off.includes(j) ? [] : s.values)).filter((v): v is number => v != null);
-    return scale(band ? [...vals, band.from, band.to] : vals);
-  }, [series, off, band]);
+    // what is likely is weighed against what came in, by eye: it stands on 0
+    return scale(band ? [...vals, band.from, band.to] : vals, expected != null);
+  }, [series, off, band, expected]);
   const pw = Math.max(0, w - YW - AIRX);
   const x = (i: number) => (n > 1 ? (pw * i) / (n - 1) : pw / 2);
   const y = (v: number) => PAD + (H - 2 * PAD) * (1 - (v - sc.lo) / (sc.hi - sc.lo || 1));
@@ -240,6 +261,8 @@ export function MuLineChart({
     plot,
     quiet,
   );
+  // where what came in ends: the newest real reading's place, when some are still to come
+  const until = expected !== undefined && expected > 0 && expected < n ? expected - 1 : null;
   const lines = series.map((_, j) => runs(drawn[j + 1] ?? [], x));
   const liveJ = live === undefined ? series.length - 1 : live;
   const reading = act != null && act >= 0 && act < n ? act : null;
@@ -256,15 +279,29 @@ export function MuLineChart({
           categories[reading] ?? "",
           series.flatMap((s, j) => {
             const v = s.values[reading];
-            return shown[j] ? [[s.name, v == null ? null : fmt(v)] as [string, string | null]] : [];
+            const name = until !== null && reading > until ? W.expected : s.name;
+            return shown[j] ? [[name, v == null ? null : fmt(v)] as [string, string | null]] : [];
           }),
           W.value,
           W.missing,
         );
-  // the x words: five, evenly picked, the first and the last among them, each under its own reading
-  const xw = n > 1 ? [...new Set([0, 1, 2, 3, 4].map((k) => Math.floor(((n - 1) * k) / 4)))] : [0];
+  // the x words, each under its own reading: four steps at most, every one as long, counted back from the last so the
+  // newest has its word
+  const every = Math.max(1, Math.ceil((n - 1) / 4));
+  const xw = Array.from({ length: n }, (_, i) => i).filter((i) => (n - 1 - i) % every === 0);
   // the legend, when the figures don't name every series (each line is named and can be switched)
   const legend = unnamed(kpis, series.length);
+  // the line's one or two stretches: what came in, in its colour, and what is still to come, in grey, each clipped to
+  // its side so the curve through both is one curve
+  const halves =
+    until === null
+      ? [{ id: "", next: false }]
+      : [
+          { id: "a", next: false },
+          { id: "b", next: true },
+        ];
+  const inkOf = (s: Series, j: number, next: boolean) =>
+    ({ "--mu-c": next ? "var(--mu-line-chart-next)" : toneOf(s, j) }) as CSSProperties;
   const [bandTop = 0, bandFoot = 0] = drawn[0] ?? [];
 
   return (
@@ -307,10 +344,20 @@ export function MuLineChart({
                   >
                     <feGaussianBlur stdDeviation="0.2" />
                   </filter>
+                  {until !== null && (
+                    <>
+                      <clipPath id={`${uid}ca`}>
+                        <rect x={-PAD} y={0} width={Math.max(0, x(until) + PAD)} height={H} />
+                      </clipPath>
+                      <clipPath id={`${uid}cb`}>
+                        <rect x={x(until)} y={0} width={Math.max(0, pw - x(until) + PAD)} height={H} />
+                      </clipPath>
+                    </>
+                  )}
                 </defs>
                 {w > 0 && (
                   <>
-                    <AxisY ticks={sc.ticks} y={y} width={w} plot={pw} quiet={quiet} />
+                    <AxisY ticks={sc.ticks} y={y} width={w} plot={pw} word={axisUnit(axis, loc)} quiet={quiet} />
                     {band && (
                       <rect
                         className="mu-line-chart-band"
@@ -320,63 +367,78 @@ export function MuLineChart({
                         height={Math.max(0, bandFoot - bandTop)}
                       />
                     )}
-                    {series.map((s, j) =>
-                      shown[j] ? (
-                        <g key={s.name} style={{ "--mu-c": toneOf(s, j) } as CSSProperties}>
-                          <linearGradient id={`${uid}w${j}`} x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0" className="mu-chart-wash-top" />
-                            <stop offset="1" className="mu-chart-wash-end" />
-                          </linearGradient>
-                          {lines[j]?.map((p) =>
-                            p.length > 1 ? (
-                              <path
-                                key={p[0]?.[0]}
-                                className="mu-chart-wash"
-                                fill={`url(#${uid}w${j})`}
-                                d={`${linePath(p, curve)}L${p[p.length - 1]?.[0] ?? 0} ${H - PAD}L${p[0]?.[0] ?? 0} ${H - PAD}Z`}
-                              />
-                            ) : null,
-                          )}
-                        </g>
-                      ) : null,
-                    )}
-                    {series.map((s, j) =>
-                      shown[j]
-                        ? lines[j]?.map((p) =>
-                            p.length > 1 ? (
-                              <path
-                                key={`${s.name}@${p[0]?.[0]}`}
-                                className="mu-chart-line"
-                                data-mark=""
-                                style={{ "--mu-c": toneOf(s, j) } as CSSProperties}
-                                d={linePath(p, curve)}
-                              />
-                            ) : (
-                              // a run of one reading (a gap on both sides) draws its dot, so sparse readings show
-                              <circle
-                                key={`${s.name}@${p[0]?.[0]}`}
-                                className="mu-chart-dot"
-                                data-mark=""
-                                style={{ "--mu-c": toneOf(s, j) } as CSSProperties}
-                                cx={p[0]?.[0] ?? 0}
-                                cy={p[0]?.[1] ?? 0}
-                              />
-                            ),
-                          )
-                        : null,
-                    )}
+                    {halves.map(({ id, next }) => (
+                      <g key={id} clipPath={id ? `url(#${uid}c${id})` : undefined}>
+                        {series.map((s, j) =>
+                          shown[j] ? (
+                            <g key={s.name} style={inkOf(s, j, next)}>
+                              <linearGradient id={`${uid}w${j}${id}`} x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0" className="mu-chart-wash-top" />
+                                <stop offset="1" className="mu-chart-wash-end" />
+                              </linearGradient>
+                              {lines[j]?.map((p) =>
+                                p.length > 1 ? (
+                                  <path
+                                    key={p[0]?.[0]}
+                                    className="mu-chart-wash"
+                                    fill={`url(#${uid}w${j}${id})`}
+                                    d={`${linePath(p, curve)}L${p[p.length - 1]?.[0] ?? 0} ${H - PAD}L${p[0]?.[0] ?? 0} ${H - PAD}Z`}
+                                  />
+                                ) : null,
+                              )}
+                            </g>
+                          ) : null,
+                        )}
+                        {series.map((s, j) =>
+                          shown[j]
+                            ? lines[j]?.map((p) =>
+                                p.length > 1 ? (
+                                  <path
+                                    key={`${s.name}@${p[0]?.[0]}`}
+                                    className="mu-chart-line"
+                                    data-mark=""
+                                    style={inkOf(s, j, next)}
+                                    d={linePath(p, curve)}
+                                  />
+                                ) : (
+                                  // a run of one reading (a gap on both sides) draws its dot, so sparse readings show
+                                  <circle
+                                    key={`${s.name}@${p[0]?.[0]}`}
+                                    className="mu-chart-dot"
+                                    data-mark=""
+                                    style={inkOf(s, j, next)}
+                                    cx={p[0]?.[0] ?? 0}
+                                    cy={p[0]?.[1] ?? 0}
+                                  />
+                                ),
+                              )
+                            : null,
+                        )}
+                      </g>
+                    ))}
                     {series.map((s, j) => {
                       const rs = lines[j] ?? [];
-                      const last = rs[rs.length - 1]?.at(-1);
-                      if (!shown[j] || !last) return null;
+                      const end = rs[rs.length - 1]?.at(-1);
+                      // the live mark is the newest real reading's: what is expected ends in a quiet dot of its own
+                      const now = until === null ? undefined : drawn[j + 1]?.[until];
+                      const last = until !== null && now !== undefined && Number.isFinite(now) ? [x(until), now] : end;
+                      if (!shown[j] || !last || !end) return null;
                       // the head: the newest reading's, or the read one's where it has a reading (every curve
                       // passes through its readings, so the dot sits on the line at the reading's own height)
                       const at = reading != null && s.values[reading] != null ? reading : null;
                       const hy = at == null ? undefined : drawn[j + 1]?.[at];
-                      const [cx, cy] = at != null && hy != null && Number.isFinite(hy) ? [x(at), hy] : last;
+                      const [cx = 0, cy = 0] = at != null && hy != null && Number.isFinite(hy) ? [x(at), hy] : last;
                       const lit = j === liveJ && at == null;
                       return (
-                        <g key={s.name} style={{ "--mu-c": toneOf(s, j) } as CSSProperties}>
+                        <g key={s.name} style={inkOf(s, j, until !== null && at !== null && at > until)}>
+                          {until !== null && at === null && last !== end && (
+                            <circle
+                              className="mu-chart-dot"
+                              style={inkOf(s, j, true)}
+                              cx={end[0] ?? 0}
+                              cy={end[1] ?? 0}
+                            />
+                          )}
                           {lit && <circle className="mu-chart-live" filter={`url(#${uid}l)`} cx={cx} cy={cy} />}
                           <circle className="mu-chart-dot" data-mark="" cx={cx} cy={cy} />
                         </g>
@@ -407,7 +469,16 @@ export function MuLineChart({
           )}
         </div>
         <Stats kpis={kpis} series={series} shown={shown} toggle={toggle} good={deltaGood} quiet={quiet} />
-        {legend && <Legend series={series} shown={shown} toggle={toggle} />}
+        {until !== null && series.length === 1 ? (
+          <Legend
+            keys={[
+              { tone: toneOf(series[0] ?? {}, 0), words: W.actual },
+              { tone: "var(--mu-line-chart-next)", words: W.expected },
+            ]}
+          />
+        ) : (
+          legend && <Legend series={series} shown={shown} toggle={toggle} />
+        )}
       </Card>
     </figure>
   );

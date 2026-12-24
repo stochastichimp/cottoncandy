@@ -26,6 +26,13 @@ import {
   PLINTH,
   TICK,
 } from "../core/figure/Figure";
+import { useWords } from "../core/language";
+
+/** Its name and each part's words, for a language pack ("all-caught-up-figure"). */
+const WORDS = {
+  label: "A neat pile of read notification cards with a tick on top",
+  say: { stack: "the cards, squared up", tick: "the tick" },
+};
 
 const CARDS = 4;
 const T = 1.7;
@@ -65,9 +72,9 @@ const STROKE: P2[] = [
 
 export const allCaughtUp: FigureDef<{ mess: number; hop: number }> = {
   id: "all-caught-up-figure",
-  label: "A neat pile of read notification cards with a tick on top",
+  label: WORDS.label,
   parts: ["stack", "tick"],
-  say: { stack: "the cards, squared up", tick: "the tick" },
+  say: WORDS.say,
   rest: { mess: 1, hop: 0 },
   pops: ["hop"],
   play: "tick",
@@ -121,9 +128,10 @@ export const allCaughtUp: FigureDef<{ mess: number; hop: number }> = {
 export type AllCaughtUpFigureProps = Omit<ComponentProps<"div">, "children" | "defaultValue" | "ref"> & FigureOwnProps;
 
 export const AllCaughtUpFigure = forwardRef<FigureHandle, AllCaughtUpFigureProps>(function AllCaughtUpFigure(
-  { ...rest },
+  { label, labels, ...rest },
   ref,
 ) {
+  const { label: name, say } = useWords("all-caught-up-figure", WORDS, { label, say: labels });
   // the root is the core figure's: it carries data-mu-system and every prop given here
-  return <Figure ref={ref} def={allCaughtUp} data-mu-system="core" {...rest} />;
+  return <Figure ref={ref} def={allCaughtUp} label={name} labels={say} data-mu-system="core" {...rest} />;
 });

@@ -24,6 +24,7 @@
   /* the item's root holds the card; it fills its row, so a shrink-to-fit parent (a flex row, a grid's auto track)
      never squeezes the card's container to nothing */
   :where(.mu-data-table) {
+    position: relative; /* what only a screen reader hears scrolls with the table, never outside its page */
     inline-size: 100%;
     min-width: 0;
     /* the look's own measures, each from tokens */
@@ -41,6 +42,23 @@
     --mu-data-table-row: calc(var(--mu-row-md) + var(--mu-space-0-5));
     --mu-data-table-head: var(--mu-size-md);
   }
+  /* `lines`: 8 above and below a cell's two lines (4 compact). With 2 every row is as tall as two lines and their air
+     (54; 46 compact); with "own" a one-line row keeps its height. The boxes and the ⋯ key are centred, with none */
+  :where(.mu-data-table[data-lines="2"]) {
+    --mu-data-table-row: calc(var(--mu-leading-md) + var(--mu-leading-sm) + 2 * var(--mu-data-table-air));
+  }
+  :where(.mu-data-table[data-lines]) {
+    --mu-data-table-air: var(--mu-space-2);
+  }
+  :where(
+    .mu-data-table[data-lines]:is([data-mu-density="compact"], [data-density="compact"]),
+    :is([data-mu-density="compact"], [data-density="compact"]) .mu-data-table[data-lines]
+  ) {
+    --mu-data-table-air: var(--mu-space-1);
+  }
+  .mu-data-table:where([data-lines]) :where(.mu-table tbody td:not(.mu-data-table-pick, .mu-data-table-act)) {
+    padding-block: var(--mu-data-table-air);
+  }
   /* the card, flush (the core card's inset="none"): what it holds sits inside its rim, clipped to the rim's inner
      corner, so the sticky header never covers the rim. It is its own width's container, which takes no width from
      what it holds. Its ground is the plain card, its edge one 1px key-rim ring on its 16 corner */
@@ -51,6 +69,15 @@
   }
   .mu-data-table-card.mu-card::after {
     box-shadow: inset 0 0 0 1px var(--mu-key-rim);
+  }
+  /* the rows' scroll in focus: its ring goes round the card, whole, on the card's own corner. Round the scroll the card
+     would cut it off, and the scroll has no corner of its own */
+  .mu-data-table-card.mu-card:has(.mu-data-table-scroll > [data-slot="scroll-area-view"]:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  .mu-data-table-scroll.mu-scroll:has(> [data-slot="scroll-area-view"]:focus-visible) {
+    outline: none;
   }
   /* `heading`: a 44 row first in the card (the core card header): the name, its quiet count 6 after it, your keys at
      the end, their glyphs on the 24 gutter */
@@ -449,7 +476,8 @@
     :where(.mu-data-table-bar > .mu-check-row) {
       padding-block: var(--mu-space-1);
     }
-    .mu-data-table-sort.mu-key {
+    .mu-data-table-sort.mu-key,
+    .mu-data-table-item > .mu-data-table-more.mu-key {
       --mu-key-r: max(0px, calc(var(--mu-r-card) - var(--mu-space-2)));
     }
     /* the glyph alone beside your bulk keys: its target reaches 8 out each side, to the card's edge and to the bulk
@@ -480,6 +508,11 @@
     box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--mu-ink) 6%, transparent);
     font-variant-numeric: tabular-nums;
   }
+  /* the end's 8 is for the actions key, whose glyph then stands on the inset; a list with no such key has the inset at
+     both ends */
+  :where(.mu-data-table-list:not(:has(.mu-data-table-more)) > .mu-data-table-item) {
+    padding-inline-end: var(--mu-inset);
+  }
   /* to a finger the title's 20 line stands in the middle of a 44 (12 above it), so the 44 targets of the keys on it
      stop at the row's top and never reach over the row before */
   @media (pointer: coarse) {
@@ -504,6 +537,19 @@
     min-width: 0;
     overflow-wrap: anywhere;
   }
+  /* the figure ends the title's line, and the quiet line has the row's whole width under both, so a long figure never
+     takes a word from it */
+  :where(.mu-data-table-words:has(> .mu-data-table-end)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    column-gap: var(--mu-space-3);
+  }
+  :where(.mu-data-table-words > .mu-data-table-end) {
+    grid-area: 1 / 2;
+  }
+  :where(.mu-data-table-detail) {
+    grid-column: 1 / -1;
+  }
   :where(.mu-data-table-title) {
     font-size: var(--mu-text-md);
     line-height: var(--mu-leading-md);
@@ -522,8 +568,9 @@
     ) {
     padding-inline-start: calc(var(--mu-icon-lg) + var(--mu-space-2));
   }
-  /* a status in the quiet line keeps to the line: its mark and word inline, on the line's top as the words are */
-  :where(.mu-data-table-detail .mu-table-status) {
+  /* a status in the quiet line keeps to the line: its mark and word inline, on the line's top as the words are. Over
+     the core's own status (zero weight) in any sheet order */
+  .mu-data-table :where(.mu-data-table-detail .mu-table-status) {
     display: inline-flex;
     vertical-align: top;
   }
@@ -557,10 +604,21 @@
     white-space: pre;
   }
   :where(.mu-data-table-end) {
-    flex: none;
     font-size: var(--mu-text-md);
     line-height: var(--mu-leading-md);
     color: var(--mu-ink);
+  }
+  /* a line of the row's own under all of it, from inset to inset */
+  :where(.mu-data-table-item:has(> .mu-data-table-under)) {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  :where(.mu-data-table-under) {
+    flex: 1 0 100%;
+    min-width: 0;
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    color: var(--mu-ink-3);
   }
   /* nothing: the core empty row's words, on the card's inset */
   :where(.mu-data-table-none) {

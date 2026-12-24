@@ -9,7 +9,9 @@
   :where(.mu-key) {
     --mu-key-h: var(--mu-size-sm);
     --mu-key-pad: var(--mu-space-2-5);
-    --mu-key-r: var(--mu-r-key-sm);
+    /* its own corner, by step and shape; a part whose edge it stands at sets --mu-key-r over it (concentric) */
+    --mu-key-own: var(--mu-r-key-sm);
+    --mu-key-r: var(--mu-key-own);
     --mu-key-fill: var(--mu-solid);
     --mu-key-on: var(--mu-solid-ink);
     --mu-key-wait: var(--mu-now);
@@ -62,7 +64,7 @@
   :where(.mu-key:is([data-size="32"], [data-size="36"], [data-size="40"])) {
     --mu-key-h: var(--mu-size-md);
     --mu-key-pad: var(--mu-space-3);
-    --mu-key-r: var(--mu-r-key-md);
+    --mu-key-own: var(--mu-r-key-md);
     --mu-key-glyph: var(--mu-icon-md);
     font-size: var(--mu-text-md);
     line-height: var(--mu-leading-md);
@@ -109,7 +111,7 @@
   /* a raised icon-only key is a keycap, never a pill: its own corner (--mu-r-cap-sm at 24–28, --mu-r-cap-md above), a
      firmer rim (22% by day, 16% by night), a 2 lip at its foot, and a closer drop. Hover still firms the rim */
   :where(.mu-key[data-square][data-intent="raised"]) {
-    --mu-key-r: var(--mu-r-cap-sm);
+    --mu-key-own: var(--mu-r-cap-sm);
     --mu-key-rim: var(--mu-h-rim, color-mix(in oklab, var(--mu-rim-ink) calc(22% - 6% * var(--mu-night)), transparent));
     box-shadow:
       inset 0 0 0 1px var(--mu-key-rim),
@@ -119,7 +121,7 @@
       0 1px 2px var(--mu-key-drop);
   }
   :where(.mu-key[data-square][data-intent="raised"]:is([data-size="32"], [data-size="36"], [data-size="40"])) {
-    --mu-key-r: var(--mu-r-cap-md);
+    --mu-key-own: var(--mu-r-cap-md);
   }
   :where(.mu-key[data-square]:is([data-size="36"], [data-size="40"])) {
     --mu-key-glyph: var(--mu-icon-lg);
@@ -156,6 +158,17 @@
     :where(.mu-key[data-intent="solid"]:hover:not([aria-disabled="true"])) {
       background: color-mix(in oklab, var(--mu-key-fill) 88%, var(--mu-key-toward, var(--mu-key-on)));
     }
+  }
+
+  /* the key that opened a float answers with colour, never scale: its rim steps up over a 5% fill. Here, after
+     the key's own paint, so no order of files can lose it. Not for its tooltip, which marks the
+     key as open too but expands nothing */
+  :where(.mu-key[data-popup-open][aria-expanded="true"]:not([data-quiet], [data-intent="solid"])) {
+    --mu-key-rim: var(--mu-key-rim-on);
+    background: color-mix(in oklab, var(--mu-ink) 5%, var(--mu-key));
+  }
+  :where(.mu-key[data-popup-open][aria-expanded="true"][data-quiet]) {
+    background: var(--mu-wash-hover);
   }
 
   /* pressed (a toggle that is on; data-pressed, from the prop): a raised key sinks into the well's colour with a
@@ -300,7 +313,7 @@
   :where(.mu-key[data-fill] .mu-key-face) {
     justify-content: flex-start;
   }
-  :where(.mu-key svg:not(:is(.mu-keycap, .mu-avatar, .mu-badge, .mu-mark, .mu-chip) *)) {
+  :where(.mu-key svg:not(:is(.mu-keycap, .mu-avatar, .mu-bot, .mu-badge, .mu-mark, .mu-chip) *)) {
     flex: none;
     width: var(--mu-key-glyph, var(--mu-icon-sm));
     height: var(--mu-key-glyph, var(--mu-icon-sm));
@@ -370,8 +383,8 @@
   }
 
   /* a result (data-state): done says it with a tick in the ok ink (a solid step's own words on its fill); failed
-     takes the fail edge, a faint cherry and the fail ink over any intent, until it is cleared. After hover, so they
-     hold under a pointer */
+     takes the fail edge and the fail ink on the raised key's own paint, never a tinted one, over any intent, until it
+     is cleared. After hover, so they hold under a pointer */
   :where(.mu-key-tick) {
     color: var(--mu-ok-ink);
   }
@@ -379,14 +392,13 @@
     color: inherit;
   }
   :where(.mu-key[data-state="failed"]) {
-    --mu-key-fail: color-mix(in oklab, var(--mu-cherry) 8%, transparent);
-    background: var(--mu-key-fail);
+    background: linear-gradient(var(--mu-key-fail, transparent) 0 0), var(--mu-key-paint);
     box-shadow: inset 0 0 0 1px var(--mu-tone-fail);
     color: var(--mu-fail-ink);
   }
   @media (hover: hover) and (pointer: fine) {
     :where(.mu-key[data-state="failed"]:hover:not([aria-disabled="true"])) {
-      --mu-key-fail: color-mix(in oklab, var(--mu-cherry) 12%, transparent);
+      --mu-key-fail: color-mix(in oklab, var(--mu-ink) 4%, transparent);
     }
   }
 

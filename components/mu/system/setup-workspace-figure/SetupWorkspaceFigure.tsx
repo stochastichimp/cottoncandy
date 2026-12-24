@@ -32,6 +32,14 @@ import {
   TICK,
   WEIGHT,
 } from "../core/figure/Figure";
+import { useWords } from "../core/language";
+
+/** Its name and each part's words, for a language pack ("setup-workspace-figure"). */
+const WORDS = {
+  label: "A stepper of three keys, the first done and the second next",
+  say: { next: "step two, next" },
+  second: "Track",
+};
 
 const BAR = PLINTH + 3;
 // the bar's ends are round (its corner radius is half its depth), so the end keys sit on those round ends' centres:
@@ -74,13 +82,13 @@ const THREE: P2[] = [
 
 export const setupWorkspace: FigureDef<{ press: number; fill: number }> = {
   id: "setup-workspace-figure",
-  label: "A stepper of three keys, the first done and the second next",
+  label: WORDS.label,
   parts: ["next"],
-  say: { next: "step two, next" },
+  say: WORDS.say,
   rest: { press: 0, fill: 0 },
   pops: ["press"],
   answer: (part) => (part === "next" ? { press: 1, fill: 1 } : { press: 0, fill: 0 }),
-  second: { say: "Track" },
+  second: { say: WORDS.second },
   christmas: { accent: "pine", accent2: "gold" },
   build(sc, { press, fill }) {
     sc.plinth(-30.5, -14, 30.5, 14, PLINTH);
@@ -112,9 +120,10 @@ export type SetupWorkspaceFigureProps = Omit<ComponentProps<"div">, "children" |
   FigureOwnProps;
 
 export const SetupWorkspaceFigure = forwardRef<FigureHandle, SetupWorkspaceFigureProps>(function SetupWorkspaceFigure(
-  { ...rest },
+  { label, labels, ...rest },
   ref,
 ) {
+  const { label: name, say } = useWords("setup-workspace-figure", WORDS, { label, say: labels });
   // the root is the core figure's: it carries data-mu-system and every prop given here
-  return <Figure ref={ref} def={setupWorkspace} data-mu-system="core" {...rest} />;
+  return <Figure ref={ref} def={setupWorkspace} label={name} labels={say} data-mu-system="core" {...rest} />;
 });

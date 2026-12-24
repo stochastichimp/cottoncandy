@@ -63,6 +63,10 @@
     overflow: clip;
     text-overflow: ellipsis;
   }
+  /* a cell of words keeps one line's air above and below, so a wrapped one never touches the row's hairlines */
+  :where(.mu-table td:not(:has(button, input, a, [tabindex], [data-slot], svg, img))) {
+    padding-block: max(0px, calc((var(--mu-row-md) - 1lh) / 2));
+  }
   :where(.mu-table tbody tr:last-child > td) {
     box-shadow: none;
   }

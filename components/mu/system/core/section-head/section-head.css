@@ -1,6 +1,6 @@
 /* @mu-release 1.0.0 */
 /* ══ Section head ══════════════════════════════════════════
-   One line: the fold key, a 12 glyph, the name in the caps face, the
+   One line: the fold key, a 12 glyph, the name at 12/16, the
    count beside it, and the end slot at the head's end. 8 above, 4 below, 6 between its parts. */
 
 @layer theme, base, components, utilities;
@@ -31,11 +31,9 @@
     gap: var(--mu-space-1-5);
     min-inline-size: 0;
     margin: 0;
-    font-size: var(--mu-text-caps);
-    line-height: var(--mu-leading-caps);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
     font-weight: var(--mu-weight-medium);
-    letter-spacing: var(--mu-tracking-caps);
-    text-transform: uppercase;
   }
   /* the fold key's box sits 4 into the head's inset, so its chevron lines up with the rows' faces */
   :where(.mu-section-head-h > .mu-key:first-child) {

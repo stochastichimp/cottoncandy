@@ -11,6 +11,8 @@
      cross stay light */
   :where(.mu-line-chart) {
     --mu-wash-top: var(--mu-plot-wash-line);
+    /* what is still to come: the ink at 45% on the card, a grey a line can carry (3:1) in either light */
+    --mu-line-chart-next: color-mix(in oklab, var(--mu-ink) 45%, var(--mu-card));
   }
   /* a limit band: the amber of needs-you, as a flat wash at the chart band (10%) */
   :where(.mu-line-chart-band) {

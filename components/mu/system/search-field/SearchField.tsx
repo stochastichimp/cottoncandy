@@ -59,6 +59,7 @@ import { Search, X } from "../core/icon/icons";
 import { composing, focusBy, keyTaken } from "../core/input";
 import { Key } from "../core/key/Key";
 import { Keycap } from "../core/keycap/Keycap";
+import { useWords } from "../core/language";
 
 export type SearchFieldLabels = {
   /** The field's name and its placeholder. */
@@ -173,7 +174,7 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
   },
   ref,
 ) {
-  const L = { ...LABELS, ...given };
+  const L = useWords("search-field", LABELS, given);
   // a phone has no keyboard to press ⌘K on: no keycap there
   const phone = usePhone();
   const known = useSyncExternalStore(never, platformMod, () => null);

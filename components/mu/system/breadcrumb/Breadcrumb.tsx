@@ -43,6 +43,7 @@ import { cn } from "@/lib/utils";
 import { Icon } from "../core/icon/Icon";
 import { ChevronDown, ChevronLeft, Ellipsis, Folder } from "../core/icon/icons";
 import { Key } from "../core/key/Key";
+import { useWords } from "../core/language";
 import { linkElement } from "../core/link/Link";
 import { Menu, MenuItem } from "../core/menu/Menu";
 import type { Pressable } from "../core/states";
@@ -143,7 +144,7 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(function Brea
   { parents, current, pages, onDrill, labels: given, className, ...rest },
   ref,
 ) {
-  const L = { ...LABELS, ...given };
+  const L = useWords("breadcrumb", LABELS, given);
   const A = linkElement();
   const up = parents[parents.length - 1];
   const folds = parents.length > BREADCRUMB_FOLD_AFTER;

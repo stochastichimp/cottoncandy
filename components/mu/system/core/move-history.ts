@@ -24,6 +24,7 @@
 import { type RefObject, useEffect, useRef } from "react";
 import { announce } from "./announcer/Announcer";
 import { keyTaken } from "./input";
+import { useWords } from "./language";
 import { useLatest } from "./motion";
 
 /** What is said before a played move's own words, unless `labels` says otherwise: {move} is what run returned. */
@@ -52,6 +53,7 @@ export function historyKey(e: KeyboardEvent): "undo" | "redo" | null {
 /** The last `keep` moves, taken back and made again by ⌘Z and ⇧⌘Z on `root`. push(move) after each landed move. */
 export function useMoveHistory<M>(root: RefObject<HTMLElement | null>, options: MoveHistoryOptions<M>) {
   const opts = useLatest(options);
+  const words = useLatest(useWords("core-move-history", MOVE_HISTORY_LABELS, options.labels));
   const mem = useRef({ past: [] as M[], next: [] as M[], playing: false });
   const keep = options.keep ?? 0;
 
@@ -80,7 +82,7 @@ export function useMoveHistory<M>(root: RefObject<HTMLElement | null>, options: 
     from.pop();
     if (done === false) return false;
     (back ? m.next : m.past).push(move);
-    const { undone, redone } = { ...MOVE_HISTORY_LABELS, ...opts.current.labels };
+    const { undone, redone } = words.current;
     if (typeof done === "string") announce(root.current, (back ? undone : redone).replace("{move}", done));
     return true;
   };

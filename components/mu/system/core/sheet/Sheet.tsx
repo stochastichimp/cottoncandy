@@ -47,27 +47,47 @@ import { focusBy, give } from "../input";
 import { Key } from "../key/Key";
 import { type SomeOf, useWords } from "../language";
 
-/** Where focus starts in a layer that holds a form: the first field marked wrong, the first field, a choice's picked
- * option, then what the layer names (its ×). */
+/** Where focus starts in a layer that holds a form: the first field marked wrong; the stop the layer's own body names
+ * (`data-first-stop` on it); then the first thing a person can reach in it, when that is something to answer: a field, or
+ * a choice, on its picked option. A notice above the form is read, not stood on. Anything else first (a link, a key, a
+ * switch, which acts as it is pressed), or nothing to reach, and it is the layer's own (its ×): a record that only reads
+ * opens at its top, with nothing under Space. */
 export const FIELDS =
   "input:not([type=hidden], [type=checkbox], [type=radio], :disabled), textarea:not(:disabled), select:not(:disabled), [role=combobox]:not([aria-disabled=true])";
-export const firstStop = (in_: Element | null, last?: HTMLElement | null) =>
+const REACH = "a[href], button, input, textarea, select, [tabindex], [contenteditable=true]";
+const CHOICE = "[role=radio], [role=checkbox], input[type=radio], input[type=checkbox]:not([role=switch])";
+const PICKED = "[role=radio][aria-checked=true], input[type=radio]:checked";
+export const firstStop = (in_: Element | null, last?: HTMLElement | null) => {
+  // the first stop Tab would make in it (a scroller round the fields is no stop before them)
+  const first = [...(in_?.querySelectorAll<HTMLElement>(REACH) ?? [])].find(
+    (el) =>
+      el.tabIndex >= 0 &&
+      !el.matches(":disabled, [type=hidden]") &&
+      !el.closest("[inert], [data-slot=banner]") &&
+      el.getClientRects().length > 0 &&
+      !el.querySelector(FIELDS),
+  );
   // given: no tip opens on it, so the first Escape shuts the layer
-  give(
+  return give(
     in_?.querySelector<HTMLElement>(`:is(${FIELDS})[aria-invalid=true]`) ??
-      in_?.querySelector<HTMLElement>(FIELDS) ??
-      in_?.querySelector<HTMLElement>(
-        "[role=radio][aria-checked=true], input[type=radio]:checked, [role=radio], [role=checkbox], [role=switch]",
-      ) ??
+      in_?.querySelector<HTMLElement>("[data-first-stop]:not(:disabled)") ??
+      (first?.matches(FIELDS) ? first : null) ??
+      (first?.matches(CHOICE)
+        ? (first.closest("[role=radiogroup]")?.querySelector<HTMLElement>(PICKED) ?? first)
+        : null) ??
       last ??
       true,
   );
+};
 
 // a long bottom sheet's rests: half the window (where it opens), and 88%
 const HALF = [0.5, 0.88];
 
 /** The edge a sheet comes from: logical, so `start` is the left in a left-to-right page. */
 export type SheetSide = "end" | "start" | "bottom";
+/** How wide a side panel is, in px: 420 for one record, 560 for a form, 680 for a page that is read or written in it. */
+export const SHEET_SIZES = [420, 560, 680] as const;
+export type SheetSize = (typeof SHEET_SIZES)[number];
 
 /** Its own words: the ×'s name and the back key's. */
 export type SheetLabels = { close: string; back: string };
@@ -101,6 +121,11 @@ export type SheetProps = Omit<ComponentPropsWithoutRef<"div">, "title" | "childr
   /** A bottom sheet with a long list or record: it opens at half the window and rests there or at 88% (a drag moves
    * it), laid out at its rest, so its foot stays in sight. */
   half?: boolean;
+  /** Its width as a side panel: 420 (the default), 560 for a form, or 680 for a page, whose head, body and foot stand
+   * 40 in. A phone's bottom sheet is the window's width whatever it says. */
+  size?: SheetSize;
+  /** `light`: the page behind stays readable, under a faint shade with no blur (a record opened from a list). */
+  scrim?: "light";
   /** `false`: a side panel beside the page (a record by its list): no scrim, the page stays in use, a press on it
    * leaves the sheet open and Tab goes on to it. A bottom sheet (a phone's) stays modal. */
   modal?: boolean;
@@ -128,6 +153,8 @@ export const Sheet = forwardRef<HTMLDivElement, SheetProps>(function Sheet(
     held,
     side,
     half,
+    size: width,
+    scrim,
     modal = true,
     actions,
     onBack,
@@ -224,6 +251,7 @@ export const Sheet = forwardRef<HTMLDivElement, SheetProps>(function Sheet(
               ref={(el: HTMLDivElement | null) => carry(source(), el)}
               data-mu-system="core"
               data-mu-layer="sheet"
+              data-scrim={scrim}
               className="mu-scrim"
             />
           )}
@@ -236,13 +264,18 @@ export const Sheet = forwardRef<HTMLDivElement, SheetProps>(function Sheet(
               ref={mount}
               // with no × to land on (a dialog held open), the foot's first key
               initialFocus={() => {
-                const foot = x.current?.closest(".mu-sheet")?.querySelector<HTMLElement>(".mu-sheet-foot .mu-key");
-                return firstStop(body.current, x.current?.offsetWidth ? x.current : (foot ?? null));
+                const sheet = x.current?.closest<HTMLElement>(".mu-sheet");
+                const foot = sheet?.querySelector<HTMLElement>(".mu-sheet-foot .mu-key");
+                // a phone, where the × is out of sight and there is no foot: with a switch in it the sheet itself takes
+                // focus, since the first thing Tab finds would be the switch
+                const none = body.current?.querySelector("[role=switch]") ? sheet : null;
+                return firstStop(body.current, x.current?.offsetWidth ? x.current : (foot ?? none));
               }}
               finalFocus={giveBack(from)}
               data-mu-system="core"
               data-side={at}
               data-half={rests || undefined}
+              data-size={width === 420 ? undefined : width}
               style={{ "--mu-sheet-x": left ? -1 : 1, ...style } as CSSProperties}
               className={cn("mu-sheet", className)}
             >

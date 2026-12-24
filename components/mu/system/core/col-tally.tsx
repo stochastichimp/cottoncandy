@@ -15,6 +15,7 @@
 
 import "./tokens.css";
 import { formatNumber } from "./format";
+import { useWords } from "./language";
 
 /** What a column tallies: its figures added, or the rows that hold one counted. */
 export type Tally = "sum" | "count";
@@ -30,7 +31,7 @@ export type TallyColumn<R> = {
 };
 
 /** What the foot says ({tally} is the first column's own total). Pass your own through `labels`. */
-export const COL_TALLY_LABELS = { total: "Total", totalOf: "Total, {tally}" } as const;
+export const COL_TALLY_LABELS = { total: "Total", totalOf: "Total, {tally}" };
 
 export type ColTallyLabels = { [K in keyof typeof COL_TALLY_LABELS]?: string };
 
@@ -71,9 +72,9 @@ export function TallyFoot<R>({
   locale,
   labels,
 }: TallyFootProps<R>) {
+  const L = useWords("core-col-tally", COL_TALLY_LABELS, labels);
   const [first, ...rest] = columns;
   if (!first || !columns.some((c) => c.tally)) return null;
-  const L = { ...COL_TALLY_LABELS, ...labels };
   const say = (c: TallyColumn<R>) => {
     if (!c.tally) return "";
     const n = tallyOf(rows, c);

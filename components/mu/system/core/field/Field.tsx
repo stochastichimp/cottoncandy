@@ -49,6 +49,7 @@ import { cn } from "@/lib/utils";
 import { formatNumber } from "../format";
 import { clearOfKeyboard, composing, focusBy, type KeyLike } from "../input";
 import type { Step } from "../key/Key";
+import { fill, useWords } from "../language";
 import { useLocale } from "../locale";
 
 /** The frame a text control wears (Field, Textarea): its name, a line under it, a check, a held reason, a count. */
@@ -170,6 +171,9 @@ type ControlProps = Omit<
   onFocus?: (e: never) => void;
 };
 
+/** Its words, for a language pack ("core-field"). */
+export const FIELD_LABELS = { count: "{n} of {max}" };
+
 /** The frame of a text control, shared by Field and Textarea: `props` go on the control (its id, name, held state,
  * aria and handlers) with `own` as its ref, `wrap` puts the label line, the hint and the error round it, `error` is
  * what it says now. */
@@ -205,10 +209,13 @@ export function useFieldFrame<T extends Control>(
   const length = rest.value != null ? String(rest.value).length : typed;
   const max = rest.maxLength;
   const loc = useLocale();
+  const W = useWords("core-field", FIELD_LABELS);
   const counted =
     count && !disabled
       ? count === true
-        ? `${formatNumber(length, undefined, loc)}${max ? ` of ${formatNumber(max, undefined, loc)}` : ""}`
+        ? max
+          ? fill(W.count, { n: formatNumber(length, undefined, loc), max: formatNumber(max, undefined, loc) })
+          : formatNumber(length, undefined, loc)
         : count(length, max)
       : undefined;
   const error = given !== undefined ? given : validate ? said : undefined;

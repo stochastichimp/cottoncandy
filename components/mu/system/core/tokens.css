@@ -80,6 +80,19 @@
     --mu-ours-chart-3: #22c55e;
     --mu-ours-chart-4: #d946ef;
     --mu-ours-chart-5: #eab308;
+    /* ── a calendar's colours, one set for every calendar in every app (owner, 22 Dec: lively, not grey): blue, green,
+       violet, amber, cyan, lime, slate; none pink, none near a failure's red. A part tints its paper with one and
+       draws its edge in it, words in ink; the name is always there, so colour is never the only sign. Today and the
+       now line are one blue under white (5.2:1), day and night. Set any of them in your own :root and .dark ── */
+    --mu-calendar-1: #3b82f6;
+    --mu-calendar-2: #10b981;
+    --mu-calendar-3: #8b5cf6;
+    --mu-calendar-4: #f59e0b;
+    --mu-calendar-5: #06b6d4;
+    --mu-calendar-6: #84cc16;
+    --mu-calendar-7: #64748b;
+    --mu-today: #2563eb;
+    --mu-today-ink: #ffffff;
     /* ── ink: words; tier 1 (your --foreground); its tones (secondary words, meta, the rims and edges) are made
        from it on [data-mu-system], below ── */
     --mu-ours-ink: #16161a;
@@ -348,6 +361,9 @@
     --mu-ours-chart-3: #5cf08a;
     --mu-ours-chart-4: #e05cf5;
     --mu-ours-chart-5: #facc15;
+    /* by night the amber is gold (its paper reads brown otherwise) and the slate lighter */
+    --mu-calendar-4: #ffc21a;
+    --mu-calendar-7: #94a3b8;
     --mu-ours-ink: #f2f0f3;
     --mu-night: 1;
     --mu-scheme: dark;
@@ -489,7 +505,7 @@
        that rounds less is the host's minus a step, never below 0. At shadcn's 10px: key 10, field 10, chip 8,
        well 12, card 16; a key's own corner 6 at 24 and 28 and 8 above (capped at 10 and 12, so a round host never
        makes a 28 key a pill); float 14, modal 20, a menu's row 8; a pill's (a switch, a count) half its height, and
-       square at --radius: 0; a checkbox 4 */
+       square at --radius: 0; a checkbox 4, never past 6 */
     --mu-r: var(--radius, 0.625rem);
     --mu-r-key: min(var(--mu-r), 14px); /* a row, a fold, the control role */
     --mu-r-field: min(var(--mu-r), 14px); /* a field and a textarea */
@@ -506,8 +522,9 @@
     --mu-r-modal: min(var(--mu-r) * 2, var(--mu-r) + 10px, 28px);
     --mu-r-row: max(0px, var(--mu-r-float) - var(--mu-menu-pad));
     --mu-r-pill: calc(var(--mu-r) * 100);
-    /* a checkbox's corner: the host's radius less 6, never below 0 (4 at 10px; no other role gives 4) */
-    --mu-r-check: max(0px, var(--mu-r) - 6px);
+    /* a checkbox's corner: the host's radius less 6, never below 0 (4 at 10px; no other role gives 4), and 6 at most, so
+       a 16 box stays a square with soft corners under a round host, never a radio's circle */
+    --mu-r-check: max(0px, min(var(--mu-r) - 6px, 6px));
     /* a card's padding: 16, or its radius if more (at most 24), so a part at a corner sits at an inset of the radius */
     --mu-inset: max(16px, var(--mu-r-card));
     /* keyboard focus: the host's ring, or one colour for every control, the page's ink at 80% (danger re-colours it).
@@ -586,6 +603,9 @@
     /* a row that holds coloured words (a file's +/− counts): its hover and its open take the plate's 4%, not the
        8/12% washes, so the ok ink keeps 4.5:1 by day on the card (a 12% wash drops it to 3.65) */
     --mu-wash-tint: var(--mu-plate);
+    /* a failure's wash: the cherry turned toward orange, for a thin red over white reads pink. The wash alone: its
+       words, its dot and its edge keep the cherry */
+    --mu-fail-wash: oklch(from var(--mu-cherry) l c 34);
     /* the one solid step: the ink, neutral day and night, on our own surface (data-mu-surface="ours"), so a page's
        tinted --primary (a rose one) never reaches ours; where you wear your theme, your primary (near-black by day and
        near-white by night in shadcn's default, so the look holds). Its words the primary's own, and under a pointer
@@ -600,7 +620,7 @@
     /* a link in running words: ink, its underline the meta ink (ink under a pointer) */
     --mu-link: var(--mu-ink);
     --mu-link-line: var(--mu-ink-3);
-    /* a scroller's thin thumb, on no track */
+    /* a scroller's slim thumb, on no track (the one rule for every scroller is below) */
     --mu-scrollbar: var(--mu-dot);
     /* ── a chart ("neon colours, calm card"). Each series' source is ours (above); a
        buyer's shadcn --chart-1..5 only with data-mu-charts="host" (below), since stock shadcn always sets them. The
@@ -616,12 +636,12 @@
     --mu-chart-3: oklch(from var(--mu-chart-s3) var(--mu-d) c h);
     --mu-chart-4: oklch(from var(--mu-chart-s4) var(--mu-d) c h);
     --mu-chart-5: oklch(from var(--mu-chart-s5) var(--mu-d) c h);
-    /* the heat steps above none (the well and its rim): ours step through the series as the neon ramp does, a faint second
-       (35% over the card), the second, the first, the third; a buyer's (below) step their first from 35% to 100% */
-    --mu-heat-1: color-mix(in oklab, var(--mu-chart-2) 35%, var(--mu-card));
-    --mu-heat-2: var(--mu-chart-2);
-    --mu-heat-3: var(--mu-chart-1);
-    --mu-heat-4: var(--mu-chart-3);
+    /* the heat steps above none (the well and its rim): one hue, more of it at each step, the first series (yours where
+       your chart colours are on) from 35% to 100% over the card, so more reads as more */
+    --mu-heat-1: color-mix(in oklab, var(--mu-chart-1) 35%, var(--mu-card));
+    --mu-heat-2: color-mix(in oklab, var(--mu-chart-1) 57%, var(--mu-card));
+    --mu-heat-3: color-mix(in oklab, var(--mu-chart-1) 78%, var(--mu-card));
+    --mu-heat-4: var(--mu-chart-1);
     /* a plot's hairline: the well's rim (5% ink), named for a grid; a bar's or a cell's corner, the checkbox's (4 at
        shadcn's 10). The fills' soft gradients, one look in every light (owner, 7 Dec): a band's wash 26% of its colour
        under its line and a line's 20% (lines that cross stay light), each fading to none at the base; a bar's body full
@@ -646,17 +666,13 @@
     -moz-osx-font-smoothing: grayscale;
   }
   /* a buyer's chart colours, only when the page opts in (data-mu-charts="host" on the piece or above it): their
-     --chart-1..5, ours where one is unset; the heat steps their first from 35% to 100%, so the steps stay a ramp */
+     --chart-1..5, ours where one is unset (the heat steps are made of the first) */
   :where([data-mu-charts="host"] [data-mu-system], [data-mu-system][data-mu-charts="host"]) {
     --mu-chart-s1: var(--chart-1, var(--mu-ours-chart-1));
     --mu-chart-s2: var(--chart-2, var(--mu-ours-chart-2));
     --mu-chart-s3: var(--chart-3, var(--mu-ours-chart-3));
     --mu-chart-s4: var(--chart-4, var(--mu-ours-chart-4));
     --mu-chart-s5: var(--chart-5, var(--mu-ours-chart-5));
-    --mu-heat-1: color-mix(in oklab, var(--mu-chart-1) 35%, var(--mu-card));
-    --mu-heat-2: color-mix(in oklab, var(--mu-chart-1) 57%, var(--mu-card));
-    --mu-heat-3: color-mix(in oklab, var(--mu-chart-1) 78%, var(--mu-card));
-    --mu-heat-4: var(--mu-chart-1);
   }
   /* whose palette a piece wears: the nearest data-mu-surface above it, by inheritance (--mu-host, read by the gate,
      above). "ours" wears our palette whatever the theme (our site, showcases, the playground); "host", the default
@@ -725,6 +741,18 @@
     --mu-ours-float: #2a2430;
     --mu-ours-well: #1a161d;
     --mu-ours-frame: #100d12;
+    /* a phone's top bar is the frame itself, as at a desk */
+    --mu-bar: var(--mu-frame);
+    /* a dot, a count or a word that carries a meaning is the night's, as its other words are (Your turn, by day, was
+       the day's brown on it: 3.2:1). Your own colours keep the page's floors (--mu-w, --mu-m): under your theme the
+       frame is your canvas, light by day, so the night's floors would wash them out on it */
+    --mu-ours-mint: #78e8aa;
+    --mu-ours-cherry: #ff5a52;
+    --mu-ours-amber: #ffbe5c;
+    --mu-ours-ask-mark: #ffbe5c;
+    --mu-ours-ok-ink: #9ff0c2;
+    --mu-ours-fail-ink: #ff7b70;
+    --mu-ours-ask-ink: #ffcf85;
     --mu-on-solid: #100d12;
     color-scheme: dark;
   }
@@ -754,8 +782,8 @@
       var(--mu-card)
     );
   }
-  /* on the frame's own parts, and the core parts inside them, the ring is their light ink, lifted as a night ring is
-     (0.6 or more), so it reads on the dark frame by day too */
+  /* on the frame's own parts, and the core parts inside them, the ring is their own ink at 80%: light on our dark
+     frame by day too, dark on a light one of yours */
   :where(
     [data-mu-look="modern"]
       :is([data-slot="top-bar-block"], [data-slot="nav-rail-block"], [data-slot="tab-bar"], [data-mu-chrome]),
@@ -763,7 +791,20 @@
       :is([data-slot="top-bar-block"], [data-slot="nav-rail-block"], [data-slot="tab-bar"], [data-mu-chrome])
       [data-mu-system]
   ) {
-    --mu-ring: oklch(from color-mix(in oklab, var(--mu-ink) 80%, transparent) clamp(0.6, l, 1) c h / alpha);
+    --mu-ring: color-mix(in oklab, var(--mu-ink) 80%, transparent);
+  }
+  /* a native scroller inside a piece: one slim bar in every system (Windows too), on no track. At rest its room has no
+     colour; the thumb shows while a pointer or the focus is inside. A finger's own bar is the system's */
+  :where([data-mu-system], [data-mu-system] *) {
+    scrollbar-width: thin;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where([data-mu-system], [data-mu-system] *) {
+      scrollbar-color: transparent transparent;
+    }
+    :where([data-mu-system], [data-mu-system] *):is(:hover, :focus-within) {
+      scrollbar-color: var(--mu-scrollbar) transparent;
+    }
   }
   @media (pointer: coarse) {
     :where(:root) {

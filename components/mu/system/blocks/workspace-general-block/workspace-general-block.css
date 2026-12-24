@@ -3,8 +3,8 @@
    The core's parts style themselves; this sheet stands the page's body in
    one column 24 apart (--mu-space-6, the settings column's own gap): the
    banner, Workspace, For new people, Where it lives, the save bar at the
-   foot. The fields sit 16 in from the card's rows and 16 apart, so the
-   mark's row, inset 16 by its own row, lines up with them. The address's
+   foot. The mark, the fields and the card's rows share its two edges;
+   the fields are 16 apart. The address's
    host sits before its words in ink-3, never cut; a region said (not
    linked) is 13/18 in ink-3, as a link row's value. Calm only; it fits any
    container from 320 up. */
@@ -32,7 +32,7 @@
   .mu-workspace-general-block-form {
     display: grid;
     gap: var(--mu-space-4);
-    padding: var(--mu-space-4);
+    padding-block: var(--mu-space-4);
   }
   /* whole pixels wide, so the address's words start on the device grid (its words' own width where calc-size is
      missing) */

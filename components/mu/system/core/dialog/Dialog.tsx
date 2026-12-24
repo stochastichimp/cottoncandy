@@ -585,6 +585,7 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function
                   autoCorrect="off"
                   spellCheck={false}
                   data-slot="alert-dialog-confirm"
+                  data-first-stop=""
                 />
               )}
             </Form>

@@ -3,10 +3,12 @@
    The core's parts style themselves; this sheet places them. The row: the
    46 face, its words (14/20 at 500, then 13/18 in ink-3, the fail ink when
    refused) 12 after it (--mu-space-3), the 28 keys 8 apart at its end,
-   12 above and below and 16 in (the fields' own inset in a settings card).
-   A file held over it washes the row in the well with the field's edge, its
-   corner the well's. When the words would get under 200 the keys wrap under
-   them, on their edge. The crop: the stage up to 280 (7 × the ladder's 40), square, the
+   10 above and below as a settings row, its two ends on the card's own
+   inset as the rows under it are. A file held over it washes the row in the
+   well with the field's edge, 12 past both ends and 2 past the row above
+   and below, so in a card it stands 6 in all round, its corner 12. When
+   the words would get under 200 the keys wrap under them, on their edge. The
+   crop: the stage up to 280 (7 × the ladder's 40), square, the
    window 16 in, the scrim the frame's at 62% round it with a 2px card rim,
    round for a person and the card's corner for the mark. Calm only. */
 
@@ -26,10 +28,11 @@
     align-items: center;
     justify-items: stretch;
     column-gap: var(--mu-space-3);
-    padding: var(--mu-space-3) var(--mu-space-4);
+    margin: calc(-1 * var(--mu-space-0-5)) calc(-1 * var(--mu-space-3));
+    padding: var(--mu-space-3);
     font-size: var(--mu-text-md);
     line-height: var(--mu-leading-md);
-    border-radius: var(--mu-r-well);
+    border-radius: var(--mu-r);
     transition: background-color var(--mu-hover) var(--mu-ease-out);
   }
   .mu-avatar-upload-row[data-over] {

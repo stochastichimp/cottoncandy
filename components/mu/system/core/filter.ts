@@ -228,6 +228,7 @@ export function countBy<R>(rows: readonly R[], field: FilterField<R>) {
   return out;
 }
 
+/** An operator's word goes before its value ("is over" 500), or holds the value's place itself: "{value}より大きい". */
 export type FilterWords = Partial<Record<FilterOp, string>> & {
   /** A day range open at one end. */
   onOrAfter?: string;
@@ -241,6 +242,11 @@ export type FilterWords = Partial<Record<FilterOp, string>> & {
   day?: Plural;
   week?: Plural;
   month?: Plural;
+  /** What stands each side of the and, or, to between two values: a space; Japanese and Chinese write none. */
+  gap?: string;
+  /** What joins two rules, its own spaces in it; left out, ", and " and ", or ", by `and` and `or`. */
+  andRule?: string;
+  orRule?: string;
 };
 export const FILTER_WORDS = {
   has: "has",
@@ -274,7 +280,10 @@ export const FILTER_WORDS = {
   day: { one: "day", other: "{count} days" },
   week: { one: "week", other: "{count} weeks" },
   month: { one: "month", other: "{count} months" },
-} satisfies Required<FilterWords>;
+} satisfies Required<Omit<FilterWords, "gap" | "andRule" | "orRule">>;
+/** An operator's word with its value: in the place it holds for it, or after it. */
+export const opWithValue = (word: string, value: string) =>
+  word.includes("{value}") ? word.replace("{value}", () => value) : word + (value && ` ${value}`);
 
 /** The group in words, for a sentence above the rules or a reader: "Status is Open or Blocked, and Due is in the next
  *  7 days". A group inside reads in brackets. Rules not yet whole are left out. */
@@ -285,6 +294,8 @@ export function rulesToWords(
   at?: string,
 ): string {
   const W = { ...FILTER_WORDS, ...words };
+  const air = W.gap ?? " ";
+  const beside = (a: string, word: string, b: string) => a + air + word + air + b;
   const valueWords = (f: FilterField, r: FilterRule): string => {
     const v = r.value;
     if (NEEDS_NO_VALUE.has(r.op)) return "";
@@ -303,11 +314,11 @@ export function rulesToWords(
           : (f.options?.find((o) => o.value === x)?.label ?? String(x));
     if (r.op === "inRange") {
       const [lo, hi] = endsOf(v);
-      return gap(lo) ? one(hi) : gap(hi) ? one(lo) : `${one(lo)} ${W.to} ${one(hi)}`;
+      return gap(lo) ? one(hi) : gap(hi) ? one(lo) : beside(one(lo), W.to, one(hi));
     }
     return list(v)
       .map(one)
-      .join(` ${r.op === "allOf" ? W.and : W.or} `);
+      .reduce((a, b) => beside(a, r.op === "allOf" ? W.and : W.or, b));
   };
   const say = (g: FilterGroup, inner: boolean): string => {
     const parts = g.rules.flatMap((r) => {
@@ -320,9 +331,9 @@ export function rulesToWords(
         const date = f.kind === "date";
         op = gap(lo) ? (date ? W.onOrBefore : W.atMost) : gap(hi) ? (date ? W.onOrAfter : W.atLeast) : op;
       }
-      return [[f.label, op, valueWords(f, r)].filter(Boolean).join(" ")];
+      return [`${f.label} ${opWithValue(op, valueWords(f, r))}`];
     });
-    const line = parts.join(`, ${g.match === "any" ? W.or : W.and} `);
+    const line = parts.join(g.match === "any" ? (W.orRule ?? `, ${W.or} `) : (W.andRule ?? `, ${W.and} `));
     return inner && parts.length > 1 ? `(${line})` : line;
   };
   return say(group, false);

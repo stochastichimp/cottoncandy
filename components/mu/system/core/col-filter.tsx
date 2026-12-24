@@ -32,6 +32,7 @@ import { useValue } from "./float";
 import { Icon } from "./icon/Icon";
 import { ListFilter } from "./icon/icons";
 import { Key } from "./key/Key";
+import { useWords } from "./language";
 import { Popover } from "./popover/Popover";
 import { RuleRow, type RuleRowLabels } from "./rule-row/RuleRow";
 
@@ -41,7 +42,7 @@ export const COL_FILTER_LABELS = {
   filtered: "Filter {column}, on",
   remove: "Remove",
   done: "Done",
-} as const;
+};
 
 export type ColFilterLabels = { [K in keyof typeof COL_FILTER_LABELS]?: string } & { rule?: Partial<RuleRowLabels> };
 
@@ -111,7 +112,7 @@ const idOf = (r: object) => {
 
 /** A header's filter key and its popover: the column's rules, each edited with its field locked. */
 export function ColumnFilter({ column, field, rules, onRulesChange, labels }: ColumnFilterProps) {
-  const L = { ...COL_FILTER_LABELS, ...labels };
+  const L = useWords("core-col-filter", COL_FILTER_LABELS, labels);
   const [open, setOpen] = useState(false);
   const all = rules.rules;
   // every top-level rule on the column's field (a filter bar may hold two: over 10 and under 100), each its own row
@@ -157,7 +158,7 @@ export function ColumnFilter({ column, field, rules, onRulesChange, labels }: Co
             put(own.includes(rule) ? all.map((x) => (x === rule ? r : x)) : [...all, r]);
           }}
           lockField
-          labels={L.rule}
+          labels={labels?.rule}
         />
       ))}
       <div data-slot="column-filter-keys">

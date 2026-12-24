@@ -53,6 +53,7 @@ import { Field } from "../field/Field";
 import { carry, PLACE, useOpen, usePhone } from "../float";
 import { composing, pinInput } from "../input";
 import { Key, type Step } from "../key/Key";
+import { fill, useWords } from "../language";
 import { GLYPH, glyph } from "../marks/Marks";
 import { CHECK, hush } from "../menu/Menu";
 // last, so its rules come after the field's, the float's and the menu's
@@ -164,6 +165,18 @@ export type ComboboxProps = Omit<ComponentPropsWithoutRef<"input">, "value" | "d
   chips?: Partial<ChipRowLabels>;
 } & (One | Many);
 
+/** Its words, for a language pack ("core-combobox"); each has a prop of its own too. */
+export const COMBOBOX_LABELS = {
+  more: "Show {n} more",
+  none: "No match for “{q}”",
+  clear: "Clear",
+  cancel: "Cancel",
+  searching: "Searching",
+  empty: "Nothing to choose yet",
+  retry: "Try again",
+  remove: "Remove “{label}”",
+};
+
 export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Combobox(
   {
     items = [],
@@ -179,21 +192,21 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     defaultOpen,
     onOpenChange,
     limit = 6,
-    more = (n) => `Show ${n} more`,
-    none = (q) => `No match for “${q}”`,
+    more: moreOf,
+    none: noneOf,
     noneHint,
     actions,
     onAction,
     reason,
     busy,
-    clear = "Clear",
-    cancel = "Cancel",
-    searching = "Searching",
-    empty = "Nothing to choose yet",
+    clear: clearIs,
+    cancel: cancelIs,
+    searching: searchingIs,
+    empty: emptyIs,
     failed,
     onRetry,
-    retry = "Try again",
-    remove = (l) => `Remove “${l}”`,
+    retry: retryIs,
+    remove: removeOf,
     fold: capped,
     chips,
     name,
@@ -205,6 +218,17 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   },
   ref,
 ) {
+  const W = useWords("core-combobox", COMBOBOX_LABELS, {
+    clear: clearIs,
+    cancel: cancelIs,
+    retry: retryIs,
+  });
+  const { clear, cancel, retry } = W;
+  const more = moreOf ?? ((n: number) => fill(W.more, { n }));
+  const none = noneOf ?? ((q: string) => fill(W.none, { q }));
+  const remove = removeOf ?? ((label: string) => fill(W.remove, { label }));
+  const searching = searchingIs ?? W.searching;
+  const empty = emptyIs ?? W.empty;
   const bar = useRef<HTMLDivElement>(null);
   const pop = useRef<HTMLDivElement | null>(null);
   const uid = useId();

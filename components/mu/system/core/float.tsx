@@ -235,7 +235,8 @@ export function handoff(ms: number) {
 
 /* the last control used outside a layer, and the rows beside its row: what opened a layer that has no trigger (a
    dialog opened from a menu row, a shortcut or a table row), and where focus goes when a layer's opener has left the
-   page (a row deleted from its own menu or dialog). A toast's keys are never an opener: a toast leaves as it acts */
+   page (a row deleted from its own menu or dialog). A toast's keys are never an opener: a toast leaves as it acts. Nor
+   are the stops a layer sets before and after itself to send Tab round: they stand outside it, and are part of it */
 const CONTROL = "button, a[href], input, select, textarea, [tabindex]:not([tabindex='-1'])";
 const ROW = "[role=row], tr, li, [data-row]";
 let used: { el: Element | null; next: Element | null; prev: Element | null } = { el: null, next: null, prev: null };
@@ -243,9 +244,11 @@ let used: { el: Element | null; next: Element | null; prev: Element | null } = {
 if (typeof document !== "undefined") {
   const note = (e: Event) => {
     const t = e.target;
-    const el = t instanceof Element && !t.closest("[data-mu-layer], .mu-toasts") ? t.closest(CONTROL) : null;
+    if (!(t instanceof Element) || t.closest("[data-mu-layer], [data-base-ui-focus-guard], .mu-toasts")) return;
+    // a row the keys reach takes focus before its list makes it the one stop, so it is no control yet
+    const el = t.closest(CONTROL) ?? (e.type === "focusin" && t.matches(`:is(${ROW}):focus-visible`) ? t : null);
     if (!el) return;
-    const row = t instanceof Element ? t.closest(ROW) : null;
+    const row = t.closest(ROW);
     used = { el, next: row?.nextElementSibling ?? null, prev: row?.previousElementSibling ?? null };
   };
   document.addEventListener("focusin", note, true);
@@ -259,7 +262,7 @@ export const opener = () => (used.el?.isConnected ? used.el : null);
 function fallback(): boolean {
   const row = [used.next, used.prev].find((r) => r?.isConnected && r.getClientRects().length);
   const to =
-    (row && (row.matches(CONTROL) ? row : row.querySelector(CONTROL))) ??
+    (row && (row.matches(CONTROL) ? row : (row.querySelector(CONTROL) ?? (row.matches("[tabindex]") ? row : null)))) ??
     document.querySelector("main h1") ??
     document.querySelector("h1");
   if (!(to instanceof HTMLElement)) return true;

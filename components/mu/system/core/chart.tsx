@@ -62,8 +62,10 @@ export type Curve = "smooth" | "straight" | "step" | "ease-step";
 /** One of the five series colours (--mu-chart-1..5). */
 export type ChartTone = 1 | 2 | 3 | 4 | 5;
 /** A series: its name and one reading per category; a missing reading is null. `"fail"` draws it in the failed red
-    (a loss the app marks bad: split bars' and the waterfall's down, owner 7 Dec). */
-export type Series = { name: string; values: (number | null)[]; tone?: ChartTone | "fail" };
+    (a loss the app marks bad: split bars' and the waterfall's down, owner 7 Dec); `"was"` in a quiet grey: the period
+    before, or a second series that only sets off the first; `"ink"` in the ink: the key of a series whose marks each
+    wear a colour of their own. */
+export type Series = { name: string; values: (number | null)[]; tone?: ChartTone | "fail" | "was" | "ink" };
 /** A figure: its words as they read, the change's size, which way it went and which way is good. */
 export type Kpi = {
   label: string;
@@ -81,6 +83,12 @@ export type Format = string | Options | ((v: number) => string);
 /** a series' colour: its tone, else its place among the five (chart.css's alias of --mu-chart-N) */
 export const toneOf = (s: Pick<Series, "tone">, j: number) =>
   s.tone === "fail" ? "var(--mu-cherry)" : `var(--mu-plot-${s.tone ?? (j % 5) + 1})`;
+/** an axis tick's words in a unit: a template round the bare number ("£{v}k" is £30k, and −£5k under 0), so a chart in
+    thousands says so on its axis. 0 is 0 in every unit; left out, the bare number (AxisY's own) */
+export const axisUnit = (unit: string | undefined, at?: string) =>
+  unit === undefined
+    ? undefined
+    : (n: number) => (n ? `${n < 0 ? "−" : ""}${fill(unit, { v: axisWord(Math.abs(n), at) })}` : axisWord(0, at));
 
 /* ── numbers (format.ts, through the core's one locale: core/format) ── */
 /** fill a template's {name} slots */
@@ -526,12 +534,14 @@ function placePill(el: HTMLElement, anchor: Anchor | null) {
   cover((w) => w.left < R && l < w.right && w.top < B && t < w.bottom);
 }
 
-/** the plot's width, read after mount (the server draws the frame, not the plot), and again when it changes */
+/** the plot's width, read as it mounts, before the first paint (the server draws the frame, not the plot), so a chart is
+    whole in the first frame it shows; and again when it changes */
 export function useWidth(ref: RefObject<HTMLElement | null>) {
   const [w, setW] = useState(0);
-  useEffect(() => {
+  useIso(() => {
     const el = ref.current;
     if (!el) return;
+    setW(el.clientWidth);
     const ro = new ResizeObserver(() => setW(el.clientWidth));
     ro.observe(el);
     return () => ro.disconnect();
@@ -1063,8 +1073,9 @@ export function Reading({ anchor, rule, children }: { anchor: Anchor | null; rul
       step skipped can't be read from its neighbours; a step may carry a short word (its third, "Sup." for
       "Support"), which stands in for its word where the slot is too narrow for that word's least (a one-word name
       can't be cut; its short word fits); only a slot too narrow even for those names every k-th (`stepEvery`),
-      each held inside the plot.
-    The words leaving keep theirs while they fade; once off, a row shows all its words again (it rests one way) */
+      each held inside the plot. With "all" (things side by side, a category's bars) none goes unnamed: where
+      they don't all fit on one line they are cut to a wide slot, or take two lines in turn over narrow ones.
+    A date is held inside the plot too, so the first one under a thin bar never runs into the card's edge. The words leaving keep theirs while they fade; once off, a row shows all its words again (it rests one way) */
 export function AxisX({
   words,
   width,
@@ -1075,8 +1086,9 @@ export function AxisX({
   words: [word: string, f: number, short?: string][];
   width: number;
   ends?: boolean;
-  /** Each word a step's name, cut to its slot before any is hidden; its short word stands in where that names more. */
-  steps?: boolean;
+  /** Each word a step's name, cut to its slot before any is hidden; its short word stands in where that names more.
+   *  "all": things side by side, so every one is named, cut only on a wide slot, on two lines in turn on a narrow one. */
+  steps?: boolean | "all";
   quiet?: Quiet;
 }) {
   const s = useFlip(words, JSON.stringify(words), quiet);
@@ -1090,7 +1102,7 @@ export function AxisX({
     let timer = 0;
     const thin = () => {
       // the row that is on first: a step row that is off takes its pattern (below)
-      const on = { hide: [] as boolean[], room: "" };
+      const on = { hide: [] as boolean[], room: "", two: false };
       let fading = false;
       const rows = [...(el?.children ?? [])].map((row, ri) => [row, ri] as const);
       rows.sort(([a], [b]) => +b.hasAttribute("data-on") - +a.hasAttribute("data-on"));
@@ -1109,6 +1121,7 @@ export function AxisX({
           continue;
         }
         const e = [...row.children] as HTMLElement[];
+        row.removeAttribute("data-two");
         for (const w of e) {
           w.hidden = false;
           if (steps) w.style.maxWidth = "";
@@ -1119,6 +1132,7 @@ export function AxisX({
               w.hidden = !!on.hide[i];
               w.style.maxWidth = on.room;
             });
+          row.toggleAttribute("data-two", on.two);
           continue;
         }
         if (steps) {
@@ -1149,16 +1163,30 @@ export function AxisX({
             if (want !== short) setShort(want);
           }
           const nat = e.map((w) => w.offsetWidth);
-          const k = stepEvery(e.map(leastOf), slot);
+          // things side by side: whole on one line where they clear each other; cut to its slot where a cut one still
+          // says what it is (96); else on two lines in turn, a word then having two slots of its own
+          const held = nat.map((n, i) => Math.min(Math.max(xs[i] ?? 0, n / 2), width - n / 2));
+          const fit = held.every(
+            (x, i) => !i || x - (held[i - 1] ?? 0) >= ((nat[i] ?? 0) + (nat[i - 1] ?? 0)) / 2 + APART,
+          );
+          on.two = steps === "all" && !fit && slot < 96;
+          row.toggleAttribute("data-two", on.two);
+          const k = steps === "all" ? (on.two ? 2 : fit ? e.length : 1) : stepEvery(e.map(leastOf), slot);
           const room = Math.max(0, Math.floor(k * slot - APART));
           on.room = `${room}px`;
           e.forEach((w, i) => {
             const half = Math.min(nat[i] ?? 0, room) / 2;
-            w.hidden = i % k > 0;
+            w.hidden = steps !== "all" && i % k > 0;
             w.style.maxWidth = `${room}px`;
             w.style.insetInlineStart = `${Math.round(Math.min(Math.max(xs[i] ?? 0, half), width - half))}px`;
           });
         } else {
+          const at = sets[ri] ?? [];
+          e.forEach((w, i) => {
+            if (w.dataset.end) return;
+            const half = w.offsetWidth / 2;
+            w.style.insetInlineStart = `${Math.round(Math.min(Math.max((at[i]?.[1] ?? 0) * width, half), width - half))}px`;
+          });
           const r = e.map(boxOf);
           // counted back from the last, so the newest keeps its word
           const off = (i: number, k: number) => (e.length - 1 - i) % k > 0;
@@ -1172,10 +1200,13 @@ export function AxisX({
         }
         // the net, for any two still within 4px (a slot under a cut word's least, an end word held in): the later is
         // hidden. Steps are placed 4 apart by construction, so their net allows a px for rounding and a transform
-        const keep = apart(
-          e.map((w) => (w.hidden ? null : boxOf(w))),
-          steps ? APART - 1 : APART,
-        );
+        const line = (n: number) =>
+          apart(
+            e.map((w, i) => (w.hidden || (on.two && i % 2 !== n) ? null : boxOf(w))),
+            steps ? APART - 1 : APART,
+          );
+        const lines = [line(0), on.two ? line(1) : []];
+        const keep = e.map((_, i) => lines[on.two ? i % 2 : 0]?.[i]);
         e.forEach((w, i) => {
           if (!w.hidden && !keep[i]) w.hidden = true;
         });

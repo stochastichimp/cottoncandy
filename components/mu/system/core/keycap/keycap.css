@@ -19,7 +19,8 @@
     /* 20, or the words' line if a reader's text is larger */
     height: max(var(--mu-keycap-h), 1lh);
     padding: 0 var(--mu-keycap-pad, var(--mu-space-1-5));
-    border-radius: var(--mu-keycap-r, var(--mu-keycap-corner, var(--mu-r-key-sm)));
+    /* a cap's own corner, square-shouldered in every look: a one-letter cap is never a round button */
+    border-radius: var(--mu-keycap-r, var(--mu-keycap-corner, var(--mu-r-cap-sm)));
     background: var(--mu-keycap-fill, var(--mu-key-paint));
     /* one painted edge, inside, and a deeper bottom */
     box-shadow: var(--mu-keycap-edge, inset 0 0 0 1px var(--mu-key-rim), inset 0 -1px 0 var(--mu-key-rim));
@@ -55,7 +56,7 @@
     --mu-keycap-pad: var(--mu-space-2);
     --mu-keycap-text: var(--mu-text-xl);
     --mu-keycap-lead: var(--mu-leading-xl);
-    --mu-keycap-corner: var(--mu-r-key-md);
+    --mu-keycap-corner: var(--mu-r-cap-md);
   }
   /* a sign with words (⌘K): set from the start, so the sign's 12 box keeps whole pixels and the width's rounding falls
      after the words */

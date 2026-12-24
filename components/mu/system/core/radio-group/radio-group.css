@@ -38,8 +38,8 @@
     gap: var(--mu-space-3);
     clear: both;
   }
-  /* the group's hint and error, under the options as a field's are (core/field) */
-  :where(.mu-radio-group) > :where(.mu-field-hint, .mu-field-error) {
+  /* the group's hint and error, under the options as a field's are (core/field); weight over its zero */
+  .mu-radio-group > :is(.mu-field-hint, .mu-field-error) {
     margin-block-start: var(--mu-space-1-5);
   }
   :where(.mu-radio-group[data-invalid]) {
@@ -250,7 +250,8 @@
      wraps 8 apart, or a grid `columns` across; each target 28 to a pointer, 44 to a finger, stopped at half the gap.
      The chosen one is ringed in ink round a card gap, on a layer of its own that fades in. A host sizes, rounds and
      rings it through --mu-radio-swatch-size, -r and -ring, and lays them through --mu-radio-gap-x and -y, --mu-radio-reach
-     (how far a target reaches at the least), --mu-radio-col (a column's width) and --mu-radio-justify */
+     (how far a target reaches at the least), --mu-radio-col (a column's width) and --mu-radio-justify, or fills a place's height
+     with --mu-radio-h, --mu-radio-row and --mu-radio-swatch-h */
   :where(.mu-radio-group[data-variant="swatches"]) :where(.mu-radio-options) {
     --mu-hit-gap-x: var(--mu-radio-gap-x, var(--mu-space-2));
     --mu-hit-gap-y: var(--mu-radio-gap-y, var(--mu-space-2));
@@ -265,10 +266,13 @@
     display: grid;
     grid-template-columns: repeat(var(--mu-radio-cols), var(--mu-radio-col, auto));
     justify-content: var(--mu-radio-justify, start);
+    block-size: var(--mu-radio-h, auto);
+    grid-auto-rows: var(--mu-radio-row, auto);
   }
   :where(.mu-radio-swatch) {
     box-sizing: border-box;
     inline-size: var(--mu-radio-swatch-size, var(--mu-icon-lg));
+    block-size: var(--mu-radio-swatch-h, auto);
     aspect-ratio: 1;
     margin: 0;
     padding: 0;

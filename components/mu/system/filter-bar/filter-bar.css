@@ -46,7 +46,8 @@
   :where(.mu-filter-bar-any) {
     flex: none;
     font-size: var(--mu-text-xs);
-    line-height: var(--mu-leading-xs);
+    /* on the chips' 28 line, centred with their words */
+    line-height: var(--mu-size-sm);
     color: var(--mu-ink-3);
   }
   /* yours, at the row's end, in the quiet words of a count */

@@ -73,6 +73,7 @@ import { ChevronsUpDown, Plus, Search } from "../core/icon/icons";
 import { composing, focusBy, keyTaken } from "../core/input";
 import { Key } from "../core/key/Key";
 import { Keycap } from "../core/keycap/Keycap";
+import { useWords } from "../core/language";
 import { List, ListEmpty, ListItem } from "../core/list/List";
 import { useLocale } from "../core/locale";
 import { Popover } from "../core/popover/Popover";
@@ -189,7 +190,7 @@ export const WorkspaceSwitcher = forwardRef<HTMLDivElement, WorkspaceSwitcherPro
   },
   ref,
 ) {
-  const L = { ...LABELS, ...given };
+  const L = useWords("workspace-switcher", LABELS, given);
   const loc = useLocale();
   const phone = usePhone();
   const listId = useId();
@@ -346,6 +347,7 @@ export const WorkspaceSwitcher = forwardRef<HTMLDivElement, WorkspaceSwitcherPro
         side={mark ? "inline-end" : undefined}
         align={mark ? "end" : undefined}
         className="mu-ws-pop"
+        data-mark={mark || undefined}
       >
         <div className="mu-ws-find">
           <Field
@@ -378,7 +380,7 @@ export const WorkspaceSwitcher = forwardRef<HTMLDivElement, WorkspaceSwitcherPro
                 <ListItem
                   key={w.id}
                   lead={face(w)}
-                  sub={w.plan}
+                  sub={w.plan && <span className="mu-ws-plan">{w.plan}</span>}
                   current={w.id === at}
                   disabled={w.disabled}
                   reason={w.reason}

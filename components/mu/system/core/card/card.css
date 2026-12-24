@@ -51,11 +51,15 @@
   :where(.mu-card[data-inset="none"]) > :is(:first-child, [hidden]:first-child + *) {
     border-start-start-radius: var(--mu-card-in);
     border-start-end-radius: var(--mu-card-in);
-    overflow: clip;
   }
   :where(.mu-card[data-inset="none"]) > :is(:last-child, :has(+ [hidden]:last-child)) {
     border-end-start-radius: var(--mu-card-in);
     border-end-end-radius: var(--mu-card-in);
+  }
+  /* clipped with no weight, so one that scrolls (a thread, a list) keeps its own scroll, inside the same corners */
+  :where(
+    .mu-card[data-inset="none"] > :is(:first-child, [hidden]:first-child + *, :last-child, :has(+ [hidden]:last-child))
+  ) {
     overflow: clip;
   }
   :where(.mu-card[data-tone="ok"]) {

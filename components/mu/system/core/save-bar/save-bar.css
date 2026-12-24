@@ -36,7 +36,9 @@
     padding-block: var(--mu-space-2);
     padding-inline: var(--mu-space-4) var(--mu-space-2);
     background: var(--mu-float);
-    border-radius: calc(var(--mu-r-key-md) + var(--mu-space-2)); /* concentric round the 32 keys, 8 in */
+    /* concentric round the 32 keys, 8 in; never past half its one line, so on two lines (a phone) a pill of keys has a
+       card's corner round it, still concentric, and not a blob's */
+    border-radius: min(var(--mu-r-key-md) + var(--mu-space-2), var(--mu-size-md) / 2 + var(--mu-space-2));
     box-shadow: var(--mu-shadow-float);
     /* arriving, as a float does: its opacity, and a rise of 8 into place */
     transition:

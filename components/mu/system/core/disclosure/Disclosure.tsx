@@ -5,7 +5,7 @@
    A fold: finished work is one line, opened when someone asks for more.
    The row is 28: a 14 mark, the past-tense title 14 at 500, a mono
    subject 12 in ink-3, the time 12 tabular, and a 14 chevron at the end
-   that turns 180° as the body grows 0fr → 1fr over 200ms (no height
+   that turns 180° as the body grows 0fr → 1fr over 420ms (no height
    measured; under reduced motion it opens at once). The body sits on the
    title's edge (22 in), 13/18 in ink-2. Hover is a 3% wash, keys an
    inset ring. A step that is asking or failed starts open with its
@@ -44,8 +44,10 @@ import {
 import { cn } from "@/lib/utils";
 import { GrowRow } from "../grow-row/GrowRow";
 import { composing } from "../input";
+import { useWords } from "../language";
 import { useRoving } from "../list/List";
 import { Mark, type RunState } from "../marks/Marks";
+import { durationOf } from "../motion";
 import type { Pressable } from "../states";
 
 const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -53,12 +55,13 @@ const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 type Group = { open: (v: string) => boolean; flip: (v: string) => void };
 const InGroup = createContext<Group | null>(null);
 
-const STATE = {
-  done: { mark: "done", word: "Done" },
-  running: { mark: "running", word: "Running" },
-  asking: { mark: "asking", word: "Your turn" },
-  failed: { mark: "failed", word: "Failed" },
-} as const satisfies Record<RunState, { mark: RunState; word: string }>;
+/** A step's state, said with its mark. */
+const STATE_WORDS = {
+  done: "Done",
+  running: "Running",
+  asking: "Your turn",
+  failed: "Failed",
+} satisfies Record<RunState, string>;
 
 export type DisclosureProps = Omit<ComponentPropsWithoutRef<"div">, "title"> &
   Pressable & {
@@ -128,7 +131,19 @@ export const Disclosure = forwardRef<HTMLDivElement, DisclosureProps>(function D
     if (open === undefined) setOwn(!shown);
     onOpenChange?.(!shown);
   };
-  const s = state ? STATE[state] : undefined;
+  const W = useWords("core-disclosure", STATE_WORDS);
+  // a state that goes (thinking, then thought) takes its mark with it: the mark stays while its room closes
+  const [was, setWas] = useState(state);
+  const [gone, setGone] = useState<typeof state>(undefined);
+  if (was !== state) {
+    setWas(state);
+    setGone(state ? undefined : was);
+  }
+  useEffect(() => {
+    if (!gone) return;
+    const id = setTimeout(() => setGone(undefined), durationOf(head.current, "--mu-enter"));
+    return () => clearTimeout(id);
+  }, [gone]);
   // a subject with less than 4em of room shows a letter or two and an ellipsis: it steps out (hidden, so no box is
   // left to cut its words) until there is room, and the head names it after its own words
   const head = useRef<HTMLElement>(null);
@@ -160,7 +175,12 @@ export const Disclosure = forwardRef<HTMLDivElement, DisclosureProps>(function D
   const words = (
     <>
       {plain && !empty && chevron}
-      {s && <Mark mark={s.mark} label={s.word} />}
+      {state && <Mark mark={state} label={W[state]} />}
+      {gone && (
+        <span className="mu-fold-gone" aria-hidden="true">
+          <Mark mark={gone} />
+        </span>
+      )}
       <span className="mu-fold-title">{title}</span>
       {subject != null && (
         <span id={`${id}-s`} className="mu-fold-subject">

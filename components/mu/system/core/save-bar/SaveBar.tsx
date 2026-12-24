@@ -82,6 +82,10 @@ export type SaveBarProps = Omit<ComponentPropsWithoutRef<"div">, "children"> & {
   /** Save is held and says why (`reason`), for example while a field fails its check. */
   disabled?: boolean;
   reason?: string;
+  /** What a refused save still waits for, in your words ("1 field needs a look"), kept as it changes: shown in the
+   *  refusal's place, and once it is empty the bar goes back to the count. Left out, a refusal stands until the next
+   *  save. */
+  problem?: string;
   /** `inline` sits in the flow at the form's end (a phone); left out, it floats at its column's foot. */
   variant?: "inline";
   labels?: SaveBarLabels;
@@ -101,7 +105,7 @@ type Face = { kind: "count" | "saved" | "failed"; words: string };
 
 /** A dirty form's one place to save: the count, Discard and Save; ⌘S saves; a saved tick, then away. */
 export const SaveBar = forwardRef<HTMLDivElement, SaveBarProps>(function SaveBar(
-  { count, onSave, onDiscard, onActionError, disabled, reason, variant, labels, className, ...rest },
+  { count, onSave, onDiscard, onActionError, disabled, reason, problem, variant, labels, className, ...rest },
   ref,
 ) {
   const L = useWords("core-save-bar", SAVE_BAR_LABELS, labels);
@@ -148,6 +152,12 @@ export const SaveBar = forwardRef<HTMLDivElement, SaveBarProps>(function SaveBar
   useEffect(() => {
     if (!dirty) reset();
   }, [dirty, reset]);
+  // what it waited for was put right: the refusal is over
+  const waited = useRef(problem);
+  useEffect(() => {
+    if (waited.current && problem === "") reset();
+    waited.current = problem;
+  }, [problem, reset]);
   // going away with focus inside: it stays in the bar's place, never on the page's start
   useEffect(() => {
     const el = root.current;
@@ -173,7 +183,7 @@ export const SaveBar = forwardRef<HTMLDivElement, SaveBarProps>(function SaveBar
   const face: Face = saved
     ? { kind: "saved", words: L.saved }
     : save.failed
-      ? { kind: "failed", words: why || L.failed }
+      ? { kind: "failed", words: problem || why || L.failed }
       : { kind: "count", words: plural(Math.max(count, 0), L.changes) };
   // two cells that take turns, so a new count leaves as the next arrives (the swap row); away, they hold still, and
   // the bar arrives with its words already in place

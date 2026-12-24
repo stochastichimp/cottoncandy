@@ -40,6 +40,7 @@ import {
   type FilterWords,
   isGroup,
   opsFor,
+  opWithValue,
   ruleCount,
   ruleReady,
   rulesToWords,
@@ -50,6 +51,8 @@ import { Icon } from "../core/icon/Icon";
 import { Plus } from "../core/icon/icons";
 import { focusBy } from "../core/input";
 import { Key, type Step } from "../core/key/Key";
+import { type SomeOf, useWords } from "../core/language";
+import { useLocale } from "../core/locale";
 import { Popover } from "../core/popover/Popover";
 import { type RuleEditors, RuleRow, type RuleRowLabels, type RuleType } from "../core/rule-row/RuleRow";
 import { Sheet } from "../core/sheet/Sheet";
@@ -71,7 +74,9 @@ export type FilterBarLabels = {
   /** How many rules are whole, said after each change. */
   count: Plural;
   /** The rule row's words. */
-  rule: Partial<RuleRowLabels>;
+  rule: SomeOf<RuleRowLabels>;
+  /** core/filter's words for the chips ("is over"); the `words` prop wins over them. */
+  words: FilterWords;
 };
 export const FILTER_BAR_LABELS: FilterBarLabels = {
   bar: "Filters",
@@ -86,6 +91,7 @@ export const FILTER_BAR_LABELS: FilterBarLabels = {
   cleared: "Rules cleared",
   count: { one: "{count} rule", other: "{count} rules" },
   rule: {},
+  words: FILTER_WORDS,
 };
 
 export type FilterBarProps = Omit<ComponentProps<"div">, "ref" | "children" | "defaultValue" | "onChange"> & {
@@ -101,14 +107,14 @@ export type FilterBarProps = Omit<ComponentProps<"div">, "ref" | "children" | "d
   editors?: RuleEditors;
   /** A rule's value type, when yours differs from the rule row's. */
   typeOf?: (field: FilterField, op: FilterOp) => RuleType;
-  /** core/filter's words for the chips ("is over"), in your language. */
+  /** Your own words for the chips ("is over"), key by key; left out, the language pack's, then core/filter's. */
   words?: FilterWords;
   /** Yours, at the row's end: a count ("12 of 40"), a saved view's key. */
   end?: ReactNode;
   disabled?: boolean;
   /** Why the rules can't be changed now (with `disabled`): each chip still opens, to read its rule. */
   reason?: string;
-  labels?: Partial<FilterBarLabels>;
+  labels?: SomeOf<FilterBarLabels>;
 };
 
 const NONE: FilterGroup = { match: "all", rules: [] };
@@ -133,7 +139,8 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(function Fil
   },
   ref,
 ) {
-  const L = { ...FILTER_BAR_LABELS, ...labels };
+  const L = useWords("filter-bar", FILTER_BAR_LABELS, labels);
+  const locale = useLocale();
   // the fields' row reader is the table's business: nothing here reads a row
   const fields = given as readonly FilterField[];
   const [group, setGroup] = useValue(rules, defaultRules, onRulesChange);
@@ -156,10 +163,10 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(function Fil
     focusBy(parts?.[to[1]] ?? parts?.[0]);
   });
   const held = !!disabled;
-  const W = { ...FILTER_WORDS, ...words };
+  const W = { ...FILTER_WORDS, ...L.words, ...words };
   const all = group.rules;
   const say = (next: FilterGroup, what?: string) => {
-    const n = plural(ruleCount(next, fields), L.count);
+    const n = plural(ruleCount(next, fields), L.count, locale);
     announce(list.current, what ? `${what}, ${n}` : n, { group: "mu-filter-bar" });
   };
   const put = (next: FilterGroup, what?: string) => {
@@ -237,11 +244,12 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(function Fil
           const f = inner ? null : fields.find((x) => x.id === r.field);
           const label = inner ? L.group : (f?.label ?? r.field);
           const told = inner
-            ? rulesToWords(r, fields, words)
-            : rulesToWords({ match: "all", rules: [r] }, fields, words);
+            ? rulesToWords(r, fields, W, locale)
+            : rulesToWords({ match: "all", rules: [r] }, fields, W, locale);
           // the rule's words after its field's name; a rule not yet whole says its operator and waits
           const value =
-            (told.startsWith(`${label} `) ? told.slice(label.length + 1) : told) || (inner ? "…" : `${W[r.op]} …`);
+            (told.startsWith(`${label} `) ? told.slice(label.length + 1) : told) ||
+            (inner ? "…" : opWithValue(W[r.op], "…"));
           return (
             // rules carry no ids: a chip is its place in the group
             <li key={String(i)} className="mu-filter-bar-item">

@@ -69,13 +69,15 @@ export function formatTime(
 }
 
 /** A day in the page's locale: Dec 10, 2026 (10 déc. 2026 in French). Takes a Date or ms since the epoch; the options
- *  are Intl's (`{ dateStyle: "full" }`, `{ month: "long", day: "numeric" }`). */
+ *  are Intl's (`{ dateStyle: "full" }`, `{ month: "long", day: "numeric" }`). A month alone in Chinese is 11月, as a date
+ *  writes it, never 十一月. */
 export function formatDate(
   when: Date | number,
   options: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric" },
   at = locale,
 ) {
-  return dateFormat(options, at).format(when);
+  const alone = options.month === "long" && Object.keys(options).length === 1 && at.startsWith("zh");
+  return dateFormat(alone ? { month: "short" } : options, at).format(when);
 }
 
 const relative = new Map<string, Intl.RelativeTimeFormat>();
@@ -222,27 +224,125 @@ export const hour12Of = (at = locale) => {
   return cycle === "h11" || cycle === "h12";
 };
 
+/** The locale with a person's own clock: every hour written in it is on that one. */
+export const withClock = (clock: "12" | "24", at = locale) =>
+  new Intl.Locale(at, { hourCycle: clock === "12" ? "h12" : "h23" }).toString();
+
+/** What the locale calls a country, a currency or a language by its code ("GB", "United Kingdom"); the code when it has
+ *  no name. A language in its own words is `formatCode("ja", "language", "ja")`. */
+export function formatCode(code: string, kind: "region" | "currency" | "language", at = locale) {
+  try {
+    return new Intl.DisplayNames(at, { type: kind }).of(code) ?? code;
+  } catch {
+    return code; // no code at all
+  }
+}
+
 /** The marks the locale writes a number with: the decimal ("." or ",") and the group (",", ".", a space or none). */
-export function numberMarks(at = locale) {
-  const parts = numberFormat({}, at).formatToParts(12345.6);
+export const numberMarks = (at = locale) => marksOf({}, at);
+function marksOf(options: Intl.NumberFormatOptions, at: string) {
+  const parts = numberFormat(options, at).formatToParts(12345.6);
   return {
     decimal: parts.find((p) => p.type === "decimal")?.value ?? ".",
     group: parts.find((p) => p.type === "group")?.value ?? "",
   };
 }
 
-/** A number as the locale types it ("1.234,5" in German), or NaN: the group marks and spaces set aside, a minus sign
- *  read as a minus. Never guesses the other locale's decimal. */
-export function parseNumber(text: string, at = locale) {
-  const { decimal, group } = numberMarks(at);
+/** A number as the locale types it ("1.234,5" in German), or NaN: spaces set aside, a minus sign read as a minus. Group
+ *  marks may be left out, but one that is there stands where the locale puts it ("12,34,567" in English for India), so
+ *  "12,50" in English is no number, never 1250. Never guesses the other locale's decimal. */
+export const parseNumber = (text: string, at = locale) => figureOf(text, numberMarks(at), at);
+function figureOf(text: string, { decimal, group }: ReturnType<typeof numberMarks>, at: string) {
   let t = text
     .trim()
-    .replace(/[\s  ]/g, "")
+    .replace(/[\s\u00a0\u202f]/g, "")
     .replace(/−/g, "-");
-  if (group) t = t.split(group).join("");
+  if (group && t.includes(group)) {
+    const [whole = "", ...rest] = t.replace(/^[-+]/, "").split(decimal);
+    if (rest.some((r) => r.includes(group)) || !groupedAs(whole.split(group), at)) return Number.NaN;
+    t = t.split(group).join("");
+  }
   if (decimal !== ".") t = t.replace(".", "\u0000").replace(decimal, ".");
   return t && /^[-+]?(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : Number.NaN;
 }
+
+/* figures between marks, as many in each as the locale would write there */
+const groupedAs = (typed: readonly string[], at: string) => {
+  const written = numberFormat({ useGrouping: "always", maximumFractionDigits: 0 }, at)
+    .formatToParts(Number(typed.join("")))
+    .filter((p) => p.type === "integer");
+  return typed.length === written.length && typed.every((x, i) => x.length === written[i]?.value.length);
+};
+
+/* ── money ── whole minor units (pence, cents, yen), so a sum never drifts; a currency brings its own decimals */
+
+/** A currency's decimals: 2 for GBP, 0 for JPY, 3 for KWD. */
+export const moneyDigits = (currency: string) =>
+  numberFormat({ style: "currency", currency }, DEFAULT_LOCALE).resolvedOptions().maximumFractionDigits ?? 2;
+
+/** Half a unit rounds away from zero; the nudge settles a product binary can't hold (1.005 × 100). */
+const whole = (n: number) => Math.sign(n) * Math.round(Math.abs(n) + 1e-7) + 0;
+
+/** Minor units as the locale writes money, with the currency's short mark: 1440000 is £14,400.00. A minus is a true one
+ *  (−£426.60); `sign` writes a plus too, or neither; `minor: false` rounds to the whole (£14,400). */
+export function formatMoney(
+  amount: number,
+  currency: string,
+  { sign = "minus", minor = true }: { sign?: "minus" | "both" | "none"; minor?: boolean } = {},
+  at = locale,
+) {
+  const digits = moneyDigits(currency);
+  const shown = minor ? digits : 0;
+  const text = formatNumber(
+    Math.abs(amount) / 10 ** digits,
+    {
+      style: "currency",
+      currency,
+      currencyDisplay: "narrowSymbol",
+      minimumFractionDigits: shown,
+      maximumFractionDigits: shown,
+    },
+    at,
+  );
+  return sign === "none" ? text : amount < 0 ? `−${text}` : amount > 0 && sign === "both" ? `+${text}` : text;
+}
+
+// what people write for a currency and a browser's Intl doesn't; one with a point of its own is written with it or without
+const WRITTEN: Partial<Record<string, string>> = { CHF: "Fr.", INR: "Rs.", JPY: "円", CNY: "元" };
+/* the currency's own marks, as a pattern: its code, its symbol and its short one, in any case. A point after letters is
+   theirs ("kr. 50"), unless it may be the figure's own: "GBP.50" is no amount, neither 50 pounds nor 50 pence */
+function markOf(currency: string, at: string, decimal: string) {
+  const named = (["symbol", "narrowSymbol"] as const).map(
+    (currencyDisplay) =>
+      numberFormat({ style: "currency", currency, currencyDisplay }, at)
+        .formatToParts(0)
+        .find((p) => p.type === "currency")?.value,
+  );
+  return [currency, ...named, WRITTEN[currency]]
+    .filter((m) => m !== undefined)
+    .map((m) => {
+      const own = m.replace(/\.$/, "");
+      const point = /\p{L}$/u.test(own) ? `${own === m && decimal === "." ? "(?!\\.\\d)" : ""}\\.?` : "";
+      return own.replace(/[$.]/g, "\\$&").replace(/\s/g, "\\s?").replace(/[¥￥]/, "[¥￥]") + point;
+    })
+    .join("|");
+}
+
+/** An amount as the locale types it ("£1,200.50", "1 200,5 €") in minor units, or NaN. One of its currency's own marks
+ *  is set aside, before the figure or after it; everything else typed has to be the figure, so "12k", "5 x 3" and
+ *  another currency's "€50" are no amount. Its marks are read as the locale writes money, then as it writes a number
+ *  (they differ in Swiss French and Austrian German); more decimals than the currency has are rounded. */
+export function parseMoney(text: string, currency: string, at = locale) {
+  const marks = marksOf({ style: "currency", currency, minimumFractionDigits: 1 }, at);
+  const mark = markOf(currency, at, marks.decimal);
+  const t = text.trim().replace(new RegExp(`^([-+−]?\\s*)(?:${mark})|(?:${mark})$`, "iu"), "$1");
+  const n = figureOf(t, marks, at);
+  return whole((Number.isNaN(n) ? parseNumber(t, at) : n) * 10 ** moneyDigits(currency));
+}
+
+/** Minor units in another currency, at `rate` (what one of `from` buys of `to`): 54000 USD at 0.79 is 42660 GBP. */
+export const convertMoney = (amount: number, from: string, to: string, rate: number) =>
+  whole(amount * rate * 10 ** (moneyDigits(to) - moneyDigits(from)));
 
 /** Words with case and accents set aside, by the locale's own case rule, so "Zoë" finds "zoe" (and a Turkish "İ" an
  *  "i"): one fold for every find and match. */

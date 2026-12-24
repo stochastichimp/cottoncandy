@@ -11,15 +11,24 @@
    still follows the hand. `orientation` picks the axis (vertical, the
    default; horizontal for a row of chips or tabs; both). Size it from
    outside (a max-height, a grid track); the viewport is one tab stop
-   when it scrolls, so keys reach it, named by `label`. `ref` reaches
+   when it scrolls, so keys reach it, named by `label` (`stop={false}`
+   where a list's own rows take the keys). `ref` reaches
    the root; `viewRef` the box that scrolls (a row window's scroller,
    a list kept at its foot). On Base UI ScrollArea. */
 
 import "../tokens.css";
 import "./scroll-area.css";
 import { ScrollArea as Base } from "@base-ui/react/scroll-area";
-import { type ComponentPropsWithoutRef, forwardRef, type ReactNode, type Ref } from "react";
+import {
+  type ComponentPropsWithoutRef,
+  forwardRef,
+  type ReactNode,
+  type Ref,
+  type RefObject,
+  useLayoutEffect,
+} from "react";
 import { cn } from "@/lib/utils";
+import { useLatest } from "../motion";
 
 export type ScrollAreaProps = Omit<ComponentPropsWithoutRef<"div">, "dir"> & {
   children?: ReactNode;
@@ -29,12 +38,15 @@ export type ScrollAreaProps = Omit<ComponentPropsWithoutRef<"div">, "dir"> & {
   fade?: boolean;
   /** Names the scrolling region and its tab stop for a screen reader: give one whenever it scrolls. */
   label?: string;
+  /** Its own tab stop while it scrolls (on by default). Off for a list whose rows are links or keys: they bring the
+   *  keyboard in and scroll it as focus moves, and one more stop round them says nothing. */
+  stop?: boolean;
   /** The box that scrolls (its view, `data-slot="scroll-area-view"`): what a row window or a scroll position reads. */
   viewRef?: Ref<HTMLDivElement>;
 };
 
 export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function ScrollArea(
-  { children, orientation = "vertical", fade = true, label, viewRef, className, ...rest },
+  { children, orientation = "vertical", fade = true, label, stop = true, viewRef, className, ...rest },
   ref,
 ) {
   const bars = orientation === "both" ? (["vertical", "horizontal"] as const) : [orientation];
@@ -54,6 +66,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function S
         data-slot="scroll-area-view"
         aria-label={label}
         role={label ? "region" : undefined}
+        {...(stop ? undefined : { tabIndex: -1 })}
       >
         <Base.Content className="mu-scroll-content">{children}</Base.Content>
       </Base.Viewport>
@@ -65,3 +78,27 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function S
     </Base.Root>
   );
 });
+
+/** The room a region has: `read` is called before paint, and again whenever the region, what stands over it or the
+ *  page it scrolls in changes size, with the region's element, the scrolling page (none: the window) and that page's height. */
+export function useRoom(
+  root: RefObject<HTMLElement | null>,
+  read: (el: HTMLElement, tall: number, page?: HTMLElement) => void,
+) {
+  const latest = useLatest(read);
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    let page = el.parentElement;
+    while (page && !/auto|scroll/.test(getComputedStyle(page).overflowY)) page = page.parentElement;
+    const now = () => latest.current(el, page?.clientHeight ?? window.innerHeight, page ?? undefined);
+    now();
+    const watch = new ResizeObserver(now);
+    watch.observe(el);
+    if (page) watch.observe(page);
+    // what stands over it: a note that is closed there leaves its room to the region
+    for (let at: Element | null = el; at && at !== page; at = at.parentElement)
+      for (let over = at.previousElementSibling; over; over = over.previousElementSibling) watch.observe(over);
+    return () => watch.disconnect();
+  }, [root, latest]);
+}

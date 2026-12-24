@@ -195,7 +195,7 @@ export const TagField = forwardRef<HTMLInputElement, TagFieldProps>(function Tag
         label={label}
         value={typed}
         hint={said ? undefined : hint}
-        // one line is kept under the well, so the chips never jump: the hint, the reason it is off, or an empty one
+        // one line is kept under the chips, so what follows never jumps: the hint, the reason it is off, or an empty one
         error={said || (hint != null || held ? undefined : "")}
         // the chips are its value: the words typed are needed only while there are none
         required={rest.required && !tags.length}

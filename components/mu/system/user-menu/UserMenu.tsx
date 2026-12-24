@@ -57,6 +57,7 @@ import { Icon } from "../core/icon/Icon";
 import { ChevronsUpDown, CircleHelp, CircleUser, Keyboard, LogOut, Settings, SunMoon } from "../core/icon/icons";
 import { composing } from "../core/input";
 import { Key } from "../core/key/Key";
+import { useWords } from "../core/language";
 import { List, ListItem } from "../core/list/List";
 import { Menu, MenuItem, MenuSeparator } from "../core/menu/Menu";
 import { Sheet } from "../core/sheet/Sheet";
@@ -86,15 +87,16 @@ export type UserMenuLabels = {
   light: string;
   dark: string;
   system: string;
-  /** The theme row's name for a screen reader, from the chosen theme's word ("Theme: Dark"). */
-  themeRow: (choice: string) => string;
+  /** The theme row's name for a screen reader, from the chosen theme's word ("Theme: Dark"): words with a {choice}, or a
+   *  function of it. */
+  themeRow: string | ((choice: string) => string);
   shortcuts: string;
   help: string;
   signOut: string;
   signingOut: string;
   signOutFailed: string;
 };
-const LABELS: UserMenuLabels = {
+const LABELS = {
   trigger: "Account: {name}",
   account: "Account",
   settings: "Settings",
@@ -102,13 +104,13 @@ const LABELS: UserMenuLabels = {
   light: THEME_SWITCH_LABELS.light,
   dark: THEME_SWITCH_LABELS.dark,
   system: THEME_SWITCH_LABELS.system,
-  themeRow: (choice) => `Theme: ${choice}`,
+  themeRow: "Theme: {choice}",
   shortcuts: "Keyboard shortcuts",
   help: "Help",
   signOut: "Sign out",
   signingOut: "Signing out",
   signOutFailed: "Couldn't sign out. Try again",
-};
+} satisfies UserMenuLabels;
 
 export type UserMenuKeys = {
   /** Settings' keycap; "" draws none. Left out, the platform's own: "⌘," on a Mac, "Ctrl ," elsewhere (drawn once
@@ -197,7 +199,7 @@ export const UserMenu = forwardRef<HTMLDivElement, UserMenuProps>(function UserM
   },
   ref,
 ) {
-  const L = { ...LABELS, ...given };
+  const L = useWords("user-menu", LABELS, given as Partial<typeof LABELS>) as UserMenuLabels;
   const mod = useSyncExternalStore(noop, modKey, () => null);
   const K = { ...KEYS, settings: mod ? `${mod},` : "", ...givenKeys };
   const root = useRef<HTMLDivElement>(null);
@@ -400,7 +402,9 @@ export const UserMenu = forwardRef<HTMLDivElement, UserMenuProps>(function UserM
           <MenuItem
             icon={<Icon icon={SunMoon} />}
             closeOnClick={false}
-            aria-label={L.themeRow(L[chosen])}
+            aria-label={
+              typeof L.themeRow === "function" ? L.themeRow(L[chosen]) : L.themeRow.replace("{choice}", L[chosen])
+            }
             {...rows.theme}
             onClick={pressTheme}
             onKeyDown={arrowTheme}

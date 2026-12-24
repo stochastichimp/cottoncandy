@@ -43,6 +43,7 @@ import { Bot, type BotTint } from "../core/bot/Bot";
 import { formatCount } from "../core/format";
 import { Icon } from "../core/icon/Icon";
 import { MessageSquareText } from "../core/icon/icons";
+import { useWords } from "../core/language";
 import { useLocale } from "../core/locale";
 import { Orb, type OrbMark, type OrbTint } from "../core/orb/Orb";
 import { Row } from "../core/row/Row";
@@ -149,7 +150,7 @@ export function EntityRow({
   className,
   ...rest
 }: EntityRowProps) {
-  const L = { ...ENTITY_ROW_LABELS, ...labels };
+  const L = useWords("entity-row", ENTITY_ROW_LABELS, labels);
   const loc = useLocale();
   const said = L.unread.replace("{n}", formatCount(unread, 99, loc));
   const face = bot || !tint;

@@ -48,6 +48,9 @@
     border: 0;
     padding: 0 var(--mu-space-2) var(--mu-space-2);
     box-shadow: inset 0 -1px 0 var(--mu-wash-edge);
+    /* a chip's 44 for a finger reaches a little over the list */
+    position: relative;
+    z-index: var(--mu-layer-sticky);
   }
   .mu-sidebar-block-list {
     padding: 0 var(--mu-space-2) var(--mu-space-2);
@@ -83,11 +86,14 @@
     gap: var(--mu-space-2);
     min-inline-size: 0;
   }
-  /* the list's body takes what the head leaves and scrolls on its own */
+  /* the list's body takes what the head leaves and scrolls on its own. Its bar lies over the edge and takes no room
+     (core-scroll-area), so a row ends where the search and New chat do; a long name never widens the list */
   .mu-sidebar-block-body {
     flex: 1;
     min-block-size: 0;
-    overflow-y: auto;
+  }
+  .mu-sidebar-block-load {
+    contain: inline-size;
   }
   /* folded: an 88 strip, the New chat key and each agent's face, 6 apart */
   .mu-sidebar-block[data-folded] {

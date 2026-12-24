@@ -40,11 +40,11 @@
     color: var(--mu-ink);
     font-weight: inherit;
   }
-  /* the foot: how many more, a row under a hairline (picked, every hit shows) */
+  /* the foot: how many more, a row under a hairline as tall as the rows over it, a finger's 44 too (picked, every hit
+     shows) */
   :where(.mu-combo-more) {
     display: flex;
     align-items: center;
-    min-height: var(--mu-row-sm);
     margin-top: var(--mu-space-1);
     padding: 0 var(--mu-space-2);
     border-top: 1px solid var(--border, var(--mu-wash-edge));

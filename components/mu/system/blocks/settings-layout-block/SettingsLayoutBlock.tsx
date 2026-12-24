@@ -56,6 +56,7 @@ import { Key } from "../../core/key/Key";
 import { fill, useWords } from "../../core/language";
 import { Row } from "../../core/row/Row";
 import { SaveBar, type SaveBarProps } from "../../core/save-bar/SaveBar";
+import { ScrollArea } from "../../core/scroll-area/ScrollArea";
 import { SectionHead } from "../../core/section-head/SectionHead";
 import { Segmented } from "../../core/segmented/Segmented";
 import { Bone, Skeleton } from "../../core/skeleton/Skeleton";
@@ -365,9 +366,11 @@ export function SettingsLayoutNav({
           />
         </div>
       )}
-      <nav className="mu-settings-layout-block-nav-body" aria-label={words.title}>
-        {body}
-      </nav>
+      <ScrollArea className="mu-settings-layout-block-nav-scroll" fade={false} stop={false}>
+        <nav className="mu-settings-layout-block-nav-body" aria-label={words.title}>
+          {body}
+        </nav>
+      </ScrollArea>
     </div>
   );
 }
@@ -518,14 +521,14 @@ export function SettingsLayoutHead({
   return (
     <>
       {eyebrow != null && title != null && <p className="mu-settings-layout-block-eyebrow">{eyebrow}</p>}
-      {(title != null || end != null) && (
-        <div className="mu-settings-layout-block-head" data-key={end != null || undefined}>
+      {(title != null || end) && (
+        <div className="mu-settings-layout-block-head" data-key={!!end || undefined}>
           {title != null && (
             <H className="mu-settings-layout-block-title" dir="auto">
               {title}
             </H>
           )}
-          {end != null && <div className="mu-settings-layout-block-end">{end}</div>}
+          {end && <div className="mu-settings-layout-block-end">{end}</div>}
         </div>
       )}
       {lede != null && ledeEnd == null && <p className="mu-settings-layout-block-lede">{lede}</p>}
@@ -726,23 +729,6 @@ export function SettingsLayoutBlock({
             ))}
           </nav>
           <section className="mu-settings-layout-block-panel" aria-label={current.label}>
-            <Key
-              ref={back}
-              intent="ghost"
-              size={32}
-              icon={<Icon icon={ChevronLeft} />}
-              className="mu-settings-layout-block-back"
-              onClick={() => {
-                setPushed(false);
-                // back on the list, focus on the section it left
-                requestAnimationFrame(() => {
-                  const row = side.current?.querySelector<HTMLElement>("[aria-current=page]");
-                  if (row?.checkVisibility()) focusBy(row);
-                });
-              }}
-            >
-              {words.back}
-            </Key>
             {children}
           </section>
         </div>
@@ -757,13 +743,38 @@ export function SettingsLayoutBlock({
               </Tab>
             ))}
           </TabList>
-          <TabPanel value={current.id} className="mu-settings-layout-block-panel">
+          {/* a section starts with its own fields, so the panel round them is no stop of its own */}
+          <TabPanel value={current.id} tabIndex={-1} className="mu-settings-layout-block-panel">
             {children}
           </TabPanel>
         </Tabs>
       );
+    const listed = !!sections && nav === "side";
     const col = (
-      <div className="mu-settings-layout-block-col" data-sides={(sections && nav === "side") || undefined}>
+      <div
+        className="mu-settings-layout-block-col"
+        data-sides={listed || undefined}
+        data-pushed={(listed && pushed) || undefined}
+      >
+        {listed && (
+          <Key
+            ref={back}
+            intent="ghost"
+            size={32}
+            icon={<Icon icon={ChevronLeft} />}
+            className="mu-settings-layout-block-back"
+            onClick={() => {
+              setPushed(false);
+              // back on the list, focus on the section it left
+              requestAnimationFrame(() => {
+                const row = side.current?.querySelector<HTMLElement>("[aria-current=page]");
+                if (row?.checkVisibility()) focusBy(row);
+              });
+            }}
+          >
+            {words.back}
+          </Key>
+        )}
         <SettingsLayoutHead title={title} lede={lede} end={end} eyebrow={eyebrow} ledeEnd={ledeEnd} level={level} />
         {groups}
         {save && <SaveBar {...save} onActionError={onActionError} />}

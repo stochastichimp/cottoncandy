@@ -14,11 +14,13 @@
 
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { announce } from "./announcer/Announcer";
+import { useWords } from "./language";
 import { useLatest } from "./motion";
 
 /** The words an action says: `failed` is read politely when the host refuses; `{reason}` in it is the reason the
  *  refusal gave (`reasonOf`). */
 export type ActionWords = { failed: string };
+/** Its words, for a language pack ("core-action"). */
 export const ACTION_WORDS: ActionWords = { failed: "That didn't work. Nothing changed." };
 
 /** The words a refusal gave: an Error's message or a plain string, else none (""). */
@@ -94,7 +96,8 @@ export function useAction<A extends unknown[] = []>(
       alive.current = false;
     };
   }, []);
-  const latest = useLatest({ fn, ...options });
+  const W = useWords("core-action", ACTION_WORDS);
+  const latest = useLatest({ fn, plain: W.failed, ...options });
   const run = useCallback(
     (...args: A) =>
       new Promise<boolean>((resolve) => {
@@ -119,10 +122,10 @@ export function useAction<A extends unknown[] = []>(
           () => act(...args),
           () => resolve(own()),
           (error) => {
-            const { onError, words, root } = latest.current;
+            const { onError, words, root, plain } = latest.current;
             if (own() && alive.current) {
               setFailed(true);
-              const said = (words?.failed ?? ACTION_WORDS.failed).replace("{reason}", reasonOf(error)).trim();
+              const said = (words?.failed ?? plain).replace("{reason}", reasonOf(error)).trim();
               announce(root?.current ?? null, said);
             }
             // answered first, so an onError that throws never leaves run() hanging or rejected; its throw is reported

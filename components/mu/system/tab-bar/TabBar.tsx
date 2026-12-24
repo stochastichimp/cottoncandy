@@ -40,6 +40,7 @@ import "./tab-bar.css";
 import {
   type ComponentProps,
   type CSSProperties,
+  Fragment,
   forwardRef,
   type ReactElement,
   type ReactNode,
@@ -50,6 +51,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Badge } from "../core/badge/Badge";
 import { Key } from "../core/key/Key";
+import { useWords } from "../core/language";
 import type { Pressable } from "../core/states";
 
 /** A place: off with its reason (`disabled`, `reason`) when a person may not open it; it stays in the bar,
@@ -78,6 +80,9 @@ export type TabBarItem = Pressable & {
   dotTone?: "neutral" | "ask";
   /** What a screen reader hears for the dot ("Needs you"); left out, the labels' dot word. */
   dotLabel?: string;
+  /** It opens a layer over the page in place of going somewhere (More's menu, an inbox's sheet): given the place's
+   * key, return the layer with that key as its trigger. onCurrentChange is not called: the page is still the page. */
+  opens?: (key: ReactElement) => ReactNode;
 };
 
 export type TabBarLabels = {
@@ -131,7 +136,7 @@ export const TabBar = forwardRef<HTMLElement, TabBarProps>(function TabBar(
   },
   ref,
 ) {
-  const L = { ...LABELS, ...given };
+  const L = useWords("tab-bar", LABELS, given);
   const past = items.length > TAB_BAR_MOST;
   useEffect(() => {
     if (!past) return;
@@ -210,6 +215,16 @@ export const TabBar = forwardRef<HTMLElement, TabBarProps>(function TabBar(
             )}
           </span>
         );
+        if (item.opens && !item.disabled)
+          return (
+            <Fragment key={item.id}>
+              {item.opens(
+                <Key {...shared} onClick={undefined}>
+                  {name}
+                </Key>,
+              )}
+            </Fragment>
+          );
         // an off place says why on a rest, a focus or a tap: the core key shows its reason in the core tooltip
         return item.href != null && renderLink && !item.disabled ? (
           <Key key={item.id} {...shared} render={renderLink(item)}>

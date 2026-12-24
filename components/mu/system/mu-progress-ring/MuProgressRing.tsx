@@ -5,7 +5,7 @@
    How much of a limit is used: one arc round a quiet track, the share in its middle and the figures in rows under it.
 
    One look in every light (owner, 7 Dec): the core card, a 168 ring with an 8 stroke (--mu-space-2) on a track at
-   --mu-chip, the share 16/22 semibold over its caps word, and rows 32 tall (--mu-row-sm) on a hairline. The arc is one
+   --mu-chip, the share 16/22 semibold over its word, and rows 32 tall (--mu-row-sm) on a hairline. The arc is one
    colour for where it stands (the calm board, charts.js ring, which keeps the neon arc's warming as a meaning): under
    50% --mu-chart-1, under 75% -2, under 90% -4, and past 90% the needs-you mark, --mu-ask-mark (a mark held to 3:1;
    --mu-amber is for words). Past 100% the arc is full and the words say the real share (130%). Along its length the arc
@@ -27,6 +27,7 @@ import { cn } from "@/lib/utils";
 import { Card } from "../core/card/Card";
 import { ChartHead, keysOf, Rows, Swap, useTravel, useTrio } from "../core/chart";
 import { formatPercent } from "../core/format";
+import { useWords } from "../core/language";
 import { useLocale } from "../core/locale";
 
 /** A row under the ring: its name, and its value as it reads. */
@@ -34,7 +35,7 @@ export type RingRow = { name: string; value: string };
 export type MuProgressRingLabels = {
   /** The range control's name. */
   ranges: string;
-  /** The caps word under the share. */
+  /** The word under the share. */
   used: string;
 };
 export const MU_PROGRESS_RING_LABELS: MuProgressRingLabels = {
@@ -100,7 +101,7 @@ export function MuProgressRing({
   ref,
   ...rest
 }: MuProgressRingProps) {
-  const W = { ...MU_PROGRESS_RING_LABELS, ...labels };
+  const W = useWords("mu-progress-ring", MU_PROGRESS_RING_LABELS, labels);
   // React keys from the rows' names: two rows of one name are counted, never shared
   const rk = keysOf(rows.map((r) => r.name));
   const [rangeV, setRange] = useTrio(range, defaultRange ?? ranges?.[0] ?? "", onRangeChange);

@@ -23,11 +23,12 @@ import { Icon } from "./icon/Icon";
 import { ChevronDown, ChevronRight } from "./icon/icons";
 import { focusBy } from "./input";
 import { Key } from "./key/Key";
+import { useWords } from "./language";
 import { Unseen } from "./unseen";
 
 /** What the fold key says ({row} the row's name), and the word a reader hears before a row past the top ({level} its
  *  depth, from 1). Pass your own through `labels`. */
-export const TABLE_TREE_LABELS = { open: "Open {row}", close: "Close {row}", level: "Level {level}" } as const;
+export const TABLE_TREE_LABELS = { open: "Open {row}", close: "Close {row}", level: "Level {level}" };
 
 export type TableTreeLabels = { [K in keyof typeof TABLE_TREE_LABELS]?: string };
 
@@ -61,18 +62,15 @@ export function useTableTree<R>(
         if (kids.length && on.has(id)) lay(kids as readonly R[], level + 1, id);
       }
     };
-    if (subRows) lay(rows, 0);
+    if (subRows) lay(rows, 1);
     return { flat, at };
   }, [rows, rowKey, subRows, on]);
   const fold = (id: string, to: boolean) => setNow(to ? [...now, id] : now.filter((x) => x !== id));
-  const L = { ...TABLE_TREE_LABELS, ...labels };
+  const L = useWords("core-table-tree", TABLE_TREE_LABELS, labels);
   return {
     rows: subRows ? flat : rows,
     /** A row's depth from 1 (a list item's aria-level); undefined with no subRows. */
-    level: (r: R) => {
-      const t = at.get(rowKey(r));
-      return t && t.level + 1;
-    },
+    level: (r: R) => at.get(rowKey(r))?.level,
     mark: (r: R) => {
       const id = rowKey(r);
       const t = at.get(id);
@@ -82,9 +80,9 @@ export function useTableTree<R>(
         <span
           data-slot="table-tree"
           data-mu-system="core"
-          style={{ marginInlineStart: `calc(var(--mu-space-5) * ${t.level})` }}
+          style={{ marginInlineStart: `calc(var(--mu-space-5) * ${t.level - 1})` }}
         >
-          {t.level > 0 && <Unseen>{L.level.replace("{level}", `${t.level + 1}`)}</Unseen>}
+          {t.level > 1 && <Unseen>{L.level.replace("{level}", `${t.level}`)}</Unseen>}
           {t.kids && (
             <Key
               size={24}

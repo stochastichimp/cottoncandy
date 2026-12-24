@@ -21,6 +21,10 @@ import {
   PLINTH,
   turn,
 } from "../core/figure/Figure";
+import { useWords } from "../core/language";
+
+/** Its name and each part's words, for a language pack ("empty-cart-figure"). */
+const WORDS = { label: "A paper shopping bag, open and empty", say: { bag: "the bag, empty" } };
 
 const X = 9;
 const Y = 6;
@@ -30,9 +34,9 @@ const RIM = PLINTH + TALL;
 
 export const emptyCart: FigureDef<{ flop: number }> = {
   id: "empty-cart-figure",
-  label: "A paper shopping bag, open and empty",
+  label: WORDS.label,
   parts: ["bag"],
-  say: { bag: "the bag, empty" },
+  say: WORDS.say,
   rest: { flop: 30 },
   answer: (part) => ({ flop: part === "bag" ? 0 : 30 }),
   christmas: { accent: "red" },
@@ -105,9 +109,10 @@ export const emptyCart: FigureDef<{ flop: number }> = {
 export type EmptyCartFigureProps = Omit<ComponentProps<"div">, "children" | "defaultValue" | "ref"> & FigureOwnProps;
 
 export const EmptyCartFigure = forwardRef<FigureHandle, EmptyCartFigureProps>(function EmptyCartFigure(
-  { ...rest },
+  { label, labels, ...rest },
   ref,
 ) {
+  const { label: name, say } = useWords("empty-cart-figure", WORDS, { label, say: labels });
   // the root is the core figure's: it carries data-mu-system and every prop given here
-  return <Figure ref={ref} def={emptyCart} data-mu-system="core" {...rest} />;
+  return <Figure ref={ref} def={emptyCart} label={name} labels={say} data-mu-system="core" {...rest} />;
 });

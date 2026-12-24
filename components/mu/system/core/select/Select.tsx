@@ -41,6 +41,7 @@ import { FieldError, FieldHint, FieldLabel } from "../field/Field";
 import { carry, PLACE, settle, useOpen, usePhone } from "../float";
 import { pinInput } from "../input";
 import { Key, type Step } from "../key/Key";
+import { useWords } from "../language";
 import { CHECK, hush, pageKeys } from "../menu/Menu";
 // last, so its rules come after the field's and the menu's (its padding-inline-end over the field's padding)
 import "./select.css";
@@ -117,6 +118,9 @@ export type SelectProps = Omit<ComponentPropsWithoutRef<"button">, "value" | "de
   readOnly?: boolean;
 } & (One | Many);
 
+/** Its words, for a language pack ("core-select"). */
+export const SELECT_LABELS = { loading: "Loading" };
+
 export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select(
   {
     children,
@@ -138,7 +142,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     error,
     reason,
     busy,
-    busyLabel = "Loading",
+    busyLabel: said,
     name,
     required,
     readOnly,
@@ -150,6 +154,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
   ref,
 ) {
   const auto = useId();
+  const busyLabel = useWords("core-select", SELECT_LABELS, { loading: said }).loading;
   const fid = id ?? auto;
   const from = useRef<HTMLButtonElement | null>(null);
   const [shown, setShown] = useOpen(open, defaultOpen, onOpenChange);

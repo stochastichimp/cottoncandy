@@ -17,10 +17,14 @@
     --mu-plot-3: var(--mu-chart-3, oklch(from #22c55e var(--mu-m) c h));
     --mu-plot-4: var(--mu-chart-4, oklch(from #d946ef var(--mu-m) c h));
     --mu-plot-5: var(--mu-chart-5, oklch(from #eab308 var(--mu-m) c h));
-    --mu-plot-heat-1: var(--mu-heat-1, color-mix(in oklab, var(--mu-plot-2) 35%, var(--mu-card)));
-    --mu-plot-heat-2: var(--mu-heat-2, var(--mu-plot-2));
-    --mu-plot-heat-3: var(--mu-heat-3, var(--mu-plot-1));
-    --mu-plot-heat-4: var(--mu-heat-4, var(--mu-plot-3));
+    /* what a period is set against: the ink at 24% on the card, grey in every theme, under the series beside it */
+    --mu-plot-was: color-mix(in oklab, var(--mu-ink) 24%, var(--mu-card));
+    /* the key of a series whose marks each wear a colour of their own */
+    --mu-plot-ink: var(--mu-ink-2);
+    --mu-plot-heat-1: var(--mu-heat-1, color-mix(in oklab, var(--mu-plot-1) 35%, var(--mu-card)));
+    --mu-plot-heat-2: var(--mu-heat-2, color-mix(in oklab, var(--mu-plot-1) 57%, var(--mu-card)));
+    --mu-plot-heat-3: var(--mu-heat-3, color-mix(in oklab, var(--mu-plot-1) 78%, var(--mu-card)));
+    --mu-plot-heat-4: var(--mu-heat-4, var(--mu-plot-1));
     --mu-plot-grid: var(--mu-grid, var(--mu-well-rim));
     --mu-plot-corner: var(--mu-r-mark, var(--mu-r-check));
     --mu-plot-wash: var(--mu-chart-wash-top, 26%);
@@ -35,6 +39,10 @@
     margin: 0;
     min-width: 0;
   }
+  /* it is quiet top to foot: no turn toward the ink */
+  :where(.mu-chart [data-was]) {
+    --mu-plot-bar-ink: 6%;
+  }
   /* where a browser lacks relative colour (oklch(from …)): the series at their sources, unheld, the heat steps from
      them, and words on a fill in ink (the floor is stated in core/tokens.md) */
   @supports not (color: oklch(from transparent l c h)) {
@@ -44,10 +52,10 @@
       --mu-plot-3: var(--mu-chart-s3, #22c55e);
       --mu-plot-4: var(--mu-chart-s4, #d946ef);
       --mu-plot-5: var(--mu-chart-s5, #eab308);
-      --mu-plot-heat-1: color-mix(in oklab, var(--mu-plot-2) 35%, var(--mu-card));
-      --mu-plot-heat-2: var(--mu-plot-2);
-      --mu-plot-heat-3: var(--mu-plot-1);
-      --mu-plot-heat-4: var(--mu-plot-3);
+      --mu-plot-heat-1: color-mix(in oklab, var(--mu-plot-1) 35%, var(--mu-card));
+      --mu-plot-heat-2: color-mix(in oklab, var(--mu-plot-1) 57%, var(--mu-card));
+      --mu-plot-heat-3: color-mix(in oklab, var(--mu-plot-1) 78%, var(--mu-card));
+      --mu-plot-heat-4: var(--mu-plot-1);
     }
   }
   .mu-chart .mu-card {
@@ -127,6 +135,13 @@
   :where(.mu-chart-x[data-steps] .mu-chart-xs > span) {
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  /* things side by side with no room on one line (AxisX steps="all"): every other name on a second */
+  :where(.mu-chart-xs[data-two]) {
+    height: calc(2 * var(--mu-leading-xs));
+  }
+  :where(.mu-chart-xs[data-two] > span:nth-child(even)) {
+    inset-block-start: var(--mu-leading-xs);
   }
   /* the y axis's two places take turns on a new scale, as the swap slot's parts do: the old leaves, the new arrives a
      beat later; the first is on from the first paint, so nothing arrives then */

@@ -114,6 +114,11 @@
     box-shadow: inset 0 -1px 0 var(--border, var(--mu-wash-edge));
     pointer-events: none;
   }
+  /* in Modern the bar is dark by day too: its hairline is made from its own ink, for a light page's --border is nearly
+     white on it */
+  [data-mu-look="modern"] .mu-top-bar-block-tabs .mu-tab-list::before {
+    box-shadow: inset 0 -1px 0 var(--mu-wash-edge);
+  }
   .mu-top-bar-block-title {
     display: flex;
     align-items: baseline;
@@ -147,7 +152,7 @@
     gap: var(--mu-space-2);
     block-size: calc(var(--mu-size-md) + 2 * var(--mu-space-3));
     padding-inline: var(--mu-space-2);
-    background: var(--mu-card);
+    background: var(--mu-bar, var(--mu-card));
     box-shadow: inset 0 -1px 0 var(--mu-wash-edge);
   }
   .mu-top-bar-block-who {

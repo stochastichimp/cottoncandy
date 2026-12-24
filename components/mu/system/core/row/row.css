@@ -115,7 +115,7 @@
     gap: var(--mu-space-1-5) var(--mu-space-2);
   }
   :where(.mu-row-body > .mu-row-words) {
-    flex: 1 1 calc(var(--mu-width-sm) / 2);
+    flex: 1 1 var(--mu-row-wrap, calc(var(--mu-width-sm) / 2)); /* where they give up the line; a host sets its own */
   }
   /* the description and the trail's meta: 13/18 in ink-3 */
   :where(.mu-row-desc, .mu-row-trail) {
@@ -151,12 +151,17 @@
     font-size: var(--mu-text-xs);
     letter-spacing: var(--mu-tracking-caps);
   }
-  /* a key at the end sits at the row's own inset with the concentric corner (8 − 4 = 4 for a 24 key in a 32 row),
-     overhanging the words' line so the row keeps its height; its margin is outside its own width (max-width) */
+  /* a key at the end overhangs the words' line, so the row keeps its height; its margin is outside its own width
+     (max-width) */
   :where(.mu-row-trail) > [data-slot="key"]:last-child {
-    --mu-key-r: calc(var(--mu-r-row) - (var(--mu-row-h) - var(--mu-key-h)) / 2);
     max-width: none;
     margin-block: calc((var(--mu-row-box) - var(--mu-key-h)) / 2);
+  }
+  /* on one line it sits at the row's own inset with the concentric corner (8 − 4 = 4 for a 24 key in a 32 row). A
+     two-line row is too tall for that: there it ends where a badge or a time does, at the row's padding, with its own
+     corner */
+  :where(.mu-row:not([data-size="62"])) :where(.mu-row-trail) > [data-slot="key"]:last-child {
+    --mu-key-r: calc(var(--mu-r-row) - (var(--mu-row-h) - var(--mu-key-h)) / 2);
     margin-inline-end: calc((var(--mu-row-h) - var(--mu-key-h)) / 2 - var(--mu-row-pad));
   }
 
@@ -268,6 +273,11 @@
   }
   :where(nav .mu-row[aria-current="page"]) {
     color: var(--mu-ink);
+  }
+  /* an option in a list float is picked, not read: the menu row's arrow, never the caret its words would show */
+  :where(.mu-row[role="option"]) {
+    cursor: default;
+    user-select: none;
   }
   /* cover: the row's press lies over the whole row, under its trail (positioned after it, so above it), which keeps
      its own keys; the row shows the press's hover, and the press rings the row (its ring after its unset) */

@@ -32,6 +32,13 @@ import {
   rrect,
   WEIGHT,
 } from "../core/figure/Figure";
+import { useWords } from "../core/language";
+
+/** Its name and each part's words, for a language pack ("new-chat-figure"). */
+const WORDS = {
+  label: "A stack of speech cards with nothing written yet, and a send key",
+  say: { cards: "the cards, typing", send: "the send key, pressed" },
+};
 
 const CARD_T = 3.6;
 /** The stack, bottom to top: each card's offset, square to the grid and stepped back so all three read. */
@@ -58,9 +65,9 @@ function speech(x0: number, y0: number, x1: number, y1: number, r: number): P2[]
 
 export const newChat: FigureDef<{ type: number; lift: number; press: number }> = {
   id: "new-chat-figure",
-  label: "A stack of speech cards with nothing written yet, and a send key",
+  label: WORDS.label,
   parts: ["cards", "send"],
-  say: { cards: "the cards, typing", send: "the send key, pressed" },
+  say: WORDS.say,
   rest: { type: 0, lift: 0, press: 0 },
   pops: ["press"],
   answer: (part, reach) =>
@@ -153,7 +160,11 @@ export const newChat: FigureDef<{ type: number; lift: number; press: number }> =
 /** Its props: a div's (its root's, so a className, a style, an id or a handler lands on it) and the figure's own. */
 export type NewChatFigureProps = Omit<ComponentProps<"div">, "children" | "defaultValue" | "ref"> & FigureOwnProps;
 
-export const NewChatFigure = forwardRef<FigureHandle, NewChatFigureProps>(function NewChatFigure({ ...rest }, ref) {
+export const NewChatFigure = forwardRef<FigureHandle, NewChatFigureProps>(function NewChatFigure(
+  { label, labels, ...rest },
+  ref,
+) {
+  const { label: name, say } = useWords("new-chat-figure", WORDS, { label, say: labels });
   // the root is the core figure's: it carries data-mu-system and every prop given here
-  return <Figure ref={ref} def={newChat} data-mu-system="core" {...rest} />;
+  return <Figure ref={ref} def={newChat} label={name} labels={say} data-mu-system="core" {...rest} />;
 });

@@ -29,6 +29,13 @@ import {
   PLINTH,
   viewVec,
 } from "../core/figure/Figure";
+import { useWords } from "../core/language";
+
+/** Its name and each part's words, for a language pack ("thinking-figure"). */
+const WORDS = {
+  label: "A light bulb standing in its socket on a small round stand",
+  say: { bulb: "the bulb, glowing brighter" },
+};
 
 /** The stand's top, the socket's top, and the cap's top (where the glass begins). */
 const STAND = PLINTH + 2.4;
@@ -55,9 +62,9 @@ const glass = (): P2[] => {
 
 export const thinking: FigureDef<{ glow: number }> = {
   id: "thinking-figure",
-  label: "A light bulb standing in its socket on a small round stand",
+  label: WORDS.label,
   parts: ["bulb"],
-  say: { bulb: "the bulb, glowing brighter" },
+  say: WORDS.say,
   rest: { glow: 0 },
   answer: (part, reach) => (part === "bulb" ? { glow: mixN(0.7, 1, reach) } : { glow: 0 }),
   christmas: { accent: "pine" },
@@ -149,7 +156,11 @@ export const thinking: FigureDef<{ glow: number }> = {
 /** Its props: a div's (its root's, so a className, a style, an id or a handler lands on it) and the figure's own. */
 export type ThinkingFigureProps = Omit<ComponentProps<"div">, "children" | "defaultValue" | "ref"> & FigureOwnProps;
 
-export const ThinkingFigure = forwardRef<FigureHandle, ThinkingFigureProps>(function ThinkingFigure({ ...rest }, ref) {
+export const ThinkingFigure = forwardRef<FigureHandle, ThinkingFigureProps>(function ThinkingFigure(
+  { label, labels, ...rest },
+  ref,
+) {
+  const { label: name, say } = useWords("thinking-figure", WORDS, { label, say: labels });
   // the root is the core figure's: it carries data-mu-system and every prop given here
-  return <Figure ref={ref} def={thinking} data-mu-system="core" {...rest} />;
+  return <Figure ref={ref} def={thinking} label={name} labels={say} data-mu-system="core" {...rest} />;
 });

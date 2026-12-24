@@ -1,5 +1,5 @@
 /* @mu-release 1.0.0 */
-/* ══ Tag field ═══ the core field, and its chips under it: the well, 6, the one kept line, 6, the chips. Zero
+/* ══ Tag field ═══ the core field with its chips under the well: the well, 6, its chips, 6, the one kept line (the hint, or why). Zero
    specificity (:where); every number is a token. The well and the lines are the core field's own, the chips the core
    chip row's. */
 
@@ -10,5 +10,16 @@
     display: grid;
     gap: var(--mu-space-1-5);
     min-width: 0;
+  }
+  /* the field's parts stand in this grid, so the chips come between its well and its line (weight over the field's
+     own zero, so it holds whatever order the sheets load in) */
+  .mu-tag-field > .mu-field-group {
+    display: contents;
+  }
+  .mu-tag-field > .mu-chip-row {
+    order: 1;
+  }
+  .mu-tag-field .mu-field-group > :is(.mu-field-hint, .mu-field-error) {
+    order: 2;
   }
 }

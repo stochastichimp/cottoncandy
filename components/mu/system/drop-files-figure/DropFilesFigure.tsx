@@ -23,6 +23,13 @@ import {
   type P2,
   PLINTH,
 } from "../core/figure/Figure";
+import { useWords } from "../core/language";
+
+/** Its name and each part's words, for a language pack ("drop-files-figure"). */
+const WORDS = {
+  label: "A drop pad with an arrow pointing down at it and two sheets above",
+  say: { pad: "the pad, taking the files" },
+};
 
 const PAD = PLINTH + 2;
 const ARROW = PAD + 6;
@@ -40,9 +47,9 @@ const SHAPE: P2[] = [
 
 export const dropFiles: FigureDef<{ arrow: number; sheets: number }> = {
   id: "drop-files-figure",
-  label: "A drop pad with an arrow pointing down at it and two sheets above",
+  label: WORDS.label,
   parts: ["pad"],
-  say: { pad: "the pad, taking the files" },
+  say: WORDS.say,
   rest: { arrow: 0, sheets: 0 },
   answer: (part) => (part === "pad" ? { arrow: 3.5, sheets: 5.5 } : { arrow: 0, sheets: 0 }),
   spread: (part, key) => (part === "pad" && key === "sheets" ? 120 : 0),
@@ -73,9 +80,10 @@ export const dropFiles: FigureDef<{ arrow: number; sheets: number }> = {
 export type DropFilesFigureProps = Omit<ComponentProps<"div">, "children" | "defaultValue" | "ref"> & FigureOwnProps;
 
 export const DropFilesFigure = forwardRef<FigureHandle, DropFilesFigureProps>(function DropFilesFigure(
-  { ...rest },
+  { label, labels, ...rest },
   ref,
 ) {
+  const { label: name, say } = useWords("drop-files-figure", WORDS, { label, say: labels });
   // the root is the core figure's: it carries data-mu-system and every prop given here
-  return <Figure ref={ref} def={dropFiles} data-mu-system="core" {...rest} />;
+  return <Figure ref={ref} def={dropFiles} label={name} labels={say} data-mu-system="core" {...rest} />;
 });

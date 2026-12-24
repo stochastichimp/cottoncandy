@@ -73,6 +73,10 @@
     translate: calc((var(--mu-progress-v) - 1) * 100% * var(--mu-progress-way)) 0;
     transition: translate var(--mu-morph) var(--mu-ease-out);
   }
+  /* the one still moving in our blue (tone="blue"), while it runs: done, paused and failed keep their own */
+  :where(.mu-progress[data-state="running"][data-tone="blue"] .mu-progress-fill) {
+    background: var(--mu-chart-1);
+  }
   :where(.mu-progress[data-state="paused"] .mu-progress-fill) {
     background: var(--mu-ink-3);
   }
@@ -174,6 +178,9 @@
     /* nothing at 0: a round cap would draw a dot */
     opacity: clamp(0, var(--mu-progress-v) * 1000, 1);
     transition: stroke-dasharray var(--mu-morph) var(--mu-ease-out);
+  }
+  :where(.mu-progress-ring[data-state="running"][data-tone="blue"] .mu-progress-ring-arc) {
+    stroke: var(--mu-chart-1);
   }
   :where(.mu-progress-ring[data-state="paused"] .mu-progress-ring-arc) {
     stroke: var(--mu-ink-3);

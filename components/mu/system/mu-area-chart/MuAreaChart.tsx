@@ -30,6 +30,7 @@ import { Card } from "../core/card/Card";
 import {
   AxisX,
   AxisY,
+  axisUnit,
   ChartHead,
   type Curve,
   type Direction,
@@ -51,6 +52,7 @@ import {
   useTrio,
   useWidth,
 } from "../core/chart";
+import { useWords } from "../core/language";
 import { useLocale } from "../core/locale";
 
 export type { ChartTone, Curve, Direction, Format, Kpi, Series } from "../core/chart";
@@ -103,10 +105,14 @@ export type MuAreaChartProps = Omit<ComponentProps<"figure">, "children" | "titl
   /** The band whose newest reading is the one live mark (its faint light); null for none. Default: the top one. */
   live?: number | null;
   format?: Format;
+  /** The axis' unit, a template round each tick: "£{v}k" for a chart in thousands of pounds. */
+  axis?: string;
+  /** The plot's height in px, its axis words not counted (`168`): less, for a chart on a page that has to end in a laptop's window. */
+  height?: number;
   labels?: Partial<MuAreaChartLabels>;
 };
 
-const H = 168; // the plot's height
+const PLOT = 168; // the plot's height, left out
 const YW = 40; // the axis words' column at the plot's end
 const AIRX = 8; // between the plot and its axis words
 const PAD = 8; // above the top and under the floor, so the head's ring stays inside
@@ -133,12 +139,14 @@ export function MuAreaChart({
   onHiddenChange,
   live,
   format,
+  axis,
+  height: H = PLOT,
   labels,
   className,
   ref,
   ...rest
 }: MuAreaChartProps) {
-  const W = { ...MU_AREA_CHART_LABELS, ...labels };
+  const W = useWords("mu-area-chart", MU_AREA_CHART_LABELS, labels);
   const uid = useId().replace(/[^\w-]/g, "");
   const [rangeV, setRange] = useTrio(range, defaultRange ?? ranges?.[0] ?? "", onRangeChange);
   const [act, setAct] = useTrio<number | null>(active, defaultActive, onActiveChange);
@@ -202,8 +210,10 @@ export function MuAreaChart({
           W.value,
           W.missing,
         );
-  // the x words: five, evenly picked, the first and the last among them, each under its own reading
-  const xw = n > 1 ? [...new Set([0, 1, 2, 3, 4].map((k) => Math.floor(((n - 1) * k) / 4)))] : [0];
+  // the x words, each under its own reading: four steps at most, every one as long, counted back from the last so the
+  // newest has its word
+  const every = Math.max(1, Math.ceil((n - 1) / 4));
+  const xw = Array.from({ length: n }, (_, i) => i).filter((i) => (n - 1 - i) % every === 0);
 
   return (
     <figure
@@ -248,7 +258,7 @@ export function MuAreaChart({
                 </defs>
                 {w > 0 && (
                   <>
-                    <AxisY ticks={sc.ticks} y={y} width={w} plot={pw} />
+                    <AxisY ticks={sc.ticks} y={y} width={w} plot={pw} word={axisUnit(axis, loc)} />
                     {band && (
                       <rect
                         className="mu-area-chart-band"

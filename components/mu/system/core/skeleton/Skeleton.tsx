@@ -23,8 +23,7 @@
    over time draws its own.
 
    A load that fails (`failed`) never stays a skeleton: the shape holds its
-   box, still and stepped back to 55%, and one line on the card's surface
-   sits on its centre, "Couldn't load {label}", with a 24 Try again key
+   box, empty, and one line on the card's surface sits on its centre, "Couldn't load {label}", with a 24 Try again key
    (`onRetry`) after it. It is said once, politely; focus is not moved. */
 
 import "../tokens.css";

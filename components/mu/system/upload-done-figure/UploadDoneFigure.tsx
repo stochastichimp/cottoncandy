@@ -24,6 +24,10 @@ import {
   PLINTH,
   TICK,
 } from "../core/figure/Figure";
+import { useWords } from "../core/language";
+
+/** Its name and each part's words, for a language pack ("upload-done-figure"). */
+const WORDS = { label: "A cloud with a tick in front of it", say: { cloud: "the cloud, your files up" } };
 
 // the cloud: a flat-bottomed base and three puffs, in x and z about a middle, outlined as one
 const BASE = { x0: -15, x1: 15, top: 8 };
@@ -104,9 +108,9 @@ const MARK: P2[] = [
 
 export const uploadDone: FigureDef<{ hop: number; lift: number }> = {
   id: "upload-done-figure",
-  label: "A cloud with a tick in front of it",
+  label: WORDS.label,
   parts: ["cloud"],
-  say: { cloud: "the cloud, your files up" },
+  say: WORDS.say,
   rest: { hop: 0, lift: 0 },
   pops: ["hop"],
   answer: (part, reach) => (part === "cloud" ? { hop: mixN(2, 2.5, reach), lift: 1 } : { hop: 0, lift: 0 }),
@@ -137,9 +141,10 @@ export const uploadDone: FigureDef<{ hop: number; lift: number }> = {
 export type UploadDoneFigureProps = Omit<ComponentProps<"div">, "children" | "defaultValue" | "ref"> & FigureOwnProps;
 
 export const UploadDoneFigure = forwardRef<FigureHandle, UploadDoneFigureProps>(function UploadDoneFigure(
-  { ...rest },
+  { label, labels, ...rest },
   ref,
 ) {
+  const { label: name, say } = useWords("upload-done-figure", WORDS, { label, say: labels });
   // the root is the core figure's: it carries data-mu-system and every prop given here
-  return <Figure ref={ref} def={uploadDone} data-mu-system="core" {...rest} />;
+  return <Figure ref={ref} def={uploadDone} label={name} labels={say} data-mu-system="core" {...rest} />;
 });

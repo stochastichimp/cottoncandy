@@ -88,6 +88,7 @@ import { Icon } from "../core/icon/Icon";
 import { ArrowDown, ArrowUp, ArrowUpDown, Ellipsis, GripVertical } from "../core/icon/icons";
 import { composing, focusBy, keyTaken } from "../core/input";
 import { Key } from "../core/key/Key";
+import { useWords } from "../core/language";
 import { useRoving } from "../core/list/List";
 import { useLocale } from "../core/locale";
 import { Menu, MenuGroup, MenuItem, MenuRadioGroup, MenuRadioItem, MenuSeparator } from "../core/menu/Menu";
@@ -136,9 +137,10 @@ export type DataTableColumn<R> = {
   /** Its cells lead with a 14 mark or glyph before their words (a status, a trigger): the header's words start on the
    * cells' words, past the mark. */
   marked?: boolean;
-  /** In the narrow list: the row's title, a part of its quiet line, its figure at the end, or left out. Left out, the
+  /** In the narrow list: the row's title, a part of its quiet line, its figure at the end, a line of its own under all of
+   * them, the row's whole width between its insets and never cut (a meter), or left out ("hidden"). Not given, the
    * first column is the title, the first numeric one the end, the rest the line. */
-  phone?: "title" | "detail" | "end" | "hidden";
+  phone?: "title" | "detail" | "end" | "under" | "hidden";
   /** A total in the foot row (the core column tally): "sum" adds its `sortBy` figures, "count" counts the rows
    * that hold one. Over the rows past the rules (the top rows, with subRows); wide only. */
   tally?: Tally;
@@ -378,6 +380,10 @@ export type DataTableProps<R> = Omit<ComponentProps<"div">, "ref" | "children" |
   onPinnedColumnsChange?: (ids: string[]) => void;
   /** "compact": 34 rows under a 32 header; "comfortable" or left out, 42 rows under a 40 header. */
   density?: "comfortable" | "compact";
+  /** Some cells hold a second line under the first (a name over its contact): 8 stands above and below the two. `2`: every
+   * row takes the two lines' height, so they stay even; "own": only a row that holds a second line does. Left out, a row
+   * is one line high. Wide table only: a list's record is two lines already. */
+  lines?: 2 | "own";
   /** Under the rows, inside the card, on the 24 gutter: your pager, a count, a key to load more. */
   below?: ReactNode;
   /** A 44 row first in the card (the core card header): the records' name, their quiet count, your keys at the end. */
@@ -494,6 +500,7 @@ function DataTableInner<R>(
     defaultPinnedColumns,
     onPinnedColumnsChange,
     density,
+    lines,
     below,
     heading,
     markPinned = false,
@@ -508,7 +515,7 @@ function DataTableInner<R>(
   }: DataTableProps<R>,
   ref: ForwardedRef<HTMLDivElement>,
 ) {
-  const L = { ...DATA_TABLE_LABELS, ...labels };
+  const L = useWords("data-table", DATA_TABLE_LABELS, labels);
   // the one hidden line every row that opens points at (aria-describedby: Safari reads it, aria-description it doesn't)
   const opensLine = useId();
   const card = useRef<HTMLDivElement | null>(null);
@@ -779,6 +786,10 @@ function DataTableInner<R>(
     },
     disabled: !moveColumns,
   });
+  const rowName = (k: string) => {
+    const r = shown.find((x) => rowKey(x) === k);
+    return r ? nameOf(r) : k;
+  };
   const rowMove = useReorder(frame, {
     axis: "y",
     order: ids,
@@ -788,10 +799,7 @@ function DataTableInner<R>(
       onRowsMove?.(next);
     },
     cells: (b, k) => all$(b, `tr[data-row="${CSS.escape(k)}"] > *`),
-    name: (k) => {
-      const r = shown.find((x) => rowKey(x) === k);
-      return r ? nameOf(r) : k;
-    },
+    name: rowName,
     get moved() {
       return playing.current ? "" : L.moved;
     },
@@ -813,9 +821,8 @@ function DataTableInner<R>(
       } finally {
         playing.current = false;
       }
-      const r = shown.find((x) => rowKey(x) === m.key);
       return fill(L.moved, {
-        name: m.x ? (cols.find((c) => c.id === m.key)?.header ?? m.key) : r ? nameOf(r) : m.key,
+        name: m.x ? (cols.find((c) => c.id === m.key)?.header ?? m.key) : rowName(m.key),
         at: String(to + 1),
         count: String(order.length),
       });
@@ -1054,11 +1061,12 @@ function DataTableInner<R>(
   useStuckColumns(tableRef, pins ? pins + lead : 0);
   // a column's place in the sort's order (-1: not sorted)
   const sortAt = (id: string) => sorting.findIndex((s) => s.column === id);
+  const dirOf = (id: string) => sorting[sortAt(id)]?.direction ?? null;
   // a column's menu rows (its ⋯ key, and with headerMenu its right-click): sort, and with `more` pin, hide, show all
   function colTools(c: DataTableColumn<R>, more = true) {
     const on = pinned.includes(c.id);
     return {
-      direction: sorting.find((s) => s.column === c.id)?.direction ?? null,
+      direction: dirOf(c.id),
       onSort:
         c.sortBy || c.sortable ? (d: SortDirection | null) => setSort(d && { column: c.id, direction: d }) : undefined,
       pinned: on,
@@ -1095,8 +1103,12 @@ function DataTableInner<R>(
     }
   });
   // markPinned: a pinned column's 12 pin after its name (the core PinMark: "Pinned" joins the header's name)
-  const pin = (c: DataTableColumn<R>) =>
-    markPinned && pinned.includes(c.id) && <PinMark header={c.header} labels={L.column} />;
+  const named = (c: DataTableColumn<R>) => (
+    <>
+      {c.header}
+      {markPinned && pinned.includes(c.id) && <PinMark header={c.header} labels={L.column} />}
+    </>
+  );
   const head = (live: boolean) => (
     <TableHead>
       <tr data-picked={(live && picking) || undefined}>
@@ -1143,7 +1155,7 @@ function DataTableInner<R>(
                   : {})}
               numeric={c.numeric}
               first={c.first}
-              direction={sorting.find((s) => s.column === c.id)?.direction ?? null}
+              direction={dirOf(c.id)}
               onSort={(direction) => setSort({ column: c.id, direction }, multi && adding.current)}
               // a press by the pointer says its own Shift; a key's press (detail 0) was heard as the key went down
               onClickCapture={
@@ -1160,10 +1172,7 @@ function DataTableInner<R>(
               aside={tools(c)}
             >
               {/* the words and the pin as one: the pin is no sort arrow, so it neither waits for a hover nor turns */}
-              <span data-slot="column-words">
-                {c.header}
-                {pin(c)}
-              </span>
+              <span data-slot="column-words">{named(c)}</span>
               {/* more than one order: each sorted header's place, a small figure past its arrow (for the eye) */}
               {sorting.length > 1 && sortAt(c.id) >= 0 && (
                 <span data-slot="sort-at" aria-hidden>
@@ -1184,17 +1193,7 @@ function DataTableInner<R>(
                   ? { "data-col": c.id }
                   : {})}
             >
-              {live && (columnMenu || c.filter) ? (
-                <span data-slot="column-words">
-                  {c.header}
-                  {pin(c)}
-                </span>
-              ) : (
-                <>
-                  {c.header}
-                  {pin(c)}
-                </>
-              )}
+              {live && (columnMenu || c.filter) ? <span data-slot="column-words">{named(c)}</span> : named(c)}
               {live && tools(c)}
             </TableHeader>
           ),
@@ -1327,10 +1326,11 @@ function DataTableInner<R>(
   const listRef = useRef<HTMLUListElement>(null);
   const paged = useTableMore(body.length, listRows, listRef, L.more, loc);
   const listed = hidden.length ? columns.filter((c) => !hidden.includes(c.id)) : columns;
-  const place = listed.map((c, i) => [c, placeOf(c, i, listed)] as const);
-  const titleCol = place.find(([, p]) => p === "title")?.[0];
-  const endCol = place.find(([, p]) => p === "end")?.[0];
-  const detailCols = place.filter(([, p]) => p === "detail").map(([c]) => c);
+  const placed = (at: string) => listed.filter((c, i) => placeOf(c, i, listed) === at);
+  const [titleCol] = placed("title");
+  const [endCol] = placed("end");
+  const detailCols = placed("detail");
+  const [underCol] = placed("under");
   const sortWords = by && sortCol ? sortCol.header : (sortable[0]?.header ?? "");
   const sortName = fill(L.sortKey, {
     column: sortWords,
@@ -1400,9 +1400,10 @@ function DataTableInner<R>(
                     ))}
                   </span>
                 )}
+                {endCol && <span className="mu-data-table-end">{endCol.cell(r)}</span>}
               </span>
-              {endCol && <span className="mu-data-table-end">{endCol.cell(r)}</span>}
               {actions && menu(r)}
+              {underCol && <div className="mu-data-table-under">{underCol.cell(r)}</div>}
             </li>
           );
         })
@@ -1486,6 +1487,7 @@ function DataTableInner<R>(
       data-mu-system
       data-mu-announce=""
       data-slot="data-table"
+      data-lines={lines}
       data-loading={loading || undefined}
       ref={ref}
       className={cn("mu-data-table", className)}

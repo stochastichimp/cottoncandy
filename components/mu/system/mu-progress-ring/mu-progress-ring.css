@@ -32,7 +32,7 @@
   :where(.mu-ring-chart-arc[data-end]) {
     stroke-linecap: round;
   }
-  /* the share over its caps word, in the ring's middle */
+  /* the share over its word, in the ring's middle */
   :where(.mu-ring-chart-mid) {
     position: absolute;
     inset: 0;
@@ -41,10 +41,9 @@
     text-align: center;
   }
   :where(.mu-ring-chart-cap) {
-    font-size: var(--mu-text-caps);
-    line-height: var(--mu-leading-caps);
-    letter-spacing: var(--mu-tracking-caps);
-    text-transform: uppercase;
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    font-weight: var(--mu-weight-medium);
     color: var(--mu-ink-3);
   }
   /* the rows are the core's (core/chart.css "the rows of figures"): 32 tall on a hairline, the name in meta ink cut

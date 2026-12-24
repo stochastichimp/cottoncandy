@@ -44,6 +44,7 @@ import { cn } from "@/lib/utils";
 import { Icon } from "../core/icon/Icon";
 import { Monitor, Moon, Sun } from "../core/icon/icons";
 import { Key, type Step } from "../core/key/Key";
+import { useWords } from "../core/language";
 import { Segmented } from "../core/segmented/Segmented";
 import type { Pressable } from "../core/states";
 import { Switch } from "../core/switch/Switch";
@@ -228,7 +229,7 @@ export const ThemeSwitch = forwardRef<HTMLSpanElement, ThemeSwitchProps>(functio
   },
   ref,
 ) {
-  const L = { ...THEME_SWITCH_LABELS, ...labels };
+  const L = useWords("theme-switch", THEME_SWITCH_LABELS, labels);
   const look = lookProp ?? (variant === "pill" ? "switch" : variant === "segmented" ? "segmented" : "key");
   const [own, setOwn] = useState<ThemeChoice>(defaultValue);
   const value = given ?? own;

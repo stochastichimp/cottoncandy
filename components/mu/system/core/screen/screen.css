@@ -11,4 +11,9 @@
     background: var(--mu-canvas);
     color: var(--mu-ink);
   }
+  /* a Screen inside a Screen (a page in an app's shell) stands on what the outer one laid under it; one that sets its
+     own night or day, palette or light keeps its canvas, since its ink is made for it */
+  :where(.mu-screen .mu-screen:not([data-mu-theme], [data-mu-surface], [data-mu-light="still"])) {
+    background: none;
+  }
 }

@@ -21,6 +21,7 @@
       "core-language",
       "core-row",
       "core-save-bar",
+      "core-scroll-area",
       "core-section-head",
       "core-segmented",
       "core-skeleton",
@@ -97,7 +98,8 @@
       "core-switch",
       "empty-view",
       "settings-layout-block",
-      "settings-row"
+      "settings-row",
+      "theme-switch"
     ],
     "packages": [],
     "preview": "previews/light/appearance-block.webp",
@@ -179,7 +181,9 @@
     "description": "The app's top row: window keys and the list's toggle over the rail, the open chats or the page's title, the run's state and its keys; a phone's bar with back, the agent and where it stands.",
     "files": [
       "components/mu/system/blocks/top-bar-block/TopBarBlock.tsx",
-      "components/mu/system/blocks/top-bar-block/top-bar-block.css"
+      "components/mu/system/blocks/top-bar-block/top-bar-block.css",
+      "components/mu/system/blocks/top-bar-block/words/ja.ts",
+      "components/mu/system/blocks/top-bar-block/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
@@ -206,7 +210,9 @@
     "description": "The app's list of chats: search and New chat, the views, folders that fold, each agent's row with its state, and a strip of faces when folded.",
     "files": [
       "components/mu/system/blocks/sidebar-block/SidebarBlock.tsx",
-      "components/mu/system/blocks/sidebar-block/sidebar-block.css"
+      "components/mu/system/blocks/sidebar-block/sidebar-block.css",
+      "components/mu/system/blocks/sidebar-block/words/ja.ts",
+      "components/mu/system/blocks/sidebar-block/words/zh-Hans.ts"
     ],
     "requires": [
       "core-input",
@@ -216,6 +222,7 @@
       "core-chip",
       "core-skeleton",
       "core-bot",
+      "core-scroll-area",
       "core-section-head",
       "core-action",
       "core-float",
@@ -239,7 +246,9 @@
     "description": "The app's rail: its places, the bell and Help at its foot, the workspace's mark, and a phone's tab bar.",
     "files": [
       "components/mu/system/blocks/nav-rail-block/NavRailBlock.tsx",
-      "components/mu/system/blocks/nav-rail-block/nav-rail-block.css"
+      "components/mu/system/blocks/nav-rail-block/nav-rail-block.css",
+      "components/mu/system/blocks/nav-rail-block/words/ja.ts",
+      "components/mu/system/blocks/nav-rail-block/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
@@ -270,13 +279,16 @@
     "description": "The one button of the agent kit: a raised key on the ladder (24, 28, 32, 36, 40) that grows with larger text, a 24px target to a pointer and 44 to a finger stopped at half its row's gap, pressed 0.97, a ring on keyboard focus only; ghost, solid (your --primary) and danger; a link form, an end glyph, a toggle, a notice dot; disabled stays focusable and says why, busy holds its width, and hold to confirm acts only when held.",
     "files": [
       "components/mu/system/core/key/Key.tsx",
-      "components/mu/system/core/key/key.css"
+      "components/mu/system/core/key/key.css",
+      "components/mu/system/core/key/words/ja.ts",
+      "components/mu/system/core/key/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
       "core-unseen",
       "core-input",
-      "core-tooltip"
+      "core-tooltip",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/core-key.webp",
@@ -292,7 +304,9 @@
     "description": "A code a person quotes, in mono, with the one key that copies it: a 24 quiet icon key that turns to the tick and says \"Copied\" for a moment; or the key alone, for a code drawn elsewhere.",
     "files": [
       "components/mu/system/core/copy-key/CopyKey.tsx",
-      "components/mu/system/core/copy-key/copy-key.css"
+      "components/mu/system/core/copy-key/copy-key.css",
+      "components/mu/system/core/copy-key/words/ja.ts",
+      "components/mu/system/core/copy-key/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
@@ -301,7 +315,8 @@
       "core-motion",
       "core-action",
       "core-announcer",
-      "core-tooltip"
+      "core-tooltip",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/core-copy-key.webp",
@@ -317,12 +332,15 @@
     "description": "Every href the core renders: inline (a 35% underline that goes whole under a pointer), standalone (500 with an arrow that moves 2px) and quiet meta; a page outside opens in a new tab with a 12 arrow and says so; one setLink call swaps in your router's link.",
     "files": [
       "components/mu/system/core/link/Link.tsx",
-      "components/mu/system/core/link/link.css"
+      "components/mu/system/core/link/link.css",
+      "components/mu/system/core/link/words/ja.ts",
+      "components/mu/system/core/link/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
       "core-unseen",
-      "core-icon"
+      "core-icon",
+      "core-language"
     ],
     "packages": [
       "lucide-react@^1.86.0"
@@ -394,7 +412,9 @@
     "files": [
       "components/mu/system/theme-switch/ThemeSwitch.tsx",
       "components/mu/system/theme-switch/theme.ts",
-      "components/mu/system/theme-switch/theme-switch.css"
+      "components/mu/system/theme-switch/theme-switch.css",
+      "components/mu/system/theme-switch/words/ja.ts",
+      "components/mu/system/theme-switch/words/zh-Hans.ts"
     ],
     "requires": [
       "core-states",
@@ -403,7 +423,8 @@
       "core-key",
       "core-segmented",
       "core-switch",
-      "core-tooltip"
+      "core-tooltip",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/theme-switch.webp",
@@ -439,13 +460,16 @@
     "description": "One line of text in a well on the key's ladder (44 to a finger at 32 and up), with a 1px edge at 3:1 that steps up on focus instead of a ring and turns red when invalid; a label, a hint and an error tied by id, the error's line kept so nothing moves; a group with a start glyph and an end key at a concentric inset; disabled with a reason stays focusable, says why and is never sent; required marks its label; a check shows on leaving, then live, and speaks once.",
     "files": [
       "components/mu/system/core/field/Field.tsx",
-      "components/mu/system/core/field/field.css"
+      "components/mu/system/core/field/field.css",
+      "components/mu/system/core/field/words/ja.ts",
+      "components/mu/system/core/field/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
       "core-input",
       "core-format",
-      "core-key"
+      "core-key",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/core-field.webp",
@@ -589,7 +613,9 @@
     "description": "Find on this page or open a search: a field with its glyph, a keycap while empty and a clear key once typed, or a key that opens into the field in place.",
     "files": [
       "components/mu/system/search-field/SearchField.tsx",
-      "components/mu/system/search-field/search-field.css"
+      "components/mu/system/search-field/search-field.css",
+      "components/mu/system/search-field/words/ja.ts",
+      "components/mu/system/search-field/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
@@ -598,7 +624,8 @@
       "core-icon",
       "core-input",
       "core-key",
-      "core-keycap"
+      "core-keycap",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/search-field.webp",
@@ -672,7 +699,9 @@
     "description": "One choice from a short list: a trigger on the field's well and the key's ladder (or a key of 28), its list on the menu's float and rows, a bottom sheet on a phone.",
     "files": [
       "components/mu/system/core/select/Select.tsx",
-      "components/mu/system/core/select/select.css"
+      "components/mu/system/core/select/select.css",
+      "components/mu/system/core/select/words/ja.ts",
+      "components/mu/system/core/select/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
@@ -680,7 +709,8 @@
       "core-key",
       "core-field",
       "core-menu",
-      "core-input"
+      "core-input",
+      "core-language"
     ],
     "packages": [
       "@base-ui/react@^1.9.0"
@@ -698,7 +728,9 @@
     "description": "Find one of many by typing: the field's well with a search glyph and a clear key, its list on the menu's float and rows under group labels, the typed letters lit, a foot row that shows the rest, searching, empty, failed with Retry, no match with what to try, a folding match with keywords, a row's second line, several picks as chips, full screen over the keyboard on a phone.",
     "files": [
       "components/mu/system/core/combobox/Combobox.tsx",
-      "components/mu/system/core/combobox/combobox.css"
+      "components/mu/system/core/combobox/combobox.css",
+      "components/mu/system/core/combobox/words/ja.ts",
+      "components/mu/system/core/combobox/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
@@ -708,7 +740,8 @@
       "core-chip-row",
       "core-menu",
       "core-marks",
-      "core-input"
+      "core-input",
+      "core-language"
     ],
     "packages": [
       "@base-ui/react@^1.9.0"
@@ -843,13 +876,16 @@
     "description": "A number on a line: a 4 track with an ink fill and a 16 raised thumb that lifts with its value above it while dragged and follows the hand exactly, keys gliding a step or ten; one or two thumbs, ticks with labels, and off it says why.",
     "files": [
       "components/mu/system/core/slider/Slider.tsx",
-      "components/mu/system/core/slider/slider.css"
+      "components/mu/system/core/slider/slider.css",
+      "components/mu/system/core/slider/words/ja.ts",
+      "components/mu/system/core/slider/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
       "core-float",
       "core-input",
-      "core-motion"
+      "core-motion",
+      "core-language"
     ],
     "packages": [
       "@base-ui/react@^1.9.0"
@@ -896,7 +932,9 @@
     "description": "Where this page sits: quiet parent links, a chevron between, the page in ink; a deep trail folds its middle, and a phone gets one Back key.",
     "files": [
       "components/mu/system/breadcrumb/Breadcrumb.tsx",
-      "components/mu/system/breadcrumb/breadcrumb.css"
+      "components/mu/system/breadcrumb/breadcrumb.css",
+      "components/mu/system/breadcrumb/words/ja.ts",
+      "components/mu/system/breadcrumb/words/zh-Hans.ts"
     ],
     "requires": [
       "core-states",
@@ -905,7 +943,8 @@
       "core-key",
       "core-link",
       "core-menu",
-      "core-tooltip"
+      "core-tooltip",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/breadcrumb.webp",
@@ -944,14 +983,17 @@
     "description": "A phone's way round an app: three to five places at the foot, each a glyph over its name, the current one marked, with an optional count.",
     "files": [
       "components/mu/system/tab-bar/TabBar.tsx",
-      "components/mu/system/tab-bar/tab-bar.css"
+      "components/mu/system/tab-bar/tab-bar.css",
+      "components/mu/system/tab-bar/words/ja.ts",
+      "components/mu/system/tab-bar/words/zh-Hans.ts"
     ],
     "requires": [
       "core-states",
       "core-tooltip",
       "core-tokens",
       "core-badge",
-      "core-key"
+      "core-key",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/tab-bar.webp",
@@ -967,7 +1009,9 @@
     "description": "You, at the foot of the sidebar or the end of a top bar: who is signed in, the theme, account, settings, help, shortcuts and sign out; a sheet on a phone.",
     "files": [
       "components/mu/system/user-menu/UserMenu.tsx",
-      "components/mu/system/user-menu/user-menu.css"
+      "components/mu/system/user-menu/user-menu.css",
+      "components/mu/system/user-menu/words/ja.ts",
+      "components/mu/system/user-menu/words/zh-Hans.ts"
     ],
     "requires": [
       "core-states",
@@ -982,7 +1026,8 @@
       "core-menu",
       "core-sheet",
       "theme-switch",
-      "core-action"
+      "core-action",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/user-menu.webp",
@@ -998,7 +1043,9 @@
     "description": "Which workspace you are in and the way to another: its mark, name and plan, a list you can search, jump keys, and New workspace at its end.",
     "files": [
       "components/mu/system/workspace-switcher/WorkspaceSwitcher.tsx",
-      "components/mu/system/workspace-switcher/workspace-switcher.css"
+      "components/mu/system/workspace-switcher/workspace-switcher.css",
+      "components/mu/system/workspace-switcher/words/ja.ts",
+      "components/mu/system/workspace-switcher/words/zh-Hans.ts"
     ],
     "requires": [
       "core-states",
@@ -1016,7 +1063,8 @@
       "core-list",
       "core-popover",
       "core-separator",
-      "core-action"
+      "core-action",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/workspace-switcher.webp",
@@ -1251,7 +1299,9 @@
     "description": "Records a person sorts, picks, moves and acts on: sort headers, row picking with bulk keys, rows and columns dragged into their own order, row menus, and empty, no-match, failed and loading states; a designed list under 600.",
     "files": [
       "components/mu/system/data-table/DataTable.tsx",
-      "components/mu/system/data-table/data-table.css"
+      "components/mu/system/data-table/data-table.css",
+      "components/mu/system/data-table/words/ja.ts",
+      "components/mu/system/data-table/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
@@ -1264,6 +1314,7 @@
       "core-icon",
       "core-input",
       "core-key",
+      "core-language",
       "core-menu",
       "core-reorder",
       "core-row-window",
@@ -1296,7 +1347,9 @@
     "description": "The rules over a table in one row: a chip per rule in core/filter's words, each opening its rule row (a popover on a desk, a bottom sheet on a phone), with Add rule and Clear; the group a data table's rules take.",
     "files": [
       "components/mu/system/filter-bar/FilterBar.tsx",
-      "components/mu/system/filter-bar/filter-bar.css"
+      "components/mu/system/filter-bar/filter-bar.css",
+      "components/mu/system/filter-bar/words/ja.ts",
+      "components/mu/system/filter-bar/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
@@ -1308,6 +1361,7 @@
       "core-icon",
       "core-input",
       "core-key",
+      "core-language",
       "core-popover",
       "core-rule-row",
       "core-sheet"
@@ -1391,7 +1445,9 @@
     "description": "A row of the chat list: the agent's orb and its state, what it is doing now or its last word, when, and what is unread.",
     "files": [
       "components/mu/system/entity-row/EntityRow.tsx",
-      "components/mu/system/entity-row/entity-row.css"
+      "components/mu/system/entity-row/entity-row.css",
+      "components/mu/system/entity-row/words/ja.ts",
+      "components/mu/system/entity-row/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
@@ -1401,7 +1457,8 @@
       "core-badge",
       "core-icon",
       "core-format",
-      "core-unseen"
+      "core-unseen",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/entity-row.webp",
@@ -1417,7 +1474,9 @@
     "description": "Lines a person ticks, adds to, renames, removes and puts in order: the whole line ticks, a grip moves it, a menu after it; a meter, ticked lines folded, a refused tick said in place, an add line that stays open; its own empty, loading and failed.",
     "files": [
       "components/mu/system/checklist/Checklist.tsx",
-      "components/mu/system/checklist/checklist.css"
+      "components/mu/system/checklist/checklist.css",
+      "components/mu/system/checklist/words/ja.ts",
+      "components/mu/system/checklist/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
@@ -1456,7 +1515,10 @@
     "description": "One setting in a group card: its title, a line on what it does, and its one control, with saving, failed and off.",
     "files": [
       "components/mu/system/settings-row/SettingsRow.tsx",
-      "components/mu/system/settings-row/settings-row.css"
+      "components/mu/system/settings-row/settings-row.css",
+      "components/mu/system/settings-row/SavingRows.tsx",
+      "components/mu/system/settings-row/words/ja.ts",
+      "components/mu/system/settings-row/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
@@ -1469,7 +1531,9 @@
       "core-icon",
       "core-marks",
       "core-copy-key",
-      "core-unseen"
+      "core-unseen",
+      "core-language",
+      "core-action"
     ],
     "packages": [],
     "preview": "previews/light/settings-row.webp",
@@ -1633,14 +1697,17 @@
     "description": "How something moves over time, one line a series: hover or step along it to read a day.",
     "files": [
       "components/mu/system/mu-line-chart/MuLineChart.tsx",
-      "components/mu/system/mu-line-chart/mu-line-chart.css"
+      "components/mu/system/mu-line-chart/mu-line-chart.css",
+      "components/mu/system/mu-line-chart/words/ja.ts",
+      "components/mu/system/mu-line-chart/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
       "core-card",
       "core-chart",
       "core-format",
-      "core-motion"
+      "core-motion",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/mu-line-chart.webp",
@@ -1656,13 +1723,16 @@
     "description": "How a whole is made over time, one band a series stacked into it: hover or step along it to read a day.",
     "files": [
       "components/mu/system/mu-area-chart/MuAreaChart.tsx",
-      "components/mu/system/mu-area-chart/mu-area-chart.css"
+      "components/mu/system/mu-area-chart/mu-area-chart.css",
+      "components/mu/system/mu-area-chart/words/ja.ts",
+      "components/mu/system/mu-area-chart/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
       "core-card",
       "core-chart",
-      "core-format"
+      "core-format",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/mu-area-chart.webp",
@@ -1678,13 +1748,16 @@
     "description": "Series side by side in each period, one bar a series: hover or step along it to read a period.",
     "files": [
       "components/mu/system/mu-grouped-bars/MuGroupedBars.tsx",
-      "components/mu/system/mu-grouped-bars/mu-grouped-bars.css"
+      "components/mu/system/mu-grouped-bars/mu-grouped-bars.css",
+      "components/mu/system/mu-grouped-bars/words/ja.ts",
+      "components/mu/system/mu-grouped-bars/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
       "core-card",
       "core-chart",
-      "core-format"
+      "core-format",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/mu-grouped-bars.webp",
@@ -1700,13 +1773,16 @@
     "description": "How much of a limit is used: one arc round a quiet track, the share in its middle and the figures in rows under it.",
     "files": [
       "components/mu/system/mu-progress-ring/MuProgressRing.tsx",
-      "components/mu/system/mu-progress-ring/mu-progress-ring.css"
+      "components/mu/system/mu-progress-ring/mu-progress-ring.css",
+      "components/mu/system/mu-progress-ring/words/ja.ts",
+      "components/mu/system/mu-progress-ring/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
       "core-card",
       "core-chart",
-      "core-format"
+      "core-format",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/mu-progress-ring.webp",
@@ -1722,7 +1798,9 @@
     "description": "How far toward a target, as a row of ticks filled to the value: what is done in the series colour, the rest grey, a goal tick and a check once it is reached.",
     "files": [
       "components/mu/system/tick-bar/TickBar.tsx",
-      "components/mu/system/tick-bar/tick-bar.css"
+      "components/mu/system/tick-bar/tick-bar.css",
+      "components/mu/system/tick-bar/words/ja.ts",
+      "components/mu/system/tick-bar/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
@@ -1730,7 +1808,8 @@
       "core-format",
       "core-marks",
       "core-motion",
-      "core-tooltip"
+      "core-tooltip",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/tick-bar.webp",
@@ -1746,12 +1825,16 @@
     "description": "A 4 bar in a pill with its figures and a 16 or 20 ring, as progressbar or meter with words for a screen reader: determinate, indeterminate, paused and failed (only the break turns cherry); the value lands exactly, and at the expressive level a lilac front rides it only while it moves.",
     "files": [
       "components/mu/system/core/progress/Progress.tsx",
-      "components/mu/system/core/progress/progress.css"
+      "components/mu/system/core/progress/progress.css",
+      "components/mu/system/core/progress/words/ja.ts",
+      "components/mu/system/core/progress/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
       "core-format",
-      "core-marks"
+      "core-marks",
+      "core-motion",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/core-progress.webp",
@@ -1767,7 +1850,9 @@
     "description": "Something a person should know before they act here: a tone with its glyph and words, an optional code, one action and a dismiss.",
     "files": [
       "components/mu/system/banner/Banner.tsx",
-      "components/mu/system/banner/banner.css"
+      "components/mu/system/banner/banner.css",
+      "components/mu/system/banner/words/ja.ts",
+      "components/mu/system/banner/words/zh-Hans.ts"
     ],
     "requires": [
       "core-states",
@@ -1783,7 +1868,8 @@
       "core-plate",
       "core-well",
       "core-action",
-      "core-copy-key"
+      "core-copy-key",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/banner.webp",
@@ -1799,7 +1885,9 @@
     "description": "What goes here and the one way to fill it: a glyph, a line, an optional second line and one action, for a list, a table, a search with nothing found or a failed load.",
     "files": [
       "components/mu/system/empty-view/EmptyView.tsx",
-      "components/mu/system/empty-view/empty-view.css"
+      "components/mu/system/empty-view/empty-view.css",
+      "components/mu/system/empty-view/words/ja.ts",
+      "components/mu/system/empty-view/words/zh-Hans.ts"
     ],
     "requires": [
       "core-states",
@@ -1807,7 +1895,8 @@
       "core-tokens",
       "core-announcer",
       "core-key",
-      "core-action"
+      "core-action",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/empty-view.webp",
@@ -1983,7 +2072,9 @@
     "description": "A face at 16 to 46: a picture, initials or an agent's glyph, on an ink plate at calm and its tint at the expressive level, with a 1px hairline; the core's state mark at 45° cut out of the surface (a glyph at 40 and up, a dot below, a count for unread).",
     "files": [
       "components/mu/system/core/avatar/Avatar.tsx",
-      "components/mu/system/core/avatar/avatar.css"
+      "components/mu/system/core/avatar/avatar.css",
+      "components/mu/system/core/avatar/words/ja.ts",
+      "components/mu/system/core/avatar/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
@@ -1992,7 +2083,8 @@
       "core-announcer",
       "core-popover",
       "core-tooltip",
-      "core-unseen"
+      "core-unseen",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/core-avatar.webp",
@@ -2078,7 +2170,9 @@
       "public/mu/bot/1/bot-silver-32.svg",
       "public/mu/bot/1/bot-silver-36.svg",
       "public/mu/bot/1/bot-silver-46.svg",
-      "public/mu/bot/1/bot-silver-64.svg"
+      "public/mu/bot/1/bot-silver-64.svg",
+      "components/mu/system/core/bot/words/ja.ts",
+      "components/mu/system/core/bot/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
@@ -2086,7 +2180,8 @@
       "core-working-dots",
       "core-badge",
       "core-format",
-      "core-bot-follow"
+      "core-bot-follow",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/core-bot.webp",
@@ -2102,12 +2197,15 @@
     "description": "An agent's face: a glass ball with its initial, clear or in the agent's identity tint, with a state mark at 45°.",
     "files": [
       "components/mu/system/core/orb/Orb.tsx",
-      "components/mu/system/core/orb/orb.css"
+      "components/mu/system/core/orb/orb.css",
+      "components/mu/system/core/orb/words/ja.ts",
+      "components/mu/system/core/orb/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
       "core-key",
-      "core-announcer"
+      "core-announcer",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/core-orb.webp",
@@ -2245,7 +2343,9 @@
     "description": "A fold: finished work is one 28 line (a state's mark, a past-tense title, a mono subject, the time and a chevron), its body growing open with no height measured; asking and failed start open in their colour; and an accordion of 40 sections on hairlines with one tab stop.",
     "files": [
       "components/mu/system/core/disclosure/Disclosure.tsx",
-      "components/mu/system/core/disclosure/disclosure.css"
+      "components/mu/system/core/disclosure/disclosure.css",
+      "components/mu/system/core/disclosure/words/ja.ts",
+      "components/mu/system/core/disclosure/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
@@ -2253,6 +2353,8 @@
       "core-list",
       "core-marks",
       "core-input",
+      "core-motion",
+      "core-language",
       "core-states"
     ],
     "packages": [],
@@ -2295,7 +2397,8 @@
       "components/mu/system/core/scroll-area/scroll-area.css"
     ],
     "requires": [
-      "core-tokens"
+      "core-tokens",
+      "core-motion"
     ],
     "packages": [
       "@base-ui/react@^1.9.0"
@@ -2913,11 +3016,14 @@
     "line": "Empty rows under a magnifying glass, for a search with no match",
     "description": "A results card with empty rows, a magnifying glass in front of it: a line figure for an empty or a status view, that answers the pointer and settles home.",
     "files": [
-      "components/mu/system/no-results-figure/NoResultsFigure.tsx"
+      "components/mu/system/no-results-figure/NoResultsFigure.tsx",
+      "components/mu/system/no-results-figure/words/ja.ts",
+      "components/mu/system/no-results-figure/words/zh-Hans.ts"
     ],
     "requires": [
       "core-figure",
-      "core-tokens"
+      "core-tokens",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/no-results-figure.webp",
@@ -2932,11 +3038,14 @@
     "line": "Read notifications in a neat pile, for an empty inbox",
     "description": "A neat pile of read notification cards with a tick on top: a line figure for an empty or a status view, that answers the pointer and settles home.",
     "files": [
-      "components/mu/system/all-caught-up-figure/AllCaughtUpFigure.tsx"
+      "components/mu/system/all-caught-up-figure/AllCaughtUpFigure.tsx",
+      "components/mu/system/all-caught-up-figure/words/ja.ts",
+      "components/mu/system/all-caught-up-figure/words/zh-Hans.ts"
     ],
     "requires": [
       "core-figure",
-      "core-tokens"
+      "core-tokens",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/all-caught-up-figure.webp",
@@ -2951,11 +3060,14 @@
     "line": "Blank speech cards and a send key, for a first chat",
     "description": "A stack of speech cards with nothing written yet, and a send key: a line figure for an empty or a status view, that answers the pointer and settles home.",
     "files": [
-      "components/mu/system/new-chat-figure/NewChatFigure.tsx"
+      "components/mu/system/new-chat-figure/NewChatFigure.tsx",
+      "components/mu/system/new-chat-figure/words/ja.ts",
+      "components/mu/system/new-chat-figure/words/zh-Hans.ts"
     ],
     "requires": [
       "core-figure",
-      "core-tokens"
+      "core-tokens",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/new-chat-figure.webp",
@@ -2970,11 +3082,14 @@
     "line": "An open paper bag, for a basket with nothing in it",
     "description": "A paper shopping bag, open and empty: a line figure for an empty or a status view, that answers the pointer and settles home.",
     "files": [
-      "components/mu/system/empty-cart-figure/EmptyCartFigure.tsx"
+      "components/mu/system/empty-cart-figure/EmptyCartFigure.tsx",
+      "components/mu/system/empty-cart-figure/words/ja.ts",
+      "components/mu/system/empty-cart-figure/words/zh-Hans.ts"
     ],
     "requires": [
       "core-figure",
-      "core-tokens"
+      "core-tokens",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/empty-cart-figure.webp",
@@ -2989,11 +3104,14 @@
     "line": "A drop pad with two sheets above it, for an empty upload",
     "description": "A drop pad with an arrow pointing down at it and two sheets above: a line figure for an empty or a status view, that answers the pointer and settles home.",
     "files": [
-      "components/mu/system/drop-files-figure/DropFilesFigure.tsx"
+      "components/mu/system/drop-files-figure/DropFilesFigure.tsx",
+      "components/mu/system/drop-files-figure/words/ja.ts",
+      "components/mu/system/drop-files-figure/words/zh-Hans.ts"
     ],
     "requires": [
       "core-figure",
-      "core-tokens"
+      "core-tokens",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/drop-files-figure.webp",
@@ -3008,11 +3126,14 @@
     "line": "A lift panel with its up button lit, for an upload under way",
     "description": "A lift call panel, its up button lit: a line figure for an empty or a status view, that answers the pointer and settles home.",
     "files": [
-      "components/mu/system/uploading-figure/UploadingFigure.tsx"
+      "components/mu/system/uploading-figure/UploadingFigure.tsx",
+      "components/mu/system/uploading-figure/words/ja.ts",
+      "components/mu/system/uploading-figure/words/zh-Hans.ts"
     ],
     "requires": [
       "core-figure",
-      "core-tokens"
+      "core-tokens",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/uploading-figure.webp",
@@ -3027,11 +3148,14 @@
     "line": "A cloud with a tick, for a finished upload",
     "description": "A cloud with a tick in front of it: a line figure for an empty or a status view, that answers the pointer and settles home.",
     "files": [
-      "components/mu/system/upload-done-figure/UploadDoneFigure.tsx"
+      "components/mu/system/upload-done-figure/UploadDoneFigure.tsx",
+      "components/mu/system/upload-done-figure/words/ja.ts",
+      "components/mu/system/upload-done-figure/words/zh-Hans.ts"
     ],
     "requires": [
       "core-figure",
-      "core-tokens"
+      "core-tokens",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/upload-done-figure.webp",
@@ -3046,11 +3170,14 @@
     "line": "An open envelope with a code inside, for a sign-in step",
     "description": "An open envelope with a code slip half out of it: a line figure for an empty or a status view, that answers the pointer and settles home.",
     "files": [
-      "components/mu/system/check-email-figure/CheckEmailFigure.tsx"
+      "components/mu/system/check-email-figure/CheckEmailFigure.tsx",
+      "components/mu/system/check-email-figure/words/ja.ts",
+      "components/mu/system/check-email-figure/words/zh-Hans.ts"
     ],
     "requires": [
       "core-figure",
-      "core-tokens"
+      "core-tokens",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/check-email-figure.webp",
@@ -3065,11 +3192,14 @@
     "line": "Three steps, the first one done, for setting up",
     "description": "A stepper of three keys, the first done and the second next: a line figure for an empty or a status view, that answers the pointer and settles home.",
     "files": [
-      "components/mu/system/setup-workspace-figure/SetupWorkspaceFigure.tsx"
+      "components/mu/system/setup-workspace-figure/SetupWorkspaceFigure.tsx",
+      "components/mu/system/setup-workspace-figure/words/ja.ts",
+      "components/mu/system/setup-workspace-figure/words/zh-Hans.ts"
     ],
     "requires": [
       "core-figure",
-      "core-tokens"
+      "core-tokens",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/setup-workspace-figure.webp",
@@ -3084,11 +3214,14 @@
     "line": "A light bulb on its stand, for work in progress",
     "description": "A light bulb standing in its socket on a small round stand: a line figure for an empty or a status view, that answers the pointer and settles home.",
     "files": [
-      "components/mu/system/thinking-figure/ThinkingFigure.tsx"
+      "components/mu/system/thinking-figure/ThinkingFigure.tsx",
+      "components/mu/system/thinking-figure/words/ja.ts",
+      "components/mu/system/thinking-figure/words/zh-Hans.ts"
     ],
     "requires": [
       "core-figure",
-      "core-tokens"
+      "core-tokens",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/thinking-figure.webp",
@@ -3103,11 +3236,14 @@
     "line": "An aerial with its signal gone, for no connection",
     "description": "An antenna with its signal arcs dashed: a line figure for an empty or a status view, that answers the pointer and settles home.",
     "files": [
-      "components/mu/system/offline-figure/OfflineFigure.tsx"
+      "components/mu/system/offline-figure/OfflineFigure.tsx",
+      "components/mu/system/offline-figure/words/ja.ts",
+      "components/mu/system/offline-figure/words/zh-Hans.ts"
     ],
     "requires": [
       "core-figure",
-      "core-tokens"
+      "core-tokens",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/offline-figure.webp",
@@ -3122,11 +3258,14 @@
     "line": "A chain with a broken link, for a missing page",
     "description": "A chain of two links, broken apart: a line figure for an empty or a status view, that answers the pointer and settles home.",
     "files": [
-      "components/mu/system/not-found-figure/NotFoundFigure.tsx"
+      "components/mu/system/not-found-figure/NotFoundFigure.tsx",
+      "components/mu/system/not-found-figure/words/ja.ts",
+      "components/mu/system/not-found-figure/words/zh-Hans.ts"
     ],
     "requires": [
       "core-figure",
-      "core-tokens"
+      "core-tokens",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/not-found-figure.webp",
@@ -3148,13 +3287,16 @@
       "components/mu/system/core/figure/paint.ts",
       "components/mu/system/core/figure/tones.ts",
       "components/mu/system/core/figure/svg.ts",
-      "components/mu/system/core/figure/GEOMETRY.md"
+      "components/mu/system/core/figure/GEOMETRY.md",
+      "components/mu/system/core/figure/words/ja.ts",
+      "components/mu/system/core/figure/words/zh-Hans.ts"
     ],
     "requires": [
       "core-input",
       "core-key",
       "core-motion",
-      "core-tokens"
+      "core-tokens",
+      "core-language"
     ],
     "packages": [],
     "preview": "previews/light/core-figure.webp",
@@ -3168,12 +3310,15 @@
     "group": "Shared dependencies",
     "description": "The one way a system part runs what a person pressed when the answer may come later: useAction(fn, { onError, words, root }) gives run, busy, failed and reset; a value, a throw or any thenable; a second press while busy does nothing; a refusal sets failed, is said politely through the block's announcer and handed to onError, never rethrown; an answer after unmount is dropped.",
     "files": [
-      "components/mu/system/core/action.ts"
+      "components/mu/system/core/action.ts",
+      "components/mu/system/core/action/words/ja.ts",
+      "components/mu/system/core/action/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
       "core-motion",
-      "core-announcer"
+      "core-announcer",
+      "core-language"
     ],
     "packages": []
   },
@@ -3232,7 +3377,9 @@
     "group": "Shared dependencies",
     "description": "A column's own filter, from its header: ColumnFilter, a 24 ghost key with a filter glyph that holds the on wash while the column's rule is whole and opens a core popover with the core rule row, its field locked to the column, then Remove and Done; useColumnRules, a table's rules (yours or its own), the fields they read and the rows that pass them; fieldOf and fieldsOf, a column's field from yours or made from the column.",
     "files": [
-      "components/mu/system/core/col-filter.tsx"
+      "components/mu/system/core/col-filter.tsx",
+      "components/mu/system/core/col-filter/words/ja.ts",
+      "components/mu/system/core/col-filter/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
@@ -3242,7 +3389,8 @@
       "core-icon",
       "core-key",
       "core-popover",
-      "core-rule-row"
+      "core-rule-row",
+      "core-language"
     ],
     "packages": []
   },
@@ -3252,11 +3400,14 @@
     "group": "Shared dependencies",
     "description": "A table's totals, with no look of its own: TallyFoot, a foot row under a core table's rows (the row's name in the first column's cell, each tallied column's total in its own, so a figures' column's total ends where its figures do), and tallyOf, a column's total over the rows.",
     "files": [
-      "components/mu/system/core/col-tally.tsx"
+      "components/mu/system/core/col-tally.tsx",
+      "components/mu/system/core/col-tally/words/ja.ts",
+      "components/mu/system/core/col-tally/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
-      "core-format"
+      "core-format",
+      "core-language"
     ],
     "packages": []
   },
@@ -3365,13 +3516,16 @@
     "group": "Shared dependencies",
     "description": "The last moves a person made, taken back and made again: useMoveHistory(root, { keep, run }) keeps up to keep landed moves (0, the default, keeps none and hears no key); ⌘Z or Ctrl+Z takes the last back, ⇧⌘Z, Ctrl+Shift+Z or Ctrl+Y makes it again, heard on the part's own root and never in a field or while an input method composes.",
     "files": [
-      "components/mu/system/core/move-history.ts"
+      "components/mu/system/core/move-history.ts",
+      "components/mu/system/core/move-history/words/ja.ts",
+      "components/mu/system/core/move-history/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
       "core-input",
       "core-motion",
-      "core-announcer"
+      "core-announcer",
+      "core-language"
     ],
     "packages": []
   },
@@ -3381,13 +3535,16 @@
     "group": "Shared dependencies",
     "description": "One way to put things in your own order along a line (a table's columns and rows, tabs): dragged (4px, a finger after a 180ms hold), neighbours glide aside, the list scrolls at its edges, Esc sends it home; Alt and the arrows move one place; the line follows dir=\"rtl\"; each move said.",
     "files": [
-      "components/mu/system/core/reorder.ts"
+      "components/mu/system/core/reorder.ts",
+      "components/mu/system/core/reorder/words/ja.ts",
+      "components/mu/system/core/reorder/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
       "core-input",
       "core-motion",
-      "core-announcer"
+      "core-announcer",
+      "core-language"
     ],
     "packages": []
   },
@@ -3410,7 +3567,9 @@
     "group": "Shared dependencies",
     "description": "A long list drawn a step at a time: useTableMore gives how many rows to draw and the foot under them, where it stands (100 of 480 shown) and a raised key for the next step (Show 100 more, 40 on a phone, 32 off one); pressed, the next rows are drawn, where it stands is said politely and focus goes to the first of them.",
     "files": [
-      "components/mu/system/core/table-more.tsx"
+      "components/mu/system/core/table-more.tsx",
+      "components/mu/system/core/table-more/words/ja.ts",
+      "components/mu/system/core/table-more/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
@@ -3418,7 +3577,8 @@
       "core-float",
       "core-format",
       "core-input",
-      "core-key"
+      "core-key",
+      "core-language"
     ],
     "packages": []
   },
@@ -3428,7 +3588,9 @@
     "group": "Shared dependencies",
     "description": "Rows that hold rows: useTableTree lays a list flat in reading order (a row's own rows under it while it is open), gives the fold key (saying whether its row is open) and inset for its first cell, a row past the top its level in a word only a reader hears, and the keys: right opens, left closes or goes to the row it sits in.",
     "files": [
-      "components/mu/system/core/table-tree.tsx"
+      "components/mu/system/core/table-tree.tsx",
+      "components/mu/system/core/table-tree/words/ja.ts",
+      "components/mu/system/core/table-tree/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
@@ -3436,7 +3598,8 @@
       "core-icon",
       "core-input",
       "core-key",
-      "core-unseen"
+      "core-unseen",
+      "core-language"
     ],
     "packages": []
   },

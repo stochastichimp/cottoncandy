@@ -48,6 +48,7 @@ import { CloudOff, FolderGit2, FolderPlus, MessagesSquare, Pin, Plus, SearchX } 
 import { focusBy } from "../../core/input";
 import { Key } from "../../core/key/Key";
 import { useWords } from "../../core/language";
+import { ScrollArea } from "../../core/scroll-area/ScrollArea";
 import { SectionHead } from "../../core/section-head/SectionHead";
 import { Bone, Skeleton } from "../../core/skeleton/Skeleton";
 import type { Region } from "../../core/states";
@@ -479,27 +480,29 @@ export function SidebarBlock({
           ))}
         </fieldset>
       )}
-      <Skeleton
-        className="mu-sidebar-block-body"
-        ready={region !== "loading" || !!loadFailed}
-        label={words.loading}
-        labels={{ loading: words.loading, loaded: loadFailed ? "" : words.loaded }}
-        shape={
-          <div className="mu-sidebar-block-bones">
-            {BONES.map(([id, w]) => (
-              <div key={id} className="mu-sidebar-block-bone">
-                <Bone kind="circle" width={36} height={36} />
-                <span className="mu-sidebar-block-bone-lines">
-                  <Bone kind="line" width={`${w}%`} />
-                  <Bone kind="line-sm" width={`${w + 16}%`} />
-                </span>
-              </div>
-            ))}
-          </div>
-        }
-      >
-        {region === "loading" && !loadFailed ? null : list}
-      </Skeleton>
+      <ScrollArea className="mu-sidebar-block-body" fade={false} stop={false}>
+        <Skeleton
+          className="mu-sidebar-block-load"
+          ready={region !== "loading" || !!loadFailed}
+          label={words.loading}
+          labels={{ loading: words.loading, loaded: loadFailed ? "" : words.loaded }}
+          shape={
+            <div className="mu-sidebar-block-bones">
+              {BONES.map(([id, w]) => (
+                <div key={id} className="mu-sidebar-block-bone">
+                  <Bone kind="circle" width={36} height={36} />
+                  <span className="mu-sidebar-block-bone-lines">
+                    <Bone kind="line" width={`${w}%`} />
+                    <Bone kind="line-sm" width={`${w + 16}%`} />
+                  </span>
+                </div>
+              ))}
+            </div>
+          }
+        >
+          {region === "loading" && !loadFailed ? null : list}
+        </Skeleton>
+      </ScrollArea>
     </nav>
   );
 }

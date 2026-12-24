@@ -21,6 +21,7 @@ import { type ComponentPropsWithoutRef, type ElementType, forwardRef } from "rea
 import { cn } from "@/lib/utils";
 import { Icon } from "../icon/Icon";
 import { ArrowRight, ArrowUpRight } from "../icon/icons";
+import { useWords } from "../language";
 import { UNSEEN } from "../unseen";
 
 let To: ElementType = "a";
@@ -44,11 +45,15 @@ export type LinkProps = ComponentPropsWithoutRef<"a"> & {
   labels?: { newTab?: string };
 };
 
+/** Its words, for a language pack ("core-link"). */
+export const LINK_LABELS = { newTab: "opens in a new tab" };
+
 export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
   { variant = "inline", external, labels, className, children, ...rest },
   ref,
 ) {
   const A = To;
+  const L = useWords("core-link", LINK_LABELS, labels);
   return (
     <A
       data-slot="link"
@@ -64,7 +69,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
       {external && (
         <>
           <Icon icon={ArrowUpRight} size={12} className="mu-link-out" />
-          <span className={cn("mu-link-sr", UNSEEN)}>{` (${labels?.newTab ?? "opens in a new tab"})`}</span>
+          <span className={cn("mu-link-sr", UNSEEN)}>{` (${L.newTab})`}</span>
         </>
       )}
     </A>

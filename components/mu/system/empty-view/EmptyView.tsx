@@ -33,6 +33,7 @@ import { type ComponentProps, forwardRef, type ReactNode, useImperativeHandle, u
 import { cn } from "@/lib/utils";
 import { useAction } from "../core/action";
 import { Key } from "../core/key/Key";
+import { useWords } from "../core/language";
 import type { Pressable } from "../core/states";
 
 /** The one way to fill it: off with its reason (`disabled`, `reason`) when a person can't take it now. */
@@ -89,7 +90,7 @@ export const EmptyView = forwardRef<HTMLDivElement, EmptyViewProps>(function Emp
   { icon, figure, title, hint, action, tone, code, align = "center", onActionError, labels, className, ...rest },
   ref,
 ) {
-  const L = { ...EMPTY_VIEW_LABELS, ...labels };
+  const L = useWords("empty-view", EMPTY_VIEW_LABELS, labels);
   const root = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => root.current as HTMLDivElement, []);
   // still empty: the view stays, says so, and the host hears why

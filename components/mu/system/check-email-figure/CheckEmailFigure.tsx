@@ -24,6 +24,10 @@ import {
   type P2,
   PLINTH,
 } from "../core/figure/Figure";
+import { useWords } from "../core/language";
+
+/** Its name and each part's words, for a language pack ("check-email-figure"). */
+const WORDS = { label: "An open envelope with a code slip half out of it", say: { envelope: "the code, coming out" } };
 
 const BASE = PLINTH + 2.5;
 const W = 15;
@@ -38,9 +42,9 @@ const POCKET: P2[] = [
 
 export const checkEmail: FigureDef<{ rise: number }> = {
   id: "check-email-figure",
-  label: "An open envelope with a code slip half out of it",
+  label: WORDS.label,
   parts: ["envelope"],
-  say: { envelope: "the code, coming out" },
+  say: WORDS.say,
   rest: { rise: 0 },
   answer: (part, reach) => ({ rise: part === "envelope" ? mixN(5, 7, reach) : 0 }),
   christmas: { accent: "red" },
@@ -81,9 +85,10 @@ export const checkEmail: FigureDef<{ rise: number }> = {
 export type CheckEmailFigureProps = Omit<ComponentProps<"div">, "children" | "defaultValue" | "ref"> & FigureOwnProps;
 
 export const CheckEmailFigure = forwardRef<FigureHandle, CheckEmailFigureProps>(function CheckEmailFigure(
-  { ...rest },
+  { label, labels, ...rest },
   ref,
 ) {
+  const { label: name, say } = useWords("check-email-figure", WORDS, { label, say: labels });
   // the root is the core figure's: it carries data-mu-system and every prop given here
-  return <Figure ref={ref} def={checkEmail} data-mu-system="core" {...rest} />;
+  return <Figure ref={ref} def={checkEmail} label={name} labels={say} data-mu-system="core" {...rest} />;
 });

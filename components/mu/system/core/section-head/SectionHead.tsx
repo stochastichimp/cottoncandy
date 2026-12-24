@@ -5,9 +5,8 @@
    The head of a group of rows in a list: a folder in a chat list, an
    agent's group of notices, a section of tasks. In one line: its fold key
    (a 24 ghost key, a 12 chevron, down while open, toward the reading way
-   while closed) where the group folds, a 12 glyph (`icon`), its name in the
-   caps face (11/16, 500, ink-3, uppercase where the script has case), how
-   many rows it holds in tabular figures right after the name, and an end
+   while closed) where the group folds, a 12 glyph (`icon`), its name at
+   12/16 (500, ink-3), how many rows it holds in tabular figures right after the name, and an end
    slot (`end`: a 24 key such as New folder) at the head's end.
 
    The name is the group's heading (`level`, 3 by default); the fold key is

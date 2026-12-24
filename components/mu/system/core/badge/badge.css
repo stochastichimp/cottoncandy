@@ -98,7 +98,7 @@
     padding-inline: var(--mu-space-2);
     overflow: hidden;
     border-radius: var(--mu-r-pill);
-    background: color-mix(in oklab, var(--mu-status) 13%, transparent);
+    background: color-mix(in oklab, var(--mu-status-wash, var(--mu-status)) 13%, transparent);
     color: var(--mu-ink);
     font-size: var(--mu-text-xs);
     font-weight: var(--mu-weight-medium);
@@ -133,17 +133,20 @@
   }
   :where(.mu-status[data-state="failed"]) {
     --mu-status: var(--mu-cherry);
+    --mu-status-wash: var(--mu-fail-wash);
   }
   /* a tone says what it means (over the state's colour), and a host's own colour is over that; the dot takes it */
   :where(.mu-status:is([data-tone], [data-color])) {
     --mu-status-dot: var(--mu-status);
-    background: color-mix(in oklab, var(--mu-status) 13%, transparent);
+    --mu-status-wash: var(--mu-status);
+    background: color-mix(in oklab, var(--mu-status-wash) 13%, transparent);
   }
   :where(.mu-status[data-tone="ok"]) {
     --mu-status: var(--mu-mint);
   }
   :where(.mu-status[data-tone="fail"]) {
     --mu-status: var(--mu-cherry);
+    --mu-status-wash: var(--mu-fail-wash);
   }
   :where(.mu-status[data-tone="ask"]) {
     --mu-status: var(--mu-amber);

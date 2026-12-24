@@ -5,7 +5,6 @@
 
 @layer components {
   :where(.mu-fold) {
-    --mu-grow: var(--mu-enter); /* 200ms: the row's body and the chevron's turn on one clock */
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: start; /* the row, then its body: neither grows in a taller box */
@@ -57,6 +56,15 @@
   /* the mark centred in a wider lead (--mu-fold-lead, opt in: a fold among rows with a 16 lead); left out, its own */
   :where(.mu-fold-head) > :where(.mu-mark) {
     margin-inline: calc((var(--mu-fold-lead, var(--mu-icon-sm)) - var(--mu-icon-sm)) / 2);
+  }
+  /* its state gone, the mark fades and its room (itself and the gap after it) closes, so the words travel to the
+     column's edge and the body's indent with them */
+  :where(.mu-fold-gone) {
+    flex: none;
+    display: grid;
+    align-self: center;
+    margin-inline: calc((var(--mu-fold-lead, var(--mu-icon-sm)) - var(--mu-icon-sm)) / 2);
+    animation: mu-fold-mark-gone var(--mu-enter) var(--mu-ease-travel) forwards;
   }
   :where(.mu-fold[data-state="done"]) > :where(.mu-fold-head, .mu-fold-h) :where(.mu-mark) {
     color: var(--mu-mint);
@@ -131,6 +139,7 @@
     color: var(--mu-ink-2);
     font-size: var(--mu-text-sm);
     line-height: var(--mu-leading-sm);
+    transition: padding-inline-start var(--mu-enter) var(--mu-ease-travel);
   }
   :where(.mu-fold:not([data-state])) :where(.mu-fold-body) {
     padding-inline-start: var(--mu-fold-indent, 0px);
@@ -230,5 +239,12 @@
     :where(.mu-fold-chevron) {
       color: inherit;
     }
+  }
+}
+
+@keyframes mu-fold-mark-gone {
+  to {
+    margin-inline-end: calc(-1 * (var(--mu-icon-sm) + var(--mu-space-2)));
+    opacity: 0;
   }
 }

@@ -63,6 +63,7 @@ import {
 import { cn } from "@/lib/utils";
 import { composing } from "../input";
 import type { Tone } from "../key/Key";
+import { useWords } from "../language";
 import { spring, stillAt, useLatest, watchHooks } from "../motion";
 import { type ChristmasHue, type FigureDef, type Pose, poseOf, sceneOf, viewOf } from "./def";
 import { defs, paint } from "./paint";
@@ -71,6 +72,9 @@ import type { Role } from "./tones";
 
 export * from "./def";
 export * from "./scene";
+
+/** What every figure says at its rest pose; a figure's name and its parts' words are its own item's. */
+export const FIGURE_LABELS = { rest: "at rest" };
 
 /** A figure's own props, beside its root's (a figure item types its root as a div's props and these). */
 export type FigureOwnProps = {
@@ -91,7 +95,7 @@ export type FigureOwnProps = {
   /** The accessible name; the figure's own when left out. */
   label?: string;
   /** Words the figure says: `rest`, and a part's name by its word. */
-  labels?: Readonly<Record<string, string>>;
+  labels?: Readonly<Record<string, string | undefined>>;
   /** Greets once when half in view: every part answers in order and comes home, about a second; never a loop. */
   intro?: boolean;
   /** Loops the figure's one idea, slowly, while it is in view and untouched; off by default, and never under reduced
@@ -602,7 +606,8 @@ export const Figure = forwardRef<FigureHandle, FigureProps & { def: FigureDef }>
     pick(next === null ? null : (def.parts[next] ?? null));
   };
 
-  const sayPart = (p: string | null) => (p === null ? (labels?.rest ?? "at rest") : (labels?.[p] ?? def.say?.[p] ?? p));
+  const { rest: atRest } = useWords("core-figure", FIGURE_LABELS, { rest: labels?.rest });
+  const sayPart = (p: string | null) => (p === null ? atRest : (labels?.[p] ?? def.say?.[p] ?? p));
   const t = tone ?? def.tone;
   const sized = {
     ...(size !== undefined ? { inlineSize: size } : null),

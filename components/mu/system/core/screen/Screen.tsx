@@ -9,7 +9,8 @@
    parts is calm together), and sets whose palette it wears (your shadcn
    theme unless told ours) and the density when asked. Asked, it is also where an app's own night
    or day (data-mu-theme) and its "reduce motion" setting (data-mu-motion) reach the core. It paints the canvas and
-   its ink, as tall as the room it is given, and draws nothing else.
+   its ink, as tall as the room it is given, and draws nothing else. Inside another Screen it paints no canvas (a page
+   stands on what its app laid), unless it sets a night, a palette or the still light of its own.
 
    It is also where a page speaks: the one toast region (the page's
    stack, or one of your own) is mounted here, and its polite voice is

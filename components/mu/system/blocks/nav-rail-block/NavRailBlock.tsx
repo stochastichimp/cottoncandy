@@ -15,8 +15,11 @@
    amber notice dot; something new that needs nothing (an update ready):
    the dot in ink. A place with `menu` opens a core menu beside the rail,
    into the page, lined up with its key (Help: what's new, guides, the
-   keyboard sheet, a report, feedback, a restart); a menu row that is new
-   wears the core badge. The workspace's mark is the switcher's mark-only
+   keyboard sheet, a report, feedback, a restart; More: the places the rail
+   has no room for); a menu row that is new wears the core badge. A place
+   with `opens` opens a layer of the host's instead (an app's bell, the same
+   on every page). A layer opened never moves the lit place: what is lit is
+   the page you are on. The workspace's mark is the switcher's mark-only
    key, its list opening beside it. The meters and the bell are slots: the
    host's (a notifications block's bell, its panel notched on the key).
    A region only moves the meters: `loading` stands two 20 bones in their
@@ -27,8 +30,8 @@
    with its short word where five share 320 (`fit`), a count turning
    amber when it waits on you. The foot's places, the meters, the bell
    and the mark are not in it: the host gives them their way on a phone
-   (a place for a phone only, as Inbox stands in for the bell, or a More
-   place that opens the app frame's list sheet).
+   (a place for a phone only, as Inbox stands in for the bell, and More,
+   whose menu opens over the bar with its rows for a phone).
 
    Parts: core-key, core-icon, core-menu, core-badge, core-skeleton,
    core-float (useValue), core-action, nav-item, tab-bar,
@@ -67,6 +70,15 @@ export type NavRailMenuRow = Pressable & {
   news?: boolean;
   /** A hairline before it: the start of a group. */
   group?: boolean;
+  /** Shown in one form only: `desk` (the rail) or `phone` (the tab bar), as a place's: what the rail holds and the
+   *  bar has no room for stands under More on a phone alone. */
+  form?: "desk" | "phone";
+  /** The page you are on is this row's: its words in ink with a tick, while its place is the lit one. */
+  current?: boolean;
+  /** Something there needs you: the amber dot at the row's end, and on the place whose menu holds it. */
+  needsYou?: boolean;
+  /** What it does, in place of the block's onPick: a row that carries its own way. */
+  onPick?: () => unknown;
 };
 
 /** One place: a rail key at a desk, a tab on a phone. */
@@ -93,8 +105,12 @@ export type NavRailPlace = Pressable & {
   foot?: boolean;
   /** Shown in one form only: `desk` (the rail; Usage when a phone shows Inbox) or `phone` (the tab bar; Inbox). */
   form?: "desk" | "phone";
-  /** A menu beside the rail in place of a page (Help): its rows. A row picked calls onPick with the place and the row. */
+  /** A menu in place of a page (Help, More): beside the rail at a desk, over the tab bar on a phone. A row picked runs
+   *  its own onPick, else the block's with the place and the row. Opening it never moves the lit place. */
   menu?: readonly NavRailMenuRow[];
+  /** A layer of your own in place of a page (a notifications block's panel), in both forms: given the place's key,
+   *  return the layer with that key as its trigger. Opening it never moves the lit place. */
+  opens?: (key: ReactElement) => ReactNode;
 };
 
 /** Its words: the rail's name, a needs-you dot's on a phone, a new menu row's badge, a refused open's, and the
@@ -149,6 +165,10 @@ export type NavRailBlockProps = Omit<ComponentProps<"nav">, "children" | "title"
   onActionError?: (error: unknown) => unknown;
 };
 
+/** A place's menu rows in this form: the ones for both, and this one's own. */
+const rowsOf = (place: NavRailPlace, form: "desk" | "phone") =>
+  (place.menu ?? []).filter((r) => r.form === undefined || r.form === form);
+
 /** One rail: the places, the foot, the mark; on a phone, the tab bar. */
 export function NavRailBlock({
   places,
@@ -174,12 +194,48 @@ export function NavRailBlock({
   useImperativeHandle(ref, () => root.current as HTMLElement, []);
   // a place pressed or a row picked runs through the core's action: one out at a time, a refusal handed back
   const open = useAction(onOpen, { onError: onActionError, words: { failed: words.refused }, root });
-  const pick = useAction(onPick, { onError: onActionError, words: { failed: words.refused }, root });
+  const pick = useAction(
+    (place: string, row: NavRailMenuRow) => (row.onPick ? row.onPick() : onPick?.(place, row.id)),
+    {
+      onError: onActionError,
+      words: { failed: words.refused },
+      root,
+    },
+  );
   const [here, setHere] = useValue(current, defaultCurrent, onCurrentChange);
   const press = (place: NavRailPlace) => {
     setHere(place.id);
     if (place.href == null) open.run(place.id);
   };
+
+  // a place's own menu, its rows for this form: beside the rail into the page, or up from a phone's bar
+  const menuOf = (place: NavRailPlace, trigger: ReactElement) => (
+    <Menu
+      trigger={trigger}
+      side={form === "phone" ? "top" : "inline-end"}
+      align={place.foot || form === "phone" ? "end" : "start"}
+      aria-label={place.label}
+    >
+      {rowsOf(place, form).map((row, i) => [
+        row.group && i > 0 ? <MenuSeparator key={`${row.id}-sep`} /> : null,
+        <MenuItem
+          key={row.id}
+          icon={row.icon ? <Icon icon={row.icon} size={16} /> : undefined}
+          shortcut={row.shortcut}
+          selected={row.current}
+          end={
+            row.needsYou ? <Badge tone="ask" label={words.needs} /> : row.news ? <Badge label={words.new} /> : row.end
+          }
+          disabled={row.disabled}
+          reason={row.reason}
+          onClick={() => pick.run(place.id, row)}
+        >
+          {row.label}
+        </MenuItem>,
+      ])}
+    </Menu>
+  );
+  const asks = (place: NavRailPlace) => !!place.needsYou || rowsOf(place, form).some((r) => r.needsYou);
 
   if (form === "phone") {
     const shown = places.filter((p) => !p.foot && p.form !== "desk").slice(0, TAB_BAR_MOST);
@@ -191,13 +247,14 @@ export function NavRailBlock({
       icon: <Icon icon={p.icon} size={20} />,
       href: p.href,
       count: p.count,
-      tone: p.needsYou ? "ask" : "neutral",
-      dot: (!!p.needsYou || !!p.news) && !p.count,
-      dotTone: p.needsYou ? "ask" : "neutral",
-      dotLabel: p.needsYou ? words.needs : undefined,
+      tone: asks(p) ? "ask" : "neutral",
+      dot: (asks(p) || !!p.news) && !p.count,
+      dotTone: asks(p) ? "ask" : "neutral",
+      dotLabel: asks(p) ? words.needs : undefined,
       countLabel: p.countLabel,
       disabled: p.disabled,
       reason: p.reason,
+      opens: p.opens ?? (p.menu ? (trigger) => menuOf(p, trigger) : undefined),
     }));
     return (
       <TabBar
@@ -223,44 +280,19 @@ export function NavRailBlock({
 
   const desk = places.filter((p) => p.form !== "phone");
   const key = (place: NavRailPlace) => {
-    if (place.menu) {
-      // a menu beside the rail, into the page, lined up with its key: the top's from its top, the foot's from its foot
-      const rows = place.menu;
-      return (
-        <li key={place.id}>
-          <Menu
-            trigger={
-              <Key
-                intent="ghost"
-                size={40}
-                icon={<Icon icon={place.icon} size={16} />}
-                label={place.label}
-                dot={place.needsYou ? "ask" : !!place.news}
-                disabled={place.disabled}
-                reason={place.reason}
-              />
-            }
-            side="inline-end"
-            align={place.foot ? "end" : "start"}
-            aria-label={place.label}
-          >
-            {rows.map((row, i) => [
-              row.group && i > 0 ? <MenuSeparator key={`${row.id}-sep`} /> : null,
-              <MenuItem
-                key={row.id}
-                icon={row.icon ? <Icon icon={row.icon} size={16} /> : undefined}
-                shortcut={row.shortcut}
-                end={row.news ? <Badge label={words.new} /> : row.end}
-                disabled={row.disabled}
-                reason={row.reason}
-                onClick={() => pick.run(place.id, row.id)}
-              >
-                {row.label}
-              </MenuItem>,
-            ])}
-          </Menu>
-        </li>
+    if ((place.menu || place.opens) && !place.disabled) {
+      // a menu, or a layer of the host's, beside the rail: the top's from its top, the foot's from its foot
+      const trigger = (
+        <Key
+          intent="ghost"
+          size={40}
+          icon={<Icon icon={place.icon} size={16} />}
+          label={place.label}
+          dot={asks(place) ? "ask" : !!place.news}
+          aria-current={here === place.id ? "page" : undefined}
+        />
       );
+      return <li key={place.id}>{place.opens ? place.opens(trigger) : menuOf(place, trigger)}</li>;
     }
     return (
       <li key={place.id}>

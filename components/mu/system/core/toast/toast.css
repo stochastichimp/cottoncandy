@@ -40,6 +40,10 @@
     --mu-toast-y: calc(var(--mu-toast-d) * var(--toast-index) * 14px);
     position: absolute;
     inset: 0 0 auto;
+    /* narrower than the stack (your own width), it keeps to the edge the stack is pinned to */
+    margin-inline: auto 0;
+    /* an even number of pixels wide, so one that stands in the middle starts on a whole one */
+    width: calc-size(fit-content, round(up, size, 2px));
     z-index: calc(9 - var(--toast-index));
     height: var(--toast-frontmost-height);
     overflow: visible;
@@ -49,6 +53,12 @@
     /* the tone's edge (ok's only at expressive) */
     outline: 1px solid var(--mu-toast-t);
     outline-offset: -1px;
+  }
+  :where(.mu-toasts[data-position$="left"] .mu-toast) {
+    margin-inline: 0 auto;
+  }
+  :where(.mu-toasts[data-position$="center"] .mu-toast) {
+    margin-inline: auto;
   }
   /* at the foot: a toast sits on it and the ones behind peek above */
   :where(.mu-toasts[data-position^="bottom"] .mu-toast) {
@@ -142,11 +152,11 @@
       pointer-events: auto;
     }
   }
-  /* work: a 2px line on a faint track along the foot (8 in, where the corners turn), its front a plain lilac point
-     at calm with a 10px bloom at expressive */
+  /* work: a 2px line on a faint track along the foot, from where one corner's curve ends to where the next begins (the
+     toast's own radius in), its front a plain lilac point at calm with a 10px bloom at expressive */
   :where(.mu-toast-bar) {
     position: absolute;
-    inset: auto var(--mu-space-2) 0;
+    inset: auto var(--mu-r-float) 0;
     height: var(--mu-space-0-5);
     background: var(--mu-wash-hover);
   }
@@ -208,6 +218,7 @@
     }
     :where(.mu-toast) {
       inset: 0 0 auto;
+      margin-inline: auto;
       transform-origin: bottom;
     }
   }

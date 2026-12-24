@@ -31,6 +31,13 @@ import {
   turn,
   WEIGHT,
 } from "../core/figure/Figure";
+import { useWords } from "../core/language";
+
+/** Its name and each part's words, for a language pack ("no-results-figure"). */
+const WORDS = {
+  label: "A results card with empty rows, a magnifying glass in front of it",
+  say: { glass: "the glass, looking" },
+};
 
 const BASE = PLINTH + 2;
 const FACE = -6.6;
@@ -48,9 +55,9 @@ const onCard = (x0: number, z0: number, x1: number, z1: number, r: number): P3[]
 
 export const noResults: FigureDef<{ look: number }> = {
   id: "no-results-figure",
-  label: "A results card with empty rows, a magnifying glass in front of it",
+  label: WORDS.label,
   parts: ["glass"],
-  say: { glass: "the glass, looking" },
+  say: WORDS.say,
   rest: { look: 0 },
   answer: (part, reach) => ({ look: part === "glass" ? mixN(-8, -12, reach) : 0 }),
   christmas: { accent: "pine", red: false },
@@ -109,9 +116,10 @@ export const noResults: FigureDef<{ look: number }> = {
 export type NoResultsFigureProps = Omit<ComponentProps<"div">, "children" | "defaultValue" | "ref"> & FigureOwnProps;
 
 export const NoResultsFigure = forwardRef<FigureHandle, NoResultsFigureProps>(function NoResultsFigure(
-  { ...rest },
+  { label, labels, ...rest },
   ref,
 ) {
+  const { label: name, say } = useWords("no-results-figure", WORDS, { label, say: labels });
   // the root is the core figure's: it carries data-mu-system and every prop given here
-  return <Figure ref={ref} def={noResults} data-mu-system="core" {...rest} />;
+  return <Figure ref={ref} def={noResults} label={name} labels={say} data-mu-system="core" {...rest} />;
 });

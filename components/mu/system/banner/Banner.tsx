@@ -62,6 +62,7 @@ import { Info, TriangleAlert, X } from "../core/icon/icons";
 import { focusBy } from "../core/input";
 import type { Tone } from "../core/key/Key";
 import { Key } from "../core/key/Key";
+import { useWords } from "../core/language";
 import { GLYPH, glyph } from "../core/marks/Marks";
 import { Plate } from "../core/plate/Plate";
 import type { Connection, Pressable } from "../core/states";
@@ -199,7 +200,7 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
   },
   ref,
 ) {
-  const L = { ...BANNER_LABELS, ...labels };
+  const L = useWords("banner", BANNER_LABELS, labels);
   const root = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => root.current as HTMLDivElement, []);
   // shown: held by the host (with onOpenChange) or by itself, through the core's useValue
@@ -233,6 +234,8 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
   };
 
   const fail = toneNow === "fail";
+  // words are a paragraph; more than words (a list, a scroll) can't stand in one
+  const Line = typeof lineNow === "string" ? "p" : "div";
   return (
     <div
       {...rest}
@@ -253,7 +256,7 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
           {/* the words are the live part: a failure is said at once, the rest politely */}
           <div className="mu-banner-words" role={fail ? "alert" : "status"}>
             <p className="mu-banner-title">{titleNow}</p>
-            {lineNow != null && <p className="mu-banner-line">{lineNow}</p>}
+            {lineNow != null && <Line className="mu-banner-line">{lineNow}</Line>}
             {copyCode && code ? (
               // the code with its copy key: the meta, a dot, then the core's code and key, on one centred line
               <p className="mu-banner-meta" data-copy="">

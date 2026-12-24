@@ -46,6 +46,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useValue } from "../float";
 import { composing, focusBy, pinInput } from "../input";
+import { useWords } from "../language";
 import { durationOf } from "../motion";
 
 const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -98,6 +99,9 @@ export type SliderProps = Omit<ComponentPropsWithoutRef<"div">, "defaultValue" |
   name?: string;
 } & SliderName;
 
+/** Its words, for a language pack ("core-slider"). */
+export const SLIDER_LABELS = { from: "From", to: "To", between: " – " };
+
 export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
   {
     value,
@@ -137,7 +141,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
   const at = (v: number) => `${((Math.min(max, Math.max(min, v)) - min) / (max - min || 1)) * 100}%`;
   const from = two ? (now[0] ?? min) : min;
   const to = now[now.length - 1] ?? min;
-  const L = { from: "From", to: "To", between: " – ", ...labels };
+  const L = useWords("core-slider", SLIDER_LABELS, labels);
   const words = two ? `${format(from)}${L.between}${format(to)}` : format(to);
   const frac = (v: number) => (Math.min(max, Math.max(min, v)) - min) / (max - min || 1);
   // the nearest step, as Base UI rounds a key's move (and never a float's tail: 0.7000000001)

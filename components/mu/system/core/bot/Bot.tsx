@@ -58,6 +58,7 @@
 import "../tokens.css";
 import { Badge } from "../badge/Badge";
 import { formatCount } from "../format";
+import { useWords } from "../language";
 import { useLocale } from "../locale";
 import { WorkingDots } from "../working-dots/WorkingDots";
 import "./bot.css";
@@ -85,7 +86,7 @@ export type BotMark = "done" | "asking" | "running" | "failed";
 /** A voice turn's mood, the orb's three: hearing you, working it out, or answering aloud. */
 export type BotMood = "listening" | "thinking" | "speaking";
 /** The words a mark or a mood is said by, in English (the orb's). */
-export const BOT_WORDS: Record<BotMark | BotMood, string> = {
+export const BOT_WORDS: Record<BotMark | BotMood | "unread", string> = {
   done: "done",
   asking: "needs you",
   running: "working",
@@ -93,6 +94,7 @@ export const BOT_WORDS: Record<BotMark | BotMood, string> = {
   listening: "listening",
   thinking: "thinking",
   speaking: "speaking",
+  unread: "{n} unread",
 };
 /** Its sizes: 16 (an icon's step), 24, 28, 32 (a turn), 36 (a row) or 46 (a profile); `hero` is 64. */
 /** The bot's drawn sizes, an avatar's (its own drawn size, off the control ladder). */
@@ -165,7 +167,7 @@ export const Bot = forwardRef<HTMLSpanElement, BotProps>(function Bot(
     say,
     working,
     unread,
-    unreadWord = "{n} unread",
+    unreadWord,
     follow,
     className,
     style,
@@ -186,34 +188,35 @@ export const Bot = forwardRef<HTMLSpanElement, BotProps>(function Bot(
   const corner: BotMark | "unread" | undefined =
     pill || counted ? undefined : busy ? "running" : unseen && css !== 16 ? "unread" : mark;
   const at = mood ?? (busy ? "running" : mark);
-  const word = at ? ({ ...BOT_WORDS, ...words }[at] ?? "") : "";
+  const W = useWords("core-bot", BOT_WORDS, { unread: unreadWord, ...words });
+  const word = at ? W[at] : "";
   const loc = useLocale();
   // the label says the corner's one thing: unread in done's place
-  const said = mood || !unseen ? word : unreadWord.replace("{n}", formatCount(unread as number, 99, loc));
+  const said = mood || !unseen ? word : W.unread.replace("{n}", formatCount(unread as number, 99, loc));
   const raw = mood === "listening" ? input : mood === "speaking" ? output : undefined;
-  const lvl = raw == null || !Number.isFinite(raw) ? undefined : Math.min(1, Math.max(0, raw));
+  const lvl = Number.isFinite(raw) ? Math.min(1, Math.max(0, raw as number)) : undefined;
   const stills = useContext(BotStills);
   const folder = (src ?? stills).replace(/\/$/, "");
   const shell = `${folder}/bot-${tint ?? "grey"}-${css}.svg`;
   const screen = `${folder}/bot-screen-${css}.svg`;
-  const both = `${shell} ${screen}`;
-  // each picture as it draws or fails, for these two sources: the fallback lies under them until both have drawn, and
-  // stands alone if either fails (a picture already drawn when this mounts, from the cache or before hydration, counts)
-  const [seen, setSeen] = useState<{ of: string; ok: number; fail: boolean }>({ of: both, ok: 0, fail: false });
-  const now = seen.of === both ? seen : { of: both, ok: 0, fail: false };
+  // how many pictures have drawn (-1: one failed), for this pair (the shell names it): the fallback lies under them
+  // until both have drawn, and stands alone if either fails (a picture already drawn when this mounts, from the cache
+  // or before hydration, counts)
+  const [seen, setSeen] = useState({ of: shell, ok: 0 });
+  const ok = seen.of === shell ? seen.ok : 0;
   const pics = useRef<(HTMLImageElement | null)[]>([]);
   // counted from the pictures themselves, never one more per load: one drawn before hydration and the other after
   // would otherwise count once and never show
   const drew = () => {
     const ok = pics.current.filter((p) => p?.complete && p.naturalWidth > 0).length;
-    setSeen((s) => (s.of === both && (s.fail || s.ok === ok) ? s : { of: both, ok, fail: false }));
+    setSeen((s) => (s.of === shell && (s.ok < 0 || s.ok === ok) ? s : { of: shell, ok }));
   };
-  const fail = () => setSeen({ of: both, ok: 0, fail: true });
-  const shown = !now.fail && now.ok >= 2;
+  const fail = () => setSeen({ of: shell, ok: -1 });
+  const shown = ok >= 2;
   useIso(() => {
     if (pics.current.some((p) => p?.complete && p.naturalWidth === 0)) fail();
     else drew();
-  }, [both]);
+  }, [shell]);
   const letter = [...(initial ?? label ?? "").trim()][0]?.toLocaleUpperCase();
 
   const glow = useId();
@@ -267,7 +270,7 @@ export const Bot = forwardRef<HTMLSpanElement, BotProps>(function Bot(
       className={cn("mu-bot", className)}
     >
       {!shown && <span className="mu-bot-fallback">{letter}</span>}
-      {!now.fail && (
+      {ok >= 0 && (
         <>
           {[shell, screen].map((p, i) => (
             <img

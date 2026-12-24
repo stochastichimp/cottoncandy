@@ -26,14 +26,12 @@
     outline: 0;
   }
   /* the scrim under a layer that holds the page (a finger's context menu, a phone's select sheet, a dialog): the
-     page dims behind a still 4px blur; only its opacity fades */
+     page dims and stays sharp; only its opacity fades */
   :where(.mu-scrim) {
     position: fixed;
     inset: 0;
     z-index: var(--mu-layer-modal);
     background: var(--mu-backdrop);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
     transition: opacity var(--mu-float-in) var(--mu-ease-out);
   }
   :where(.mu-scrim:is([data-starting-style], [data-ending-style])) {
@@ -112,12 +110,13 @@
       translate var(--mu-float-t-out) var(--mu-ease-exit);
   }
 
-  /* the key that opened a float answers with colour, never scale: its rim steps up over a 5% fill */
-  :where(.mu-key[data-popup-open]:not([data-quiet], [data-intent="solid"])) {
+  /* the key that opened a float answers with colour, never scale: its rim steps up over a 5% fill. The key's own file
+     says the same after its own paint, so it holds however the files load; here for a key of an earlier release */
+  :where(.mu-key[data-popup-open][aria-expanded="true"]:not([data-quiet], [data-intent="solid"])) {
     --mu-key-rim: var(--mu-key-rim-on);
     background: color-mix(in oklab, var(--mu-ink) 5%, var(--mu-key));
   }
-  :where(.mu-key[data-popup-open][data-quiet]) {
+  :where(.mu-key[data-popup-open][aria-expanded="true"][data-quiet]) {
     background: var(--mu-wash-hover);
   }
 

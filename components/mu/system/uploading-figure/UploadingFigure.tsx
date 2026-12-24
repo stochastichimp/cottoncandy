@@ -31,6 +31,10 @@ import {
   rrect,
   WEIGHT,
 } from "../core/figure/Figure";
+import { useWords } from "../core/language";
+
+/** Its name and each part's words, for a language pack ("uploading-figure"). */
+const WORDS = { label: "A lift call panel, its up button lit", say: { panel: "the up button, pressed" } };
 
 /** The plate: its half width, its foot and top, its face (y). */
 const HALF = 9.5;
@@ -53,9 +57,9 @@ const arrow = (z: number, dir: 1 | -1, s: number, y: number): P3[] => [
 
 export const uploading: FigureDef<{ press: number }> = {
   id: "uploading-figure",
-  label: "A lift call panel, its up button lit",
+  label: WORDS.label,
   parts: ["panel"],
-  say: { panel: "the up button, pressed" },
+  say: WORDS.say,
   rest: { press: 0 },
   pops: ["press"],
   answer: (part, reach) => (part === "panel" ? { press: mixN(0.8, 1, reach) } : { press: 0 }),
@@ -108,9 +112,10 @@ export const uploading: FigureDef<{ press: number }> = {
 export type UploadingFigureProps = Omit<ComponentProps<"div">, "children" | "defaultValue" | "ref"> & FigureOwnProps;
 
 export const UploadingFigure = forwardRef<FigureHandle, UploadingFigureProps>(function UploadingFigure(
-  { ...rest },
+  { label, labels, ...rest },
   ref,
 ) {
+  const { label: name, say } = useWords("uploading-figure", WORDS, { label, say: labels });
   // the root is the core figure's: it carries data-mu-system and every prop given here
-  return <Figure ref={ref} def={uploading} data-mu-system="core" {...rest} />;
+  return <Figure ref={ref} def={uploading} label={name} labels={say} data-mu-system="core" {...rest} />;
 });
