@@ -22,6 +22,12 @@
    the page you are on. The workspace's mark is the switcher's mark-only
    key, its list opening beside it. The meters and the bell are slots: the
    host's (a notifications block's bell, its panel notched on the key).
+   With `folds` it opens to its places' names, 56 to 240, by the key at its
+   top or ⌘B (core-fold): the glyphs, the bell and the workspace's mark stay
+   where they are and their names come out beside them, a count where the
+   dot was, the meter with its words; the page beside it follows. An app
+   shares one fold and its meters with every page (`NavRailShare`). Under
+   the frame's 1144 it is icons alone.
    A region only moves the meters: `loading` stands two 20 bones in their
    place in the core skeleton, `empty` (no provider yet) leaves it empty;
    the dots are data.
@@ -34,23 +40,34 @@
    whose menu opens over the bar with its rows for a phone).
 
    Parts: core-key, core-icon, core-menu, core-badge, core-skeleton,
-   core-float (useValue), core-action, nav-item, tab-bar,
+   core-float (useValue), core-fold, core-action, nav-item, tab-bar,
    workspace-switcher. */
 
 import "../../core/tokens.css";
 import "./nav-rail-block.css";
-import { type ComponentProps, type ReactElement, type ReactNode, useImperativeHandle, useRef } from "react";
+import {
+  type ComponentProps,
+  createContext,
+  type ReactElement,
+  type ReactNode,
+  useContext,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+} from "react";
 import { cn } from "@/lib/utils";
 import { useAction } from "../../core/action";
 import { Badge } from "../../core/badge/Badge";
 import { useValue } from "../../core/float";
+import { SideFrame, SideOpen, useFold } from "../../core/fold";
 import { Icon, type IconGlyph } from "../../core/icon/Icon";
+import { PanelLeft } from "../../core/icon/icons";
 import { Key } from "../../core/key/Key";
 import { useWords } from "../../core/language";
 import { Menu, MenuItem, MenuSeparator } from "../../core/menu/Menu";
 import { Bone, Skeleton } from "../../core/skeleton/Skeleton";
 import type { Pressable, Region } from "../../core/states";
-import { NavItem } from "../../nav-item/NavItem";
+import { NavItem, railFace } from "../../nav-item/NavItem";
 import { TAB_BAR_MOST, TabBar, type TabBarItem } from "../../tab-bar/TabBar";
 import { WorkspaceSwitcher, type WorkspaceSwitcherProps } from "../../workspace-switcher/WorkspaceSwitcher";
 
@@ -97,7 +114,7 @@ export type NavRailPlace = Pressable & {
   needsYou?: boolean;
   /** Something new there that needs nothing (an update ready): the dot in ink. `needsYou` wins. */
   news?: boolean;
-  /** How many wait there: shown on its tab on a phone (the rail shows the dot only). */
+  /** How many wait there: shown on its tab on a phone and beside its name in an open rail (icons alone show the dot). */
   count?: number;
   /** What a reader hears for the count ("2 waiting"). */
   countLabel?: string;
@@ -122,6 +139,9 @@ export type NavRailBlockLabels = {
   refused?: string;
   loading?: string;
   loaded?: string;
+  /** The key at the rail's top: what a press does. */
+  open?: string;
+  fold?: string;
 };
 
 /** Its English: every word it shows, and the language pack's keys for "nav-rail-block". */
@@ -132,63 +152,95 @@ export const NAV_RAIL_BLOCK_LABELS: Required<NavRailBlockLabels> = {
   refused: "That didn't work. Nothing changed.",
   loading: "Loading usage",
   loaded: "Usage loaded",
+  open: "Open the sidebar",
+  fold: "Fold the sidebar",
 };
 
-export type NavRailBlockProps = Omit<ComponentProps<"nav">, "children" | "title"> & {
-  /** The places, in order: the top ones first, then the foot's (`foot`). */
-  places: readonly NavRailPlace[];
-  /** Where the rail is; `done` by default. `loading` stands the meters' bones, `empty` leaves their slot empty. */
-  region?: NavRailBlockRegion;
-  /** A desk's rail (the default) or a phone's tab bar: the app frame tells it (its `rail` slot's `form`). */
-  form?: "desk" | "phone";
-  /** The place you are in, when you hold it (with onCurrentChange). */
-  current?: string;
-  /** The place you are in at first, then the rail holds it. */
-  defaultCurrent?: string;
-  /** Called with the place just pressed (a link's own navigation still runs). */
-  onCurrentChange?: (id: string) => void;
-  /** A place with no href and no menu pressed: the host opens it. A promise is waited out through the core's action. */
-  onOpen?: (id: string) => unknown;
-  /** A menu row picked: the place's id and the row's. */
-  onPick?: (place: string, row: string) => unknown;
-  /** Your router's link for a place with an href (the core key's `render`). */
-  renderLink?: (place: NavRailPlace) => ReactElement;
-  /** The provider meters, at the top of the foot (a desk only). */
-  meters?: ReactNode;
-  /** The bell, after the meters (a desk only): a notifications block's bell and its panel. */
-  bell?: ReactNode;
-  /** The workspace's mark, under a hairline at the very foot: the switcher's props (it is drawn mark-only). */
-  workspace?: Omit<WorkspaceSwitcherProps, "mark">;
-  /** Its words. */
-  labels?: NavRailBlockLabels;
-  /** A refused open or pick (a throw or a refused promise) is handed back here; never rethrown. */
-  onActionError?: (error: unknown) => unknown;
+/** How a rail opens to its places' names, and closes to their icons. */
+export type NavRailFold = {
+  /** It opens and closes: a key at its top, and the shortcut. Off, it is icons alone. */
+  folds?: boolean;
+  /** Icons alone, held by you (with onFoldedChange). */
+  folded?: boolean;
+  /** Icons alone at first: `true` (a remembered fold wins). */
+  defaultFolded?: boolean;
+  onFoldedChange?: (folded: boolean) => void;
+  /** The shortcut, heard at the window: "mod+b" (⌘ on a Mac, Ctrl elsewhere). */
+  foldKey?: string;
+  /** The localStorage key it is remembered under; left out, nothing is. */
+  foldStore?: string | false;
 };
+
+const Shared = createContext<NavRailFold & Pick<NavRailBlockProps, "meters">>({});
+/** What every rail under it shares, so each page of an app has the same side without saying so: whether it is open, and
+ *  the meters at its foot. A rail's own props win. */
+export const NavRailShare = Shared.Provider;
+/** What is shared here (a page that would show the same meter itself leaves it to the rail). */
+export const useNavRailShare = () => useContext(Shared);
+
+export type NavRailBlockProps = Omit<ComponentProps<"nav">, "children" | "title"> &
+  NavRailFold & {
+    /** The places, in order: the top ones first, then the foot's (`foot`). */
+    places: readonly NavRailPlace[];
+    /** Where the rail is; `done` by default. `loading` stands the meters' bones, `empty` leaves their slot empty. */
+    region?: NavRailBlockRegion;
+    /** A desk's rail (the default) or a phone's tab bar: the app frame tells it (its `rail` slot's `form`). */
+    form?: "desk" | "phone";
+    /** The place you are in, when you hold it (with onCurrentChange). */
+    current?: string;
+    /** The place you are in at first, then the rail holds it. */
+    defaultCurrent?: string;
+    /** Called with the place just pressed (a link's own navigation still runs). */
+    onCurrentChange?: (id: string) => void;
+    /** A place with no href and no menu pressed: the host opens it. A promise is waited out through the core's action. */
+    onOpen?: (id: string) => unknown;
+    /** A menu row picked: the place's id and the row's. */
+    onPick?: (place: string, row: string) => unknown;
+    /** Your router's link for a place with an href (the core key's `render`). */
+    renderLink?: (place: NavRailPlace) => ReactElement;
+    /** The provider meters, at the top of the foot (a desk only). */
+    meters?: ReactNode;
+    /** The bell, after the meters (a desk only): a notifications block's bell and its panel. */
+    bell?: ReactNode;
+    /** The workspace's mark, under a hairline at the very foot: the switcher's props (it is drawn mark-only). */
+    workspace?: Omit<WorkspaceSwitcherProps, "mark">;
+    /** Its words. */
+    labels?: NavRailBlockLabels;
+    /** A refused open or pick (a throw or a refused promise) is handed back here; never rethrown. */
+    onActionError?: (error: unknown) => unknown;
+  };
 
 /** A place's menu rows in this form: the ones for both, and this one's own. */
 const rowsOf = (place: NavRailPlace, form: "desk" | "phone") =>
   (place.menu ?? []).filter((r) => r.form === undefined || r.form === form);
 
 /** One rail: the places, the foot, the mark; on a phone, the tab bar. */
-export function NavRailBlock({
-  places,
-  region = "done",
-  form = "desk",
-  current,
-  defaultCurrent = "",
-  onCurrentChange,
-  onOpen,
-  onPick,
-  renderLink,
-  meters,
-  bell,
-  workspace,
-  labels,
-  onActionError,
-  className,
-  ref,
-  ...rest
-}: NavRailBlockProps) {
+export function NavRailBlock(props: NavRailBlockProps) {
+  const {
+    places,
+    region = "done",
+    form = "desk",
+    current,
+    defaultCurrent = "",
+    onCurrentChange,
+    onOpen,
+    onPick,
+    renderLink,
+    meters,
+    bell,
+    workspace,
+    labels,
+    onActionError,
+    folds,
+    folded,
+    defaultFolded = true,
+    onFoldedChange,
+    foldKey,
+    foldStore,
+    className,
+    ref,
+    ...rest
+  } = { ...useContext(Shared), ...props };
   const words = useWords("nav-rail-block", NAV_RAIL_BLOCK_LABELS, labels);
   const root = useRef<HTMLElement>(null);
   useImperativeHandle(ref, () => root.current as HTMLElement, []);
@@ -202,6 +254,17 @@ export function NavRailBlock({
       root,
     },
   );
+  // open to its names, where the frame has the room; closing, it keeps them until the side has travelled
+  const { room, tell } = useContext(SideFrame);
+  const canFold = !!folds && form === "desk" && room;
+  const side = useFold({ root, folded, defaultFolded, onFoldedChange, foldKey, foldStore, off: !canFold });
+  const isOpen = canFold && !side.folded;
+  const wide = isOpen || (canFold && side.moving);
+  // the frame hears it before paint, so what gives way to the open side never shows first
+  useLayoutEffect(() => {
+    tell?.(isOpen);
+    return () => tell?.(false);
+  }, [isOpen, tell]);
   const [here, setHere] = useValue(current, defaultCurrent, onCurrentChange);
   const press = (place: NavRailPlace) => {
     setHere(place.id);
@@ -284,11 +347,7 @@ export function NavRailBlock({
       // a menu, or a layer of the host's, beside the rail: the top's from its top, the foot's from its foot
       const trigger = (
         <Key
-          intent="ghost"
-          size={40}
-          icon={<Icon icon={place.icon} size={16} />}
-          label={place.label}
-          dot={asks(place) ? "ask" : !!place.news}
+          {...railFace(wide, { ...place, icon: <Icon icon={place.icon} size={16} />, needsYou: asks(place) })}
           aria-current={here === place.id ? "page" : undefined}
         />
       );
@@ -304,6 +363,8 @@ export function NavRailBlock({
           onOpen={place.href == null ? () => press(place) : undefined}
           onClick={place.href != null ? () => setHere(place.id) : undefined}
           current={here === place.id}
+          count={place.count}
+          countLabel={place.countLabel}
           needsYou={place.needsYou}
           news={place.news}
           disabled={place.disabled}
@@ -323,42 +384,61 @@ export function NavRailBlock({
       data-mu-system
       data-form="desk"
       data-region={region}
+      data-folds={canFold || undefined}
+      data-open={isOpen || undefined}
+      data-wide={wide || undefined}
+      data-moves={side.moving || undefined}
       className={cn("mu-nav-rail-block", className)}
     >
-      {top.length > 0 && <ul className="mu-nav-rail-block-places">{top.map(key)}</ul>}
-      <ul className="mu-nav-rail-block-places" data-foot>
-        {/* the meters' slot: one core skeleton, their bones while the rail loads (it holds them its least time and says
+      <SideOpen.Provider value={wide}>
+        {canFold && (
+          <div className="mu-nav-rail-block-head">
+            <Key
+              size={40}
+              intent="ghost"
+              icon={<Icon icon={PanelLeft} size={16} />}
+              label={isOpen ? words.fold : words.open}
+              shortcut={side.signs}
+              aria-expanded={isOpen}
+              onClick={() => side.fold(isOpen)}
+            />
+          </div>
+        )}
+        {top.length > 0 && <ul className="mu-nav-rail-block-places">{top.map(key)}</ul>}
+        <ul className="mu-nav-rail-block-places" data-foot>
+          {/* the meters' slot: one core skeleton, their bones while the rail loads (it holds them its least time and says
             when they land), nothing before a provider (empty) */}
-        {(region === "loading" || (region !== "empty" && meters != null)) && (
-          <li className="mu-nav-rail-block-meters">
-            <Skeleton
-              ready={region !== "loading"}
-              label={words.loading}
-              labels={{ loading: words.loading, loaded: words.loaded }}
-              shape={
-                <span className="mu-nav-rail-block-meter-col">
-                  <span className="mu-nav-rail-block-bone">
-                    <Bone kind="circle" width={20} height={20} />
+          {(region === "loading" || (region !== "empty" && meters != null)) && (
+            <li className="mu-nav-rail-block-meters">
+              <Skeleton
+                ready={region !== "loading"}
+                label={words.loading}
+                labels={{ loading: words.loading, loaded: words.loaded }}
+                shape={
+                  <span className="mu-nav-rail-block-meter-col">
+                    <span className="mu-nav-rail-block-bone">
+                      <Bone kind="circle" width={20} height={20} />
+                    </span>
+                    <span className="mu-nav-rail-block-bone">
+                      <Bone kind="circle" width={20} height={20} />
+                    </span>
                   </span>
-                  <span className="mu-nav-rail-block-bone">
-                    <Bone kind="circle" width={20} height={20} />
-                  </span>
-                </span>
-              }
-            >
-              {region === "loading" ? null : <span className="mu-nav-rail-block-meter-col">{meters}</span>}
-            </Skeleton>
-          </li>
-        )}
-        {bell != null && <li>{bell}</li>}
-        {foot.map(key)}
-        {workspace && (
-          <li className="mu-nav-rail-block-mark">
-            <span className="mu-nav-rail-block-hair" aria-hidden />
-            <WorkspaceSwitcher {...workspace} mark />
-          </li>
-        )}
-      </ul>
+                }
+              >
+                {region === "loading" ? null : <span className="mu-nav-rail-block-meter-col">{meters}</span>}
+              </Skeleton>
+            </li>
+          )}
+          {bell != null && <li>{bell}</li>}
+          {foot.map(key)}
+          {workspace && (
+            <li className="mu-nav-rail-block-mark">
+              <span className="mu-nav-rail-block-hair" aria-hidden />
+              <WorkspaceSwitcher {...workspace} mark={!wide} />
+            </li>
+          )}
+        </ul>
+      </SideOpen.Provider>
     </nav>
   );
 }

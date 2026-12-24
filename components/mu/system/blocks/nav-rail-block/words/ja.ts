@@ -11,6 +11,8 @@ const ja = {
     refused: "うまくいきませんでした。何も変更されていません。",
     loading: "使用状況を読み込み中",
     loaded: "使用状況を読み込みました",
+    open: "サイドバーを開く",
+    fold: "サイドバーを閉じる",
   },
 } satisfies WordPack;
 

@@ -14,14 +14,20 @@
    update ready, opt-in `news`) the same dot in ink, never louder than
    one that needs you, which wins; keyboard focus the key's
    ring; off the key's disabled look, still focusable, saying why. A rail
-   is 40 + 2 × space-3 = 64 wide. */
+   is 40 + 2 × space-3 = 64 wide.
+
+   In a rail that is open (the nav rail tells it, SideOpen) the same key runs
+   the rail's width: the glyph where it was, the name beside it and how many
+   wait at its end, in amber when they wait on you. */
 
 import "../core/tokens.css";
 import "./nav-item.css";
-import type { ComponentProps, ReactElement, ReactNode } from "react";
+import { type ComponentProps, type ReactElement, type ReactNode, useContext } from "react";
 import { cn } from "@/lib/utils";
+import { SideOpen } from "../core/fold";
 import { Key } from "../core/key/Key";
 import type { Pressable } from "../core/states";
+import { Unseen } from "../core/unseen";
 
 /** Pressable, and the root element's own props less what the part owns. */
 type NavItemRoot = Pressable & Omit<ComponentProps<"span">, "children">;
@@ -39,6 +45,10 @@ export type NavItemProps = NavItemRoot & {
   onOpen?: () => void;
   /** The place you are in. */
   current?: boolean;
+  /** How many wait there: said at the row's end while the rail is open, in amber when it needs you. */
+  count?: number;
+  /** What a reader hears for the count ("2 waiting"). */
+  countLabel?: string;
   /** Something there needs you: the amber dot. */
   needsYou?: boolean;
   /** Something new there that needs nothing from you (an update ready on Settings): the dot in ink. `needsYou` wins.
@@ -46,6 +56,31 @@ export type NavItemProps = NavItemRoot & {
   news?: boolean;
   /** The old way to say it can't be reached now (deprecated; `disabled` and `reason`): the reason alone. */
   off?: string;
+};
+
+type RailFace = Pick<NavItemProps, "icon" | "label" | "count" | "countLabel" | "needsYou" | "news">;
+/** A place's key in a rail: its glyph with its name as its tip, or, the rail open, its name beside it and its count. */
+export const railFace = (open: boolean, { icon, label, count, countLabel, needsYou, news }: RailFace) => {
+  const key = { size: 40, intent: "ghost", icon } as const;
+  if (!open) return { ...key, label, dot: needsYou ? ("ask" as const) : !!news };
+  const tone = needsYou ? "ask" : undefined;
+  // the count says it, else the dot, each on one edge at the row's end
+  const end =
+    count != null ? (
+      <span className="mu-nav-item-count" data-tone={tone}>
+        {countLabel ? (
+          <>
+            <span aria-hidden>{count}</span>
+            <Unseen>{countLabel}</Unseen>
+          </>
+        ) : (
+          count
+        )}
+      </span>
+    ) : needsYou || news ? (
+      <span className="mu-nav-item-dot" data-tone={tone} />
+    ) : undefined;
+  return { ...key, fill: true, className: "mu-nav-item-open", children: label, iconEnd: end };
 };
 
 /** One place in the rail. */
@@ -56,6 +91,8 @@ export function NavItem({
   render,
   onOpen,
   current,
+  count,
+  countLabel,
   needsYou,
   news,
   off,
@@ -64,13 +101,7 @@ export function NavItem({
   className,
   ...rest
 }: NavItemProps) {
-  const shared = {
-    size: 40,
-    intent: "ghost",
-    icon,
-    label,
-    dot: needsYou ? "ask" : !!news,
-  } as const;
+  const shared = railFace(useContext(SideOpen), { icon, label, count, countLabel, needsYou, news });
   // off, a press on it reaches no one
   const still = disabled || off != null ? { onClick: undefined } : undefined;
   return (

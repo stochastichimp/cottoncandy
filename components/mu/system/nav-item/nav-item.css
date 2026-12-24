@@ -10,4 +10,33 @@
     display: contents;
     --mu-key-cut: var(--mu-nav-item-under, var(--mu-frame));
   }
+  /* the rail open: the glyph keeps the 40 key's own 20 and stands where it stood (the quiet key's padding is its own
+     less 4), the names in one column with the workspace's */
+  .mu-nav-item-open.mu-key {
+    --mu-key-glyph: var(--mu-icon-lg);
+    --mu-key-pad: calc(var(--mu-space-4) - var(--mu-space-0-5));
+    --mu-key-gap: var(--mu-key-pad);
+    inline-size: 100%;
+    padding-inline-end: var(--mu-space-3);
+    text-align: start;
+  }
+  .mu-nav-item-count {
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-xs);
+    font-weight: var(--mu-weight-regular);
+    font-variant-numeric: tabular-nums;
+  }
+  .mu-nav-item-count[data-tone="ask"] {
+    color: var(--mu-ask-ink);
+  }
+  .mu-nav-item-dot {
+    display: block;
+    inline-size: var(--mu-space-2);
+    block-size: var(--mu-space-2);
+    border-radius: 50%;
+    background: var(--mu-ink);
+  }
+  .mu-nav-item-dot[data-tone="ask"] {
+    background: var(--mu-ask-mark);
+  }
 }

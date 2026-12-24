@@ -11,6 +11,8 @@ const zhHans = {
     refused: "操作未成功，未做任何更改。",
     loading: "正在加载用量",
     loaded: "已加载用量",
+    open: "打开侧边栏",
+    fold: "收起侧边栏",
   },
 } satisfies WordPack;
 

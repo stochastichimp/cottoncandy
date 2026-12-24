@@ -1644,6 +1644,6 @@ Draws the line illustrations and lets you export them.
 
 These arrive by themselves with the pieces that stand on them. You never add one by hand.
 
-`core-action` &ensp; `core-area-menu` &ensp; `core-bot-follow` &ensp; `core-chart` &ensp; `core-col-filter` &ensp; `core-col-tally` &ensp; `core-dates` &ensp; `core-filter` &ensp; `core-float` &ensp; `core-format` &ensp; `core-input` &ensp; `core-language` &ensp; `core-motion` &ensp; `core-move-history` &ensp; `core-reorder` &ensp; `core-states` &ensp; `core-table-more` &ensp; `core-table-tree` &ensp; `core-time-field` &ensp; `core-timer` &ensp; `core-tokens` &ensp; `core-unseen` &ensp; `foundation`
+`core-action` &ensp; `core-area-menu` &ensp; `core-bot-follow` &ensp; `core-chart` &ensp; `core-col-filter` &ensp; `core-col-tally` &ensp; `core-dates` &ensp; `core-filter` &ensp; `core-float` &ensp; `core-fold` &ensp; `core-format` &ensp; `core-input` &ensp; `core-language` &ensp; `core-motion` &ensp; `core-move-history` &ensp; `core-reorder` &ensp; `core-states` &ensp; `core-table-more` &ensp; `core-table-tree` &ensp; `core-time-field` &ensp; `core-timer` &ensp; `core-tokens` &ensp; `core-unseen` &ensp; `foundation`
 
 The same list for a script to read: [catalog.json](catalog.json).

@@ -22,6 +22,29 @@
     overflow-y: auto;
     scrollbar-width: none;
   }
+  /* open to its names: the glyphs stay where they are, and what is in it lies at its full width from the first frame,
+     so the names come out from under its edge and nothing wraps on the way */
+  .mu-nav-rail-block[data-open] {
+    --mu-shell-rail: var(--mu-nav-rail-open, calc(var(--mu-size-xl) * 6));
+  }
+  .mu-nav-rail-block[data-moves] {
+    transition: inline-size var(--mu-enter) var(--mu-ease-travel);
+  }
+  .mu-nav-rail-block[data-wide] {
+    align-items: flex-start;
+    overflow-x: clip;
+  }
+  .mu-nav-rail-block[data-wide] > :is(.mu-nav-rail-block-head, .mu-nav-rail-block-places) {
+    box-sizing: border-box;
+    inline-size: var(--mu-nav-rail-open, calc(var(--mu-size-xl) * 6));
+    padding-inline: var(--mu-space-2);
+  }
+  .mu-nav-rail-block-head {
+    display: flex;
+    /* a frame's own key stands under this one (--mu-nav-rail-under: 1), a place's step apart */
+    margin-block-end: calc(var(--mu-nav-rail-under, 0) * (var(--mu-size-xl) + var(--mu-space-1-5)));
+    padding-block-end: var(--mu-space-1-5);
+  }
   .mu-nav-rail-block-places {
     display: flex;
     flex-direction: column;
@@ -37,6 +60,35 @@
   }
   .mu-nav-rail-block-places > li {
     display: flex;
+  }
+  .mu-nav-rail-block[data-wide] .mu-nav-rail-block-places {
+    align-items: stretch;
+  }
+  .mu-nav-rail-block[data-wide] .mu-nav-rail-block-places > li:not(.mu-nav-rail-block-mark) > :not(.mu-key) {
+    flex: 1;
+    min-inline-size: 0;
+  }
+  .mu-nav-rail-block[data-wide] :is(.mu-nav-rail-block-meter-col, .mu-nav-rail-block-mark) {
+    align-items: stretch;
+  }
+  /* the workspace where its mark stands alone, its name in the names' column */
+  .mu-nav-rail-block[data-wide] {
+    --mu-ws-gap: var(--mu-space-3);
+  }
+  .mu-nav-rail-block[data-wide] .mu-nav-rail-block-hair {
+    inline-size: auto;
+    margin-inline: var(--mu-space-3);
+  }
+  /* a laptop's short window (the app frame's rail says its height): the keys keep their 40 and stand 2 apart, so the whole side is in sight */
+  @container mu-rail (height < 600px) {
+    .mu-nav-rail-block-head,
+    .mu-nav-rail-block-head ~ .mu-nav-rail-block-places {
+      gap: var(--mu-space-0-5);
+      padding-block-end: var(--mu-space-0-5);
+    }
+    .mu-nav-rail-block-head {
+      margin-block-end: calc(var(--mu-nav-rail-under, 0) * (var(--mu-size-xl) + var(--mu-space-0-5)));
+    }
   }
   /* the meters: each a 40 key round its ring, 6 apart; while the rail loads, a 20 bone in each one's place */
   .mu-nav-rail-block-meters {

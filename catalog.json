@@ -252,6 +252,7 @@
     ],
     "requires": [
       "core-tokens",
+      "core-fold",
       "core-key",
       "core-skeleton",
       "core-icon",
@@ -966,6 +967,8 @@
       "core-states",
       "core-tooltip",
       "core-tokens",
+      "core-fold",
+      "core-unseen",
       "core-key",
       "core-icon"
     ],
@@ -3600,6 +3603,22 @@
     "requires": [
       "core-tokens",
       "core-input"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-fold",
+    "name": "Fold",
+    "group": "Shared dependencies",
+    "description": "One way for an app's side to open and close: yours or its own to hold, one shortcut (⌘B, Ctrl+B off a Mac), remembered on this device, and moving only when a person presses.",
+    "files": [
+      "components/mu/system/core/fold.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-float",
+      "core-input",
+      "core-motion"
     ],
     "packages": []
   },
