@@ -3,6 +3,13 @@
 
 @layer theme, base, components, utilities;
 
+@layer base {
+  /* the plain arrow over a card's words (core/screen says why); one that is pressed, or stands in what is, keeps its hand */
+  :where(.mu-card:not(:is(a, button, label, [role="button"]), :is(a, button, label, [role="button"]) *)) {
+    cursor: default;
+  }
+}
+
 @property --mu-tone {
   syntax: "<color>";
   inherits: true;

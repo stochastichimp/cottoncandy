@@ -11,6 +11,7 @@
     gap: var(--mu-stack);
     width: var(--mu-width-sm);
     max-width: var(--available-width);
+    cursor: default;
     padding: max(var(--mu-space-4), var(--mu-r-float));
   }
   :where(.mu-pop-title) {
@@ -18,7 +19,6 @@
     font-size: var(--mu-text-md);
     line-height: var(--mu-leading-md);
     font-weight: var(--mu-weight-medium);
-    color: var(--mu-ink);
   }
   /* the description sits 4 under its title, not a full part's 12 */
   :where(.mu-pop-desc) {
@@ -34,6 +34,7 @@
   :where(.mu-pop-list) {
     width: max(var(--anchor-width), var(--mu-width-sm));
     max-width: var(--available-width);
+    cursor: default;
   }
   /* the list form's drawn head: the title 14/20 at 500 at the rows' inset, one quiet key or count at the same inset at its
      end, 4 over the rows */
@@ -46,15 +47,14 @@
     margin-block-end: var(--mu-space-1);
     padding-inline: var(--mu-space-2);
   }
-  :where(.mu-pop-head) > :where(.mu-pop-title) {
-    min-width: 0;
+  :where(.mu-pop-head > .mu-pop-title) {
     overflow-wrap: anywhere;
   }
-  :where(.mu-pop-head) > :where(:not(.mu-pop-title)) {
+  :where(.mu-pop-head > :not(.mu-pop-title)) {
     flex: none;
   }
   /* a quiet key there keeps its words, not its wash, on that inset */
-  :where(.mu-pop-head) > :where(.mu-key[data-intent="ghost"]) {
+  :where(.mu-pop-head > .mu-key[data-intent="ghost"]) {
     margin-inline-end: calc(-1 * var(--mu-key-pad-q, 0px));
   }
   /* the notch (notch): beside the float in its positioner (the float scrolls, and would clip it), on the trigger's

@@ -4,6 +4,12 @@
 
 @layer theme, base, components, utilities;
 
+@layer base {
+  :where(.mu-sheet) {
+    cursor: default;
+  }
+}
+
 @layer components {
   :where(.mu-sheet-port) {
     position: fixed;

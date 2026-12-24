@@ -7,6 +7,12 @@
 
 @layer theme, base, components, utilities;
 
+@layer base {
+  :where(.mu-paper-page-sheet:not(:is(a, button, label, [role="button"], [role="img"]) *)) {
+    cursor: auto;
+  }
+}
+
 @layer components {
   .mu-paper-page {
     container-type: inline-size;

@@ -84,7 +84,7 @@ export type SelectProps = Omit<ComponentPropsWithoutRef<"button">, "value" | "de
   defaultOpen?: boolean;
   /** Called with the next open state. */
   onOpenChange?: (open: boolean) => void;
-  /** What each value reads as on the trigger ({ "lumen-4": "Lumen 4" }); without it the trigger shows the value. */
+  /** What each value reads as on the trigger ({ "gemini-pro": "Gemini Pro" }); without it the trigger shows the value. */
   items?: Record<string, ReactNode>;
   /** What it says while nothing is chosen, in ink-3. */
   placeholder?: ReactNode;

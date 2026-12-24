@@ -4,6 +4,12 @@
 
 @layer theme, base, components, utilities;
 
+@layer base {
+  :where(.mu-modal) {
+    cursor: default;
+  }
+}
+
 @layer components {
   /* 420 wide (560, 720), 24 in, the modal corner, the float paint with its rim, lit top and the modal shadow; kept 16
      from the window's edges. Taller than the room, its form scrolls between the head and the keys, which stay */

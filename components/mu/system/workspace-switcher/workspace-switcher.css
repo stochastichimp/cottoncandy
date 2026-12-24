@@ -13,10 +13,11 @@
   }
 
   /* the trigger: the ghost key at 40, the 24 mark at an even 8 from its edges (the key's radius, so any corner is
-     right there): the quiet key's padding is its own less 4, so 12 here */
+     right there): the quiet key's padding is its own less 4, so 12 here. --mu-ws-gap sets the mark
+     further from its name, where names stand in a column */
   .mu-ws-key.mu-key {
     --mu-key-pad: calc(var(--mu-space-2) + var(--mu-space-1));
-    --mu-key-gap: var(--mu-space-2);
+    --mu-key-gap: var(--mu-ws-gap, var(--mu-space-2));
     width: 100%;
     /* the name over the plan (the key's words and sub) hold the key's 40 */
     block-size: var(--mu-key-h);

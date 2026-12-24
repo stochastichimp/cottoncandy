@@ -12,6 +12,12 @@
 
 @layer theme, base, components, utilities;
 
+@layer base {
+  :where(.mu-list, .mu-list-empty) {
+    cursor: default;
+  }
+}
+
 @layer components {
   :where(.mu-list) {
     display: grid;

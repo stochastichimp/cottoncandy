@@ -16,6 +16,7 @@ What changed in the free pieces, newest first. Dates are the day it reached this
 - `Appearance settings` brings `useAppearanceLight()`, which applies day, night or the device's own on your page.
 
 **Fixed**
+- The pointer is a plain arrow over an app's own words, not a typing cursor. In fields, and on a page people read and copy, it stays as it was.
 - On a phone: a `Toast notification` always shows its ×, `Segmented control` narrows when the phone is turned upright, a `List row` puts its button under its words before they get narrow, and colour swatches stand far enough apart for a finger.
 - `Searchable select`: opened with one already chosen, what you type replaces its name instead of joining it.
 - A date that is missing or can't be read shows as nothing, never as "Invalid Date" or 1970, and no longer takes the page down. This covers `Timer`, `Time entry` and everything else that writes a day.

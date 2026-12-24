@@ -5,7 +5,7 @@
    Transfer a workspace or delete it for good: the address typed exactly first, and held while an export is still
    being made.
 
-   One settings group, Ownership and deletion (board S2-13): Transfer ownership (a raised key that opens a dialog to
+   One settings group, Ownership and deletion: Transfer ownership (a raised key that opens a dialog to
    pick the new owner from the host's people) and Delete the workspace (the danger key, with the host's words on what
    goes). Delete opens the core alert dialog with the host's line on what is lost and a field: the verb is held until
    the field holds the workspace's address exactly, letter for letter, no space before or after, no prefix, and its

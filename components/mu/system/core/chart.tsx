@@ -1169,7 +1169,8 @@ export function AxisX({
           const fit = held.every(
             (x, i) => !i || x - (held[i - 1] ?? 0) >= ((nat[i] ?? 0) + (nat[i - 1] ?? 0)) / 2 + APART,
           );
-          on.two = steps === "all" && !fit && slot < 96;
+          // (before a width is known nothing fits, and a row marked then would hold two lines' room as it left)
+          on.two = steps === "all" && width > 0 && !fit && slot < 96;
           row.toggleAttribute("data-two", on.two);
           const k = steps === "all" ? (on.two ? 2 : fit ? e.length : 1) : stepEvery(e.map(leastOf), slot);
           const room = Math.max(0, Math.floor(k * slot - APART));

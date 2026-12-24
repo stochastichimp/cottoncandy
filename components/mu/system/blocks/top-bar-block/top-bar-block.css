@@ -36,6 +36,8 @@
     /* the rail and the list's width, or its keys' own where they need more (the rail alone is 56) */
     inline-size: max-content;
     min-inline-size: var(--mu-top-bar-lead);
+    /* it travels with a side that opens or closes (the app frame says when: --mu-shell-moves) */
+    transition: min-inline-size var(--mu-shell-moves, var(--mu-now)) var(--mu-ease-travel);
     block-size: 100%;
     padding-inline: var(--mu-space-4) var(--mu-space-2);
   }

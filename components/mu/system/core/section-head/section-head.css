@@ -5,6 +5,12 @@
 
 @layer theme, base, components, utilities;
 
+@layer base {
+  :where(.mu-section-head:not(:is(a, button, label, [role="button"]) *)) {
+    cursor: default;
+  }
+}
+
 @layer components {
   :where(.mu-section-head) {
     display: flex;

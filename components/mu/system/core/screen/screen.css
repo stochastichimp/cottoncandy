@@ -4,6 +4,14 @@
 
 @layer theme, base, components, utilities;
 
+@layer base {
+  /* an app's own words are not typed in: the plain arrow over them. In the base layer, so any part's own cursor wins;
+     what a person reads and copies (a message, code, a log) says `cursor: auto` in its own file */
+  :where(.mu-screen) {
+    cursor: default;
+  }
+}
+
 @layer components {
   :where(.mu-screen) {
     box-sizing: border-box;
