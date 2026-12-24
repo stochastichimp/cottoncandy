@@ -1,6 +1,6 @@
 # Every free piece
 
-134 pieces, each with its picture, what it is for, and the command that adds it to your app. Pictures follow your light or dark setting. New here? Start with the [front page](README.md).
+136 pieces, each with its picture, what it is for, and the command that adds it to your app. Pictures follow your light or dark setting. New here? Start with the [front page](README.md).
 
 [Blocks](#blocks) &ensp; [Buttons and actions](#buttons-and-actions) &ensp; [Inputs](#inputs) &ensp; [Choosing](#choosing) &ensp; [Getting around](#getting-around) &ensp; [Menus and overlays](#menus-and-overlays) &ensp; [Tables and lists](#tables-and-lists) &ensp; [Charts and progress](#charts-and-progress) &ensp; [Money and time](#money-and-time) &ensp; [Status and messages](#status-and-messages) &ensp; [People and agents](#people-and-agents) &ensp; [Layout](#layout) &ensp; [Playful](#playful) &ensp; [Illustrations](#illustrations)
 
@@ -348,6 +348,18 @@ Pick one option from a short visible list.
 
 <br clear="all">
 
+<a href="https://cottoncandy.dev/system/calendar"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-calendar.webp"><img src="previews/light/core-calendar.webp" width="352" height="220" align="left" hspace="20" alt="Calendar, drawn in use"></picture></a>
+
+### Calendar
+
+A month to pick a day from, or a start and an end.
+
+`npx shadcn@latest add https://cottoncandy.dev/r/core-calendar.json`
+
+[Try it](https://cottoncandy.dev/system/calendar) &ensp; [Read the source](components/mu/system/core/calendar/Calendar.tsx) &ensp; [Props and keyboard](https://cottoncandy.dev/md/core-calendar.md)
+
+<br clear="all">
+
 <a href="https://cottoncandy.dev/system/choice-row"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/choice-row.webp"><img src="previews/light/choice-row.webp" width="352" height="220" align="left" hspace="20" alt="Radio cards, drawn in use"></picture></a>
 
 ### Radio cards
@@ -615,6 +627,18 @@ A list you move through with the arrow keys.
 `npx shadcn@latest add https://cottoncandy.dev/r/core-list.json`
 
 [Try it](https://cottoncandy.dev/system/list) &ensp; [Read the source](components/mu/system/core/list/List.tsx) &ensp; [Props and keyboard](https://cottoncandy.dev/md/core-list.md)
+
+<br clear="all">
+
+<a href="https://cottoncandy.dev/system/tree"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-tree.webp"><img src="previews/light/core-tree.webp" width="352" height="220" align="left" hspace="20" alt="Tree, drawn in use"></picture></a>
+
+### Tree
+
+Folders and files you open, pick and move through with the keyboard.
+
+`npx shadcn@latest add https://cottoncandy.dev/r/core-tree.json`
+
+[Try it](https://cottoncandy.dev/system/tree) &ensp; [Read the source](components/mu/system/core/tree/Tree.tsx) &ensp; [Props and keyboard](https://cottoncandy.dev/md/core-tree.md)
 
 <br clear="all">
 
@@ -1644,6 +1668,6 @@ Draws the line illustrations and lets you export them.
 
 These arrive by themselves with the pieces that stand on them. You never add one by hand.
 
-`core-action` &ensp; `core-area-menu` &ensp; `core-bot-follow` &ensp; `core-chart` &ensp; `core-col-filter` &ensp; `core-col-tally` &ensp; `core-dates` &ensp; `core-filter` &ensp; `core-float` &ensp; `core-fold` &ensp; `core-format` &ensp; `core-input` &ensp; `core-language` &ensp; `core-motion` &ensp; `core-move-history` &ensp; `core-reorder` &ensp; `core-states` &ensp; `core-table-more` &ensp; `core-table-tree` &ensp; `core-time-field` &ensp; `core-timer` &ensp; `core-tokens` &ensp; `core-unseen` &ensp; `foundation`
+`core-action` &ensp; `core-area-menu` &ensp; `core-bot-follow` &ensp; `core-chart` &ensp; `core-col-filter` &ensp; `core-col-tally` &ensp; `core-dates` &ensp; `core-day-words` &ensp; `core-filter` &ensp; `core-float` &ensp; `core-fold` &ensp; `core-format` &ensp; `core-input` &ensp; `core-language` &ensp; `core-motion` &ensp; `core-move-history` &ensp; `core-reorder` &ensp; `core-states` &ensp; `core-table-more` &ensp; `core-table-tree` &ensp; `core-time-field` &ensp; `core-timer` &ensp; `core-tokens` &ensp; `core-unseen` &ensp; `foundation`
 
 The same list for a script to read: [catalog.json](catalog.json).

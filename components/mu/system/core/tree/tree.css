@@ -1,0 +1,149 @@
+/* @mu-release 1.0.0 */
+/* ══ Tree ═══ the list's rows, each level in by a chevron and a gap. Zero specificity (:where); every number is a
+   token. The washes are the list's: 3% under a pointer and for a pick among many, 6% for the one pick. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-tree) {
+    --mu-tree-h: var(--mu-row-sm);
+    --mu-tree-gap: var(--mu-space-1-5);
+    /* the chevron's slot: 16, a finger's 44 (below), so a folder opens under a thumb and never picks instead */
+    --mu-tree-twist: var(--mu-icon-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-0-5);
+  }
+  :where(.mu-tree[data-size="36"]) {
+    --mu-tree-h: var(--mu-row-md);
+    --mu-tree-gap: var(--mu-space-2);
+  }
+  @media (pointer: coarse) {
+    :where(.mu-tree) {
+      --mu-tree-h: var(--mu-size-touch);
+      --mu-tree-twist: var(--mu-size-touch);
+      /* each level in by 16, not the chevron and gap: a phone's deep row keeps room for its words' 6em */
+      --mu-tree-in: var(--mu-space-4);
+    }
+  }
+  /* a row: the list's, its lead at one inset from top, foot and start; each level in by the chevron and the gap (by
+     16 to a finger, above). One line: a row is its own width's container, so an end with no room beside the words
+     steps out (below). A level goes in only while 15em is left beside it (the chevron, the icon, their gaps and 8em
+     of words), so deep in a narrow tree a first word still reads */
+  :where(.mu-tree-row) {
+    display: flex;
+    align-items: center;
+    container-type: inline-size;
+    flex: none;
+    gap: var(--mu-tree-gap);
+    height: max(var(--mu-tree-h), 1lh);
+    padding-inline: calc(
+        (var(--mu-tree-h) - var(--mu-tree-twist)) /
+        2 +
+        min(var(--mu-tree-depth) * var(--mu-tree-in, calc(var(--mu-icon-md) + var(--mu-tree-gap))), 100% - 15em)
+      )
+      calc((var(--mu-tree-h) - var(--mu-icon-md)) / 2);
+    border-radius: var(--mu-r-row);
+    color: var(--mu-ink);
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+    letter-spacing: var(--mu-tracking);
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--mu-hover) var(--mu-ease-out);
+  }
+  /* the icon a step quieter; not in forced colours, where an svg keeps a colour set on it (it takes the row's).
+     Its own size keeps it whole, as the mark and the box do theirs; the chevron's slot and the end hold below */
+  @media (forced-colors: none) {
+    :where(.mu-tree-row > .mu-icon) {
+      color: var(--mu-ink-2);
+    }
+  }
+  /* the chevron: in its slot the row's height (so the first line is the row's), quiet, turned down when open (up
+     from the reading side, so right to left too) */
+  :where(.mu-tree-twisty) {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--mu-tree-twist);
+    height: 100%;
+    color: var(--mu-ink-3);
+  }
+  :where(.mu-tree-twisty > .mu-icon) {
+    transition: rotate var(--mu-grow) var(--mu-ease-travel);
+  }
+  :where([aria-expanded="true"] > .mu-tree-twisty > .mu-icon) {
+    rotate: 90deg;
+  }
+  :where([aria-expanded="true"]:dir(rtl) > .mu-tree-twisty > .mu-icon) {
+    rotate: -90deg;
+  }
+  /* the words fill the row from 6em and give way first, cut with an ellipsis; trimmed to the capitals so they sit
+     on the row's centre. A 4 above and below, so a clip at the off row's 0.45 (a layer in Safari) never takes the
+     descenders */
+  :where(.mu-tree-words) {
+    flex: 1 1 6em;
+    min-width: 0;
+    padding-block: var(--mu-space-1);
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    text-box: trim-both cap alphabetic;
+  }
+  /* the end, a reason, a note's words and Try again: 13 at 400 in ink-3 */
+  :where(.mu-tree-end, .mu-tree-row[data-note]) {
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    font-weight: var(--mu-weight-regular);
+    font-variant: tabular-nums;
+  }
+  :where(.mu-tree-end) {
+    max-width: 50%;
+    padding-inline-start: var(--mu-space-3);
+    overflow-x: clip;
+    text-overflow: ellipsis;
+  }
+  /* a row under 17em (a finger's chevron, the icon, the gaps, 6em of words and a short figure) has no room for its
+     figure: it steps out to no width at once (the width's sign times 99; under 0 reads as 0), still in the row's
+     words, so a screen reader hears it. The 17em is the end's own (13, so about 221), as the row's width reads from
+     inside it. A note's Try again and an off row's reason stay; their words give way */
+  :where(.mu-tree-row:not([data-note], [aria-disabled]) > .mu-tree-end) {
+    max-width: min((100cqi - 17em) * 99, 50%);
+    padding-inline-start: min((100cqi - 17em) * 99, var(--mu-space-3));
+  }
+  /* Try again: a note's end is only ever that (a busy note has none) */
+  :where([data-note] > .mu-tree-end) {
+    color: var(--mu-ink);
+    font-weight: var(--mu-weight-medium);
+  }
+  /* states: the one pick 6%, a pick among many 3% (after it, so it wins); keys the core ring, as a list row's */
+  :where(.mu-tree-row[aria-selected="true"]) {
+    background: color-mix(in oklab, var(--mu-ink) 6%, transparent);
+  }
+  :where([aria-multiselectable] .mu-tree-row[aria-selected="true"]) {
+    background: color-mix(in oklab, var(--mu-ink) 3%, transparent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(.mu-tree-row:hover:not([aria-disabled], [aria-selected="true"])) {
+      background: color-mix(in oklab, var(--mu-ink) 3%, transparent);
+    }
+  }
+  /* forced colours: a picked row's edge, before the ring so a focused one keeps the ring */
+  @media (forced-colors: active) {
+    :where(.mu-tree-row[aria-selected="true"]) {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+  }
+  :where(.mu-tree-row:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  :where(.mu-tree-row[aria-disabled]) {
+    cursor: not-allowed;
+  }
+  :where(.mu-tree-row[aria-disabled] > :not(.mu-tree-end)) {
+    opacity: var(--mu-disabled);
+  }
+}

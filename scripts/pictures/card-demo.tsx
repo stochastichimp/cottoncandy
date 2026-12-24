@@ -68,16 +68,18 @@ const OWN: Record<string, ComponentType> = { "insight-card": Profit, "core-chip-
 
 // biome-ignore lint: vite's own glob, read at build time
 const DEMOS = (import.meta as any).glob(["@lib/registry/mu/*/demo.tsx", "@lib/registry/mu/system/*/demo.tsx", "@lib/registry/mu/system/core/*/demo.tsx"]) as Record<string, () => Promise<{ default: ComponentType }>>;
-const at = (id: string) => (id.startsWith("core-") ? `system/core/${id.slice(5)}` : id.startsWith("mu-") || id.endsWith("-figure") ? `system/${id}` : id);
+const at = (id: string) => (id.startsWith("core-") ? [`system/core/${id.slice(5)}`] : [`system/${id}`, id]);
+/* how a demo is set for its picture, where its first state isn't the one to show */
+const SET: Record<string, object> = { "link-card": { form: "card" }, "contents-list": { at: "people" } };
 
 export function CardDemo({ id }: { id: string }) {
-  const key = Object.keys(DEMOS).find((k) => k.endsWith(`/registry/mu/${at(id)}/demo.tsx`));
+  const key = Object.keys(DEMOS).find((k) => at(id).some((d) => k.endsWith(`/registry/mu/${d}/demo.tsx`)));
   if (!key && !OWN[id]) throw new Error(`no demo for ${id}: is LIB set?`);
-  const Demo = OWN[id] ?? lazy(DEMOS[key!]!);
+  const Demo: ComponentType<object> = OWN[id] ?? lazy(DEMOS[key!]!);
   return (
     <div id="shot" className="pic-card">
       <Suspense>
-        <Demo />
+        <Demo {...SET[id]} />
       </Suspense>
     </div>
   );

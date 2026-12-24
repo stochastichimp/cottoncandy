@@ -800,6 +800,36 @@
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-radio-group.json"
   },
   {
+    "id": "core-calendar",
+    "name": "Calendar",
+    "group": "Choosing",
+    "line": "A month to pick a day from, or a start and an end",
+    "description": "A month as a grid of days, six weeks of 32 (44 to a finger, 50 on a phone), named by the browser in the person's locale: today's ring, the pick, off days struck through and saying why, a dot on a day with something on it.",
+    "files": [
+      "components/mu/system/core/calendar/Calendar.tsx",
+      "components/mu/system/core/calendar/calendar.css",
+      "components/mu/system/core/calendar/words/ja.ts",
+      "components/mu/system/core/calendar/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-day-words",
+      "core-dates",
+      "core-format",
+      "core-float",
+      "core-input",
+      "core-icon",
+      "core-key",
+      "core-keycap",
+      "core-language"
+    ],
+    "packages": [],
+    "preview": "previews/light/core-calendar.webp",
+    "previewDark": "previews/dark/core-calendar.webp",
+    "demo": "https://cottoncandy.dev/system/calendar",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-calendar.json"
+  },
+  {
     "id": "choice-row",
     "name": "Radio cards",
     "group": "Choosing",
@@ -1420,6 +1450,34 @@
     "previewDark": "previews/dark/core-list.webp",
     "demo": "https://cottoncandy.dev/system/list",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-list.json"
+  },
+  {
+    "id": "core-tree",
+    "name": "Tree",
+    "group": "Tables and lists",
+    "line": "Folders and files you open, pick and move through with the keyboard",
+    "description": "Rows in folders a person moves through by keys: one tab stop, the arrows, Home, End and type-to-jump; right opens a folder or goes in, left closes it or goes out, * opens the folders beside; Space picks, Enter or a double press opens; many picked with a box before each row, Shift ranges and Cmd+A; the list's rows, 32 or 36, 44 to a finger; a busy folder while its rows come, a failed one with Try again, an off row that says why, and an empty tree that says so.",
+    "files": [
+      "components/mu/system/core/tree/Tree.tsx",
+      "components/mu/system/core/tree/tree.css",
+      "components/mu/system/core/tree/words/ja.ts",
+      "components/mu/system/core/tree/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-input",
+      "core-icon",
+      "core-checkbox",
+      "core-float",
+      "core-list",
+      "core-marks",
+      "core-language"
+    ],
+    "packages": [],
+    "preview": "previews/light/core-tree.webp",
+    "previewDark": "previews/dark/core-tree.webp",
+    "demo": "https://cottoncandy.dev/system/tree",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-tree.json"
   },
   {
     "id": "core-row",
@@ -3573,6 +3631,21 @@
     "requires": [
       "core-tokens",
       "core-format"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-day-words",
+    "name": "A day in words",
+    "group": "Shared dependencies",
+    "description": "What the month grid, the date field and the date range field share, with no look: a day written in the page's locale, a range with what its two days share said once, a typed day read back (figures in the locale's order, a month by its name, next fri, the signs for year, month and day), why typed words are no day, why a day can't be picked, and today as the reader's own clock has it.",
+    "files": [
+      "components/mu/system/core/day-words.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-format",
+      "core-dates"
     ],
     "packages": []
   },
