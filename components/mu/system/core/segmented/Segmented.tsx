@@ -76,7 +76,8 @@ const drawnAt = (el: HTMLElement) => {
 /** Options that share a finger's full-width track (CSS gives them a flex-grow), or that give way in a narrow one
     (their words really overflow, read from the words themselves, never from a fractional width, which an engine
     without calc-size gives every option), land on whole pixels, as the key does: each edge of the shares the track
-    gave them rounds, so they still add up to the track. Elsewhere it clears. */
+    gave them rounds, so they still add up to the track. A share can still give way, so the track narrows with its
+    column (a phone turned upright) and the shares are measured again. Elsewhere it clears. */
 export function snapShares(items: HTMLElement[]) {
   for (const i of items) i.style.removeProperty("flex");
   const first = items[0];
@@ -100,7 +101,7 @@ export function snapShares(items: HTMLElement[]) {
   });
   items.forEach((i, n) => {
     const [l, r] = edges[n] as [number, number];
-    i.style.setProperty("flex", `0 0 ${r - l}px`);
+    i.style.setProperty("flex", `0 1 ${r - l}px`);
   });
 }
 

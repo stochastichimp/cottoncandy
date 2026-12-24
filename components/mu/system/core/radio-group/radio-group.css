@@ -247,14 +247,16 @@
     opacity: var(--mu-disabled);
   }
   /* swatches: a 20 chip of each option's colour (--mu-radio-swatch), round, its edge a 12% hairline, in a row that
-     wraps 8 apart, or a grid `columns` across; each target 28 to a pointer, 44 to a finger, stopped at half the gap.
+     wraps 8 apart (to a finger as far apart as a 44 target needs), or a grid `columns` across; each target 28 to a
+     pointer, 44 to a finger, stopped at half the gap.
      The chosen one is ringed in ink round a card gap, on a layer of its own that fades in. A host sizes, rounds and
      rings it through --mu-radio-swatch-size, -r and -ring, and lays them through --mu-radio-gap-x and -y, --mu-radio-reach
      (how far a target reaches at the least), --mu-radio-col (a column's width) and --mu-radio-justify, or fills a place's height
      with --mu-radio-h, --mu-radio-row and --mu-radio-swatch-h */
   :where(.mu-radio-group[data-variant="swatches"]) :where(.mu-radio-options) {
-    --mu-hit-gap-x: var(--mu-radio-gap-x, var(--mu-space-2));
-    --mu-hit-gap-y: var(--mu-radio-gap-y, var(--mu-space-2));
+    --mu-radio-apart: max(var(--mu-space-2), calc(var(--mu-hit-min) - var(--mu-icon-lg)));
+    --mu-hit-gap-x: var(--mu-radio-gap-x, var(--mu-radio-apart));
+    --mu-hit-gap-y: var(--mu-radio-gap-y, var(--mu-radio-apart));
     --mu-hit-x: var(--mu-radio-reach, var(--mu-space-0-5));
     --mu-hit-y: var(--mu-radio-reach, var(--mu-space-0-5));
     display: flex;

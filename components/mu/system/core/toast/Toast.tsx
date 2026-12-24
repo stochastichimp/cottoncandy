@@ -25,8 +25,8 @@
    Phone: the top, under the status bar, wherever the desk's is, so it
    never covers the composer or the keyboard.
 
-   A toast goes on its key, its × (its place kept; it shows on hover and
-   to the keys), a swipe, or Esc, which yields to any open layer, a
+   A toast goes on its key, its × (always shown, so a finger has it too),
+   a swipe, or Esc, which yields to any open layer, a
    focused field and an input method. ⌘Z (Ctrl+Z) presses the newest
    Undo, unless a field or the page took the key first. A key whose
    work answers later holds a running toast until it settles, and a

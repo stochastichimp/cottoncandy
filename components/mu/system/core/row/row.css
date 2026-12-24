@@ -117,6 +117,11 @@
   :where(.mu-row-body > .mu-row-words) {
     flex: 1 1 var(--mu-row-wrap, calc(var(--mu-width-sm) / 2)); /* where they give up the line; a host sets its own */
   }
+  /* beside a key with words they give it up under 320 (a phone, a side panel): the key goes under them, so what is
+     asked reads in full lines, never a narrow column */
+  :where(.mu-row-body:has(> .mu-row-trail [data-slot="key-words"]) > .mu-row-words) {
+    flex-basis: var(--mu-row-wrap, max(calc(var(--mu-width-sm) / 2), (var(--mu-width-sm) - 100%) * 999));
+  }
   /* the description and the trail's meta: 13/18 in ink-3 */
   :where(.mu-row-desc, .mu-row-trail) {
     color: var(--mu-ink-3);

@@ -5,6 +5,12 @@
 
 @layer theme, base, components, utilities;
 
+@layer base {
+  :where(.mu-toast) {
+    cursor: default;
+  }
+}
+
 @layer components {
   /* the stack: no height of its own, so a toast sits at its edge (the top, or the foot) and grows away from it; 16 in
      from the corner, or centred. Placed by logical sides, so a right-to-left page mirrors it: a corner named right is
@@ -138,19 +144,6 @@
   }
   :where(.mu-toast-detail code) {
     font: var(--mu-text-xs) / 1 var(--mu-font-mono);
-  }
-  /* the × shows to the keys and on hover; out of sight it is still there to a reader and the keys (it is shown on
-     demand, not spoken-only, so it fades rather than taking core Unseen's clip), and a finger can't press it unseen.
-     Its place stays kept, so the words and the action key never move as the pointer arrives: only its ink fades */
-  :where(.mu-toast:not(:focus-within) .mu-toast-x) {
-    opacity: 0;
-    pointer-events: none;
-  }
-  @media (hover: hover) {
-    :where(.mu-toast:hover .mu-toast-x) {
-      opacity: 1;
-      pointer-events: auto;
-    }
   }
   /* work: a 2px line on a faint track along the foot, from where one corner's curve ends to where the next begins (the
      toast's own radius in), its front a plain lilac point at calm with a 10px bloom at expressive */

@@ -30,8 +30,9 @@
    words named by the title, and the trail sits above it, so the key is a
    control of its own, never a button in a button. `wrap` lets the trail
    drop under the words when they would fall under 160 (a settings row on a
-   phone); `below` holds what belongs to the row under its words (a code,
-   an inline form); `titleEnd` sits beside the title (a tag, a badge).
+   phone), a key with words as soon as the two share less than 320;
+   `below` holds what belongs to the row under its words (a code, an inline
+   form); `titleEnd` sits beside the title (a tag, a badge).
 
    RowList holds rows that share one lead size (`leadSize`), so a face and
    a glyph lead from one box and every title starts on one edge, and with
@@ -81,7 +82,8 @@ export type RowProps = Omit<ComponentPropsWithoutRef<"div">, "title"> & {
    *  the trail stays outside it and above it, so a key there is its own control. Use it in place of `render` when
    *  the row holds a key. */
   cover?: ReactElement;
-  /** The trail drops under the words when they would fall under 160 (a settings row's control on a phone). */
+  /** The trail drops under the words when they would fall under 160 (a settings row's control on a phone), a key with
+   *  words as soon as the two share less than 320. */
   wrap?: boolean;
   /** What belongs to the row, under its words: a code, an inline form, a note. */
   below?: ReactNode;

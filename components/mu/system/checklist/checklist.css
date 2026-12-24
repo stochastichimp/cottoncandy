@@ -197,6 +197,13 @@
     .mu-checklist [data-grip] {
       margin-block-start: calc((var(--mu-size-touch) - var(--mu-size-xs)) / 2);
     }
+    /* the grip's and the ⋯'s targets run out to the card's edge, where nothing else is pressed */
+    .mu-checklist [data-grip]::after {
+      inset-inline-start: calc(-1 * var(--mu-space-2));
+    }
+    .mu-checklist-more .mu-key::after {
+      inset-inline-end: calc(-1 * var(--mu-space-2));
+    }
     .mu-checklist-more {
       margin-block-start: calc((var(--mu-size-touch) - var(--mu-size-md)) / 2);
     }
