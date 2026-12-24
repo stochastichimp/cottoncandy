@@ -62,8 +62,12 @@ const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 /* the place-change spring (stiffness 380, damping 34, mass 1: ratio 0.87), sampled over its 360ms settle */
 const PLACE = "linear(0, 0.094, 0.282, 0.478, 0.645, 0.774, 0.864, 0.924, 0.962, 0.984, 0.995, 1.001, 1.003, 1.004, 1)";
 const PLACE_MS = 360;
+/* past this many rows none glides, and no row's place is read; a page of a table that long is windowed (row-window) */
+const GLIDES_TO = 1000;
+/* how far past the window's edge a row still glides (px) */
+const NEAR = 240;
 
-/** The body: rows a sort re-orders glide from their old places to their new ones. */
+/** The body: rows a sort re-orders glide from their old places to their new ones, those a person can see go or come. */
 export const TableBody = forwardRef<HTMLTableSectionElement, ComponentPropsWithoutRef<"tbody">>(
   function TableBody(props, ref) {
     const el = useRef<HTMLTableSectionElement>(null);
@@ -72,14 +76,22 @@ export const TableBody = forwardRef<HTMLTableSectionElement, ComponentPropsWitho
     useIso(() => {
       const body = el.current;
       if (!body) return;
-      const still = stillAt(body);
+      const before = tops.current;
+      tops.current = new WeakMap();
+      if (body.rows.length > GLIDES_TO) return;
+      // every place is read before the first glide starts: a read after one has the whole table laid out again
+      const moved: [row: HTMLElement, by: number][] = [];
+      const start = body.parentElement?.getBoundingClientRect().top ?? 0;
+      const near = (top: number) => start + top > -NEAR && start + top < window.innerHeight + NEAR;
       for (const row of body.rows) {
         const top = row.offsetTop;
-        const was = tops.current.get(row);
+        const was = before.get(row);
         tops.current.set(row, top);
-        if (!still && was !== undefined && was !== top && typeof row.animate === "function")
-          row.animate([{ translate: `0 ${was - top}px` }, { translate: "0 0" }], { duration: PLACE_MS, easing: PLACE });
+        if (was !== undefined && was !== top && (near(was) || near(top))) moved.push([row, was - top]);
       }
+      if (!moved[0] || stillAt(body) || typeof body.animate !== "function") return;
+      for (const [row, by] of moved)
+        row.animate([{ translate: `0 ${by}px` }, { translate: "0 0" }], { duration: PLACE_MS, easing: PLACE });
     });
     return <tbody data-slot="table-body" {...props} ref={el} />;
   },
