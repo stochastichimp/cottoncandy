@@ -101,11 +101,6 @@
   margin: -14px 0 0;
   color: var(--mu-ink-2);
 }
-/* the photo's row has its own inset; here it stands on the card's */
-.first-days-photo.mu-avatar-upload-row,
-.first-days-photo .mu-avatar-upload-row {
-  padding-inline: 0;
-}
 .first-days-go {
   width: 100%;
   margin-top: auto;

@@ -56,7 +56,7 @@ export function FirstDays({ form = "desk", face }: FirstDaysProps) {
       {form === "desk" && (
         <Card className="first-days-card">
           <h2>About you</h2>
-          <AvatarUpload className="first-days-photo" name="Lucía Navarro" src={face} />
+          <AvatarUpload name="Lucía Navarro" src={face} />
           <SecretField size={40} copy={false} label="Choose a password" value={word} onValueChange={setWord} defaultShown autoComplete="new-password" />
           <PasswordStrength score={scoreOf(word)} rules={rules} />
           <Key size={40} intent="solid" className="first-days-go">Save and go on</Key>
