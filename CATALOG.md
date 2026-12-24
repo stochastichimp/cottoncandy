@@ -1,6 +1,6 @@
 # Every free piece
 
-140 pieces, each with its picture, what it is for, and the command that adds it to your app. Pictures follow your light or dark setting. New here? Start with the [front page](README.md).
+141 pieces, each with its picture, what it is for, and the command that adds it to your app. Pictures follow your light or dark setting. New here? Start with the [front page](README.md).
 
 [Blocks](#blocks) &ensp; [Buttons and actions](#buttons-and-actions) &ensp; [Inputs](#inputs) &ensp; [Choosing](#choosing) &ensp; [Getting around](#getting-around) &ensp; [Menus and overlays](#menus-and-overlays) &ensp; [Tables and lists](#tables-and-lists) &ensp; [Charts and progress](#charts-and-progress) &ensp; [Money and time](#money-and-time) &ensp; [Status and messages](#status-and-messages) &ensp; [People and agents](#people-and-agents) &ensp; [Layout](#layout) &ensp; [Playful](#playful) &ensp; [Illustrations](#illustrations)
 
@@ -479,6 +479,18 @@ Shows where a page sits and the way back up.
 `npx shadcn@latest add https://cottoncandy.dev/r/breadcrumb.json`
 
 [Try it](https://cottoncandy.dev/system/breadcrumb) &ensp; [Read the source](components/mu/system/breadcrumb/Breadcrumb.tsx) &ensp; [Props and keyboard](https://cottoncandy.dev/md/breadcrumb.md)
+
+<br clear="all">
+
+<a href="https://cottoncandy.dev/system/contents-list"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/contents-list.webp"><img src="previews/light/contents-list.webp" width="352" height="220" align="left" hspace="20" alt="Contents list, drawn in use"></picture></a>
+
+### Contents list
+
+A long page's headings, each with how long is left to read.
+
+`npx shadcn@latest add https://cottoncandy.dev/r/contents-list.json`
+
+[Try it](https://cottoncandy.dev/system/contents-list) &ensp; [Read the source](components/mu/system/contents-list/ContentsList.tsx) &ensp; [Props and keyboard](https://cottoncandy.dev/md/contents-list.md)
 
 <br clear="all">
 
@@ -1716,6 +1728,6 @@ Draws the line illustrations and lets you export them.
 
 These arrive by themselves with the pieces that stand on them. You never add one by hand.
 
-`core-action` &ensp; `core-area-menu` &ensp; `core-bot-follow` &ensp; `core-chart` &ensp; `core-col-filter` &ensp; `core-col-tally` &ensp; `core-dates` &ensp; `core-day-words` &ensp; `core-filter` &ensp; `core-float` &ensp; `core-fold` &ensp; `core-format` &ensp; `core-input` &ensp; `core-language` &ensp; `core-motion` &ensp; `core-move-history` &ensp; `core-reorder` &ensp; `core-states` &ensp; `core-table-more` &ensp; `core-table-tree` &ensp; `core-timer` &ensp; `core-tokens` &ensp; `core-unseen` &ensp; `foundation`
+`core-action` &ensp; `core-area-menu` &ensp; `core-bot-follow` &ensp; `core-chart` &ensp; `core-col-filter` &ensp; `core-col-tally` &ensp; `core-cut` &ensp; `core-dates` &ensp; `core-day-words` &ensp; `core-filter` &ensp; `core-float` &ensp; `core-fold` &ensp; `core-format` &ensp; `core-input` &ensp; `core-language` &ensp; `core-motion` &ensp; `core-move-history` &ensp; `core-reorder` &ensp; `core-states` &ensp; `core-table-more` &ensp; `core-table-tree` &ensp; `core-timer` &ensp; `core-tokens` &ensp; `core-unseen` &ensp; `foundation`
 
 The same list for a script to read: [catalog.json](catalog.json).

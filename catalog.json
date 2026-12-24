@@ -1110,6 +1110,39 @@
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/breadcrumb.json"
   },
   {
+    "id": "contents-list",
+    "name": "Contents list",
+    "group": "Getting around",
+    "line": "A long page's headings, each with how long is left to read",
+    "description": "A long page's headings in order: where you are, and how long each has left to read.",
+    "files": [
+      "components/mu/system/contents-list/ContentsList.tsx",
+      "components/mu/system/contents-list/contents-list.css",
+      "components/mu/system/contents-list/reading.ts",
+      "components/mu/system/contents-list/words/ja.ts",
+      "components/mu/system/contents-list/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-link",
+      "core-sheet",
+      "core-key",
+      "core-icon",
+      "core-scroll-area",
+      "core-unseen",
+      "core-motion",
+      "core-format",
+      "core-input",
+      "core-language",
+      "core-cut"
+    ],
+    "packages": [],
+    "preview": "previews/light/contents-list.webp",
+    "previewDark": "previews/dark/contents-list.webp",
+    "demo": "https://cottoncandy.dev/system/contents-list",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/contents-list.json"
+  },
+  {
     "id": "nav-item",
     "name": "Navigation item",
     "group": "Getting around",
@@ -3743,6 +3776,21 @@
       "core-tokens",
       "core-format",
       "core-language"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-cut",
+    "name": "Cut",
+    "group": "Shared dependencies",
+    "description": "A name cut in the middle, never at its end: a path keeps its file name, a file its extension and a few letters before it; the head gives way with an ellipsis, the tail stays, and a reader hears the whole name once.",
+    "files": [
+      "components/mu/system/core/cut.tsx",
+      "components/mu/system/core/cut.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-unseen"
     ],
     "packages": []
   },

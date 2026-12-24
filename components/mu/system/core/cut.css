@@ -1,0 +1,49 @@
+/* @mu-release 1.0.0 */
+/* ══ Cut ═══ a name cut in the middle: the head gives way with an ellipsis, the tail (a file's name after its folder,
+   or its extension) never shrinks, so "quarterly-re…final.pdf" keeps what tells files apart. Zero specificity
+   (:where); it takes its parent's type and trim. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* on the line's baseline: its halves align by theirs, so an empty head (a short name, nothing to give way) never
+     lends the box its bottom edge as the baseline and lifts the name 4 above the words round it */
+  :where(.mu-cut) {
+    display: inline-flex;
+    align-items: baseline;
+    max-width: 100%;
+    min-width: 0;
+    white-space: nowrap;
+    text-box: inherit;
+  }
+  /* the head shrinks first, the tail never; a head with words keeps 2ch, room for its ellipsis, so it is never one
+     clipped letter: the tail is held to all but those 2ch, where it cuts at its end too (a min-width on the head
+     would widen what a fit-content parent measures past what the cut draws). A short head can be narrower than 2ch: it
+     keeps a quarter of an em a letter, no more than the thinnest letters take, so a name with room for all of it is never cut */
+  :where(.mu-cut-head, .mu-cut-tail) {
+    min-width: 0;
+    /* a name split at a space keeps it: each half is a line of its own, whose first and last spaces would go */
+    white-space: pre;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    text-box: inherit;
+  }
+  :where(.mu-cut-head) {
+    flex: 0 1 auto;
+  }
+  :where(.mu-cut-tail) {
+    flex: none;
+    max-width: 100%;
+  }
+  :where(.mu-cut-head:not(:empty) + .mu-cut-tail) {
+    max-width: calc(100% - min(2ch, var(--mu-cut-letters, 99) * 0.25em));
+    /* the room the last dropped letter left, taken up (cut.tsx) */
+    position: relative;
+    inset-inline-end: var(--mu-cut-room, 0px);
+  }
+  /* the reader's copy of the name is generated content, never part of a selection: a copied name is the two drawn
+     halves, once */
+  :where(.mu-cut-said)::before {
+    content: attr(data-said);
+  }
+}

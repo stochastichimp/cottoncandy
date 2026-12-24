@@ -1,0 +1,201 @@
+/* @mu-release 1.0.0 */
+/* ══ Contents list: headings in one column, their time in another ══════
+   No box and no rail: words on the page's own ground. Everything is a core --mu-* token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-contents-list,
+  .mu-contents-list-sheet {
+    /* the room of the blue mark before the words */
+    --mu-contents-list-in: var(--mu-space-3);
+  }
+  .mu-contents-list {
+    /* where it stays as the page scrolls (your own header's height on top), and what the phone's line stands on */
+    --mu-contents-list-top: var(--mu-space-6);
+    --mu-contents-list-ground: var(--mu-canvas);
+    --mu-contents-list-full: flex;
+    --mu-contents-list-line: none;
+    position: sticky;
+    inset-block-start: var(--mu-contents-list-top);
+    align-self: start;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    color: var(--mu-ink);
+    font-family: var(--mu-font-body);
+  }
+  .mu-contents-list-full {
+    display: var(--mu-contents-list-full);
+    flex-direction: column;
+    /* a list longer than the window scrolls by itself, its name and its foot in sight */
+    max-block-size: calc(var(--mu-contents-list-room, 999px) - 2 * var(--mu-contents-list-top));
+  }
+  .mu-contents-list-name,
+  .mu-contents-list-foot {
+    margin: 0;
+    padding-inline-start: var(--mu-contents-list-in);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    color: var(--mu-ink-3);
+  }
+  .mu-contents-list-name {
+    padding-block-end: var(--mu-space-2);
+    font-weight: var(--mu-weight-medium);
+  }
+  .mu-contents-list-foot {
+    /* its line is kept while the page is counted */
+    min-block-size: var(--mu-leading-sm);
+    margin-block-start: var(--mu-space-2);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    font-weight: var(--mu-weight-medium);
+    font-variant-numeric: tabular-nums;
+    color: var(--mu-ink);
+  }
+  /* the list scrolls: a ring's room all round, so none is cut */
+  .mu-contents-list-room {
+    --mu-contents-list-ring: calc(var(--mu-focus-offset) + var(--mu-focus-width));
+    flex: 0 1 auto;
+    margin: calc(-1 * var(--mu-contents-list-ring));
+    .mu-contents-list-rows {
+      padding: var(--mu-contents-list-ring);
+    }
+  }
+  .mu-contents-list-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* a heading and its time: the words wrap in their column, the time stands on their first line */
+  .mu-contents-list-row {
+    --mu-contents-list-tall: var(--mu-size-sm);
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--mu-space-3);
+    align-items: baseline;
+    inline-size: 100%;
+    box-sizing: border-box;
+    padding-block: calc((var(--mu-contents-list-tall) - 1lh) / 2);
+    padding-inline: var(--mu-contents-list-in) var(--mu-space-1);
+    border-radius: var(--mu-r-row);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    color: var(--mu-ink-2);
+    text-decoration: none;
+  }
+  [data-level="2"] > .mu-contents-list-row {
+    padding-inline-start: calc(var(--mu-contents-list-in) + var(--mu-space-3));
+  }
+  .mu-contents-list-title {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+  /* 2 wide, 2 apart, 8 tall: what is read of the one you are in stays as an empty place */
+  .mu-contents-list-ticks {
+    --mu-contents-list-step: var(--mu-space-1);
+    --mu-contents-list-way: to right;
+    align-self: start;
+    inline-size: calc(var(--all) * var(--mu-contents-list-step) - var(--mu-space-0-5));
+    block-size: var(--mu-space-2);
+    margin-block-start: calc((1lh - var(--mu-space-2)) / 2);
+    color: var(--mu-dot);
+    forced-color-adjust: none;
+    background: linear-gradient(
+      var(--mu-contents-list-way),
+      var(--mu-wash-on) calc((var(--all) - var(--left)) * var(--mu-contents-list-step)),
+      currentColor 0
+    );
+    mask-image: repeating-linear-gradient(
+      var(--mu-contents-list-way),
+      black 0 var(--mu-space-0-5),
+      transparent 0 var(--mu-contents-list-step)
+    );
+  }
+  .mu-contents-list-ticks:dir(rtl) {
+    --mu-contents-list-way: to left;
+  }
+  /* behind you: quiet, and with nothing left to say */
+  .mu-contents-list-row[data-read] {
+    color: var(--mu-ink-3);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .mu-contents-list-row:hover {
+      color: var(--mu-ink);
+    }
+  }
+  /* where you are: ink, and the one short blue mark, which draws out of its middle as you come to it */
+  .mu-contents-list-row[aria-current] {
+    color: var(--mu-ink);
+  }
+  .mu-contents-list-row[aria-current] .mu-contents-list-ticks {
+    color: var(--mu-chart-1);
+  }
+  .mu-contents-list-mark,
+  .mu-contents-list-row::before {
+    inline-size: var(--mu-front);
+    block-size: var(--mu-icon-md);
+    border-radius: var(--mu-r-pill);
+    background: var(--mu-chart-1);
+  }
+  .mu-contents-list-row::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: calc((var(--mu-contents-list-tall) - var(--mu-icon-md)) / 2);
+    scale: 1 0;
+    transition: scale var(--mu-morph) var(--mu-ease-out);
+  }
+  .mu-contents-list-row[aria-current]::before {
+    scale: 1 1;
+  }
+
+  /* folded: one line that stays in sight, on the page's own ground */
+  .mu-contents-list[data-folded] {
+    --mu-contents-list-full: none;
+    --mu-contents-list-line: inline-flex;
+    --mu-contents-list-top: 0px;
+  }
+  .mu-contents-list-line.mu-key {
+    --mu-key-h: var(--mu-size-touch);
+    display: var(--mu-contents-list-line);
+    inline-size: 100%;
+    border-radius: 0;
+    background: var(--mu-contents-list-ground);
+    box-shadow: 0 1px 0 var(--mu-wash-edge);
+    color: var(--mu-ink);
+    /* its title is cut to the room there is: it never asks the page for more */
+    contain: inline-size;
+  }
+  .mu-contents-list-line [data-slot="key-words"] {
+    flex: 1 1 auto;
+    text-align: start;
+  }
+  /* in the sheet every row is a finger's */
+  .mu-contents-list-sheet .mu-contents-list-row {
+    --mu-contents-list-tall: var(--mu-size-touch);
+    font-size: var(--mu-text-lg);
+    line-height: var(--mu-leading-lg);
+  }
+  /* there is room for a time in words here */
+  .mu-contents-list-time {
+    font-size: var(--mu-text-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--mu-ink-3);
+  }
+  /* the sheet's own edge is the words' */
+  .mu-contents-list-sheet .mu-contents-list-rows {
+    margin-inline-start: calc(-1 * var(--mu-contents-list-in));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mu-contents-list-row::before {
+      transition: none;
+    }
+  }
+  [data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts) .mu-contents-list-row::before {
+    transition: none;
+  }
+}

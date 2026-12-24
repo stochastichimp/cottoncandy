@@ -5,6 +5,7 @@ What changed in the free pieces, newest first. Dates are the day it reached this
 ## 24 December 2026
 
 **New**
+- `Contents list`: a long page's headings, each with how long is left to read, and one line that opens on a phone.
 - `Editable title`: rename a project, a section or a file where it stands. If a save is refused, your words stay, with Try again and Undo.
 - `Number input`, `Date picker` and `Time picker`. Type "tomorrow", "+3" or "930p" and they know what you mean.
 - `Calendar` and `Tree`, each on its own: a month to pick from, and folders you move through with the keyboard.
