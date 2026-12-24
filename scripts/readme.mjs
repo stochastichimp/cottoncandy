@@ -387,7 +387,7 @@ The app pieces share the parts in \`components/mu/system/core\` and carry one ve
 
 ## Pro
 
-Everything listed above is free, under the MIT licence. [Pro](${BASE}/pricing) is the rest of CottonCandy, and it is not in this repository: whole apps you can run, finished screens and step-by-step flows, the parts for working with agents, such as approvals, runs and conversations, and many more charts and playful pieces. It is one payment, for one person or for a team of up to ten. [See the prices](${BASE}/pricing).
+Everything listed above is free, under the MIT licence. [Pro](${BASE}/pricing) is the rest of CottonCandy, and it is not in this repository: whole apps you can run, finished screens and step-by-step flows, the parts for working with agents, such as approvals, runs and conversations, and many more charts and playful pieces. It costs $59 for one person or $149 for a team of up to 10, both paid once. [See what is in it](${BASE}/pricing).
 
 ${scenePic("pro", "Marked Pro: the agent workspace, a whole app. A list of agents, a conversation in which Atlas asks before placing an order, and a panel with the steps of the run.")}
 

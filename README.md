@@ -635,7 +635,7 @@ The app pieces share the parts in `components/mu/system/core` and carry one vers
 
 ## Pro
 
-Everything listed above is free, under the MIT licence. [Pro](https://cottoncandy.dev/pricing) is the rest of CottonCandy, and it is not in this repository: whole apps you can run, finished screens and step-by-step flows, the parts for working with agents, such as approvals, runs and conversations, and many more charts and playful pieces. It is one payment, for one person or for a team of up to ten. [See the prices](https://cottoncandy.dev/pricing).
+Everything listed above is free, under the MIT licence. [Pro](https://cottoncandy.dev/pricing) is the rest of CottonCandy, and it is not in this repository: whole apps you can run, finished screens and step-by-step flows, the parts for working with agents, such as approvals, runs and conversations, and many more charts and playful pieces. It costs $59 for one person or $149 for a team of up to 10, both paid once. [See what is in it](https://cottoncandy.dev/pricing).
 
 <p><picture>
   <source media="(min-width: 600px) and (prefers-color-scheme: dark)" srcset="previews/page/pro-desk-night.webp">
