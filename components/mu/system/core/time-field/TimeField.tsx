@@ -44,7 +44,7 @@ import { useOpen, usePhone, useValue } from "../float";
 import { formatTime } from "../format";
 import { Icon } from "../icon/Icon";
 import { Check, Clock, X } from "../icon/icons";
-import { composing, focusBy } from "../input";
+import { composing, focusBy, useLetGo } from "../input";
 import { Key } from "../key/Key";
 import { fill, useWords } from "../language";
 import { List, ListItem } from "../list/List";
@@ -223,8 +223,15 @@ export const TimeField = forwardRef<HTMLInputElement, TimeFieldProps>(function T
   const keep = (time: Time | null) => {
     setDraft(null);
     setBad("");
+    sent(time ?? "");
     if (time !== now) set(time);
   };
+  // a time set from outside, or the form reset, is what the field shows: the words and why they were refused go
+  const sent = useLetGo(own, now ?? "", (reset) => {
+    if (reset && value === undefined) return keep(defaultValue);
+    setDraft(null);
+    setBad("");
+  });
   // the words taken: nothing is empty; a time that is fine is kept; anything else stays as typed and says why
   const take = () => {
     if (draft == null) return true;

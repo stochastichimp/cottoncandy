@@ -33,7 +33,13 @@
                  was pressed in a layer, or a layer is open over the
                  page: each owns the key first. A free sheet (a side
                  panel) is part of the page: open, it holds no key,
-                 and pressed in, only Esc. */
+                 and pressed in, only Esc.
+   useLetGo(own, now, go)  what is typed in a field gives way to a
+                 value set from outside it, and to its form's reset;
+                 never to the field's own change, nor to a host that
+                 only draws again. */
+
+import { type RefObject, useEffect, useRef } from "react";
 
 type Composed = { isComposing?: boolean; keyCode?: number };
 /** A DOM KeyboardEvent, or React's (its nativeEvent is the DOM one). */
@@ -83,6 +89,32 @@ export function keyTaken(e: KeyboardEvent, { mine, fields = true, layers = true 
   return [...document.querySelectorAll(e.key === "Escape" ? `${HOLDS},${TIPS}` : HOLDS)].some(
     (l) => l.getClientRects().length > 0 && !own(l),
   );
+}
+
+/** A field that keeps words of its own while they are typed (and why it refused them) calls `go` to forget them when its
+ *  value, as text in `now`, is changed from outside, and when its form is reset (`go(true)`), which may leave the value
+ *  as it is. Pass each value the field itself gives to what it returns, or its own change would count as the host's. */
+export function useLetGo(own: RefObject<HTMLInputElement | null>, now: string, go: (reset?: boolean) => void) {
+  const sent = useRef(now);
+  const latest = useRef(go);
+  useEffect(() => {
+    latest.current = go;
+  });
+  useEffect(() => {
+    if (now === sent.current) return;
+    sent.current = now;
+    latest.current();
+  }, [now]);
+  useEffect(() => {
+    const reset = (e: Event) => {
+      if (e.target === own.current?.form) latest.current(true);
+    };
+    document.addEventListener("reset", reset);
+    return () => document.removeEventListener("reset", reset);
+  }, [own]);
+  return (value: string) => {
+    sent.current = value;
+  };
 }
 
 /** The one long press: held this long, this still. */

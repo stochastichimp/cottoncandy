@@ -59,26 +59,87 @@ function dateFormat(options: Intl.DateTimeFormatOptions, at: string) {
   return f;
 }
 
-/** A time of day in the page's locale: 14:02 (2:02 PM in American English). Takes a Date or ms since the epoch. */
+/** A moment as data brings it: a Date or ms since the epoch, or none. */
+export type When = Date | number | null | undefined;
+// an empty record's date, or one that can't be read, is no date: never 1970 (what null and "" count as), never a throw
+/** Whether data brought a moment at all: a Date that is one, or ms since the epoch. */
+export const isWhen = (when: When): when is Date | number =>
+  when != null && typeof when !== "string" && !Number.isNaN(+when);
+
+/** A time of day in the page's locale: 14:02 (2:02 PM in American English). Takes a Date or ms since the epoch; no date
+ *  is no words (""). */
 export function formatTime(
-  when: Date | number,
+  when: When,
   options: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" },
   at = locale,
 ) {
-  return dateFormat(options, at).format(when);
+  return isWhen(when) ? dateFormat(options, at).format(when) : "";
 }
 
 /** A day in the page's locale: Dec 10, 2026 (10 déc. 2026 in French). Takes a Date or ms since the epoch; the options
  *  are Intl's (`{ dateStyle: "full" }`, `{ month: "long", day: "numeric" }`). A month alone in Chinese is 11月, as a date
- *  writes it, never 十一月. */
+ *  writes it, never 十一月. No date is no words (""). */
 export function formatDate(
-  when: Date | number,
+  when: When,
   options: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric" },
   at = locale,
 ) {
+  if (!isWhen(when)) return "";
   const alone = options.month === "long" && Object.keys(options).length === 1 && at.startsWith("zh");
   return dateFormat(alone ? { month: "short" } : options, at).format(when);
 }
+
+// an instant's digits on a wall in the zone: en-GB on a 24-hour clock is always day, month, year, hour, minute, second
+const wall = (at: number, zone?: string) => {
+  const digits = formatDate(
+    at,
+    {
+      timeZone: zone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    },
+    "en-GB",
+  ).match(/\d+/g);
+  if (!digits) return null; // no instant at all
+  const [day, month, year, hour, minute, second] = digits as [string, string, string, string, string, string];
+  return { year, month, day, hour, minute, second };
+};
+const msOf = (at: string | number) => (typeof at === "number" ? at : Date.parse(at));
+
+/** The day ("2026-07-01") an instant (ISO, or ms since the epoch) falls on in a zone, the reader's own with none: 23:30
+ *  UTC on 30 June is 1 July in London; "" for no instant. */
+export const dayIn = (at: string | number, zone?: string): string => {
+  const p = wall(msOf(at), zone);
+  return p ? `${p.year}-${p.month}-${p.day}` : "";
+};
+/** The time of day an instant reads in a zone ("14:02"); "" for no instant. */
+export const timeIn = (at: string | number, zone?: string): string => {
+  const p = wall(msOf(at), zone);
+  return p ? `${p.hour}:${p.minute}` : "";
+};
+/** The instant (ISO, UTC) a day and a time are in a zone, "" for no day or no time. A time a clock change skips lands
+ *  on the hour after it; one it repeats is the first. */
+export const instantIn = (day: string, time: string, zone?: string): string => {
+  const want = Date.parse(`${day}T${time}:00Z`);
+  if (Number.isNaN(want)) return "";
+  // the zone's lead over UTC, read a day either side of the wanted wall time: one of the two is right
+  const lead = (at: number) => {
+    const p = wall(at, zone);
+    if (!p) return Number.NaN;
+    return Date.parse(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}Z`) - at;
+  };
+  const before = lead(want - 86_400_000);
+  const after = lead(want + 86_400_000);
+  const first = want - before;
+  if (lead(first) === before) return new Date(first).toISOString();
+  const second = want - after;
+  return new Date(lead(second) === after ? second : first).toISOString();
+};
 
 const relative = new Map<string, Intl.RelativeTimeFormat>();
 // each unit, from the largest, with its length in seconds
@@ -93,12 +154,13 @@ const SPANS: [Intl.RelativeTimeFormatUnit, number][] = [
 
 /** How long ago or how soon, in the page's locale: now, 5 minutes ago, yesterday, in 3 weeks. Under a minute is now;
  *  past that, the largest whole unit. `now` is when it is read from (the clock, left out): pass it on the server and
- *  in the browser alike, or draw after mount, so hydration agrees. */
+ *  in the browser alike, or draw after mount, so hydration agrees. No date is no words (""). */
 export function formatRelative(
-  when: Date | number,
+  when: When,
   { now = Date.now(), style = "long" }: { now?: Date | number; style?: Intl.RelativeTimeFormatStyle } = {},
   at = locale,
 ) {
+  if (!isWhen(when) || !isWhen(now)) return "";
   const key = at + style;
   let f = relative.get(key);
   if (!f) {
@@ -118,6 +180,7 @@ const lists = new Map<string, Intl.ListFormat>();
  *  - `long`: 42 seconds, 3 minutes, 5 seconds.
  *  Past an hour, words drop the seconds; a part left at zero is not said (3m, not 3m 0s). */
 export function formatDuration(seconds: number, style: "clock" | "narrow" | "long" = "narrow", at = locale) {
+  if (!(seconds >= 0 || seconds < 0)) return "";
   if (style === "clock") {
     const t = Math.floor(Math.max(0, seconds));
     return `${formatNumber(Math.floor(t / 60), { useGrouping: false }, at)}:${formatNumber(t % 60, { minimumIntegerDigits: 2 }, at)}`;

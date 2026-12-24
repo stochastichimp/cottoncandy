@@ -182,11 +182,9 @@ export function TimeEntryRow({
         />
       </div>
     );
-  const line =
-    when ??
-    (timer
-      ? timer.since && fill(w.since, { time: clock(timer.since, at) })
-      : start && end && fill(w.range, { from: clock(start, at), to: clock(end, at) }));
+  const words = (time?: string) => time && clock(time, at);
+  const [since, from, to] = [words(timer?.since), words(start), words(end)];
+  const line = when ?? (timer ? since && fill(w.since, { time: since }) : from && to && fill(w.range, { from, to }));
   return (
     <div data-slot="time-entry-row" {...rest} {...shell}>
       <span className="mu-time-entry-row-words">

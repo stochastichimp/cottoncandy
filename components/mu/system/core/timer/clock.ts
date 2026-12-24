@@ -30,7 +30,7 @@ export const startTimer = (now: number, held = 0): TimerValue => ({ startedAt: n
 /** How long it has run, in ms, without its pauses. Never under 0, and never less than when it was last seen. */
 export function elapsedOf(v: TimerValue | null | undefined, now: number) {
   if (!v) return 0;
-  return v.held + (v.startedAt === null ? 0 : Math.max(0, Math.max(now, v.seenAt) - v.startedAt));
+  return v.held + (v.startedAt === null ? 0 : Math.max(0, Math.max(now, v.seenAt) - v.startedAt) || 0);
 }
 /** The clock went back if `now` is before the timer was last seen: what it had counted is kept, and it runs on from
  *  `now`. Otherwise only `seenAt` moves on. */

@@ -9,7 +9,9 @@
    on a clock, so a day that gains or loses an hour (a clock change) is one
    day like any other. Names of months and weekdays are written through
    core/format.ts, in the page's locale; the week's first day and a typed
-   day's order default to the page's locale too (core/format.ts). */
+   day's order default to the page's locale too (core/format.ts). A day
+   that is missing or can't be read (null, "", "soon") never throws:
+   core/format.ts writes it as no words, and a day counted from it is "". */
 
 import { dayOrderOf, formatDate, weekStartOf } from "./format";
 
@@ -20,40 +22,43 @@ export type Time = string;
 /** 0 Sunday … 6 Saturday. */
 export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
-const DAY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const DAY_RE = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const MS = 86_400_000;
 const pad = (n: number, w = 2) => String(n).padStart(w, "0");
+const dayIs = (y: number, m: number, d: number): Day =>
+  Number.isNaN(y + m + d) ? "" : `${pad(y, 4)}-${pad(m)}-${pad(d)}`;
+// a day's year, month (1 to 12) and date as numbers, a time after it left alone, a month alone ("2026-12") its first;
+// none of them is a number for no day
+const partsOf = (day: Day | null | undefined) =>
+  (DAY_RE.exec(`${day}-01`.slice(0, 10)) ?? [0, "?", "?", "?"]).slice(1).map(Number) as [number, number, number];
 // a day as whole days since 1970-01-01, on the calendar (no clock, so no clock change)
-const serial = (day: Day) => {
-  const m = DAY_RE.exec(day.slice(0, 10));
-  return m ? Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / MS : Number.NaN;
-};
-// a day's year, month (1 to 12) and date as numbers
-const partsOf = (day: Day) => {
-  const [y = Number.NaN, m = Number.NaN, d = Number.NaN] = day.slice(0, 10).split("-").map(Number);
-  return [y, m, d] as const;
+const serial = (day: Day | null | undefined) => {
+  const [y, m, d] = partsOf(day);
+  return Date.UTC(y, m - 1, d) / MS;
 };
 const fromSerial = (n: number): Day => {
   const d = new Date(n * MS);
-  return `${pad(d.getUTCFullYear(), 4)}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+  return dayIs(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
 };
 
 /** A real day of the calendar ("2026-02-30" is not). */
 export const isDay = (text: unknown): text is Day =>
   typeof text === "string" && DAY_RE.test(text) && fromSerial(serial(text)) === text;
 
-/** The day a moment falls on, where the reader is: a Date, ms since the epoch, or a day with a time ("…T14:00"). */
-export function dayOf(when: Date | number | string): Day {
+/** The day a moment falls on, where the reader is: a Date, ms since the epoch, or a day with a time ("…T14:00"); ""
+ *  for none. */
+export function dayOf(when: Date | number | string | null | undefined): Day {
   if (typeof when === "string") return when.slice(0, 10);
-  const d = new Date(when);
-  return `${pad(d.getFullYear(), 4)}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const d = new Date(when ?? Number.NaN);
+  return dayIs(d.getFullYear(), d.getMonth() + 1, d.getDate());
 }
 
 /** Today, where the reader is; `now` to fix it (the server and the browser alike, so hydration agrees). */
 export const today = (now: Date | number = Date.now()) => dayOf(now);
 
-/** A day as a Date at its local noon, for core/format.ts to write: noon never falls in a clock change. */
-export const dateOf = (day: Day) => {
+/** A day as a Date at its local noon, for core/format.ts to write: noon never falls in a clock change. No day is an
+ *  invalid Date, which core/format.ts writes as "". */
+export const dateOf = (day: Day | null | undefined) => {
   const [y, m, d] = partsOf(day);
   return new Date(y, m - 1, d, 12);
 };
@@ -68,7 +73,7 @@ export function addMonths(day: Day, n: number): Day {
   const at = y * 12 + (m - 1) + n;
   const year = Math.floor(at / 12);
   const month = at - year * 12 + 1;
-  return `${pad(year, 4)}-${pad(month)}-${pad(Math.min(d, daysInMonth(year, month)))}`;
+  return dayIs(year, month, Math.min(d, daysInMonth(year, month)));
 }
 /** Days in a month (1 to 12). */
 export const daysInMonth = (year: number, month: number) => new Date(Date.UTC(year, month, 0)).getUTCDate();
@@ -78,8 +83,11 @@ export const weekdayOf = (day: Day) => ((((serial(day) + 4) % 7) + 7) % 7) as We
 /** The first day of its week, the week starting on `weekStart` (Sunday, as the default locale's, left out). */
 export const weekOf = (day: Day, weekStart: Weekday = weekStartOf()) =>
   addDays(day, -((weekdayOf(day) - weekStart + 7) % 7));
-export const monthOf = (day: Day): Day => `${day.slice(0, 7)}-01`;
-export const sameMonth = (a: Day, b: Day) => a.slice(0, 7) === b.slice(0, 7);
+export const monthOf = (day: Day): Day => {
+  const [y, m] = partsOf(day);
+  return dayIs(y, m, 1);
+};
+export const sameMonth = (a: Day, b: Day) => monthOf(a) === monthOf(b);
 /** Inside a range, both ends counted; an end left out is open. */
 export const inSpan = (day: Day, from?: Day, to?: Day) => (!from || day >= from) && (!to || day <= to);
 export const clampDay = (day: Day, min?: Day, max?: Day): Day =>
@@ -90,10 +98,8 @@ export const clampDay = (day: Day, min?: Day, max?: Day): Day =>
 export function monthRows(month: Day, weekStart: Weekday = weekStartOf(), fill = true): Day[][] {
   const first = weekOf(monthOf(month), weekStart);
   const [y, m] = partsOf(month);
-  const last = `${month.slice(0, 7)}-${pad(daysInMonth(y, m))}`;
-  const count = fill ? 6 : Math.ceil((daysBetween(first, last) + 1) / 7);
-  const rows = Array.from({ length: count }, (_, w) => Array.from({ length: 7 }, (_, i) => addDays(first, w * 7 + i)));
-  return rows;
+  const count = fill ? 6 : Math.ceil((daysBetween(first, monthOf(month)) + daysInMonth(y, m)) / 7);
+  return Array.from({ length: count }, (_, w) => Array.from({ length: 7 }, (_, i) => addDays(first, w * 7 + i)));
 }
 
 /** The week's number by the international rule: weeks start on Monday; week 1 holds the year's first Thursday. */
@@ -149,7 +155,7 @@ export function parseDay(text: string, { order = dayOrderOf(), now, words = {} }
           ? [n[2], n[1], n[0]]
           : [n[2], n[0], n[1]];
   const year = y === undefined ? +base.slice(0, 4) : y < 100 ? 2000 + y : y;
-  const day = `${pad(year, 4)}-${pad(m ?? 0)}-${pad(d ?? 0)}`;
+  const day = dayIs(year, m ?? 0, d ?? 0);
   return isDay(day) ? day : null;
 }
 
@@ -177,8 +183,9 @@ export function parseTime(text: string, marks: { am: string; pm: string } = { am
   return h < 24 && min < 60 ? `${pad(h)}:${pad(min)}` : null;
 }
 /** Minutes since midnight, and back. */
-export const minutesOf = (time: Time) => +time.slice(0, 2) * 60 + +time.slice(3, 5);
+export const minutesOf = (time: Time) => (time ? +time.slice(0, 2) * 60 + +time.slice(3, 5) : Number.NaN);
 export const timeOf = (minutes: number): Time => {
+  if (Number.isNaN(minutes)) return "";
   const m = ((Math.round(minutes) % 1440) + 1440) % 1440;
   return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
 };

@@ -200,7 +200,10 @@ export function TimerControl({
 
   const paused = timer.startedAt === null;
   const mine = projects.find((p) => p.id === project);
-  const time = (hhmm?: string) => hhmm && { time: clock(hhmm, at) };
+  const time = (hhmm?: string) => {
+    const words = hhmm && clock(hhmm, at);
+    return words && { time: words };
+  };
   const [now, then] = [time(since), time(until)];
   const line =
     news === "unsaved"

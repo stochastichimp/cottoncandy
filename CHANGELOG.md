@@ -14,6 +14,7 @@ What changed in the free pieces, newest first. Dates are the day it reached this
 - `Appearance settings` brings `useAppearanceLight()`, which applies day, night or the device's own on your page.
 
 **Fixed**
+- A date that is missing or can't be read shows as nothing, never as "Invalid Date" or 1970, and no longer takes the page down. This covers `Timer`, `Time entry` and everything else that writes a day.
 - `Data table` and `Table parts`: sorting a long table no longer freezes the page. Only the rows in or near the window glide, and past 1,000 rows none do.
 - Charts read their width before they are first drawn, so they no longer grow as a page loads.
 - `Button`, held to confirm: one long press can no longer carry on into the button that takes its place.
