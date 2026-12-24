@@ -1,0 +1,175 @@
+/* @mu-release 1.0.0 */
+/* ══ Link card: one element, four layouts ══════════════════
+   address and line run with the words round them; a row stands between two hairlines; a card is one sheet, its picture to
+   its edges. Everything is a core --mu-* token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-link-card {
+    color: var(--mu-ink);
+    font-family: var(--mu-font-body);
+  }
+  .mu-link-card-link {
+    inline-size: auto;
+    color: var(--mu-ink);
+    overflow-wrap: anywhere;
+  }
+  .mu-link-card-mark {
+    color: var(--mu-ink-3);
+  }
+  .mu-link-card-mark > svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  .mu-link-card-under {
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    font-weight: var(--mu-weight-regular);
+  }
+  .mu-link-card-under[data-tone="fail"] {
+    color: var(--mu-fail-ink);
+  }
+  .mu-link-card-key {
+    color: var(--mu-ink-3);
+  }
+  /* quiet words in the line's own height */
+  .mu-link-card-retry {
+    margin-block: calc((var(--mu-leading-xs) - var(--mu-size-xs)) / 2);
+  }
+
+  /* ── with the words round it: its mark as tall as a capital and a half, on their line; the key takes no height ── */
+  .mu-link-card:is([data-form="address"], [data-form="line"]) .mu-link-card-key {
+    margin-block: calc((var(--mu-leading-md) - var(--mu-size-xs)) / 2);
+    vertical-align: middle;
+  }
+  .mu-link-card[data-form="address"] .mu-link-card-link {
+    color: var(--mu-link);
+  }
+  .mu-link-card[data-form="line"] {
+    position: relative;
+    /* laid in the room before the first word, so a line never ends with a mark whose title starts the next */
+    .mu-link-card-mark {
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block-start: 0.15em;
+      inline-size: 1em;
+      block-size: 1em;
+    }
+    .mu-link-card-link {
+      padding-inline-start: 1.35em;
+      font-weight: var(--mu-weight-medium);
+      text-decoration-color: color-mix(in oklab, currentColor 25%, transparent);
+    }
+    .mu-link-card-under {
+      margin-inline-start: var(--mu-space-1-5);
+    }
+  }
+
+  /* ── a row and a card: mark, words, key; the whole of it is the link's to press ── */
+  .mu-link-card:is([data-form="row"], [data-form="card"]) {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--mu-size-sm) minmax(0, 1fr) auto;
+    align-items: center;
+    box-sizing: border-box;
+    inline-size: 100%;
+    .mu-link-card-mark {
+      inline-size: var(--mu-icon-lg);
+      block-size: var(--mu-icon-lg);
+    }
+    .mu-link-card-words {
+      display: grid;
+      gap: var(--mu-space-0-5);
+      min-inline-size: 0;
+    }
+    .mu-link-card-link {
+      display: block;
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: var(--mu-text-md);
+      line-height: var(--mu-leading-md);
+      font-weight: var(--mu-weight-medium);
+    }
+    /* what only a reader hears stands at the start: after a cut title it would widen the page */
+    .mu-link-card-said {
+      inset: 0 auto auto 0;
+    }
+    .mu-link-card-link::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+    .mu-link-card-under {
+      display: block;
+      min-inline-size: 0;
+      text-wrap: pretty;
+    }
+    /* over the link's reach, which lies on the whole of it */
+    .mu-link-card-retry {
+      position: relative;
+    }
+    .mu-link-card-key {
+      margin-inline-start: var(--mu-link-card-off, var(--mu-space-2));
+    }
+  }
+  .mu-link-card[data-form="row"] {
+    min-block-size: calc(var(--mu-size-touch) + var(--mu-space-4));
+    padding-block: var(--mu-space-2);
+    box-shadow:
+      inset 0 1px 0 var(--mu-rule),
+      inset 0 -1px 0 var(--mu-rule);
+  }
+  .mu-link-card:is([data-form="row"], [data-form="card"][data-bare]) .mu-link-card-link {
+    white-space: nowrap;
+  }
+  /* two in a run share the hairline between them */
+  .mu-link-card[data-form="row"] + .mu-link-card[data-form="row"] {
+    box-shadow: inset 0 -1px 0 var(--mu-rule);
+  }
+
+  .mu-link-card[data-form="card"] {
+    --mu-link-card-rim: 1px;
+    max-inline-size: var(--mu-link-card-w, 360px);
+    padding: var(--mu-space-3) var(--mu-space-3) var(--mu-space-3) var(--mu-space-4);
+    border-radius: var(--mu-r-card);
+    background: var(--mu-card-paint);
+    box-shadow: inset 0 0 0 var(--mu-link-card-rim) var(--mu-rule);
+  }
+  .mu-link-card[data-form="card"]:not([data-bare]) {
+    .mu-link-card-link {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+  }
+  .mu-link-card-picture {
+    grid-column: 1 / -1;
+    /* to the card's edges, inside its 1px rim */
+    margin-block: calc(var(--mu-link-card-rim) - var(--mu-space-3)) var(--mu-space-3);
+    margin-inline: calc(var(--mu-link-card-rim) - var(--mu-space-4)) calc(var(--mu-link-card-rim) - var(--mu-space-3));
+    overflow: hidden;
+    border-start-start-radius: calc(var(--mu-r-card) - var(--mu-link-card-rim));
+    border-start-end-radius: calc(var(--mu-r-card) - var(--mu-link-card-rim));
+    background: var(--mu-plate);
+  }
+  .mu-link-card-picture > img {
+    display: block;
+    inline-size: 100%;
+    block-size: var(--mu-link-card-tall, 200px);
+    object-fit: cover;
+  }
+
+  /* to a finger the ⋯ stands far enough off for its 44 to miss the link and Try again */
+  @media (pointer: coarse) {
+    .mu-link-card {
+      --mu-link-card-off: var(--mu-space-3);
+    }
+    .mu-link-card-key {
+      margin-inline-start: var(--mu-space-3);
+    }
+  }
+}

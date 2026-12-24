@@ -1,6 +1,6 @@
 # Every free piece
 
-141 pieces, each with its picture, what it is for, and the command that adds it to your app. Pictures follow your light or dark setting. New here? Start with the [front page](README.md).
+142 pieces, each with its picture, what it is for, and the command that adds it to your app. Pictures follow your light or dark setting. New here? Start with the [front page](README.md).
 
 [Blocks](#blocks) &ensp; [Buttons and actions](#buttons-and-actions) &ensp; [Inputs](#inputs) &ensp; [Choosing](#choosing) &ensp; [Getting around](#getting-around) &ensp; [Menus and overlays](#menus-and-overlays) &ensp; [Tables and lists](#tables-and-lists) &ensp; [Charts and progress](#charts-and-progress) &ensp; [Money and time](#money-and-time) &ensp; [Status and messages](#status-and-messages) &ensp; [People and agents](#people-and-agents) &ensp; [Layout](#layout) &ensp; [Playful](#playful) &ensp; [Illustrations](#illustrations)
 
@@ -1141,6 +1141,18 @@ A card's note and buttons in one row.
 `npx shadcn@latest add https://cottoncandy.dev/r/core-card-footer.json`
 
 [Try it](https://cottoncandy.dev/system/card-footer) &ensp; [Read the source](components/mu/system/core/card-footer/CardFooter.tsx) &ensp; [Props and keyboard](https://cottoncandy.dev/md/core-card-footer.md)
+
+<br clear="all">
+
+<a href="https://cottoncandy.dev/system/link-card"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/link-card.webp"><img src="previews/light/link-card.webp" width="352" height="220" align="left" hspace="20" alt="Link card, drawn in use"></picture></a>
+
+### Link card
+
+A pasted link with its title and picture, in a line, a row or a card.
+
+`npx shadcn@latest add https://cottoncandy.dev/r/link-card.json`
+
+[Try it](https://cottoncandy.dev/system/link-card) &ensp; [Read the source](components/mu/system/link-card/LinkCard.tsx) &ensp; [Props and keyboard](https://cottoncandy.dev/md/link-card.md)
 
 <br clear="all">
 

@@ -5,6 +5,7 @@ What changed in the free pieces, newest first. Dates are the day it reached this
 ## 24 December 2026
 
 **New**
+- `Link card`: a pasted link as a line, a row or a card with its picture. It asks the web for nothing: you hand it what it shows.
 - `Contents list`: a long page's headings, each with how long is left to read, and one line that opens on a phone.
 - `Editable title`: rename a project, a section or a file where it stands. If a save is refused, your words stay, with Try again and Undo.
 - `Number input`, `Date picker` and `Time picker`. Type "tomorrow", "+3" or "930p" and they know what you mean.

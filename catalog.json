@@ -2643,6 +2643,35 @@
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-card-footer.json"
   },
   {
+    "id": "link-card",
+    "name": "Link card",
+    "group": "Layout",
+    "line": "A pasted link with its title and picture, in a line, a row or a card",
+    "description": "A pasted link as what it is: its title in the line, a row, or a card with its picture.",
+    "files": [
+      "components/mu/system/link-card/LinkCard.tsx",
+      "components/mu/system/link-card/link-card.css",
+      "components/mu/system/link-card/words/ja.ts",
+      "components/mu/system/link-card/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-link",
+      "core-menu",
+      "core-key",
+      "core-icon",
+      "core-action",
+      "core-input",
+      "core-language",
+      "core-unseen"
+    ],
+    "packages": [],
+    "preview": "previews/light/link-card.webp",
+    "previewDark": "previews/dark/link-card.webp",
+    "demo": "https://cottoncandy.dev/system/link-card",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/link-card.json"
+  },
+  {
     "id": "core-well",
     "name": "Inset card",
     "group": "Layout",

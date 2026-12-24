@@ -95,6 +95,7 @@ export const WORDS = {
   "core-card": ["Card", "A box that groups one item's details and actions"],
   "core-card-header": ["Card header", "A card's icon, title and detail in one row"],
   "core-card-footer": ["Card footer", "A card's note and buttons in one row"],
+  "link-card": ["Link card", "A pasted link with its title and picture, in a line, a row or a card"],
   "core-well": ["Inset card", "A sunken area in a card for code, arguments or a list"],
   "core-plate": ["Icon tile", "An icon on its own small tile, at the start of a row or a header"],
   "core-icon": ["Icon", "Line icons in four sizes that match the text beside them"],
@@ -156,7 +157,7 @@ export const FAMILIES = [
   { name: "Money and time", ids: ["money-amount", "paper-page", "timer-control", "time-entry-row"] },
   { name: "Status and messages", ids: ["banner", "empty-view", "core-badge", "core-chip", "core-chip-row", "core-marks", "core-skeleton", "core-working-dots", "qr-code"] },
   { name: "People and agents", ids: ["core-avatar", "core-bot", "core-orb"] },
-  { name: "Layout", ids: ["core-card", "core-card-header", "core-card-footer", "core-well", "core-plate", "core-icon", "core-disclosure", "core-resizable-split", "core-scroll-area", "core-separator", "core-grow-row", "core-swap-slot", "core-screen", "core-skip-link", "core-announcer"] },
+  { name: "Layout", ids: ["core-card", "core-card-header", "core-card-footer", "link-card", "core-well", "core-plate", "core-icon", "core-disclosure", "core-resizable-split", "core-scroll-area", "core-separator", "core-grow-row", "core-swap-slot", "core-screen", "core-skip-link", "core-announcer"] },
   { name: "Playful", ids: ["daylight-switch", "hold-button", "plasma-slider", "metronome", "progress-button", "court-button", "code-input", "filter-chips", "undo-toast", "drop-pill", "composer-attach", "voice-composer", "record-button", "react-bubble", "read-receipts", "swipe-reply", "flap-counter", "flap-picker", "people-deck", "join-pile", "discovery-field", "segment-meter", "ripple-grid"] },
   { name: "Illustrations", ids: ["no-results-figure", "all-caught-up-figure", "new-chat-figure", "empty-cart-figure", "drop-files-figure", "uploading-figure", "upload-done-figure", "check-email-figure", "setup-workspace-figure", "thinking-figure", "offline-figure", "not-found-figure", "core-figure"] },
 ];
