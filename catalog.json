@@ -1791,6 +1791,31 @@
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/mu-progress-ring.json"
   },
   {
+    "id": "insight-card",
+    "name": "Insight card",
+    "group": "Charts and progress",
+    "line": "One thing to know, in a sentence, with a small chart or one big number under it",
+    "description": "One thing to know in one sentence, its figures in bold, with one small picture or one big number under it.",
+    "files": [
+      "components/mu/system/insight-card/InsightCard.tsx",
+      "components/mu/system/insight-card/insight-card.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-action",
+      "core-icon",
+      "core-input",
+      "core-key",
+      "core-link",
+      "core-skeleton"
+    ],
+    "packages": [],
+    "preview": "previews/light/insight-card.webp",
+    "previewDark": "previews/dark/insight-card.webp",
+    "demo": "https://cottoncandy.dev/system/insight-card",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/insight-card.json"
+  },
+  {
     "id": "tick-bar",
     "name": "Segmented progress bar",
     "group": "Charts and progress",

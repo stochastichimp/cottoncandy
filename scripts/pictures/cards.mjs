@@ -21,6 +21,10 @@ const USE = {
   "undo-toast": async (p) => { await p.getByRole("button", { name: /archive/i }).click(); await p.mouse.move(2, 2); },
   "core-skip-link": async (p) => { await p.keyboard.press("Tab"); },
 };
+/* drawn here (card-demo.tsx), because the website shows it across a whole page */
+const HERE = new Set(["insight-card"]);
+/* taller than the window: the whole sheet is photographed, then made to fit */
+const TALL = { "paper-page": 1240 };
 const browser = await chromium.launch();
 const failed = [];
 for (const sky of ["day", "night"]) {
@@ -29,7 +33,8 @@ for (const sky of ["day", "night"]) {
   await tile.setViewportSize({ width: W, height: H });
   for (const id of ids) {
     try {
-      const res = id.startsWith("mu-") ? null : await page.goto(`${SITE}/sys-frame.html?scene=${id}&part=scene&sky=${sky}&look=modern&n=0`, { waitUntil: "networkidle" });
+      await page.setViewportSize({ width: 1024, height: TALL[id] ?? 620 });
+      const res = id.startsWith("mu-") || HERE.has(id) ? null : await page.goto(`${SITE}/sys-frame.html?scene=${id}&part=scene&sky=${sky}&look=modern&n=0`, { waitUntil: "networkidle" });
       let drawn = false;
       if (res) drawn = await page.waitForFunction(() => document.body.innerText.trim().length > 0 || document.querySelector("main *, #root * svg, #root canvas"), null, { timeout: 4000 }).then(() => true, () => false);
       if (!drawn) {

@@ -3,10 +3,12 @@ import { type ComponentType, Suspense, lazy, useRef } from "react";
 import { Card } from "../../components/mu/system/core/card/Card";
 import { ChipRow } from "../../components/mu/system/core/chip-row/ChipRow";
 import { TableGap, useRowWindow } from "../../components/mu/system/core/row-window/RowWindow";
+import { TrendingUp } from "../../components/mu/system/core/icon/icons";
 import { ScrollArea } from "../../components/mu/system/core/scroll-area/ScrollArea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../../components/mu/system/core/table-parts/TableParts";
+import { InsightBars, InsightCard } from "../../components/mu/system/insight-card/InsightCard";
 
-/* two whose own demo is a sheet of tests: one plain use of each instead */
+/* those whose own demo is a sheet of tests, or a page too wide to read here: one plain use of each instead */
 const TEAM = ["Priya Raman", "Noa Levin", "Mateo Ruiz", "Wei Chen", "Asha Iyer", "Callum Hart"];
 const SHOPS = ["Levin Books", "Casa Ruiz", "Iyer Studio", "Webb Florists", "Harbour Prints"];
 function Invited() {
@@ -47,7 +49,22 @@ function Orders() {
     </Card>
   );
 }
-const OWN: Record<string, ComponentType> = { "core-chip-row": Invited, "core-row-window": Orders };
+const HALF = ["July", "August", "September", "October", "November", "December"];
+function Profit() {
+  return (
+    <div data-mu-system className="w-[360px]">
+      <InsightCard
+        icon={TrendingUp}
+        label="Profit"
+        link={{ label: "Open profit", href: "#profit" }}
+        visual={<InsightBars now={[7.8, 5.2, 10.4, 11.9, 9.1, 13.67]} was={[6.1, 4.4, 8.2, 9, 7.6, 10.3]} names={HALF} format={(k: number) => `£${k}k`} caption="July to December, 2025 in grey" />}
+      >
+        You kept <b>48p of every pound</b> in December, up from 36p.
+      </InsightCard>
+    </div>
+  );
+}
+const OWN: Record<string, ComponentType> = { "insight-card": Profit, "core-chip-row": Invited, "core-row-window": Orders };
 
 // biome-ignore lint: vite's own glob, read at build time
 const DEMOS = (import.meta as any).glob(["@lib/registry/mu/*/demo.tsx", "@lib/registry/mu/system/*/demo.tsx", "@lib/registry/mu/system/core/*/demo.tsx"]) as Record<string, () => Promise<{ default: ComponentType }>>;

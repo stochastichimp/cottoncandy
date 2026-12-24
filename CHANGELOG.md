@@ -5,6 +5,7 @@ What changed in the free pieces, newest first. Dates are the day it reached this
 ## 24 December 2026
 
 **New**
+- `Insight card`: one thing to know, in a sentence, with a small chart or a big number under it.
 - Japanese and Simplified Chinese in every app piece that says something of its own, down to the words only a screen reader hears. They sit in a `words` folder beside the piece. English stays as it was, and your own words still win.
 - `Grouped bar chart` can compare things as well as dates (`things`). Every name is shown, on two lines where one has no room.
 - `Save bar` can say what still stops a save (`problem`).

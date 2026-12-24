@@ -1,6 +1,6 @@
 # Every free piece
 
-129 pieces, each with its picture, what it is for, and the command that adds it to your app. Pictures follow your light or dark setting. New here? Start with the [front page](README.md).
+130 pieces, each with its picture, what it is for, and the command that adds it to your app. Pictures follow your light or dark setting. New here? Start with the [front page](README.md).
 
 [Blocks](#blocks) &ensp; [Buttons and actions](#buttons-and-actions) &ensp; [Inputs](#inputs) &ensp; [Choosing](#choosing) &ensp; [Getting around](#getting-around) &ensp; [Menus and overlays](#menus-and-overlays) &ensp; [Tables and lists](#tables-and-lists) &ensp; [Charts and progress](#charts-and-progress) &ensp; [Status and messages](#status-and-messages) &ensp; [People and agents](#people-and-agents) &ensp; [Layout](#layout) &ensp; [Playful](#playful) &ensp; [Illustrations](#illustrations)
 
@@ -785,6 +785,18 @@ How much of a limit is used, as a ring with its figures.
 `npx shadcn@latest add https://cottoncandy.dev/r/mu-progress-ring.json`
 
 [Try it](https://cottoncandy.dev/components/mu-progress-ring) &ensp; [Read the source](components/mu/system/mu-progress-ring/MuProgressRing.tsx) &ensp; [Props and keyboard](https://cottoncandy.dev/md/mu-progress-ring.md)
+
+<br clear="all">
+
+<a href="https://cottoncandy.dev/system/insight-card"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/insight-card.webp"><img src="previews/light/insight-card.webp" width="352" height="220" align="left" hspace="20" alt="Insight card, drawn in use"></picture></a>
+
+### Insight card
+
+One thing to know, in a sentence, with a small chart or one big number under it.
+
+`npx shadcn@latest add https://cottoncandy.dev/r/insight-card.json`
+
+[Try it](https://cottoncandy.dev/system/insight-card) &ensp; [Read the source](components/mu/system/insight-card/InsightCard.tsx) &ensp; [Props and keyboard](https://cottoncandy.dev/md/insight-card.md)
 
 <br clear="all">
 

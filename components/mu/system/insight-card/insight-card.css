@@ -1,0 +1,322 @@
+/* @mu-release 1.0.0 */
+/* ══ Insight card: this item's own layout ═══════════════════
+   One surface with a hairline, 24 inside, four rows: the label, the sentence, the picture on the card's foot, the way
+   in. The picture's row takes what is left, so cards of one height line their pictures and their links up. A phone's
+   card is as tall as what it holds. Calm, one look. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-insight-card {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    align-content: start;
+    gap: var(--mu-space-3);
+    min-inline-size: 0;
+    min-block-size: 248px;
+    padding: var(--mu-space-6);
+    border: 1px solid var(--mu-rule);
+    border-radius: var(--mu-r-card);
+    background: var(--mu-card);
+    color: var(--mu-ink);
+  }
+  /* a laptop's window: the picture's row gives up its spare air, so two rows of cards leave room under them */
+  @container mu-app-page (height < 960px) and (width >= 960px) {
+    .mu-insight-card {
+      gap: var(--mu-space-2);
+      min-block-size: 212px;
+      padding-block: var(--mu-space-5);
+    }
+  }
+  .mu-insight-card[data-kind="lead"] {
+    background: color-mix(in oklab, var(--mu-ink) 3.5%, var(--mu-card));
+  }
+  .mu-insight-card-label {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+    margin: 0;
+    color: var(--mu-ink-2);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    font-weight: var(--mu-weight-medium);
+  }
+  .mu-insight-card-label > svg {
+    flex: none;
+    color: var(--mu-ink-3);
+  }
+  .mu-insight-card[data-tone="ask"] .mu-insight-card-label {
+    color: var(--mu-ask-ink);
+  }
+  .mu-insight-card-say {
+    margin: 0;
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-prose);
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+  /* what the host marks is what is read first */
+  .mu-insight-card-say b,
+  .mu-insight-line b {
+    color: var(--mu-ink);
+    font-weight: var(--mu-weight-medium);
+    font-variant-numeric: tabular-nums;
+  }
+  .mu-insight-card[data-kind="lead"] .mu-insight-card-say {
+    color: var(--mu-ink-2);
+    font-size: calc(var(--mu-text-lg) * 1.0625);
+    line-height: calc(var(--mu-text-lg) * 1.625);
+  }
+  .mu-insight-card-bones {
+    display: block;
+  }
+  .mu-insight-card-visual {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-block-size: 0;
+  }
+  .mu-insight-card-foot {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    min-block-size: var(--mu-space-5);
+  }
+  .mu-insight-card-foot a {
+    position: relative;
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  @media (pointer: coarse) {
+    .mu-insight-card-foot a::after {
+      content: "";
+      position: absolute;
+      inset-block: calc((var(--mu-leading-sm) - var(--mu-hit-min)) / 2);
+      inset-inline: 0;
+    }
+  }
+  /* a key for a way in reads as the link does: its words start on the card's inset */
+  .mu-insight-card .mu-insight-card-go {
+    padding-inline: 0;
+    background: none;
+    color: var(--mu-ink-3);
+    font-weight: var(--mu-weight-regular);
+  }
+
+  @media (hover: hover) {
+    .mu-insight-card .mu-insight-card-go:hover {
+      color: var(--mu-ink);
+    }
+  }
+
+  /* ── what waits ── */
+  .mu-insight-card[data-kind="rows"] {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .mu-insight-card-rows {
+    /* rows from the top, each as tall as its words: 54 for a line and its hint, so three fill the card */
+    display: grid;
+    align-content: start;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* where a row is under 320 (a phone's card) its key goes under its words, at their edge: what waits reads in full
+     lines, and a key never squeezes a name and a sum */
+  .mu-insight-card-rows > li {
+    --mu-insight-card-lead: 0px;
+    --mu-insight-card-under: calc((var(--mu-width-sm) - 100%) * 999);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mu-space-2) var(--mu-space-3);
+    min-inline-size: 0;
+    padding-block: var(--mu-space-2);
+  }
+  .mu-insight-card-rows > li + li {
+    border-block-start: 1px solid var(--mu-rule);
+  }
+  .mu-insight-card-rows > li:has(> :first-child:not(.mu-insight-card-words)) {
+    --mu-insight-card-lead: calc(var(--mu-space-4) + var(--mu-space-3));
+  }
+  .mu-insight-card-rows > li > .mu-insight-card-words {
+    flex-basis: clamp(0px, var(--mu-insight-card-under), 100% - var(--mu-insight-card-lead));
+  }
+  .mu-insight-card-rows > li > .mu-insight-card-words + * {
+    margin-inline-start: clamp(0px, var(--mu-insight-card-under), var(--mu-insight-card-lead));
+  }
+  .mu-insight-card-rows > li > svg {
+    flex: none;
+    color: var(--mu-ink-3);
+  }
+  .mu-insight-card-words {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+  }
+  .mu-insight-card-title {
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+  }
+  .mu-insight-card-hint {
+    margin: 0;
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+
+  /* ── a tile ── */
+  .mu-insight-card[data-kind="compact"] {
+    grid-template-rows: auto auto auto;
+    gap: var(--mu-space-1-5);
+    min-block-size: 0;
+  }
+  .mu-insight-card[data-kind="compact"] .mu-insight-card-visual {
+    min-block-size: 46px;
+    justify-content: center;
+  }
+
+  /* ── the pictures ── */
+  .mu-insight-bars,
+  .mu-insight-line {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-2);
+    margin: 0;
+  }
+  .mu-insight-bars-plot {
+    display: flex;
+    align-items: flex-end;
+    block-size: 56px;
+  }
+  .mu-insight-bars-pair {
+    display: flex;
+    flex: none;
+    align-items: flex-end;
+    justify-content: center;
+    gap: var(--mu-space-1);
+    /* an equal share each, an even number of pixels, so two bars and their gap stand in its middle on whole ones */
+    inline-size: round(down, calc(100% / var(--mu-insight-n)), 2px);
+    block-size: 100%;
+  }
+  .mu-insight-bars-pair > span {
+    inline-size: min(var(--mu-space-2), 40%);
+    /* a reading of nothing still shows it was there */
+    block-size: max(2px, round(var(--mu-insight-share), 1px));
+    /* where the line it stands on is, once something hangs under it; an inset, not a margin a percent would take from
+       the inline size */
+    position: relative;
+    inset-block-end: round(var(--mu-insight-floor, 0%), 1px);
+    border-radius: var(--mu-space-0-5) var(--mu-space-0-5) 0 0;
+    background: var(--mu-insight-bar, var(--mu-chart-1));
+  }
+  .mu-insight-bars-pair > [data-under] {
+    border-radius: 0 0 var(--mu-space-0-5) var(--mu-space-0-5);
+  }
+  .mu-insight-bars-pair > [data-was] {
+    background: color-mix(in oklab, var(--mu-ink) 18%, var(--mu-card));
+  }
+  .mu-insight-bars > figcaption {
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+  }
+  .mu-insight-line-plot {
+    position: relative;
+    /* the dot's own half, so it ends on the card's inset */
+    padding-inline-end: var(--mu-space-1);
+  }
+  .mu-insight-line svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 44px;
+    overflow: visible;
+  }
+  .mu-insight-line polyline {
+    fill: none;
+    stroke: var(--mu-chart-1);
+    stroke-width: var(--mu-icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .mu-insight-line-dot {
+    position: absolute;
+    inset-block-start: calc(var(--mu-insight-y) - var(--mu-space-1));
+    inset-inline-end: 0;
+    inline-size: var(--mu-space-2);
+    block-size: var(--mu-space-2);
+    border-radius: var(--mu-r-pill);
+    background: var(--mu-chart-1);
+    box-shadow: 0 0 0 2px var(--mu-card);
+  }
+  .mu-insight-line > figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--mu-space-3);
+    margin-block-start: var(--mu-space-1);
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  .mu-insight-figure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--mu-space-2-5);
+    margin: 0;
+    min-inline-size: 0;
+  }
+  .mu-insight-figure-n {
+    font-size: var(--mu-text-figure);
+    line-height: round(1.15em, 1px);
+    font-weight: var(--mu-weight-medium);
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .mu-insight-figure-note {
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .mu-insight-figure-note[data-tone="ask"] {
+    color: var(--mu-ask-ink);
+  }
+  .mu-insight-figure-note[data-tone="ok"] {
+    color: var(--mu-ok-ink);
+  }
+
+  /* on a narrow page (the host's region is the container) a card is as tall as its words */
+  @container (width < 600px) {
+    .mu-insight-card {
+      min-block-size: 0;
+    }
+    .mu-insight-card[data-kind="compact"] {
+      gap: var(--mu-space-0-5);
+      padding: var(--mu-space-4) var(--mu-space-5);
+    }
+    .mu-insight-card[data-kind="compact"] .mu-insight-card-visual {
+      min-block-size: 34px;
+    }
+    .mu-insight-card-visual:empty {
+      display: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .mu-insight-bars-pair > span {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+    .mu-insight-bars-pair > [data-was] {
+      background: GrayText;
+    }
+  }
+}
