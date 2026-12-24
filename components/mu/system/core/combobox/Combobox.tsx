@@ -28,6 +28,12 @@
    removable chip under the field (Backspace in an empty field takes the
    last), the list stays open, and the form posts each.
 
+   With one chosen its name sits in the field, taken whole when the
+   field is come to or opened, so typing replaces it; a press in the
+   open field puts the caret where it lands. Until something is typed
+   the list is whole (to `limit`), the chosen row marked; Esc, or
+   leaving, puts the name back.
+
    Esc clears what was typed first, then closes. Off with a `reason`
    it stays focusable and read-only, never opens, says why on the line
    under it, and is never sent with its form. On a phone it opens full
@@ -299,6 +305,13 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
       </span>
     );
   };
+  // one choice: the chosen name taken whole, once the press or key that asked is done with the caret, and only while
+  // the field still has the focus (words taken in a field already left would draw the next Tab back to it)
+  const whole = () =>
+    requestAnimationFrame(() => {
+      const t = bar.current?.querySelector("input");
+      if (t && t === document.activeElement && t.value === chosen?.label) t.select();
+    });
   // PageUp and PageDown move the keys' row a view's worth, an arrow at a time, each drawn before the next (the list
   // reads its row from what was drawn); the arrows stop at the ends, so a page key never wraps
   const keys = (e: Keys<HTMLInputElement>) => {
@@ -364,6 +377,8 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
         if (!o && d.reason === "escape-key" && q) {
           d.cancel();
           setTyped(chosen?.label ?? "");
+          // the chosen name is back, whole again
+          whole();
         } else {
           setShown(o);
           if (!o) setAll(false);
@@ -388,9 +403,18 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
                 readOnly={readOnly}
                 required={required}
                 aria-busy={busy || undefined}
+                onFocus={(e) => {
+                  rest.onFocus?.(e);
+                  // by a press, its click has the say
+                  if (!e.currentTarget.matches(":active")) whole();
+                }}
                 onClick={(e) => {
                   rest.onClick?.(e);
-                  if (!lock) setShown(true);
+                  if (lock) return;
+                  const { selectionStart: a, selectionEnd: b, value: v } = e.currentTarget;
+                  // the press that opens it; words dragged over stay as dragged
+                  if (!shown && !((Number(b) - Number(a)) % v.length)) whole();
+                  setShown(true);
                 }}
                 start={SEARCH}
                 end={
