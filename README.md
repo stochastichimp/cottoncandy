@@ -4,7 +4,7 @@
 
 [Website](https://cottoncandy.dev) &ensp; [Components](https://cottoncandy.dev/system/components) &ensp; [Docs](https://cottoncandy.dev/docs) &ensp; [Install](#add-a-piece) &ensp; [Pro](#pro)
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/licence-night.svg"><img src="previews/badges/licence-day.svg" width="90" height="30" alt="Licence MIT"></picture></a> <a href="https://react.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/react-night.svg"><img src="previews/badges/react-day.svg" width="71" height="30" alt="React 19"></picture></a> <a href="https://tailwindcss.com"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/tailwind-night.svg"><img src="previews/badges/tailwind-day.svg" width="105" height="30" alt="Tailwind CSS 4"></picture></a> <a href="https://ui.shadcn.com/docs/cli"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/shadcn-night.svg"><img src="previews/badges/shadcn-day.svg" width="134" height="30" alt="Installs with shadcn"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/updated-night.svg"><img src="previews/badges/updated-day.svg" width="149" height="30" alt="Updated 24 Dec 2026"></picture></a> <a href="CATALOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/pieces-night.svg"><img src="previews/badges/pieces-day.svg" width="112" height="30" alt="Free pieces 132"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/licence-night.svg"><img src="previews/badges/licence-day.svg" width="90" height="30" alt="Licence MIT"></picture></a> <a href="https://react.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/react-night.svg"><img src="previews/badges/react-day.svg" width="71" height="30" alt="React 19"></picture></a> <a href="https://tailwindcss.com"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/tailwind-night.svg"><img src="previews/badges/tailwind-day.svg" width="105" height="30" alt="Tailwind CSS 4"></picture></a> <a href="https://ui.shadcn.com/docs/cli"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/shadcn-night.svg"><img src="previews/badges/shadcn-day.svg" width="134" height="30" alt="Installs with shadcn"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/updated-night.svg"><img src="previews/badges/updated-day.svg" width="149" height="30" alt="Updated 24 Dec 2026"></picture></a> <a href="CATALOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/pieces-night.svg"><img src="previews/badges/pieces-day.svg" width="112" height="30" alt="Free pieces 134"></picture></a>
 
 <p><picture>
   <source media="(min-width: 600px) and (prefers-color-scheme: dark)" srcset="previews/page/orders-desk-night.webp">
@@ -127,6 +127,7 @@ They respect a person's reduced motion setting, and any sound is off until you t
 | Ask for a word, a code or a file | [Text field](https://cottoncandy.dev/system/field), [One-time code input](https://cottoncandy.dev/system/otp-field), [File upload](https://cottoncandy.dev/system/file-pick) |
 | Offer a choice | [Select](https://cottoncandy.dev/system/select), [Searchable select](https://cottoncandy.dev/system/combobox), [Radio group](https://cottoncandy.dev/system/radio-group), [Segmented control](https://cottoncandy.dev/system/segmented) |
 | Show many things at once | [Data table](https://cottoncandy.dev/system/data-table), [Filter bar](https://cottoncandy.dev/system/filter-bar), [List](https://cottoncandy.dev/system/list) |
+| Show money and logged time | [Money amount](https://cottoncandy.dev/system/money-amount), [Printable page](https://cottoncandy.dev/system/paper-page), [Timer](https://cottoncandy.dev/system/timer-control), [Time entry](https://cottoncandy.dev/system/time-entry-row) |
 | Say what just happened | [Toast notification](https://cottoncandy.dev/system/toast), [Banner](https://cottoncandy.dev/system/banner), [Undo toast](https://cottoncandy.dev/components/undo-toast) |
 | Ask before going on | [Dialog](https://cottoncandy.dev/system/dialog), [Drawer](https://cottoncandy.dev/system/sheet), [Danger zone](https://cottoncandy.dev/system/danger-zone-block) |
 | Show how far along something is | [Progress](https://cottoncandy.dev/system/progress), [Progress ring](https://cottoncandy.dev/components/mu-progress-ring), [Progress button](https://cottoncandy.dev/components/progress-button) |
@@ -310,11 +311,11 @@ Pieces are tried in a real browser before they ship. Here is what that covers, a
 | **Reduced motion** | A piece lands in the same place without the movement. |
 | **Sizes** | Drawn from 320 pixels wide up to a desktop, in Chromium and WebKit.<br>*Firefox isn't part of the run.* |
 | **Installing** | Each piece is added alone to a new app, type checked and built.<br>*React 18 isn't supported.* |
-| **Languages** | 76 pieces carry their own words in Japanese and Simplified Chinese as well as English.<br>*For the others you pass your own words.* |
+| **Languages** | 78 pieces carry their own words in Japanese and Simplified Chinese as well as English.<br>*For the others you pass your own words.* |
 
 ## Every piece
 
-132 pieces, last updated 24 December 2026. Select a name to try it. Prefer pictures? They are all in the [catalogue](CATALOG.md).
+134 pieces, last updated 24 December 2026. Select a name to try it. Prefer pictures? They are all in the [catalogue](CATALOG.md).
 
 [Blocks](#blocks) &ensp; [Buttons and actions](#buttons-and-actions) &ensp; [Inputs](#inputs) &ensp; [Choosing](#choosing) &ensp; [Getting around](#getting-around) &ensp; [Menus and overlays](#menus-and-overlays) &ensp; [Tables and lists](#tables-and-lists) &ensp; [Charts and progress](#charts-and-progress) &ensp; [Money and time](#money-and-time) &ensp; [Status and messages](#status-and-messages) &ensp; [People and agents](#people-and-agents) &ensp; [Layout](#layout) &ensp; [Playful](#playful) &ensp; [Illustrations](#illustrations)
 
@@ -411,6 +412,8 @@ Pieces are tried in a real browser before they ship. Here is what that covers, a
 
 ### Money and time
 
+- **[Money amount](https://cottoncandy.dev/system/money-amount)** &ensp;One amount in any currency, in or out, pending or left out<br>`npx shadcn@latest add https://cottoncandy.dev/r/money-amount.json`
+- **[Printable page](https://cottoncandy.dev/system/paper-page)** &ensp;An invoice, statement, receipt or contract, as it prints, and written on the page<br>`npx shadcn@latest add https://cottoncandy.dev/r/paper-page.json`
 - **[Timer](https://cottoncandy.dev/system/timer-control)** &ensp;Start, pause and stop the time on a project<br>`npx shadcn@latest add https://cottoncandy.dev/r/timer-control.json`
 - **[Time entry](https://cottoncandy.dev/system/time-entry-row)** &ensp;One stretch of logged work: what, when and how long, changed in place<br>`npx shadcn@latest add https://cottoncandy.dev/r/time-entry-row.json`
 

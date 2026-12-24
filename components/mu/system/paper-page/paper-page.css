@@ -1,0 +1,525 @@
+/* @mu-release 1.0.0 */
+/* ══ Paper page: this item's own layout ═════════════════════
+   One column of parts, 36 apart: the head (who, and its dates), two parties, a text, the table on hairlines, the sums
+   against the page's end, two notes. Every measure is a multiple of --mu-paper-u, a sixteenth of the reader's text
+   size, so a thumb (a share of its own box) is the same page smaller. Under 600 the head and the two columns stack and
+   a column that can go, goes. The sheet is our light palette by day and by night; bare follows the theme round it. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-paper-page {
+    container-type: inline-size;
+    box-sizing: border-box;
+    inline-size: 100%;
+    color: var(--mu-ink);
+    font-size: calc(13 * var(--mu-paper-u));
+    line-height: calc(20 * var(--mu-paper-u));
+    font-variant-numeric: tabular-nums;
+    --mu-paper-u: calc(1rem / 16);
+  }
+  /* paper's own white and ink, whatever theme is round it: its greys and hairlines are mixed from them */
+  .mu-paper-page[data-variant="page"] {
+    --mu-card: white;
+    --mu-ink: color-mix(in oklab, black 91%, white);
+    --mu-well: color-mix(in oklab, var(--mu-ink) 4%, white);
+    border: 1px solid var(--mu-rule);
+    border-radius: var(--mu-r-card);
+    background: var(--mu-card);
+  }
+  .mu-paper-page-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: calc(36 * var(--mu-paper-u));
+  }
+  .mu-paper-page[data-variant="page"] > .mu-paper-page-sheet {
+    padding: calc(48 * var(--mu-paper-u));
+  }
+  :where(.mu-paper-page) :where(p, h2, h3, dl, dd, table) {
+    margin: 0;
+  }
+  .mu-paper-page-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: calc(24 * var(--mu-paper-u));
+  }
+  .mu-paper-page-from {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(10 * var(--mu-paper-u));
+    min-inline-size: 0;
+    font-size: calc(18 * var(--mu-paper-u));
+    line-height: calc(24 * var(--mu-paper-u));
+    font-weight: var(--mu-weight-medium);
+    letter-spacing: -0.01em;
+  }
+  .mu-paper-page-from > svg {
+    flex: none;
+    inline-size: calc(24 * var(--mu-paper-u));
+    block-size: calc(24 * var(--mu-paper-u));
+  }
+  .mu-paper-page-is {
+    display: grid;
+    flex: none;
+    justify-items: end;
+    gap: calc(6 * var(--mu-paper-u));
+    max-inline-size: 66%;
+  }
+  .mu-paper-page-facts {
+    display: grid;
+    grid-template-columns: max-content max-content;
+    gap: calc(2 * var(--mu-paper-u)) calc(16 * var(--mu-paper-u));
+  }
+  .mu-paper-page-facts > dt,
+  .mu-paper-page-cap,
+  .mu-paper-page th,
+  .mu-paper-page-sums dt {
+    color: var(--mu-ink-3);
+    font-weight: var(--mu-weight-regular);
+  }
+  .mu-paper-page-facts > dd {
+    text-align: end;
+  }
+  .mu-paper-page .mu-paper-page-title {
+    font-size: calc(18 * var(--mu-paper-u));
+    line-height: calc(24 * var(--mu-paper-u));
+    font-weight: var(--mu-weight-medium);
+    letter-spacing: -0.01em;
+  }
+  /* over the dates it is a word quieter than who the page is from, on the same line */
+  .mu-paper-page-is > .mu-paper-page-title {
+    font-size: calc(14 * var(--mu-paper-u));
+    text-align: end;
+    text-wrap: balance;
+    letter-spacing: 0;
+  }
+  .mu-paper-page-two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(24 * var(--mu-paper-u));
+    overflow-wrap: break-word;
+  }
+  .mu-paper-page-cap {
+    margin-block-end: calc(4 * var(--mu-paper-u));
+    font-size: calc(12 * var(--mu-paper-u));
+    line-height: calc(16 * var(--mu-paper-u));
+  }
+  .mu-paper-page-lines {
+    display: block;
+    white-space: pre-line;
+  }
+  .mu-paper-page-text {
+    display: flex;
+    flex-direction: column;
+    gap: calc(16 * var(--mu-paper-u));
+    max-inline-size: 66ch;
+    text-wrap: pretty;
+  }
+  .mu-paper-page-text h3 {
+    font-size: inherit;
+    line-height: inherit;
+    font-weight: var(--mu-weight-medium);
+  }
+
+  /* ── the table ── */
+  .mu-paper-page table {
+    inline-size: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .mu-paper-page col {
+    /* what is in it or its name, whichever is wider, and the gap before it; whole, so its lines are sharp */
+    inline-size: round(
+      up,
+      (max(var(--mu-paper-w) * var(--mu-paper-grow, 1), var(--mu-paper-l)) + var(--mu-paper-gap, 16)) *
+      var(--mu-paper-u),
+      1px
+    );
+  }
+  /* two columns of figures side by side stand 24 apart, so one never reads into the next */
+  .mu-paper-page :is(col, th, td)[data-numeric] + [data-numeric] {
+    --mu-paper-gap: 24;
+  }
+  .mu-paper-page th {
+    padding-block-end: calc(8 * var(--mu-paper-u));
+    font-size: calc(12 * var(--mu-paper-u));
+    text-align: start;
+  }
+  .mu-paper-page td {
+    position: relative;
+    padding-block: calc(10 * var(--mu-paper-u));
+    vertical-align: top;
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+  }
+  .mu-paper-page :is(th, td) {
+    border-block-end: 1px solid var(--mu-rule);
+  }
+  .mu-paper-page :is(th, td):not(:first-child) {
+    padding-inline-start: calc(var(--mu-paper-gap, 16) * var(--mu-paper-u));
+    white-space: nowrap;
+  }
+  .mu-paper-page :is(th, td)[data-numeric] {
+    text-align: end;
+  }
+
+  /* ── the sums ── */
+  .mu-paper-page-sums {
+    display: grid;
+    align-self: flex-end;
+    gap: calc(8 * var(--mu-paper-u));
+    min-inline-size: calc(280 * var(--mu-paper-u));
+  }
+  .mu-paper-page-sums > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: calc(32 * var(--mu-paper-u));
+  }
+  .mu-paper-page-sums > [data-total] {
+    margin-block-start: calc(4 * var(--mu-paper-u));
+    padding-block-start: calc(12 * var(--mu-paper-u));
+    border-block-start: 1px solid var(--mu-rule);
+  }
+  .mu-paper-page-sums > [data-total]:first-child {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .mu-paper-page-sums > [data-total] > dt {
+    color: inherit;
+  }
+  .mu-paper-page-sums > [data-total] > dd {
+    font-size: calc(24 * var(--mu-paper-u));
+    line-height: calc(28 * var(--mu-paper-u));
+    font-weight: var(--mu-weight-medium);
+    letter-spacing: -0.02em;
+  }
+  .mu-paper-page-stamp {
+    color: var(--mu-ok-ink);
+    font-weight: var(--mu-weight-medium);
+  }
+
+  /* ── writing on it ── a field is the words it holds: no box, no room of its own, so an entry never moves the page.
+     Its ring stands 5 and 2 outside them */
+  .mu-paper-page-field {
+    display: inline-block;
+    box-sizing: content-box;
+    inline-size: calc-size(auto, round(up, size, 1px));
+    max-inline-size: round(down, 100%, 1px);
+    min-block-size: calc(20 * var(--mu-paper-u));
+    margin: calc(-2 * var(--mu-paper-u)) calc(-5 * var(--mu-paper-u));
+    padding: calc(2 * var(--mu-paper-u)) calc(5 * var(--mu-paper-u));
+    border-radius: var(--mu-r-check);
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    font-variant-numeric: inherit;
+    text-align: inherit;
+    vertical-align: top;
+    overflow: hidden;
+  }
+  /* no field-sizing: the width of what it holds, counted in figures, never past its column */
+  @supports not (field-sizing: content) {
+    .mu-paper-page-field {
+      inline-size: calc(var(--mu-paper-ch) * 1ch + 2px);
+    }
+  }
+  @media (hover: hover) {
+    .mu-paper-page-field:hover {
+      background: var(--mu-well);
+    }
+  }
+  .mu-paper-page td[data-numeric] .mu-paper-page-field {
+    white-space: nowrap;
+    /* a money field shows £110.00 at rest and 110.00 while it is held: it keeps the wider of the two, inside its column
+       so every price ends on one line */
+    min-inline-size: round(down, min(100%, var(--mu-paper-ch) * 1ch + 1px), 1px);
+  }
+  .mu-paper-page-field[aria-invalid="true"]::placeholder {
+    color: var(--mu-fail-ink);
+  }
+  .mu-paper-page-field:focus-visible {
+    background: transparent;
+    box-shadow: 0 0 0 2px var(--mu-chart-1);
+  }
+  .mu-paper-page-field[aria-invalid="true"] {
+    box-shadow: 0 0 0 1.5px var(--mu-fail-ink);
+  }
+  .mu-paper-page-field[aria-invalid="true"]:focus-visible {
+    box-shadow: 0 0 0 2px var(--mu-fail-ink);
+  }
+  /* a day is a key that looks like the words it holds: no height of a key, and the words' own place */
+  .mu-paper-page-day {
+    display: inline-block;
+    inline-size: fit-content;
+    block-size: auto;
+    font-weight: inherit;
+    letter-spacing: inherit;
+    white-space: nowrap;
+  }
+  .mu-paper-page-day:focus-visible {
+    outline: 0;
+  }
+  .mu-paper-page-day[data-invalid] {
+    box-shadow: 0 0 0 1.5px var(--mu-fail-ink);
+    color: var(--mu-fail-ink);
+  }
+  .mu-paper-page-day[aria-expanded="true"] {
+    background: transparent;
+    box-shadow: 0 0 0 2px var(--mu-chart-1);
+  }
+  .mu-paper-page-panel {
+    inline-size: auto;
+    font-size: var(--mu-text-md);
+  }
+  /* a calendar on a phone is as wide as it is let: a week of 50 a day, or what the screen has */
+  .mu-paper-page-panel[data-phone] {
+    inline-size: calc(350px + 2 * max(var(--mu-space-4), var(--mu-r-float)));
+  }
+  /* what a field offers: the letters typed stand out */
+  .mu-paper-page-offers b {
+    font-weight: var(--mu-weight-medium);
+  }
+  /* the whole line's key, on a narrow page only: its last figure, with a dotted line that says it can be pressed */
+  .mu-paper-page-open {
+    display: none;
+    padding: 0;
+    block-size: auto;
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+    text-decoration: underline dotted var(--mu-ink-3);
+    text-underline-offset: 4px;
+  }
+  .mu-paper-page-problem,
+  .mu-paper-page-why {
+    color: var(--mu-fail-ink);
+    font-size: calc(12 * var(--mu-paper-u));
+    line-height: calc(16 * var(--mu-paper-u));
+  }
+  .mu-paper-page-problem {
+    margin-block-start: calc(-24 * var(--mu-paper-u));
+    text-align: end;
+  }
+  .mu-paper-page-why {
+    display: block;
+    margin-block-start: calc(4 * var(--mu-paper-u));
+    white-space: normal;
+  }
+  .mu-paper-page-more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(8 * var(--mu-paper-u));
+    margin-block-start: calc(6 * var(--mu-paper-u));
+    margin-inline-start: calc(-1 * var(--mu-space-2-5));
+  }
+  .mu-paper-page-more > .mu-key {
+    color: var(--mu-ink-3);
+    font-weight: var(--mu-weight-regular);
+  }
+  /* a line's own keys stand in the page's margins, its grip before it and its × after, there while the line is under a
+     pointer or held */
+  :is(.mu-paper-page-remove, .mu-paper-page-grip) {
+    position: absolute;
+    inset-block-start: calc(8 * var(--mu-paper-u));
+    inset-inline-start: calc(100% + var(--mu-space-1-5));
+    opacity: 0;
+    transition: opacity var(--mu-fast) var(--mu-ease-out);
+  }
+  .mu-paper-page-grip {
+    inset-inline: auto calc(100% + var(--mu-space-1-5));
+  }
+  .mu-paper-page-grip .mu-key {
+    color: var(--mu-ink-3);
+    cursor: grab;
+    touch-action: none;
+  }
+  .mu-paper-page tr:is(:focus-within, :has([aria-expanded="true"])) :is(.mu-paper-page-remove, .mu-paper-page-grip) {
+    opacity: 1;
+  }
+  /* the line that is carried: its own ground under it, with its grip, a little past its words, on the shadow the core draws */
+  .mu-paper-page [data-reordering] :is(.mu-key, td) {
+    cursor: grabbing;
+  }
+  .mu-paper-page td[data-lifted] {
+    z-index: calc(var(--mu-layer-sticky) + 3);
+    border-radius: var(--mu-r-key-sm);
+    border-color: transparent;
+  }
+  /* carried, it can't be taken away */
+  .mu-paper-page td[data-lifted] .mu-paper-page-remove {
+    visibility: hidden;
+  }
+  .mu-paper-page [data-slot="reorder-lift"] {
+    /* its grip in it: 6 from the words, the key's 24, and 4 before that */
+    --mu-paper-lift: calc(var(--mu-space-1-5) + var(--mu-size-xs) + var(--mu-space-1));
+    box-sizing: content-box;
+    margin-inline-start: calc(-1 * var(--mu-paper-lift));
+    padding-inline: var(--mu-paper-lift) var(--mu-space-3);
+    outline: 1px solid var(--mu-wash-edge);
+    outline-offset: -1px;
+    background: var(--mu-raised);
+  }
+  @media (hover: hover) {
+    .mu-paper-page :not([data-reordering]) > table tr:hover :is(.mu-paper-page-remove, .mu-paper-page-grip) {
+      opacity: 1;
+    }
+  }
+
+  /* ── a narrow page ── */
+  @container (width < 600px) {
+    .mu-paper-page:not([data-thumb]) :is(col, th, td)[data-numeric] + [data-numeric] {
+      --mu-paper-gap: 16;
+    }
+    .mu-paper-page:not([data-thumb]) > .mu-paper-page-sheet {
+      gap: calc(28 * var(--mu-paper-u));
+    }
+    .mu-paper-page:not([data-thumb]) .mu-paper-page-top {
+      flex-direction: column;
+      gap: calc(16 * var(--mu-paper-u));
+    }
+    .mu-paper-page:not([data-thumb]) .mu-paper-page-is {
+      justify-items: start;
+      max-inline-size: 100%;
+    }
+    .mu-paper-page:not([data-thumb]) .mu-paper-page-is > .mu-paper-page-title,
+    .mu-paper-page:not([data-thumb]) .mu-paper-page-facts > dd,
+    .mu-paper-page:not([data-thumb]) .mu-paper-page-problem {
+      text-align: start;
+    }
+    .mu-paper-page:not([data-thumb]) .mu-paper-page-problem {
+      margin-block-start: calc(-20 * var(--mu-paper-u));
+    }
+    .mu-paper-page:not([data-thumb]) .mu-paper-page-two {
+      grid-template-columns: minmax(0, 1fr);
+      gap: calc(20 * var(--mu-paper-u));
+    }
+    .mu-paper-page:not([data-thumb]) [data-narrow="hidden"] {
+      display: none;
+    }
+    .mu-paper-page:not([data-thumb]) .mu-paper-page-sums {
+      align-self: stretch;
+      min-inline-size: 0;
+    }
+  }
+  /* on a narrow sheet its own margin gives way too, and the grip with it, and a line's key takes the end of the line itself */
+  @container (width < 600px) {
+    .mu-paper-page[data-variant="page"]:not([data-thumb]) > .mu-paper-page-sheet {
+      padding: calc(24 * var(--mu-paper-u)) calc(20 * var(--mu-paper-u));
+    }
+    .mu-paper-page[data-opens] :is(.mu-paper-page-wide, .mu-paper-page-remove),
+    .mu-paper-page-grip {
+      display: none;
+    }
+    .mu-paper-page-open {
+      display: inline-block;
+    }
+    .mu-paper-page-remove {
+      inset-block-start: 100%;
+      inset-inline: auto 0;
+      transform: translateY(-50%);
+      border-radius: var(--mu-r-key-sm);
+      background: var(--mu-card);
+    }
+  }
+  /* what a finger types is 16, so a phone never zooms into it: the whole page is, while it is written, and its columns
+     grow by the same share */
+  @media (pointer: coarse) {
+    .mu-paper-page[data-edit] > .mu-paper-page-sheet {
+      --mu-paper-grow: 1.23;
+      font-size: var(--mu-text-input);
+      line-height: var(--mu-leading-input);
+    }
+    /* a finger's 44 from one day to the next */
+    .mu-paper-page[data-edit] .mu-paper-page-facts {
+      grid-auto-rows: minmax(44px, auto);
+      align-items: center;
+      row-gap: 0;
+    }
+    /* and each takes the whole of it */
+    .mu-paper-page-facts .mu-paper-page-field {
+      --mu-paper-room: calc((44px - var(--mu-leading-input)) / 2);
+      margin-block: calc(-1 * var(--mu-paper-room));
+      padding-block: var(--mu-paper-room);
+    }
+    .mu-paper-page-field {
+      min-block-size: var(--mu-leading-input);
+    }
+  }
+
+  /* ── a small picture ── 600 of the page's units across its box */
+  .mu-paper-page[data-thumb] {
+    /* its box gives it its shape; in a taller one the paper goes on to its foot */
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border: 0;
+    border-radius: 0;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+  }
+  /* its lines are the page's at its own scale, so they are drawn, not set as edges */
+  .mu-paper-page[data-thumb] :is(th, td) {
+    border: 0;
+    box-shadow: 0 calc(1 * var(--mu-paper-u)) 0 var(--mu-rule);
+  }
+  .mu-paper-page[data-thumb] .mu-paper-page-sums > [data-total] {
+    border: 0;
+    box-shadow: 0 calc(-1 * var(--mu-paper-u)) 0 var(--mu-rule);
+  }
+  .mu-paper-page[data-thumb] .mu-paper-page-sums > [data-total]:first-child {
+    box-shadow: none;
+  }
+  .mu-paper-page[data-thumb] > .mu-paper-page-sheet {
+    --mu-paper-u: calc(100cqi / 600);
+    font-size: calc(13 * var(--mu-paper-u));
+    line-height: calc(20 * var(--mu-paper-u));
+  }
+
+  @media (forced-colors: active) {
+    .mu-paper-page-field:focus-visible {
+      outline: 2px solid Highlight;
+    }
+    .mu-paper-page-field[aria-invalid="true"] {
+      outline: 1px solid Mark;
+    }
+  }
+}
+/* pages held out of sight until they are printed, one after another (printPaper takes the stack as it takes a page) */
+.mu-paper-page-stack {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 210mm;
+  visibility: hidden;
+  pointer-events: none;
+}
+.mu-paper-page-stack[data-print] {
+  position: static;
+  inline-size: auto;
+  visibility: visible;
+}
+/* the printed sheet: the paper's own edges, its colours as drawn (printPaper sets the page round it) */
+.mu-paper-page[data-print],
+.mu-paper-page-stack[data-print] > .mu-paper-page {
+  border: 0;
+  border-radius: 0;
+  print-color-adjust: exact;
+}
+.mu-paper-page[data-print][data-variant="page"] > .mu-paper-page-sheet,
+.mu-paper-page-stack[data-print] > .mu-paper-page > .mu-paper-page-sheet {
+  /* on every page it runs to, so a second one keeps clear of the edge where the printer adds no margins of its own */
+  padding-block: calc(24 * var(--mu-paper-u));
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.mu-paper-page-stack > .mu-paper-page + .mu-paper-page {
+  break-before: page;
+}

@@ -1,6 +1,6 @@
 # Every free piece
 
-132 pieces, each with its picture, what it is for, and the command that adds it to your app. Pictures follow your light or dark setting. New here? Start with the [front page](README.md).
+134 pieces, each with its picture, what it is for, and the command that adds it to your app. Pictures follow your light or dark setting. New here? Start with the [front page](README.md).
 
 [Blocks](#blocks) &ensp; [Buttons and actions](#buttons-and-actions) &ensp; [Inputs](#inputs) &ensp; [Choosing](#choosing) &ensp; [Getting around](#getting-around) &ensp; [Menus and overlays](#menus-and-overlays) &ensp; [Tables and lists](#tables-and-lists) &ensp; [Charts and progress](#charts-and-progress) &ensp; [Money and time](#money-and-time) &ensp; [Status and messages](#status-and-messages) &ensp; [People and agents](#people-and-agents) &ensp; [Layout](#layout) &ensp; [Playful](#playful) &ensp; [Illustrations](#illustrations)
 
@@ -825,6 +825,30 @@ Shows how far a task has come.
 <br clear="all">
 
 ## Money and time
+
+<a href="https://cottoncandy.dev/system/money-amount"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/money-amount.webp"><img src="previews/light/money-amount.webp" width="352" height="220" align="left" hspace="20" alt="Money amount, drawn in use"></picture></a>
+
+### Money amount
+
+One amount in any currency, in or out, pending or left out.
+
+`npx shadcn@latest add https://cottoncandy.dev/r/money-amount.json`
+
+[Try it](https://cottoncandy.dev/system/money-amount) &ensp; [Read the source](components/mu/system/money-amount/MoneyAmount.tsx) &ensp; [Props and keyboard](https://cottoncandy.dev/md/money-amount.md)
+
+<br clear="all">
+
+<a href="https://cottoncandy.dev/system/paper-page"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/paper-page.webp"><img src="previews/light/paper-page.webp" width="352" height="220" align="left" hspace="20" alt="Printable page, drawn in use"></picture></a>
+
+### Printable page
+
+An invoice, statement, receipt or contract, as it prints, and written on the page.
+
+`npx shadcn@latest add https://cottoncandy.dev/r/paper-page.json`
+
+[Try it](https://cottoncandy.dev/system/paper-page) &ensp; [Read the source](components/mu/system/paper-page/PaperPage.tsx) &ensp; [Props and keyboard](https://cottoncandy.dev/md/paper-page.md)
+
+<br clear="all">
 
 <a href="https://cottoncandy.dev/system/timer-control"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/timer-control.webp"><img src="previews/light/timer-control.webp" width="352" height="220" align="left" hspace="20" alt="Timer, drawn in use"></picture></a>
 

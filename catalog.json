@@ -1868,6 +1868,67 @@
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-progress.json"
   },
   {
+    "id": "money-amount",
+    "name": "Money amount",
+    "group": "Money and time",
+    "line": "One amount in any currency, in or out, pending or left out",
+    "description": "An amount in or out in its own currency, with what was charged under it, pending or left out.",
+    "files": [
+      "components/mu/system/money-amount/MoneyAmount.tsx",
+      "components/mu/system/money-amount/money-amount.css",
+      "components/mu/system/money-amount/words/ja.ts",
+      "components/mu/system/money-amount/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-format",
+      "core-language",
+      "core-unseen"
+    ],
+    "packages": [],
+    "preview": "previews/light/money-amount.webp",
+    "previewDark": "previews/dark/money-amount.webp",
+    "demo": "https://cottoncandy.dev/system/money-amount",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/money-amount.json"
+  },
+  {
+    "id": "paper-page",
+    "name": "Printable page",
+    "group": "Money and time",
+    "line": "An invoice, statement, receipt or contract, as it prints, and written on the page",
+    "description": "A document as it prints: an invoice, a statement, a receipt or a contract, read or written on the page itself.",
+    "files": [
+      "components/mu/system/paper-page/PaperPage.tsx",
+      "components/mu/system/paper-page/paper-page.css",
+      "components/mu/system/paper-page/words/ja.ts",
+      "components/mu/system/paper-page/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-action",
+      "core-float",
+      "core-icon",
+      "core-input",
+      "core-key",
+      "core-language",
+      "core-list-grip",
+      "core-list",
+      "core-menu",
+      "core-motion",
+      "core-move-history",
+      "core-popover",
+      "core-reorder",
+      "core-textarea",
+      "core-unseen",
+      "core-float"
+    ],
+    "packages": [],
+    "preview": "previews/light/paper-page.webp",
+    "previewDark": "previews/dark/paper-page.webp",
+    "demo": "https://cottoncandy.dev/system/paper-page",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/paper-page.json"
+  },
+  {
     "id": "timer-control",
     "name": "Timer",
     "group": "Money and time",

@@ -1,0 +1,57 @@
+/* @mu-release 1.0.0 */
+/* ══ Money amount: this item's own layout ═══════════════════
+   The figure on one line, tabular, at the type step its size names; the bigger it is, the tighter it is set. Its
+   second line in the meta ink, right under it and on the same edge. Calm, one look. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-money-amount {
+    display: inline-flex;
+    flex-direction: column;
+    /* the end of its column in a table, the start anywhere else: it follows the text round it */
+    align-items: inherit;
+    /* whole pixels wide, so what follows it stays on the device grid */
+    inline-size: calc-size(fit-content, round(up, size, 1px));
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    color: var(--mu-ink);
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-variant-numeric: tabular-nums;
+  }
+  .mu-money-amount-figure {
+    white-space: nowrap;
+  }
+  .mu-money-amount[data-in] .mu-money-amount-figure {
+    color: var(--mu-ok-ink);
+  }
+  .mu-money-amount[data-hold] .mu-money-amount-figure {
+    color: var(--mu-ink-3);
+  }
+  .mu-money-amount-hint {
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  .mu-money-amount:is([data-size="24"], [data-size="32"], [data-size="40"], [data-size="56"]) .mu-money-amount-figure {
+    font-size: var(--mu-money-size);
+    line-height: round(1.15em, 1px);
+    font-weight: var(--mu-weight-medium);
+    letter-spacing: -0.025em;
+  }
+  .mu-money-amount[data-size="24"] {
+    --mu-money-size: var(--mu-text-xl);
+  }
+  .mu-money-amount[data-size="32"] {
+    --mu-money-size: var(--mu-text-figure);
+  }
+  /* a tile's and a page's figure are steps of the card's: 1.25 and 1.75 of it, and 0.875 and 1.375 where the page
+     round it is a phone's (a share of the nearest container, or of the window) */
+  .mu-money-amount[data-size="40"] {
+    --mu-money-size: round(clamp(var(--mu-text-figure) * 0.875, 7cqi, var(--mu-text-figure) * 1.25), 1px);
+  }
+  .mu-money-amount[data-size="56"] {
+    --mu-money-size: round(clamp(var(--mu-text-figure) * 1.375, 11cqi, var(--mu-text-figure) * 1.75), 1px);
+  }
+}

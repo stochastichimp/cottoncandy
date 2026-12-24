@@ -5,6 +5,7 @@ What changed in the free pieces, newest first. Dates are the day it reached this
 ## 24 December 2026
 
 **New**
+- `Money amount` and `Printable page`: one amount in any currency, and an invoice, statement or receipt as it prints.
 - `Timer` and `Time entry`: start, pause and stop the time on a project, and put a logged hour right in its own row.
 - `Insight card`: one thing to know, in a sentence, with a small chart or a big number under it.
 - Japanese and Simplified Chinese in every app piece that says something of its own, down to the words only a screen reader hears. They sit in a `words` folder beside the piece. English stays as it was, and your own words still win.
