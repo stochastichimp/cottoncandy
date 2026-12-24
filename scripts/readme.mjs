@@ -130,7 +130,7 @@ const PROBLEMS = [
 const CONTENTS = ["Add a piece", "Start from what you're building", "Press these", "Why use it", "Set up", "Use one", "Make it yours", "What we hold every piece to", "Every piece", "With your coding agent", "When something doesn't work", "Updates", "Pro", "Join in"]
   .map((h) => `[${h}](#${slug(h).replaceAll("'", "")})`).join(" &ensp; ");
 
-const top = `<h1><picture><source media="(prefers-color-scheme: dark)" srcset="previews/brand/mark-night.svg"><img src="previews/brand/mark-day.svg" width="34" height="40" align="top" alt=""></picture> CottonCandy</h1>
+const top = `<h1><picture><source media="(prefers-color-scheme: dark)" srcset="previews/brand/logo-night.svg"><img src="previews/brand/logo-day.svg" width="300" height="45" alt="CottonCandy"></picture></h1>
 
 **Free React components for apps that people and AI agents use together.** Add a piece with one command and its TypeScript is yours to change. MIT licensed, no account needed.
 
