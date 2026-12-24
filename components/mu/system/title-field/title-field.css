@@ -1,0 +1,215 @@
+/* @mu-release 1.0.0 */
+/* ══ Title field: one title, drawn once and typed over ══════
+   The heading and the core's textarea share one place and one type: every property that sets a letter is said once,
+   for both. Everything is a core --mu-* token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-title-field {
+    /* how far the tint stands outside the words; taken back by the margin, so the words stand on the page's edge */
+    --mu-title-field-x: var(--mu-space-2);
+    --mu-title-field-y: var(--mu-space-1);
+    --mu-title-field-text: var(--mu-text-xl);
+    --mu-title-field-lead: var(--mu-leading-xl);
+    --mu-title-field-track: var(--mu-tracking-title);
+    --mu-title-field-weight: var(--mu-weight-semibold);
+    /* how long a slow save's line takes to draw */
+    --mu-title-field-draw: calc(12 * var(--mu-glide));
+    min-inline-size: 0;
+    color: var(--mu-ink);
+    font-family: var(--mu-font-body);
+  }
+  .mu-title-field[data-place="section"] {
+    --mu-title-field-text: var(--mu-text-heading);
+    --mu-title-field-lead: var(--mu-leading-heading);
+    --mu-title-field-track: var(--mu-tracking);
+  }
+  /* what a person types is 16 to a finger, so a phone never zooms into it: a row's name with it */
+  .mu-title-field[data-place="row"] {
+    --mu-title-field-text: var(--mu-text-input);
+    --mu-title-field-lead: var(--mu-leading-input);
+    --mu-title-field-track: var(--mu-tracking);
+    --mu-title-field-weight: var(--mu-weight-medium);
+  }
+
+  /* as wide as the words, and never wider than its place: the tint hugs what it renames */
+  .mu-title-field-box {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    inline-size: fit-content;
+    max-inline-size: calc(100% + 2 * var(--mu-title-field-x));
+    margin: calc(-1 * var(--mu-title-field-y)) calc(-1 * var(--mu-title-field-x));
+    /* words end at a part of a pixel: the tint and its edge stand on the next whole one */
+    --mu-title-field-snap: round(up, 100%, 1px);
+  }
+  .mu-title-field-box::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: var(--mu-title-field-snap);
+    border-radius: var(--mu-r-row);
+    transition: background-color var(--mu-hover) var(--mu-ease-out);
+  }
+  .mu-title-field-words,
+  .mu-title-field-input.mu-textarea {
+    grid-area: 1 / 1;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    margin: 0;
+    padding: var(--mu-title-field-y) var(--mu-title-field-x);
+    border: 0;
+    font: inherit;
+    font-size: var(--mu-title-field-text);
+    line-height: var(--mu-title-field-lead);
+    font-weight: var(--mu-title-field-weight);
+    letter-spacing: var(--mu-title-field-track);
+    text-align: start;
+    text-wrap: wrap;
+    white-space: pre-wrap;
+    word-break: normal;
+    overflow-wrap: anywhere;
+    color: var(--mu-ink);
+  }
+  .mu-title-field-words {
+    position: relative;
+    display: block;
+    /* an empty one is still a line tall */
+    min-block-size: calc(var(--mu-title-field-lead) + 2 * var(--mu-title-field-y));
+  }
+  .mu-title-field-words[data-empty],
+  .mu-title-field-input.mu-textarea::placeholder {
+    color: var(--mu-ink-3);
+  }
+
+  /* the textarea lies over the heading and gives it nothing: no well, no edge, no size of its own */
+  .mu-title-field-input.mu-textarea {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    /* what the snap adds goes to its end, so its lines break where the heading's do */
+    inline-size: var(--mu-title-field-snap);
+    padding-inline-end: calc(var(--mu-title-field-x) + var(--mu-title-field-snap) - 100%);
+    block-size: 100%;
+    min-block-size: 0;
+    max-block-size: none;
+    border-radius: var(--mu-r-row);
+    background: none;
+    box-shadow: none;
+    overflow: hidden;
+    field-sizing: fixed;
+    opacity: 0;
+    cursor: text;
+    /* the one lit thing: where the next letter goes */
+    caret-color: var(--mu-chart-1);
+  }
+  /* its words may run the other way to the page (dir auto): they still stand on the page's side, as the heading's do */
+  .mu-title-field:dir(ltr) .mu-title-field-input.mu-textarea:dir(rtl),
+  .mu-title-field:dir(rtl) .mu-title-field-input.mu-textarea:dir(ltr) {
+    text-align: end;
+  }
+  /* typing: the textarea is drawn and the heading keeps only its size */
+  .mu-title-field[data-editing] .mu-title-field-input {
+    opacity: 1;
+  }
+  .mu-title-field[data-editing] .mu-title-field-box:focus-within .mu-title-field-input {
+    box-shadow: inset 0 0 0 1px var(--mu-wash-edge);
+  }
+  .mu-title-field[data-editing] .mu-title-field-words {
+    visibility: hidden;
+  }
+  .mu-title-field[data-editing] .mu-title-field-box::before {
+    background: var(--mu-plate);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .mu-title-field:not([data-readonly], [data-editing]) .mu-title-field-box:hover::before {
+      background: var(--mu-plate);
+    }
+  }
+  /* kept, with the keyboard still on it: the edge and the caret go, the tint says where it is */
+  .mu-title-field:not([data-editing]) .mu-title-field-box:focus-within::before {
+    background: var(--mu-plate);
+  }
+
+  /* on its way for more than half a second: a thin blue line draws itself along the foot of the words, once and slower
+     as it goes. It lies inside the title's own box, so nothing makes room for it */
+  .mu-title-field[data-busy]:not([data-editing], [data-open]) .mu-title-field-box::after {
+    content: "";
+    position: absolute;
+    inset-inline: var(--mu-title-field-x);
+    inset-block-end: calc(var(--mu-title-field-y) - var(--mu-space-1));
+    block-size: var(--mu-front);
+    border-radius: var(--mu-r-pill);
+    background: var(--mu-chart-1);
+    transform-origin: 0 50%;
+    scale: 0.9 1;
+    pointer-events: none;
+    animation: mu-title-field-out var(--mu-title-field-draw) calc(1.25 * var(--mu-wait)) var(--mu-ease-out) backwards;
+  }
+  .mu-title-field[data-busy]:dir(rtl) .mu-title-field-box::after {
+    transform-origin: 100% 50%;
+  }
+  /* still: it waits the same half second, then stands there */
+  @media (prefers-reduced-motion: reduce) {
+    .mu-title-field {
+      --mu-title-field-draw: 0s;
+    }
+  }
+  [data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts) .mu-title-field {
+    --mu-title-field-draw: 0s;
+  }
+
+  /* the one line under it: what went wrong, or why the old title is back */
+  .mu-title-field-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mu-space-1) var(--mu-space-1-5);
+    padding-block-start: var(--mu-space-2);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    color: var(--mu-ink-2);
+  }
+  .mu-title-field-why {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+  .mu-title-field-line[data-state="failed"] {
+    color: var(--mu-fail-ink);
+  }
+  /* the cross is drawn 4 in from its box: its own edge stands on the words' */
+  .mu-title-field-line > .mu-mark {
+    margin-inline-start: calc(-1 * var(--mu-space-1));
+  }
+  /* quiet words, not raised keys; they stand in the line's own height, so a refusal stands no taller than the rest */
+  .mu-title-field-keys {
+    display: inline-flex;
+    margin-block: calc((var(--mu-leading-sm) - var(--mu-size-xs)) / 2);
+  }
+  .mu-title-field-undo {
+    color: var(--mu-ink-3);
+  }
+
+  /* to a finger the title is 44 to press at every size, and the line's keys stand clear of it */
+  @media (pointer: coarse) {
+    .mu-title-field {
+      --mu-title-field-y: calc((var(--mu-size-touch) - var(--mu-title-field-lead)) / 2);
+    }
+    .mu-title-field-line {
+      padding-block: calc(var(--mu-space-3) + var(--mu-space-0-5)) var(--mu-space-2-5);
+    }
+    .mu-title-field-keys {
+      --mu-hit-gap-x: var(--mu-space-2);
+      gap: var(--mu-hit-gap-x);
+    }
+  }
+}
+
+@keyframes mu-title-field-out {
+  from {
+    scale: 0 1;
+  }
+}

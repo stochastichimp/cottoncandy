@@ -1,6 +1,6 @@
 # Every free piece
 
-139 pieces, each with its picture, what it is for, and the command that adds it to your app. Pictures follow your light or dark setting. New here? Start with the [front page](README.md).
+140 pieces, each with its picture, what it is for, and the command that adds it to your app. Pictures follow your light or dark setting. New here? Start with the [front page](README.md).
 
 [Blocks](#blocks) &ensp; [Buttons and actions](#buttons-and-actions) &ensp; [Inputs](#inputs) &ensp; [Choosing](#choosing) &ensp; [Getting around](#getting-around) &ensp; [Menus and overlays](#menus-and-overlays) &ensp; [Tables and lists](#tables-and-lists) &ensp; [Charts and progress](#charts-and-progress) &ensp; [Money and time](#money-and-time) &ensp; [Status and messages](#status-and-messages) &ensp; [People and agents](#people-and-agents) &ensp; [Layout](#layout) &ensp; [Playful](#playful) &ensp; [Illustrations](#illustrations)
 
@@ -307,6 +307,18 @@ Search a page or a list, with a shortcut key and a clear button.
 `npx shadcn@latest add https://cottoncandy.dev/r/search-field.json`
 
 [Try it](https://cottoncandy.dev/system/search-field) &ensp; [Read the source](components/mu/system/search-field/SearchField.tsx) &ensp; [Props and keyboard](https://cottoncandy.dev/md/search-field.md)
+
+<br clear="all">
+
+<a href="https://cottoncandy.dev/system/title-field"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/title-field.webp"><img src="previews/light/title-field.webp" width="352" height="220" align="left" hspace="20" alt="Editable title, drawn in use"></picture></a>
+
+### Editable title
+
+A title you rename where it stands, kept as you leave it.
+
+`npx shadcn@latest add https://cottoncandy.dev/r/title-field.json`
+
+[Try it](https://cottoncandy.dev/system/title-field) &ensp; [Read the source](components/mu/system/title-field/TitleField.tsx) &ensp; [Props and keyboard](https://cottoncandy.dev/md/title-field.md)
 
 <br clear="all">
 

@@ -732,6 +732,35 @@
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/search-field.json"
   },
   {
+    "id": "title-field",
+    "name": "Editable title",
+    "group": "Inputs",
+    "line": "A title you rename where it stands, kept as you leave it",
+    "description": "A title you rename where it stands: press it, type, and it is kept.",
+    "files": [
+      "components/mu/system/title-field/TitleField.tsx",
+      "components/mu/system/title-field/title-field.css",
+      "components/mu/system/title-field/words/ja.ts",
+      "components/mu/system/title-field/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-textarea",
+      "core-grow-row",
+      "core-key",
+      "core-marks",
+      "core-action",
+      "core-announcer",
+      "core-input",
+      "core-language"
+    ],
+    "packages": [],
+    "preview": "previews/light/title-field.webp",
+    "previewDark": "previews/dark/title-field.webp",
+    "demo": "https://cottoncandy.dev/system/title-field",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/title-field.json"
+  },
+  {
     "id": "core-file-pick",
     "name": "File upload",
     "group": "Inputs",

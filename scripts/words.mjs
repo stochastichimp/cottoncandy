@@ -27,6 +27,7 @@ export const WORDS = {
   "core-otp-field": ["One-time code input", "A one-time sign-in code, typed or pasted"],
   "core-tag-field": ["Tag input", "Type words and keep each one as a tag"],
   "search-field": ["Search field", "Search a page or a list, with a shortcut key and a clear button"],
+  "title-field": ["Editable title", "A title you rename where it stands, kept as you leave it"],
   "core-file-pick": ["File upload", "Drop a file in or choose one, with its type and size checked"],
   "avatar-upload": ["Avatar upload", "Pick or drop a photo, crop it and see it upload"],
   "core-select": ["Select", "Pick one option from a short list"],
@@ -145,7 +146,7 @@ export const WORDS = {
 export const FAMILIES = [
   { name: "Blocks", ids: ["settings-layout-block", "profile-block", "appearance-block", "workspace-general-block", "danger-zone-block", "top-bar-block", "sidebar-block", "nav-rail-block"] },
   { name: "Buttons and actions", ids: ["core-key", "core-copy-key", "core-link", "core-toolbar", "core-save-bar", "theme-switch", "core-keycap"] },
-  { name: "Inputs", ids: ["core-field", "core-textarea", "core-number-field", "core-date-field", "core-time-field", "core-secret-field", "password-strength", "core-otp-field", "core-tag-field", "search-field", "core-file-pick", "avatar-upload"] },
+  { name: "Inputs", ids: ["core-field", "core-textarea", "core-number-field", "core-date-field", "core-time-field", "core-secret-field", "password-strength", "core-otp-field", "core-tag-field", "search-field", "title-field", "core-file-pick", "avatar-upload"] },
   { name: "Choosing", ids: ["core-select", "core-combobox", "core-checkbox", "core-radio-group", "core-calendar", "choice-row", "core-switch", "core-segmented", "core-slider"] },
   { name: "Getting around", ids: ["core-tabs", "breadcrumb", "nav-item", "tab-bar", "user-menu", "workspace-switcher"] },
   { name: "Menus and overlays", ids: ["core-menu", "core-context-menu", "core-dialog", "core-sheet", "core-popover", "core-tooltip", "core-toast", "shortcut-sheet"] },
