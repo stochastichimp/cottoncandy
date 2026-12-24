@@ -1868,6 +1868,68 @@
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-progress.json"
   },
   {
+    "id": "timer-control",
+    "name": "Timer",
+    "group": "Money and time",
+    "line": "Start, pause and stop the time on a project",
+    "description": "The running timer at full size: pick a project, start, pause, stop, and say what happened while the page was closed.",
+    "files": [
+      "components/mu/system/timer-control/TimerControl.tsx",
+      "components/mu/system/timer-control/timer-control.css",
+      "components/mu/system/timer-control/words/ja.ts",
+      "components/mu/system/timer-control/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-key",
+      "core-field",
+      "core-float",
+      "core-select",
+      "core-timer",
+      "time-entry-row",
+      "core-action",
+      "core-format",
+      "core-icon",
+      "core-language"
+    ],
+    "packages": [],
+    "preview": "previews/light/timer-control.webp",
+    "previewDark": "previews/dark/timer-control.webp",
+    "demo": "https://cottoncandy.dev/system/timer-control",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/timer-control.json"
+  },
+  {
+    "id": "time-entry-row",
+    "name": "Time entry",
+    "group": "Money and time",
+    "line": "One stretch of logged work: what, when and how long, changed in place",
+    "description": "One stretch of logged work: what it was, when and how long, changed in place.",
+    "files": [
+      "components/mu/system/time-entry-row/TimeEntryRow.tsx",
+      "components/mu/system/time-entry-row/length.ts",
+      "components/mu/system/time-entry-row/time-entry-row.css",
+      "components/mu/system/time-entry-row/words/ja.ts",
+      "components/mu/system/time-entry-row/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-key",
+      "core-field",
+      "core-time-field",
+      "core-action",
+      "core-format",
+      "core-input",
+      "core-icon",
+      "core-language",
+      "core-timer"
+    ],
+    "packages": [],
+    "preview": "previews/light/time-entry-row.webp",
+    "previewDark": "previews/dark/time-entry-row.webp",
+    "demo": "https://cottoncandy.dev/system/time-entry-row",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/time-entry-row.json"
+  },
+  {
     "id": "banner",
     "name": "Banner",
     "group": "Status and messages",
@@ -3625,6 +3687,54 @@
       "core-key",
       "core-unseen",
       "core-language"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-time-field",
+    "name": "Time field",
+    "group": "Shared dependencies",
+    "description": "A time of day in the core field's well, typed loosely or picked from the day's times, in the person's own clock (12-hour with the locale's marks, or 24-hour); the line under it says what Enter takes; the list hangs under the field at a desk and is a bottom sheet on a phone; an off time stays in the list with its reason; it sends HH:MM.",
+    "files": [
+      "components/mu/system/core/time-field/TimeField.tsx",
+      "components/mu/system/core/time-field/time-field.css",
+      "components/mu/system/core/time-field/words/ja.ts",
+      "components/mu/system/core/time-field/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-field",
+      "core-key",
+      "core-icon",
+      "core-float",
+      "core-format",
+      "core-dates",
+      "core-input",
+      "core-list",
+      "core-row",
+      "core-popover",
+      "core-sheet",
+      "core-language"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-timer",
+    "name": "Timer",
+    "group": "Shared dependencies",
+    "description": "A clock you start, pause, resume and stop, and a readout whose figures never shift: worked out from the clock, so sleep, a frozen tab and a closed page lose nothing, a clock set back takes nothing away, one tick serves every readout on the page, and a reload finds it still running.",
+    "files": [
+      "components/mu/system/core/timer/Timer.tsx",
+      "components/mu/system/core/timer/clock.ts",
+      "components/mu/system/core/timer/timer.css",
+      "components/mu/system/core/timer/words/ja.ts",
+      "components/mu/system/core/timer/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-format",
+      "core-language",
+      "core-motion"
     ],
     "packages": []
   },

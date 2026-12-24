@@ -1,0 +1,33 @@
+/* @mu-release 1.0.0 */
+/* ══ Time field ═══ a time in the core field's well, a clear key and the clock key at its end, 4 apart, and the day's
+   times in the core's list float. Zero specificity (:where); every number is a token. The well, the label, the lines,
+   the float and the rows are the core's own. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* figures keep their width, in the field and down the list, so the times line up */
+  :where(.mu-field.mu-time-field, .mu-time-field .mu-field, .mu-time-field-list) {
+    text-overflow: clip; /* all of a time that fits: an ellipsis would take its minutes */
+    font-variant-numeric: tabular-nums;
+  }
+  /* the list is as wide as its well, not a menu's least width: a time is short. A row's reason may widen it */
+  :where(.mu-time-field-list.mu-pop-list) {
+    width: var(--anchor-width);
+    min-width: max-content;
+  }
+  /* the two keys are a pair: 4 apart (the well's own even inset), not the well's 8 */
+  :where(.mu-time-field-key + .mu-time-field-key) {
+    margin-inline-start: calc(var(--mu-space-1) - var(--mu-space-2));
+  }
+  /* to a finger each key's target is 44 tall and stops at the middle of the 4 between the pair, so the two never
+     overlap; its other side reaches the core's full 4 */
+  @media (pointer: coarse) {
+    :where(.mu-time-field-key:has(+ .mu-time-field-key))::after {
+      inset-inline-end: calc(var(--mu-space-1) / -2);
+    }
+    :where(.mu-time-field-key + .mu-time-field-key)::after {
+      inset-inline-start: calc(var(--mu-space-1) / -2);
+    }
+  }
+}

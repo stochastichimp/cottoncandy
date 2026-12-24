@@ -4,7 +4,7 @@
 
 [Website](https://cottoncandy.dev) &ensp; [Components](https://cottoncandy.dev/system/components) &ensp; [Docs](https://cottoncandy.dev/docs) &ensp; [Install](#add-a-piece) &ensp; [Pro](#pro)
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/licence-night.svg"><img src="previews/badges/licence-day.svg" width="90" height="30" alt="Licence MIT"></picture></a> <a href="https://react.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/react-night.svg"><img src="previews/badges/react-day.svg" width="71" height="30" alt="React 19"></picture></a> <a href="https://tailwindcss.com"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/tailwind-night.svg"><img src="previews/badges/tailwind-day.svg" width="105" height="30" alt="Tailwind CSS 4"></picture></a> <a href="https://ui.shadcn.com/docs/cli"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/shadcn-night.svg"><img src="previews/badges/shadcn-day.svg" width="134" height="30" alt="Installs with shadcn"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/updated-night.svg"><img src="previews/badges/updated-day.svg" width="149" height="30" alt="Updated 24 Dec 2026"></picture></a> <a href="CATALOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/pieces-night.svg"><img src="previews/badges/pieces-day.svg" width="112" height="30" alt="Free pieces 130"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/licence-night.svg"><img src="previews/badges/licence-day.svg" width="90" height="30" alt="Licence MIT"></picture></a> <a href="https://react.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/react-night.svg"><img src="previews/badges/react-day.svg" width="71" height="30" alt="React 19"></picture></a> <a href="https://tailwindcss.com"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/tailwind-night.svg"><img src="previews/badges/tailwind-day.svg" width="105" height="30" alt="Tailwind CSS 4"></picture></a> <a href="https://ui.shadcn.com/docs/cli"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/shadcn-night.svg"><img src="previews/badges/shadcn-day.svg" width="134" height="30" alt="Installs with shadcn"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/updated-night.svg"><img src="previews/badges/updated-day.svg" width="149" height="30" alt="Updated 24 Dec 2026"></picture></a> <a href="CATALOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/pieces-night.svg"><img src="previews/badges/pieces-day.svg" width="112" height="30" alt="Free pieces 132"></picture></a>
 
 <p><picture>
   <source media="(min-width: 600px) and (prefers-color-scheme: dark)" srcset="previews/page/orders-desk-night.webp">
@@ -310,13 +310,13 @@ Pieces are tried in a real browser before they ship. Here is what that covers, a
 | **Reduced motion** | A piece lands in the same place without the movement. |
 | **Sizes** | Drawn from 320 pixels wide up to a desktop, in Chromium and WebKit.<br>*Firefox isn't part of the run.* |
 | **Installing** | Each piece is added alone to a new app, type checked and built.<br>*React 18 isn't supported.* |
-| **Languages** | 74 pieces carry their own words in Japanese and Simplified Chinese as well as English.<br>*For the others you pass your own words.* |
+| **Languages** | 76 pieces carry their own words in Japanese and Simplified Chinese as well as English.<br>*For the others you pass your own words.* |
 
 ## Every piece
 
-130 pieces, last updated 24 December 2026. Select a name to try it. Prefer pictures? They are all in the [catalogue](CATALOG.md).
+132 pieces, last updated 24 December 2026. Select a name to try it. Prefer pictures? They are all in the [catalogue](CATALOG.md).
 
-[Blocks](#blocks) &ensp; [Buttons and actions](#buttons-and-actions) &ensp; [Inputs](#inputs) &ensp; [Choosing](#choosing) &ensp; [Getting around](#getting-around) &ensp; [Menus and overlays](#menus-and-overlays) &ensp; [Tables and lists](#tables-and-lists) &ensp; [Charts and progress](#charts-and-progress) &ensp; [Status and messages](#status-and-messages) &ensp; [People and agents](#people-and-agents) &ensp; [Layout](#layout) &ensp; [Playful](#playful) &ensp; [Illustrations](#illustrations)
+[Blocks](#blocks) &ensp; [Buttons and actions](#buttons-and-actions) &ensp; [Inputs](#inputs) &ensp; [Choosing](#choosing) &ensp; [Getting around](#getting-around) &ensp; [Menus and overlays](#menus-and-overlays) &ensp; [Tables and lists](#tables-and-lists) &ensp; [Charts and progress](#charts-and-progress) &ensp; [Money and time](#money-and-time) &ensp; [Status and messages](#status-and-messages) &ensp; [People and agents](#people-and-agents) &ensp; [Layout](#layout) &ensp; [Playful](#playful) &ensp; [Illustrations](#illustrations)
 
 ### Blocks
 
@@ -408,6 +408,11 @@ Pieces are tried in a real browser before they ship. Here is what that covers, a
 - **[Insight card](https://cottoncandy.dev/system/insight-card)** &ensp;One thing to know, in a sentence, with a small chart or one big number under it<br>`npx shadcn@latest add https://cottoncandy.dev/r/insight-card.json`
 - **[Segmented progress bar](https://cottoncandy.dev/system/tick-bar)** &ensp;Progress toward a target, in small ticks<br>`npx shadcn@latest add https://cottoncandy.dev/r/tick-bar.json`
 - **[Progress](https://cottoncandy.dev/system/progress)** &ensp;Shows how far a task has come<br>`npx shadcn@latest add https://cottoncandy.dev/r/core-progress.json`
+
+### Money and time
+
+- **[Timer](https://cottoncandy.dev/system/timer-control)** &ensp;Start, pause and stop the time on a project<br>`npx shadcn@latest add https://cottoncandy.dev/r/timer-control.json`
+- **[Time entry](https://cottoncandy.dev/system/time-entry-row)** &ensp;One stretch of logged work: what, when and how long, changed in place<br>`npx shadcn@latest add https://cottoncandy.dev/r/time-entry-row.json`
 
 ### Status and messages
 

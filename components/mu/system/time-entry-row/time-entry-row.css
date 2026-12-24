@@ -1,0 +1,173 @@
+/* @mu-release 1.0.0 */
+/* ══ Time entry row: this item's own layout ═════════════════
+   Two lines of 14/20 over 13/18 at each end, 10 over and under, 15 in from a 3 edge in the project's colour that stops
+   where the words do. A hairline between two. Calm, one look. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-time-entry-row {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--mu-space-3);
+    min-inline-size: 0;
+    padding-block: var(--mu-space-2-5);
+    padding-inline-start: var(--mu-space-4);
+    color: var(--mu-ink);
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+  }
+  .mu-time-entry-row + .mu-time-entry-row {
+    border-block-start: 1px solid var(--mu-rule);
+  }
+  .mu-time-entry-row::before {
+    content: "";
+    position: absolute;
+    inset-block: var(--mu-space-2-5);
+    inset-inline-start: 0;
+    inline-size: 3px;
+    border-radius: calc(var(--mu-r-check) / 2);
+    background: var(--time-entry-row-c, var(--mu-ink-3));
+  }
+  .mu-time-entry-row-words {
+    display: grid;
+    flex: 1;
+    justify-items: start;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .mu-time-entry-row-sub {
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  /* what was done is the key, and the whole row is its target: its words wrap as plain words do */
+  .mu-time-entry-row .mu-time-entry-row-open.mu-key {
+    position: static;
+    display: block;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    block-size: auto;
+    min-block-size: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    white-space: normal;
+  }
+  .mu-time-entry-row-open [data-slot="key-words"] {
+    display: block;
+    overflow: visible;
+    text-box: normal;
+  }
+  .mu-time-entry-row .mu-time-entry-row-open.mu-key::after {
+    content: "";
+    position: absolute;
+    inset: 0 calc(var(--mu-space-2) * -1);
+    inline-size: auto;
+    block-size: auto;
+    translate: none;
+    border-radius: var(--mu-r-row);
+  }
+  .mu-time-entry-row .mu-time-entry-row-open.mu-key:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  .mu-time-entry-row .mu-time-entry-row-open.mu-key:focus-visible::after {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: calc(var(--mu-focus-width) * -1);
+  }
+  .mu-time-entry-row-clash {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-1-5);
+    color: var(--mu-ask-ink);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  .mu-time-entry-row-clash::before {
+    content: "";
+    flex: none;
+    inline-size: var(--mu-space-1-5);
+    block-size: var(--mu-space-1-5);
+    border-radius: var(--mu-r-pill);
+    background: currentcolor;
+  }
+  .mu-time-entry-row-end {
+    display: grid;
+    flex: none;
+    justify-items: end;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .mu-time-entry-row[data-running] .mu-timer {
+    color: var(--mu-ok-ink);
+    font: inherit;
+    font-weight: var(--mu-weight-medium);
+  }
+
+  /* ── changed in place ── */
+  .mu-time-entry-row-form {
+    display: grid;
+    flex: 1;
+    gap: var(--mu-space-3);
+    min-inline-size: 0;
+  }
+  /* a third each, on whole pixels, the last taking what is left over. Under 352 (a phone) a third has no room for a
+     time beside its clock key: From and To take half a row each, and the length the next row */
+  .mu-time-entry-row-times {
+    display: flex;
+    flex-wrap: wrap;
+    /* a field ends 6 under its well (its own empty line's gap), so 6 more makes the form's 12 */
+    gap: var(--mu-space-1-5) var(--mu-space-2);
+  }
+  .mu-time-entry-row-times > * {
+    flex: none;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    inline-size: max(
+      round(down, (100% - 2 * var(--mu-space-2)) / 3, 1px),
+      min(round(down, (100% - var(--mu-space-2)) / 2, 1px), (22 * var(--mu-space-4) - 100%) * 999)
+    );
+  }
+  .mu-time-entry-row-times > :last-child {
+    flex-grow: 1;
+  }
+  /* logged work has a time: there is nothing to clear, and an empty line holds no room */
+  .mu-time-entry-row-times button:has(+ button) {
+    display: none;
+  }
+  /* the one key left stands alone: a finger's target takes the room the other had */
+  @media (pointer: coarse) {
+    .mu-time-entry-row-times button + button::after {
+      inset-inline-start: calc(var(--mu-space-1) * -1);
+    }
+  }
+  .mu-time-entry-row-times .mu-field-error:empty {
+    min-block-size: 0;
+  }
+  .mu-time-entry-row-wrong {
+    margin: 0;
+    color: var(--mu-fail-ink);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  .mu-time-entry-row-keys {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+  }
+  .mu-time-entry-row-keys > span {
+    flex: 1;
+  }
+
+  @media (hover: hover) {
+    .mu-time-entry-row-open.mu-key:hover {
+      text-decoration: underline;
+      text-decoration-color: var(--mu-rule);
+      text-underline-offset: 3px;
+    }
+  }
+}

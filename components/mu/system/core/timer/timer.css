@@ -1,0 +1,58 @@
+/* @mu-release 1.0.0 */
+/* ══ Timer ═══ a running time in tabular figures, a state's dot before it. Zero specificity (:where); every number is
+   a token. The dot keeps its place in every state, and the figures keep the width of their digits, so a second, a
+   pause or a tenth hour never moves what stands beside them. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-timer) {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--mu-space-2);
+    color: var(--mu-ink);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    font-weight: var(--mu-weight-medium);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  :where(.mu-timer-time) {
+    /* a colon is as wide in every second, and the figures as wide in every state */
+    font-feature-settings: "tnum" 1;
+  }
+  :where(.mu-timer-dot) {
+    flex: none;
+    inline-size: var(--mu-space-1-5);
+    block-size: var(--mu-space-1-5);
+    border-radius: var(--mu-r-pill);
+    background: var(--mu-ink-3);
+  }
+  :where(.mu-timer[data-running] .mu-timer-dot) {
+    background: var(--mu-mint);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--mu-mint) 20%, transparent);
+  }
+  :where(.mu-timer[data-paused] .mu-timer-dot) {
+    background: var(--mu-amber);
+  }
+  :where(.mu-timer:not([data-running], [data-paused])) {
+    color: var(--mu-ink-3);
+  }
+  :where(.mu-timer[data-size="16"]) {
+    font-size: var(--mu-text-lg);
+    line-height: var(--mu-leading-lg);
+  }
+  :where(.mu-timer[data-size="32"]) {
+    font-size: var(--mu-text-figure);
+    line-height: var(--mu-leading-figure);
+    letter-spacing: var(--mu-tracking-title);
+    /* whole pixels wide, so the keys beside it land on the device's (its own width where calc-size is missing) */
+    inline-size: calc-size(max-content, round(up, size, 1px));
+  }
+  @media (forced-colors: active) {
+    :where(.mu-timer-dot) {
+      background: CanvasText;
+    }
+  }
+}

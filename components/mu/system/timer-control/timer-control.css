@@ -1,0 +1,52 @@
+/* @mu-release 1.0.0 */
+/* ══ Timer control: this item's own layout ══════════════════
+   The figure at 32 with its line right under it, the work 24 below on its project's edge, the keys at the end. It takes
+   the width it is given: 288 in a popover, a drawer's or a phone's. Calm, one look. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-timer-control,
+  .mu-timer-control > form {
+    display: grid;
+    gap: var(--mu-space-6);
+    min-inline-size: 0;
+    color: var(--mu-ink);
+  }
+  .mu-timer-control[data-idle] > form {
+    gap: var(--mu-space-4);
+  }
+  .mu-timer-control .mu-timer {
+    color: var(--mu-ink);
+    letter-spacing: var(--mu-tracking-title);
+  }
+  .mu-timer-control-line {
+    margin: var(--mu-space-1) 0 0;
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    text-wrap: balance;
+  }
+  .mu-timer-control[data-news="unsaved"] .mu-timer-control-line {
+    color: var(--mu-fail-ink);
+  }
+  .mu-timer-control-keys {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--mu-space-2);
+  }
+  .mu-timer-control-keys[data-stack] {
+    flex-flow: column;
+  }
+  .mu-timer-control-keys[data-stack] > * {
+    inline-size: 100%;
+  }
+  .mu-timer-control-dot {
+    display: block;
+    inline-size: var(--mu-space-2);
+    block-size: var(--mu-space-2);
+    margin: auto;
+    border-radius: var(--mu-space-0-5);
+  }
+}
