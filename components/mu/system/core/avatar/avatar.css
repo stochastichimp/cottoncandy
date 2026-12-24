@@ -93,12 +93,20 @@
     box-shadow: 0 0 0 var(--mu-space-0-5) var(--mu-avatar-cut-in);
     color: var(--mu-avatar-tone);
   }
-  /* waiting, under 40: a hollow ring, so it never reads as asking's solid dot */
-  :where(.mu-avatar-mark[data-mark="waiting"]:not([data-big])) {
+  /* waiting, under 40: a hollow ring, so it never reads as asking's solid dot; away, at every size */
+  :where(.mu-avatar-mark:is([data-mark="waiting"], [data-mark="away"]):not([data-big])) {
     background: var(--mu-avatar-cut-in);
     box-shadow:
       0 0 0 var(--mu-space-0-5) var(--mu-avatar-cut-in),
       inset 0 0 0 calc(var(--mu-avatar-m) / 4) var(--mu-avatar-tone);
+  }
+  /* away: the face gone quiet, its mark as strong as ever */
+  :where(.mu-avatar[data-away]) > :where(:not(.mu-avatar-mark)) {
+    opacity: 0.5;
+    filter: grayscale(1);
+  }
+  :where(.mu-avatar[data-away]) {
+    color: var(--mu-ink-3);
   }
   /* at 40 and up: the glyph (12 at 40, 14 at 46) on a disc of the surface with a faint rim */
   :where(.mu-avatar-mark[data-big]) {
@@ -209,7 +217,7 @@
       forced-color-adjust: none;
       background: CanvasText;
     }
-    :where(.mu-avatar-mark[data-mark="waiting"]:not([data-big])) {
+    :where(.mu-avatar-mark:is([data-mark="waiting"], [data-mark="away"]):not([data-big])) {
       background: Canvas;
       box-shadow: inset 0 0 0 calc(var(--mu-avatar-m) / 4) CanvasText;
     }

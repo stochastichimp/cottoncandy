@@ -11,6 +11,7 @@ const ja = {
     failed: "失敗",
     running: "作業中",
     unread: "未読{n}件",
+    away: "離席中",
   },
   "core-avatar-stack": {
     more: "他{n}人",

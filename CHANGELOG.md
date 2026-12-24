@@ -5,6 +5,7 @@ What changed in the free pieces, newest first. Dates are the day it reached this
 ## 24 December 2026
 
 **New**
+- `Avatar` can say someone is away (`mark="away"`): the face goes grey, with a hollow ring.
 - `Icon sidebar` opens (`folds`): the icons stay where they are and their names and counts come out beside them. A key, ⌘B or Ctrl+B does it, and the device remembers.
 - `Money amount` and `Printable page`: one amount in any currency, and an invoice, statement or receipt as it prints.
 - `Timer` and `Time entry`: start, pause and stop the time on a project, and put a logged hour right in its own row.

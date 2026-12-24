@@ -11,6 +11,7 @@ const zhHans = {
     failed: "失败",
     running: "工作中",
     unread: "{n}条未读",
+    away: "暂时离开",
   },
   "core-avatar-stack": {
     more: "另外{n}人",

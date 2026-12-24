@@ -17,7 +17,8 @@
    under 40 a 10, 8 or 6 dot. Done is mint, asking and waiting amber,
    failed cherry, running lilac (the turning arc at 40 and up), unread an
    ink count at 40 and up, an ink dot below; waiting is a hollow ring
-   there, so it never reads as asking. A mark swaps in place and never
+   there, so it never reads as asking. Away, the face goes grey and half
+   as strong, with a hollow ink ring at every size. A mark swaps in place and never
    arrives on the first render, and its word is said with the face
    ("asking you"; `labels`).
 
@@ -58,7 +59,7 @@ export const AVATAR_SIZES = [16, 20, 24, 28, 32, 40, 46] as const;
 export type AvatarSize = (typeof AVATAR_SIZES)[number];
 export const AVATAR_TINTS = ["pink", "sky", "lilac", "mint", "amber", "cherry"] as const;
 export type AvatarTint = (typeof AVATAR_TINTS)[number];
-export const AVATAR_MARKS = ["done", "asking", "waiting", "failed", "running", "unread"] as const;
+export const AVATAR_MARKS = ["done", "asking", "waiting", "failed", "running", "unread", "away"] as const;
 export type AvatarMark = (typeof AVATAR_MARKS)[number];
 
 export type AvatarProps = Omit<ComponentPropsWithoutRef<"span">, "children"> & {
@@ -93,6 +94,7 @@ export const AVATAR_MARK_WORDS: Record<AvatarMark, string> = {
   failed: "failed",
   running: "working",
   unread: "{n} unread",
+  away: "away",
 };
 const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -117,7 +119,7 @@ const SIZE: Record<AvatarSize, [string, string, string, string]> = {
   40: [v("size-xl"), v("icon-md"), v("icon-lg"), "md"],
   46: [`calc(${v("size-xl")} + ${v("space-1-5")})`, `calc(${v("icon-md")} + ${v("space-0-5")})`, v("icon-lg"), "lg"],
 };
-/* each mark's tone: done mint, asking and waiting amber, failed cherry, running lilac, unread ink */
+/* each mark's tone: done mint, asking and waiting amber, failed cherry, running lilac, unread and away ink */
 const TONE: Record<AvatarMark, string> = {
   done: "mint",
   asking: "amber",
@@ -125,6 +127,7 @@ const TONE: Record<AvatarMark, string> = {
   failed: "cherry",
   running: "lilac",
   unread: "ink-2",
+  away: "ink-3",
 };
 const sized = (size: AvatarSize) => {
   const [s, m, g, t] = SIZE[size];
@@ -138,7 +141,7 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
   const [failed, setFailed] = useState<string>();
   const picture = src && failed !== src && !loading;
   const kind = loading ? "bone" : picture ? "picture" : size === 16 ? "dot" : glyph ? "agent" : "initials";
-  const big = size >= 40;
+  const big = size >= 40 && mark !== "away";
   // a server-drawn picture that failed before the page woke never fires onError: read it as it stands
   const img = useRef<HTMLImageElement>(null);
   useIso(() => {
@@ -161,6 +164,7 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
       data-mu-system="core"
       data-size={size}
       data-kind={kind}
+      data-away={mark === "away" || undefined}
       style={{ ...sized(size), "--mu-avatar-tint": v(tint ?? (glyph ? "sky" : "ink")), ...style } as CSSProperties}
       className={cn("mu-avatar", className)}
     >
