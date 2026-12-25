@@ -7,6 +7,7 @@ const ja = {
   banner: {
     dismiss: "閉じる",
     failed: "うまくいきませんでした。このお知らせは表示したままにします。",
+    details: "詳細",
     connecting: "接続中",
     connectingLine: "接続すると、送った内容が届きます。",
     reconnecting: "再接続中",

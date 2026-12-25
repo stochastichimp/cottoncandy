@@ -33,11 +33,10 @@ import {
   type RefObject,
   useId,
   useRef,
-  useState,
 } from "react";
 import { cn } from "@/lib/utils";
-import { carry, clearOf, giveBack, PLACE, settle, usePhone } from "../float";
-import { composing, focusBy, type KeyLike } from "../input";
+import { carry, clearOf, giveBack, PLACE, settle, useOpen, usePhone } from "../float";
+import { composing, dragShut, FOOT, focusBy, type KeyLike } from "../input";
 import { Keycap } from "../keycap/Keycap";
 
 const glyph = (d: string, cls?: string) => (
@@ -62,14 +61,14 @@ export function stagger(el: HTMLElement | null) {
  * the list's own. */
 export function pageKeys(e: KeyLike & { key: string; currentTarget: HTMLElement; preventDefault: () => void }) {
   if (composing(e)) return;
-  if (e.key !== "PageDown" && e.key !== "PageUp") return;
+  const by = { PageDown: 1, PageUp: -1 }[e.key];
   const rows = [...e.currentTarget.querySelectorAll<HTMLElement>(".mu-menu-item:not([data-disabled])")];
   const first = rows[0];
-  if (!first) return;
+  if (!by || !first) return;
   e.preventDefault();
   const at = rows.findIndex((r) => r.hasAttribute("data-highlighted"));
   const step = Math.max(1, Math.floor(e.currentTarget.clientHeight / first.offsetHeight) - 1);
-  const to = Math.min(rows.length - 1, Math.max(0, Math.max(at, 0) + (e.key === "PageDown" ? step : -step)));
+  const to = Math.min(rows.length - 1, Math.max(0, Math.max(at, 0) + by * step));
   // the list scrolls to it: a page key may land past the edge of the view
   focusBy(rows[to], { preventScroll: false });
 }
@@ -112,15 +111,20 @@ export type MenuProps = Omit<ComponentPropsWithoutRef<"div">, "children"> & {
   /** True (the default): the page behind it is held while it is open (no scroll, a press outside only shuts it).
    *  False for a menu bar's menus, so a press on the next name opens that menu at once. */
   modal?: boolean;
+  /** It picks a value (an agent, an order, a view): on a phone it opens as a sheet from the foot, as a select's list
+   *  does, under this name (`true` where its own groups say it). Left out, it is a list of actions, a small menu
+   *  everywhere. */
+  pick?: string | true;
 };
 
 export const Menu = forwardRef<HTMLDivElement, MenuProps>(function Menu(
   {
     trigger,
     children,
-    open,
+    open: held,
     defaultOpen,
     onOpenChange,
+    pick,
     side = "bottom",
     align = "start",
     modal = true,
@@ -132,12 +136,13 @@ export const Menu = forwardRef<HTMLDivElement, MenuProps>(function Menu(
   // the opener, kept through the close: the trigger's merged ref is new each render, so React clears it in the very
   // commit that runs finalFocus; a row deleted from this menu leaves it here, disconnected, for giveBack's fallback
   const from = useRef<Element | null>(null);
+  const [open, setOpen] = useOpen(held, defaultOpen, onOpenChange);
+  const sheet = usePhone() && !!pick;
   return (
     <Base.Root
       open={open}
-      defaultOpen={defaultOpen}
       modal={modal}
-      onOpenChange={(o) => onOpenChange?.(o)}
+      onOpenChange={setOpen}
       onOpenChangeComplete={(o) => !o && settle(from.current)}
     >
       <Base.Trigger
@@ -148,11 +153,13 @@ export const Menu = forwardRef<HTMLDivElement, MenuProps>(function Menu(
         data-mu-layer-trigger=""
       />
       <Base.Portal>
+        {sheet && <Base.Backdrop data-mu-layer="menu" data-mu-system="core" className="mu-scrim" />}
         <Base.Positioner
           {...PLACE}
           sideOffset={({ anchor }) => clearOf(from.current, anchor.height)}
           side={side}
           align={align}
+          {...(sheet && FOOT)}
           data-mu-system="core"
           className="mu-float-pos"
         >
@@ -165,8 +172,11 @@ export const Menu = forwardRef<HTMLDivElement, MenuProps>(function Menu(
             ref={popupRef(ref, from)}
             finalFocus={giveBack(from)}
             data-mu-system="core"
+            data-sheet={sheet || undefined}
             className={cn("mu-float mu-menu", className)}
           >
+            {sheet && <div className="mu-menu-grab" onPointerDown={dragShut(() => setOpen(false))} />}
+            {sheet && <div className="mu-menu-title">{pick}</div>}
             {children}
           </Base.Popup>
         </Base.Positioner>
@@ -184,11 +194,11 @@ type RowFace = {
 // an off row's reason: a line of its own under the words, which wraps and stays readable while the row fades, so the
 // words keep their room (beside them at the end, a reason squeezed a name to "Mo…")
 const reasonOf = (id: string, why: ReactNode) =>
-  why ? (
+  why && (
     <span id={id} className="mu-menu-reason">
       {why}
     </span>
-  ) : null;
+  );
 
 export type MenuItemProps = Omit<ComponentPropsWithoutRef<typeof Base.Item>, "children" | "className"> &
   RowFace & {
@@ -201,6 +211,8 @@ export type MenuItemProps = Omit<ComponentPropsWithoutRef<typeof Base.Item>, "ch
     danger?: boolean;
     /** Why an off row can't run now ("Owner only"), on a line under its words in ink-3, read with it. */
     reason?: string;
+    /** A second line under the words, in ink-3 ("Reads, changes nothing"), read with the row. */
+    description?: ReactNode;
     /** The current value in a picker of actions (a status, a model): its words in ink at 500 and a tick at its end
      *  (aria-current). For a choice that is the menu's whole job, the radio items say it instead. */
     selected?: boolean;
@@ -209,20 +221,20 @@ export type MenuItemProps = Omit<ComponentPropsWithoutRef<typeof Base.Item>, "ch
 
 /** A row: its glyph, its words, then its end (a figure), a keycap or tick; an off row's reason under its words. */
 export const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>(function MenuItem(
-  { icon, end, shortcut, danger, reason, selected, children, className, ...rest },
+  { icon, end, shortcut, danger, reason, description, selected, children, className, ...rest },
   ref,
 ) {
   const id = useId();
-  const why = rest.disabled && reason;
+  const why = (rest.disabled && reason) || description;
   return (
     <Base.Item
       data-slot="menu-item"
+      // a place you are on may name its kind ("page"), in `rest`; selected alone says true
+      aria-current={selected || undefined}
       {...rest}
       ref={ref}
       data-danger={danger || undefined}
       data-selected={selected || undefined}
-      // a place you are on may name its kind ("page"); selected alone says true
-      aria-current={rest["aria-current"] ?? (selected || undefined)}
       aria-describedby={why ? id : rest["aria-describedby"]}
       className={cn("mu-menu-item", className)}
     >
@@ -348,7 +360,7 @@ export const MenuSub = forwardRef<HTMLDivElement, MenuSubProps>(function MenuSub
   ref,
 ) {
   const from = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useOpen();
   const drill = usePhone();
   const parent = () => from.current?.closest<HTMLElement>(".mu-menu") ?? null;
   return (

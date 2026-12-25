@@ -95,6 +95,7 @@
   :where(.mu-modal-desc) {
     margin: var(--mu-space-2) 0 0;
     color: var(--mu-ink-2);
+    text-wrap: pretty;
   }
   /* the form: 16 under the words, its fields 6 apart as a field's label and line are. It scrolls between the head
      and the keys, edge to edge, so its fields keep the modal's inset and their rings 4 of room (its margins give the
@@ -144,6 +145,8 @@
   }
   :where(.mu-modal-back) {
     margin-inline-start: calc(-1 * var(--mu-key-pad-q, 0px));
+    /* as wide as its words and the inset it hangs over, or a short word is cut */
+    max-width: calc(100% + var(--mu-key-pad-q, 0px));
   }
   :where(.mu-modal-note) {
     min-width: 0;
@@ -215,14 +218,15 @@
     color: var(--mu-ink-3);
   }
 
-  /* a phone, to a finger: the alert stays centred, 24 from the sides; the plate over the title, the keys stacked full
-     width with the verb first */
+  /* a phone, to a finger: the alert stays centred, 24 from the sides, 20 in and 16 apart, with no plate; the no and the
+     verb share one row, each at least half of it. One too long for its half puts them one over the other, the verb on
+     top (the row is even, so its halves are whole pixels) */
   @media (pointer: coarse) and (width < 600px) {
+    /* its corner no rounder than its inset, so the keys at its foot stand clear of the curve */
     :where(.mu-modal[data-alert]) {
+      --mu-modal-in: var(--mu-space-5);
+      border-radius: min(var(--mu-r-modal), var(--mu-modal-in));
       width: calc(100% - 2 * var(--mu-space-6));
-    }
-    :where(.mu-modal-lead) {
-      flex-flow: column;
     }
     :where(.mu-modal[data-alert] > .mu-modal-form) {
       padding-inline-start: var(--mu-modal-in);
@@ -230,12 +234,17 @@
     :where(.mu-modal[data-alert] .mu-modal-title) {
       line-height: var(--mu-leading-lg);
     }
+    :where(.mu-modal[data-alert] > .mu-modal-error) {
+      margin-block-end: 0;
+    }
     :where(.mu-modal[data-alert] .mu-modal-foot) {
-      display: grid;
-      justify-content: stretch;
+      flex-wrap: wrap-reverse;
+      max-inline-size: round(down, 100%, 2px);
+      margin-block-start: var(--mu-space-4);
     }
     :where(.mu-modal[data-alert] .mu-modal-foot > *) {
-      min-width: 100%;
+      flex: 1 1 auto;
+      min-width: calc(50% - var(--mu-space-1));
     }
   }
 

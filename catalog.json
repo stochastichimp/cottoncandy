@@ -81,6 +81,7 @@
     "description": "How the app looks and moves on this device: light, motion, playful moments and sounds, each saved on change.",
     "files": [
       "components/mu/system/blocks/appearance-block/AppearanceBlock.tsx",
+      "components/mu/system/blocks/appearance-block/worn.ts",
       "components/mu/system/blocks/appearance-block/appearance-block.css",
       "components/mu/system/blocks/appearance-block/words/ja.ts",
       "components/mu/system/blocks/appearance-block/words/zh-Hans.ts"
@@ -210,11 +211,22 @@
     "description": "The app's list of chats: search and New chat, the views, folders that fold, each agent's row with its state, and a strip of faces when folded.",
     "files": [
       "components/mu/system/blocks/sidebar-block/SidebarBlock.tsx",
+      "components/mu/system/blocks/sidebar-block/ChatThreads.tsx",
+      "components/mu/system/blocks/sidebar-block/ChatMenu.tsx",
+      "components/mu/system/blocks/sidebar-block/ListView.tsx",
+      "components/mu/system/blocks/sidebar-block/FolderMenu.tsx",
       "components/mu/system/blocks/sidebar-block/sidebar-block.css",
       "components/mu/system/blocks/sidebar-block/words/ja.ts",
       "components/mu/system/blocks/sidebar-block/words/zh-Hans.ts"
     ],
     "requires": [
+      "core-badge",
+      "core-row",
+      "core-area-menu",
+      "core-toast",
+      "core-menu",
+      "core-field",
+      "core-dialog",
       "core-input",
       "core-tokens",
       "core-key",
@@ -230,7 +242,8 @@
       "core-states",
       "entity-row",
       "search-field",
-      "empty-view"
+      "empty-view",
+      "core-format"
     ],
     "packages": [],
     "preview": "previews/light/sidebar-block.webp",
@@ -660,6 +673,7 @@
       "components/mu/system/core/otp-field/words/zh-Hans.ts"
     ],
     "requires": [
+      "core-action",
       "core-tokens",
       "core-format",
       "core-field",
@@ -981,7 +995,7 @@
     "name": "Switch",
     "group": "Choosing",
     "line": "Turns a setting on or off straight away",
-    "description": "A setting that acts the moment it flips: a pill track (28, 36 or 40 wide) with a raised thumb that stretches toward where it goes and rides a glide, ink when on, never a meaning colour; it drags, it waits with a spinner while the server confirms, off it says why, and with a label it is a settings row.",
+    "description": "A setting that acts the moment it flips: a pill track (28, 36 or 40 wide) with a raised thumb that stretches toward where it goes and rides a glide, green when on; it drags, it waits with a spinner while the server confirms, off it says why, and with a label it is a settings row.",
     "files": [
       "components/mu/system/core/switch/Switch.tsx",
       "components/mu/system/core/switch/switch.css"
@@ -1502,6 +1516,7 @@
       "core-card-header",
       "core-checkbox",
       "core-column-grip",
+      "core-float",
       "core-format",
       "core-icon",
       "core-input",
@@ -1665,6 +1680,7 @@
     "description": "A row of the chat list: the agent's orb and its state, what it is doing now or its last word, when, and what is unread.",
     "files": [
       "components/mu/system/entity-row/EntityRow.tsx",
+      "components/mu/system/entity-row/carry.ts",
       "components/mu/system/entity-row/entity-row.css",
       "components/mu/system/entity-row/words/ja.ts",
       "components/mu/system/entity-row/words/zh-Hans.ts"
@@ -1678,7 +1694,11 @@
       "core-icon",
       "core-format",
       "core-unseen",
-      "core-language"
+      "core-language",
+      "core-lanes",
+      "core-motion",
+      "core-reorder",
+      "core-announcer"
     ],
     "packages": [],
     "preview": "previews/light/entity-row.webp",
@@ -2023,11 +2043,14 @@
     "requires": [
       "core-tokens",
       "core-action",
+      "core-format",
       "core-icon",
       "core-input",
       "core-key",
       "core-link",
-      "core-skeleton"
+      "core-plate",
+      "core-skeleton",
+      "core-unseen"
     ],
     "packages": [],
     "preview": "previews/light/insight-card.webp",
@@ -2119,6 +2142,7 @@
     "description": "A document as it prints: an invoice, a statement, a receipt or a contract, read or written on the page itself.",
     "files": [
       "components/mu/system/paper-page/PaperPage.tsx",
+      "components/mu/system/paper-page/PaperThumb.tsx",
       "components/mu/system/paper-page/paper-page.css",
       "components/mu/system/paper-page/words/ja.ts",
       "components/mu/system/paper-page/words/zh-Hans.ts"
@@ -2139,8 +2163,7 @@
       "core-popover",
       "core-reorder",
       "core-textarea",
-      "core-unseen",
-      "core-float"
+      "core-unseen"
     ],
     "packages": [],
     "preview": "previews/light/paper-page.webp",
@@ -2156,6 +2179,7 @@
     "description": "The running timer at full size: pick a project, start, pause, stop, and say what happened while the page was closed.",
     "files": [
       "components/mu/system/timer-control/TimerControl.tsx",
+      "components/mu/system/timer-control/TimerChip.tsx",
       "components/mu/system/timer-control/timer-control.css",
       "components/mu/system/timer-control/words/ja.ts",
       "components/mu/system/timer-control/words/zh-Hans.ts"
@@ -2163,11 +2187,13 @@
     "requires": [
       "core-tokens",
       "core-key",
+      "core-popover",
       "core-field",
       "core-float",
       "core-select",
       "core-timer",
-      "time-entry-row",
+      "core-input",
+      "core-time-field",
       "core-action",
       "core-format",
       "core-icon",
@@ -2233,7 +2259,6 @@
       "core-input",
       "core-key",
       "core-marks",
-      "core-plate",
       "core-well",
       "core-action",
       "core-copy-key",
@@ -2446,6 +2471,7 @@
     ],
     "requires": [
       "core-tokens",
+      "core-plate",
       "core-marks",
       "core-badge",
       "core-announcer",
@@ -2465,10 +2491,80 @@
     "name": "Bot avatar",
     "group": "People and agents",
     "line": "A robot face for each agent, in its own colour",
-    "description": "An agent's face, the orb's sibling: a small satin robot head in one of eight muted tints, a state mark at 45°, and live eyes that move with the agent's state.",
+    "description": "An agent's face, the orb's sibling: a small satin robot head in one of eight lively tints, a state mark at 45°, and live eyes that move with the agent's state.",
     "files": [
       "components/mu/system/core/bot/Bot.tsx",
       "components/mu/system/core/bot/bot.css",
+      "public/mu/bot/2/bot-grey-16.svg",
+      "public/mu/bot/2/bot-grey-24.svg",
+      "public/mu/bot/2/bot-grey-28.svg",
+      "public/mu/bot/2/bot-grey-32.svg",
+      "public/mu/bot/2/bot-grey-36.svg",
+      "public/mu/bot/2/bot-grey-46.svg",
+      "public/mu/bot/2/bot-grey-64.svg",
+      "public/mu/bot/2/bot-screen-16.svg",
+      "public/mu/bot/2/bot-screen-24.svg",
+      "public/mu/bot/2/bot-screen-28.svg",
+      "public/mu/bot/2/bot-screen-32.svg",
+      "public/mu/bot/2/bot-screen-36.svg",
+      "public/mu/bot/2/bot-screen-46.svg",
+      "public/mu/bot/2/bot-screen-64.svg",
+      "public/mu/bot/2/bot-navy-16.svg",
+      "public/mu/bot/2/bot-navy-24.svg",
+      "public/mu/bot/2/bot-navy-28.svg",
+      "public/mu/bot/2/bot-navy-32.svg",
+      "public/mu/bot/2/bot-navy-36.svg",
+      "public/mu/bot/2/bot-navy-46.svg",
+      "public/mu/bot/2/bot-navy-64.svg",
+      "public/mu/bot/2/bot-petrol-16.svg",
+      "public/mu/bot/2/bot-petrol-24.svg",
+      "public/mu/bot/2/bot-petrol-28.svg",
+      "public/mu/bot/2/bot-petrol-32.svg",
+      "public/mu/bot/2/bot-petrol-36.svg",
+      "public/mu/bot/2/bot-petrol-46.svg",
+      "public/mu/bot/2/bot-petrol-64.svg",
+      "public/mu/bot/2/bot-sage-16.svg",
+      "public/mu/bot/2/bot-sage-24.svg",
+      "public/mu/bot/2/bot-sage-28.svg",
+      "public/mu/bot/2/bot-sage-32.svg",
+      "public/mu/bot/2/bot-sage-36.svg",
+      "public/mu/bot/2/bot-sage-46.svg",
+      "public/mu/bot/2/bot-sage-64.svg",
+      "public/mu/bot/2/bot-sand-16.svg",
+      "public/mu/bot/2/bot-sand-24.svg",
+      "public/mu/bot/2/bot-sand-28.svg",
+      "public/mu/bot/2/bot-sand-32.svg",
+      "public/mu/bot/2/bot-sand-36.svg",
+      "public/mu/bot/2/bot-sand-46.svg",
+      "public/mu/bot/2/bot-sand-64.svg",
+      "public/mu/bot/2/bot-clay-16.svg",
+      "public/mu/bot/2/bot-clay-24.svg",
+      "public/mu/bot/2/bot-clay-28.svg",
+      "public/mu/bot/2/bot-clay-32.svg",
+      "public/mu/bot/2/bot-clay-36.svg",
+      "public/mu/bot/2/bot-clay-46.svg",
+      "public/mu/bot/2/bot-clay-64.svg",
+      "public/mu/bot/2/bot-plum-16.svg",
+      "public/mu/bot/2/bot-plum-24.svg",
+      "public/mu/bot/2/bot-plum-28.svg",
+      "public/mu/bot/2/bot-plum-32.svg",
+      "public/mu/bot/2/bot-plum-36.svg",
+      "public/mu/bot/2/bot-plum-46.svg",
+      "public/mu/bot/2/bot-plum-64.svg",
+      "public/mu/bot/2/bot-graphite-16.svg",
+      "public/mu/bot/2/bot-graphite-24.svg",
+      "public/mu/bot/2/bot-graphite-28.svg",
+      "public/mu/bot/2/bot-graphite-32.svg",
+      "public/mu/bot/2/bot-graphite-36.svg",
+      "public/mu/bot/2/bot-graphite-46.svg",
+      "public/mu/bot/2/bot-graphite-64.svg",
+      "public/mu/bot/2/bot-silver-16.svg",
+      "public/mu/bot/2/bot-silver-24.svg",
+      "public/mu/bot/2/bot-silver-28.svg",
+      "public/mu/bot/2/bot-silver-32.svg",
+      "public/mu/bot/2/bot-silver-36.svg",
+      "public/mu/bot/2/bot-silver-46.svg",
+      "public/mu/bot/2/bot-silver-64.svg",
       "public/mu/bot/1/bot-grey-16.svg",
       "public/mu/bot/1/bot-grey-24.svg",
       "public/mu/bot/1/bot-grey-28.svg",
@@ -2697,6 +2793,7 @@
     "line": "An icon on its own small tile, at the start of a row or a header",
     "description": "The 28px ink plate a state's glyph sits on at the start of a header or a row, the glyph in the tone a piece hands it; a new glyph swaps in place.",
     "files": [
+      "components/mu/system/core/plate/hue.ts",
       "components/mu/system/core/plate/Plate.tsx",
       "components/mu/system/core/plate/plate.css"
     ],
@@ -2718,6 +2815,7 @@
     "description": "One glyph on the icon ladder (12, 14, 16, 20) at 1.75 real pixels whatever its size (1.5 at 12), in its parent's colour; only drawn beside words, named with label when it stands alone.",
     "files": [
       "components/mu/system/core/icon/Icon.tsx",
+      "components/mu/system/core/icon/FileSign.tsx",
       "components/mu/system/core/icon/icon.css",
       "components/mu/system/core/icon/icons.ts"
     ],
@@ -3919,6 +4017,19 @@
     "description": "How the core reads a person's input: composing(e) keeps Enter, Esc, the arrows and typed letters for an input method while it composes; one long press (480ms within 6px); focusBy(el) moves focus by script with a ring only after a key.",
     "files": [
       "components/mu/system/core/input.ts"
+    ],
+    "requires": [
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-lanes",
+    "name": "Lanes",
+    "group": "Shared dependencies",
+    "description": "Lanes side by side, each a list down (a board's columns, a week's days), and items moved among them: laneKey(e, el, sizes, lane, index, ok, carry?) says where a key goes (↑ ↓ a place, Shift, Home, End and Page the ends, ← → the next lane it may go to, mirrored under rtl); rectsIn and glideIn glide the items from where they stood once a move is drawn (FLIP), useGlide does both; raise(el) lifts an item in hand over everything that would cut it; copyOf(el, key) makes the copy a hand carries, out of the reading order.",
+    "files": [
+      "components/mu/system/core/lanes.ts"
     ],
     "requires": [
       "core-tokens"

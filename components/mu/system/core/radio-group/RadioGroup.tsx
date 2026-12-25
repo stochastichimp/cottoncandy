@@ -13,7 +13,11 @@
    dot at the end of the title line and the hint under it (an option's
    `lead` puts its glyph on a 40 tile before a 16/22 title); the chosen
    tile has a 1px ink edge, hover a 30% one, and the tiles stack in a
-   narrow group. The arrows move and choose, round from the last to the
+   narrow group. In a panel (`variant="panel"`): a menu's rows in a float
+   of your own (32, 44 to a finger, the same wash under a pointer), the
+   words, the hint on the same line, every hint starting where the
+   longest words end, and a tick at the chosen row's end, its ink on the
+   row's inset. The arrows move and choose, round from the last to the
    first, and pass over an option that is off; an off option is at 0.45
    and its reason is its hint. The dot grows in from .6 over 120ms, and a
    tile's edge changes on --mu-morph; nothing travels between options.
@@ -71,6 +75,13 @@ const ends = (e: KeyboardEvent<HTMLElement>) => {
   to.click();
 };
 
+/* the menu's tick, for a row's end */
+const TICK = (
+  <svg viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M3.5 8.5l3 3 6-7" />
+  </svg>
+);
+
 export type RadioOption<V extends string = string> = {
   value: V;
   /** The option's words. */
@@ -109,8 +120,9 @@ export type RadioGroupProps<V extends string = string> = Omit<
   hint?: ReactNode;
   /** What is wrong (a required group left empty): the dots' edges turn cherry and the line says it. */
   error?: ReactNode;
-  /** list: a dot then the words; cards: a tile each; swatches: a chip of each option's `color`, named by its label. */
-  variant?: "list" | "cards" | "swatches";
+  /** list: a dot then the words; cards: a tile each; panel: a menu's rows, the hint beside the words and a tick at the
+   *  end; swatches: a chip of each option's `color`, named by its label. */
+  variant?: "list" | "cards" | "panel" | "swatches";
   /** Swatches: a grid this many across, where ArrowUp and ArrowDown move a column (and choose). */
   columns?: number;
   /** Swatches: each option's label in the core tooltip, on a rest or a key's focus. */
@@ -149,7 +161,8 @@ function RadioGroupInner<V extends string>(
   ref: ForwardedRef<HTMLDivElement>,
 ) {
   const uid = useId();
-  const cards = variant === "cards";
+  const panel = variant === "panel";
+  const cards = variant === "cards" || panel;
   const chips = variant === "swatches";
   // the options' keys: each value, and its count where a list names one twice
   const seen = new Map<string, number>();
@@ -268,12 +281,13 @@ function RadioGroupInner<V extends string>(
                 nativeButton
                 render={<button type="button" />}
                 inputRef={pinInput()}
-                className={cn("mu-radio-tile", o.className)}
+                className={panel ? cn("mu-radio-line mu-hit", o.className) : cn("mu-radio-tile", o.className)}
                 data-lead={o.lead != null || undefined}
+                data-first-stop={(panel && o.value === value) || undefined}
                 aria-labelledby={`${id}-l`}
                 aria-describedby={note != null ? `${id}-h` : undefined}
               >
-                {o.lead != null && (
+                {o.lead != null && !panel && (
                   <span aria-hidden="true" className="mu-radio-lead">
                     {o.lead}
                   </span>
@@ -281,9 +295,15 @@ function RadioGroupInner<V extends string>(
                 <span id={`${id}-l`} className="mu-radio-label">
                   {o.label}
                 </span>
-                <span aria-hidden="true" className="mu-radio-box" data-size={size}>
-                  {dot}
-                </span>
+                {panel ? (
+                  <Radio.Indicator aria-hidden="true" className="mu-radio-tick">
+                    {TICK}
+                  </Radio.Indicator>
+                ) : (
+                  <span aria-hidden="true" className="mu-radio-box" data-size={size}>
+                    {dot}
+                  </span>
+                )}
                 {note != null && (
                   <span id={`${id}-h`} className="mu-radio-hint">
                     {note}

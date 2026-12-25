@@ -20,7 +20,17 @@ const ja = {
     pick: "プロジェクトを選択",
     note: "作業内容",
     start: "開始",
+    change: "変更",
+    began: "開始時刻",
+    save: "保存",
+    cancel: "キャンセル",
     failed: "うまくいきませんでした。タイマーはそのままです。",
+  },
+  "timer-chip": {
+    timer: "タイマー",
+    open: "タイマー、{project}",
+    stop: "タイマーを停止",
+    retry: "まだ保存されていません。もう一度保存",
   },
 } satisfies WordPack;
 

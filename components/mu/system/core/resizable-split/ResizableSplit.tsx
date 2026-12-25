@@ -67,7 +67,8 @@ export type ResizableSplitProps = Omit<ComponentPropsWithoutRef<"div">, "childre
   children?: ReactNode;
   /** The pane's width (controlled, with onSizeChange). */
   size?: number;
-  /** The pane's first width, and what a double-click puts back. */
+  /** The pane's width until a person sizes it (it may change with what the pane shows), and what a double-click puts
+   *  back. */
   defaultSize?: number;
   onSizeChange?: (size: number) => void;
   min?: number;
@@ -134,17 +135,23 @@ export const ResizableSplit = forwardRef<HTMLDivElement, ResizableSplitProps>(fu
           ? maxProp(length)
           : (length * parseFloat(maxProp)) / 100,
   );
-  const [sizeOwn, setSizeOwn] = useState(defaultSize);
+  // null until a person sizes it: then theirs wins over the first width, whatever that becomes
+  const [sizeOwn, setSizeOwn] = useState<number | null>(null);
   const [foldOwn, setFoldOwn] = useState(defaultFolded);
-  const size = sizeProp ?? sizeOwn;
+  const first = clamp(defaultSize, min, max);
+  const size = sizeProp ?? sizeOwn ?? first;
   const folded = !!fold && (foldedProp ?? foldOwn);
   const [move, setMove] = useState<"" | "drag" | "step" | "fold">("");
-  const setSize = (n: number, how: typeof move) => {
+  // nothing is written before a change: an effect run twice (StrictMode) would write the first width over the kept one
+  const changed = useRef(false);
+  const setSize = (n: number | null, how: typeof move) => {
+    changed.current = true;
     setMove(how);
     setSizeOwn(n);
-    onSizeChange?.(n);
+    onSizeChange?.(n ?? first);
   };
   const setFolded = (f: boolean) => {
+    changed.current = true;
     setMove("fold");
     setFoldOwn(f);
     onFoldedChange?.(f);
@@ -175,13 +182,13 @@ export const ResizableSplit = forwardRef<HTMLDivElement, ResizableSplitProps>(fu
     if (length && size > max) setSize(Math.round(max), "");
   });
   useEffect(() => {
-    if (!storeKey || move === "drag") return;
+    if (!storeKey || move === "drag" || !changed.current) return;
     try {
-      localStorage.setItem(storeKey, JSON.stringify({ size, folded }));
+      localStorage.setItem(storeKey, JSON.stringify({ size: sizeProp ?? sizeOwn, folded }));
     } catch {
       // no storage: nothing is kept
     }
-  }, [storeKey, size, folded, move]);
+  }, [storeKey, sizeProp, sizeOwn, folded, move]);
 
   const dir = useRef(1);
   const down = (e: PointerEvent<HTMLHRElement>) => {
@@ -262,7 +269,7 @@ export const ResizableSplit = forwardRef<HTMLDivElement, ResizableSplitProps>(fu
           aria-valuemax={Math.round(Math.min(max, 1e5))}
           onPointerDown={down}
           onKeyDown={key}
-          onDoubleClick={() => (folded ? setFolded(false) : setSize(clamp(defaultSize, min, max), "fold"))}
+          onDoubleClick={() => (folded ? setFolded(false) : setSize(null, "fold"))}
         />
         <i className="mu-split-grip" />
         {move === "drag" && <span className="mu-split-chip">{fill(L.width, { n: width })}</span>}

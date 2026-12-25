@@ -27,7 +27,7 @@
 
    On a phone (a finger, under 600) it is the core sheet from the foot:
    your name as its title and your address under it, Theme as the theme
-   switch's segmented, full width at 44, the rows at 44, and Sign out as
+   switch's segmented, full width at 36, the rows at 44, and Sign out as
    the key at the
    thumb. A phone has no keyboard, so no shortcuts row and no keycaps.
 

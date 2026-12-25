@@ -18,6 +18,8 @@ const zhHans = {
     length: "时长",
     lengthError: "请按1:30的格式输入",
     delete: "删除",
+    more: "更多",
+    moreName: "更改项目、日期或是否可开票",
     cancel: "取消",
     save: "保存",
     failed: "未能保存。你的更改还在这里。",

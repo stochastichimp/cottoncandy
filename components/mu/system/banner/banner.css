@@ -1,65 +1,90 @@
 /* @mu-release 1.0.0 */
 /* ══ Banner: this item's own layout ═══════════════════════════
-   The core's well, plate and keys draw themselves; this sheet lays them in
-   one row, 12 in (the well's own corner, so every corner inside it is
-   right) and 10 apart, as the approval card's head, the words' first line
-   centred on the 28 plate, and colours the
-   well's edge for ask and fail. Zero specificity (:where), every number a
-   token. The root is its own width's container: under 600 (the core's
-   first container threshold) the action takes a line of its own under the
-   words. Under forced colours the well's edge, and the heavier edge of ask
-   and fail, are drawn as outlines and borders in the system's text colour. */
+   The core's well and keys draw themselves; this sheet lays them in one slim row, 40 tall for a fact alone (44 to a
+   finger) and 56 with its line: the mark and the words, then the keys at the end, centred on the row. The keys go
+   under the words where those would have less than 160. Zero specificity (:where), every number a token. Under forced colours the
+   well's edge, and the heavier edge of ask and fail, are drawn as outlines and borders in the system's text colour. */
 
 @layer theme, base, components, utilities;
 
 @layer components {
   :where(.mu-banner) {
-    container-type: inline-size;
-    display: block;
-    /* a container is sized from outside: in a parent that shrinks to fit its content it would fold to nothing, so
-       there it counts as the core's narrow width (no percentage: a min size in % counts as 0 there). Its least size
-       is 0 and its most its parent's (a grid track or a centred column takes the room there is), so it never runs
-       past a card or a narrow screen */
-    contain-intrinsic-inline-size: var(--mu-width-sm);
     min-inline-size: 0;
-    max-inline-size: 100%;
     color: var(--mu-ink);
   }
-  /* the row: plate, words, action, dismiss; 12 in on every side, or the well's own corner where that is more (so
-     every corner inside it sits on the straight edge), and 10 between (the approval card's head), the two keys 8
-     apart */
   .mu-banner-well.mu-well {
     display: flex;
-    align-items: flex-start;
-    gap: var(--mu-space-2-5);
-    padding: max(var(--mu-space-3), var(--mu-r-well));
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mu-space-1) var(--mu-space-3);
+    min-block-size: var(--mu-step-xl);
+    padding: var(--mu-space-1-5) var(--mu-space-3);
   }
-  :where(.mu-banner-plate) {
-    flex: none;
-  }
-  /* the words: their first line centred on the plate's 28, the same space under the last, so one line is 28 tall */
+  /* the words, 160 of them at least, after their mark: 16 on the first line, 8 before it */
   :where(.mu-banner-words) {
-    flex: 1 1 0;
+    position: relative;
+    display: flex;
+    flex: 1 1 calc(160px + var(--mu-space-6));
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--mu-space-2);
+    box-sizing: border-box;
     min-width: 0;
-    padding-block: calc((var(--mu-size-sm) - var(--mu-leading-md)) / 2);
+    padding-block: var(--mu-space-1);
+    padding-inline-start: var(--mu-space-6);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
     overflow-wrap: anywhere;
+  }
+  /* with a code to copy, 192 of them: the code and its key on one line */
+  :where(.mu-banner-words:has(.mu-banner-copy)) {
+    flex-basis: calc(4 * var(--mu-space-12) + var(--mu-space-6));
+  }
+  :where(.mu-banner-mark) {
+    position: absolute;
+    inset-inline-start: 0;
+    display: grid;
+    place-items: center;
+    width: var(--mu-space-4);
+    height: var(--mu-leading-sm);
+    color: var(--mu-sky);
+  }
+  :where(.mu-banner[data-tone="ok"] .mu-banner-mark) {
+    color: var(--mu-mint);
+  }
+  :where(.mu-banner[data-tone="ask"] .mu-banner-mark) {
+    color: var(--mu-amber);
+  }
+  :where(.mu-banner[data-tone="fail"] .mu-banner-mark) {
+    color: var(--mu-cherry);
   }
   :where(.mu-banner-words > p) {
     margin: 0;
   }
   :where(.mu-banner-title) {
-    font-size: var(--mu-text-md);
-    line-height: var(--mu-leading-md);
+    flex: 1 0 100%;
     font-weight: var(--mu-weight-medium);
-    color: var(--mu-ink);
   }
   :where(.mu-banner-line) {
-    font-size: var(--mu-text-sm);
-    line-height: var(--mu-leading-sm);
     color: var(--mu-ink-2);
   }
+  /* the line and the chevron that opens its details (foldCode), 4 between: the key stands 3 out of the line above and
+     below, so the row keeps its height */
+  :where(.mu-banner-fold) {
+    display: flex;
+    gap: var(--mu-space-1);
+    min-width: 0;
+  }
+  :where(.mu-banner-fold) > :where(.mu-banner-line) {
+    min-width: 0;
+    width: calc-size(fit-content, round(up, size, 1px));
+  }
+  :where(.mu-banner-more) {
+    margin-block: calc((var(--mu-leading-sm) - var(--mu-size-xs)) / 2);
+    flex: none;
+    align-self: end;
+  }
   :where(.mu-banner-meta) {
-    margin-block-start: var(--mu-space-1);
     font-size: var(--mu-text-xs);
     line-height: var(--mu-leading-xs);
     color: var(--mu-ink-3);
@@ -84,16 +109,36 @@
     width: calc-size(fit-content, round(up, size, 1px));
     max-width: 100%;
   }
-  /* the action's finger target stops halfway to the dismiss 8 after it; the dismiss's own runs on to the action's
-     face before it and into the well's edge after it, so it reaches 44 */
-  :where(.mu-banner-act) {
-    --mu-hit-gap-x: var(--mu-space-2);
+  /* the action, and the dismiss 8 after it, its cross on the row's own inset; the action's finger target stops
+     halfway to the dismiss, whose own runs on to the action's face and into the well's edge */
+  :where(.mu-banner-keys) {
     display: flex;
     flex: none;
+    gap: var(--mu-space-2);
+    margin-inline-start: auto;
   }
-  /* the dismiss sits 8 after the action: the row's 10 less 2 */
-  :where(.mu-banner-act + .mu-banner-close) {
-    margin-inline-start: calc(var(--mu-space-2) - var(--mu-space-2-5));
+  :where(.mu-banner-act) {
+    --mu-hit-gap-x: var(--mu-space-2);
+  }
+  /* the last key, with its own edge, stands past the well's curve, on its straight end */
+  :where(.mu-banner:not([data-variant="band"]) .mu-banner-act:last-child) {
+    margin-inline-end: var(--mu-space-1-5);
+  }
+  /* to a finger 8 over and under the keys, so each reaches 44 inside the well; the row keeps its height */
+  @media (pointer: coarse) {
+    .mu-banner-well.mu-well {
+      row-gap: var(--mu-space-2);
+      padding-block: var(--mu-space-2);
+    }
+  }
+  :where(.mu-banner-keys:has(> .mu-banner-close)) {
+    /* 8 from the well's edge: a finger's 44 stops at it */
+    margin-inline-end: calc(var(--mu-space-1) * -1);
+  }
+
+  /* and its corner is the well's less that 8, a pill staying one */
+  .mu-banner-close {
+    --mu-key-r: max(var(--mu-r-well) - var(--mu-space-2), var(--mu-key-own) - 100px);
   }
 
   /* ask and fail: the card's own tone edge on the plain well; no wash (a cherry one read as pink on white) */
@@ -104,7 +149,7 @@
     box-shadow: inset 0 0 0 1px var(--mu-tone-fail);
   }
 
-  /* band: a square band across a region, a hairline above and below, its ends on the card's 16 inset */
+  /* band: across a region, a hairline above and below, its ends on the card's 16 inset */
   .mu-banner[data-variant="band"] .mu-banner-well {
     border-radius: 0;
     padding-inline: var(--mu-inset);
@@ -123,24 +168,35 @@
       inset 0 -1px 0 var(--mu-tone-fail);
   }
 
-  /* narrow (a phone, a side panel): the action on its own line under the words, from the words' edge; the dismiss
-     stays at the top end */
-  @container (width < 600px) {
-    :where(.mu-banner-well) {
-      flex-wrap: wrap;
-      row-gap: var(--mu-space-2);
+  /* a note: the info tone's soft wash, 7% by day and 12% by night, and a dot for its glyph */
+  :where(.mu-banner-note) {
+    width: var(--mu-space-1-5);
+    height: var(--mu-space-1-5);
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .mu-banner[data-variant="band"][data-tone="info"] .mu-banner-well {
+    background: color-mix(in oklab, var(--mu-sky) calc(7% + 5% * var(--mu-night)), var(--mu-card));
+  }
+
+  /* the fact and its line run on in one sentence, 36 tall */
+  .mu-banner[data-variant="band"] .mu-banner-well {
+    min-block-size: var(--mu-step-lg);
+    padding-block: var(--mu-space-1);
+  }
+  @media (pointer: coarse) {
+    .mu-banner[data-variant="band"] .mu-banner-well {
+      padding-block: var(--mu-space-2);
     }
-    :where(.mu-banner-close) {
-      order: 1;
-    }
-    :where(.mu-banner-act) {
-      order: 2;
-      flex-basis: 100%;
-      padding-inline-start: calc(var(--mu-size-sm) + var(--mu-space-2-5));
-    }
-    :where(.mu-banner-act + .mu-banner-close) {
-      margin-inline-start: 0;
-    }
+  }
+  :where(.mu-banner[data-variant="band"] .mu-banner-words) {
+    display: block;
+  }
+  :where(.mu-banner[data-variant="band"]) :where(.mu-banner-title, .mu-banner-line) {
+    display: inline;
+  }
+  :where(.mu-banner[data-variant="band"] .mu-banner-title) {
+    margin-inline-end: var(--mu-space-1-5);
   }
 
   /* forced colours clear every shadow: the well's edge is an outline in the text colour, 2px for ask and fail so the

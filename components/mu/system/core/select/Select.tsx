@@ -16,7 +16,7 @@
    chosen row), with the check at the end. Type-ahead moves the wash.
    On a phone, to a finger, the list is a bottom sheet over a scrim: a
    grabber, the list's name and rows of 44; drag it down past a third
-   to close it.
+   to close it. From a field or from a key, the same.
 
    States: a placeholder in ink-3; the edge steps up on hover and when
    open (the chevron turns over); a ring for keyboard focus (the trigger
@@ -27,19 +27,11 @@
 import "../tokens.css";
 import "../key/Key";
 import { Select as Base } from "@base-ui/react/select";
-import {
-  type ComponentPropsWithoutRef,
-  Fragment,
-  forwardRef,
-  type ReactNode,
-  type PointerEvent as ReactPointerEvent,
-  useId,
-  useRef,
-} from "react";
+import { type ComponentPropsWithoutRef, Fragment, forwardRef, type ReactNode, useId, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { FieldError, FieldHint, FieldLabel } from "../field/Field";
 import { carry, PLACE, settle, useOpen, usePhone } from "../float";
-import { pinInput } from "../input";
+import { dragShut, FOOT, pinInput } from "../input";
 import { Key, type Step } from "../key/Key";
 import { useWords } from "../language";
 import { CHECK, hush, pageKeys } from "../menu/Menu";
@@ -51,12 +43,6 @@ const CHEVRON = (
     <path d="M4.5 6.5l3.5 3.5 3.5-3.5" />
   </svg>
 );
-// a phone's sheet hangs from the window's foot, full width: the window's last row, so the positioner never takes the
-// anchor for one off the screen (which hides the sheet), and the sheet drawn over that row (offset -1) meets the foot
-const FOOT = {
-  getBoundingClientRect: () => new DOMRect(0, window.innerHeight - 1, window.innerWidth, 1),
-};
-
 /** One choice (the default): a value or null. */
 type One = {
   multiple?: false;
@@ -84,7 +70,7 @@ export type SelectProps = Omit<ComponentPropsWithoutRef<"button">, "value" | "de
   defaultOpen?: boolean;
   /** Called with the next open state. */
   onOpenChange?: (open: boolean) => void;
-  /** What each value reads as on the trigger ({ "gemini-pro": "Gemini Pro" }); without it the trigger shows the value. */
+  /** What each value reads as on the trigger ({ "gemini-carbon": "Gemini 4 Carbon" }); without it the trigger shows the value. */
   items?: Record<string, ReactNode>;
   /** What it says while nothing is chosen, in ink-3. */
   placeholder?: ReactNode;
@@ -121,8 +107,8 @@ export type SelectProps = Omit<ComponentPropsWithoutRef<"button">, "value" | "de
 /** Its words, for a language pack ("core-select"). */
 export const SELECT_LABELS = { loading: "Loading" };
 
-export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select(
-  {
+export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select(all, ref) {
+  const {
     children,
     multiple,
     value,
@@ -150,15 +136,13 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     id,
     className,
     ...rest
-  },
-  ref,
-) {
+  } = all;
   const auto = useId();
   const busyLabel = useWords("core-select", SELECT_LABELS, { loading: said }).loading;
   const fid = id ?? auto;
   const from = useRef<HTMLButtonElement | null>(null);
   const [shown, setShown] = useOpen(open, defaultOpen, onOpenChange);
-  const sheet = usePhone() && look === "field";
+  const sheet = usePhone();
   const held = !!(disabled && reason);
   // read-only (the prop, or data-readonly on the trigger): its list opens to be read, its value never changes, and it
   // is sent
@@ -178,26 +162,6 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     el?.querySelectorAll<HTMLElement>(".mu-menu-item").forEach((r, i) => {
       r.style.setProperty("--mu-i", String(Math.min(i, 8)));
     });
-  };
-  // a phone's sheet: drag the grabber down past a third of the sheet's height to close it
-  const drag = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const pop = e.currentTarget.closest<HTMLElement>(".mu-float");
-    if (!pop) return;
-    const y0 = e.clientY;
-    const band = e.currentTarget;
-    band.setPointerCapture(e.pointerId);
-    const move = (m: PointerEvent) => pop.style.setProperty("--mu-drag", `${Math.max(0, m.clientY - y0)}px`);
-    // a lift, or a press the browser takes back (a scroll, a system gesture): the listeners go, the sheet goes back
-    const up = (u: PointerEvent) => {
-      band.removeEventListener("pointermove", move);
-      band.removeEventListener("pointerup", up);
-      band.removeEventListener("pointercancel", up);
-      pop.style.removeProperty("--mu-drag");
-      if (u.type === "pointerup" && u.clientY - y0 > pop.offsetHeight / 3) setShown(false);
-    };
-    band.addEventListener("pointermove", move);
-    band.addEventListener("pointerup", up);
-    band.addEventListener("pointercancel", up);
   };
   const words = busy ? (
     <span className="mu-select-value" data-placeholder="">
@@ -275,7 +239,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
         aria-invalid={rest["aria-invalid"] ?? (error ? true : undefined)}
         aria-busy={busy || undefined}
         data-fit={sized ? "items" : undefined}
-        className={cn("mu-field mu-select", label == null && note == null && error === undefined && className)}
+        className={cn("mu-field mu-select mu-hit", label == null && note == null && error === undefined && className)}
       >
         {shownWords}
         {end}
@@ -309,7 +273,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
           data-mu-system="core"
           className="mu-float-pos"
           {...(look === "key" ? { align: "start" as const } : {})}
-          {...(sheet ? { anchor: FOOT, side: "top", align: "start", sideOffset: -1, collisionPadding: 0 } : {})}
+          {...(sheet && FOOT)}
         >
           <Base.Popup
             ref={shown$}
@@ -323,8 +287,10 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
           >
             {sheet && (
               <>
-                <div className="mu-select-grab" aria-hidden="true" onPointerDown={drag} />
-                {label != null && <div className="mu-select-title">{label}</div>}
+                <div className="mu-menu-grab" aria-hidden="true" onPointerDown={dragShut(() => setShown(false))} />
+                {(label ?? rest["aria-label"]) != null && (
+                  <div className="mu-menu-title">{label ?? rest["aria-label"]}</div>
+                )}
               </>
             )}
             <Base.List className="mu-select-rows">{children}</Base.List>
@@ -333,9 +299,12 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
       </Base.Portal>
     </Base.Root>
   );
-  if (label == null && note == null && error === undefined) return root;
+  const framed = label != null || note != null || error !== undefined;
+  // given a hint or an error that is empty for now, it has the frame's box from the start, laid out as nothing, so the
+  // trigger is never remounted (and never loses the focus) as its line comes and goes
+  if (!framed && !["label", "hint", "error", "reason"].some((k) => k in all)) return root;
   return (
-    <div data-mu-system="core" className={cn("mu-field-group", className)}>
+    <div data-mu-system="core" className={framed ? cn("mu-field-group", className) : "mu-field-bare"}>
       {root}
       {note != null && <FieldHint id={`${fid}-hint`}>{note}</FieldHint>}
       {error !== undefined && <FieldError id={`${fid}-error`}>{error}</FieldError>}

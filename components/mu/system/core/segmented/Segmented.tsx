@@ -4,7 +4,7 @@
 /* ══ Segmented ═════════════════════════════════════════════
    Two to five views of the same thing (Day | Week | Month), one always
    chosen. A well track at a 2 inset, 28, 32 (the default) or 36 tall
-   (outer corners 8, 8 and 10, the thumb's 6, 6 and 8), 44 and full width
+   (outer corners 8, 8 and 10, the thumb's 6, 6 and 8), 36 and full width
    to a finger. The thumb is the raised key, the one highlight, and it
    travels to the chosen option on spring.glide (placed without travel on
    first show; under reduced motion it moves at once). Words 13 at 500,
@@ -192,7 +192,7 @@ export type SegmentedProps<V extends string = string> = Omit<
   onValueChange?: (value: V) => void;
   /** What the views are, for a screen reader ("Range"). */
   label: string;
-  /** Its height on the ladder: 28, 32 (the default) or 36; 44 to a finger. */
+  /** Its height on the ladder: 28, 32 (the default) or 36; 36 to a finger. */
   size?: (typeof SEGMENTED_SIZES)[number];
   /** The form field's name. */
   name?: string;

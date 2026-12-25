@@ -18,7 +18,7 @@ ${e.line}.
 
 \`${e.install}\`
 
-[Try it](${e.demo}) &ensp; [Read the source](${e.files[0]}) &ensp; [Props and keyboard](https://cottoncandy.dev/md/${e.id}.md)
+[Try it](${e.demo}) &ensp; [Read the source](${e.files.find((f) => f.endsWith(".tsx")) ?? e.files[0]}) &ensp; [Props and keyboard](https://cottoncandy.dev/md/${e.id}.md)
 
 <br clear="all">
 `;

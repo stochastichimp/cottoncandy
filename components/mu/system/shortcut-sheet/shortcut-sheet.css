@@ -57,6 +57,22 @@
   .mu-shortcut-sheet .mu-row[data-selected] {
     border-radius: calc(var(--mu-r-key-sm) + var(--mu-space-2));
   }
+  /* a touch screen's one plain row, as tall as a setting's: the words, and the line under them */
+  .mu-shortcut-sheet-touch {
+    display: grid;
+    align-content: center;
+    min-block-size: var(--mu-row-lg);
+    margin: 0;
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    color: var(--mu-ink-3);
+  }
+  .mu-shortcut-sheet-touch b {
+    font-size: var(--mu-text-md);
+    font-weight: var(--mu-weight-medium);
+    line-height: var(--mu-leading-md);
+    color: var(--mu-ink);
+  }
   .mu-shortcut-sheet-note {
     margin: 0;
     font-size: var(--mu-text-xs);

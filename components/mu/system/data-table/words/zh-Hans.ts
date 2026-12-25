@@ -7,6 +7,7 @@ const zhHans = {
   "data-table": {
     selectAll: "全选",
     selected: "已选{n}项",
+    rows: { one: "{count}行", other: "{count}行" },
     none: "未选择",
     empty: "暂无内容",
     clear: "清除",

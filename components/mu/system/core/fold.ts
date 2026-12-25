@@ -11,9 +11,19 @@
    side has travelled, so a sheet animates a press and never a page that opens already folded.
    `SideFrame` is between the frame and the side: the frame says whether there is room to open, the side tells the frame
    it is open. `SideOpen` is the side telling what stands in it (a place, the usage meter, the bell) that there is room
-   for its words. */
+   for its words.
+   `useKept` is the memory alone, for anything a person arranges (an order, columns, a currency). */
 
-import { createContext, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  createContext,
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useValue } from "./float";
 import { keyTaken } from "./input";
 import { durationOf, useLatest } from "./motion";
@@ -25,6 +35,48 @@ export const FOLD_KEY = "mod+b";
 export const SideFrame = createContext<{ room: boolean; tell?: (open: boolean) => void }>({ room: true });
 /** The side is open, so what stands in it has room for its words. */
 export const SideOpen = createContext(false);
+
+/* this device's store, by key. Where it refuses (a private window), what was kept is held until the page goes */
+const held = new Map<string, string>();
+const read = (key: string) => {
+  try {
+    return localStorage.getItem(key) ?? held.get(key);
+  } catch {
+    return held.get(key);
+  }
+};
+const heard = new Set<() => void>();
+const write = (key: string, text: string) => {
+  held.set(key, text);
+  try {
+    localStorage.setItem(key, text);
+  } catch {
+    // held above
+  }
+  for (const tell of heard) tell();
+};
+const listen = (tell: () => void) => {
+  heard.add(tell);
+  return () => heard.delete(tell);
+};
+
+/** What a person arranged for themselves, remembered on this device under `store` (a localStorage key): the value, once
+ *  there is one, and `keep`. Without a `store` nothing is. */
+export function useKept<T>(store: string | undefined): [T | undefined, (value: T) => void] {
+  const text = useSyncExternalStore(
+    listen,
+    () => (store ? read(store) : undefined),
+    () => undefined,
+  );
+  const value = useMemo(() => {
+    try {
+      return text ? (JSON.parse(text) as T) : undefined;
+    } catch {
+      // not ours to read: as if nothing were kept
+    }
+  }, [text]);
+  return [value, (next) => store && write(store, JSON.stringify(next))];
+}
 
 /* "mod+b": does this press match it (⌘ on a Mac, Ctrl elsewhere; either is taken, as a person reaches) */
 const matches = (spec: string, e: KeyboardEvent) => {
@@ -79,12 +131,7 @@ export function useFold({
   const fold = (next: boolean) => {
     setMoving(true);
     setFolded(next);
-    if (!foldStore) return;
-    try {
-      localStorage.setItem(foldStore, next ? "1" : "0");
-    } catch {
-      // storage refused (a private window): the fold still holds for this visit
-    }
+    if (foldStore) write(foldStore, next ? "1" : "0");
   };
   useEffect(() => {
     if (!moving) return;
@@ -96,12 +143,7 @@ export function useFold({
   useLayoutEffect(() => {
     const { held: was, foldStore: store, openFrom: from, setFolded: set } = atMount.current;
     if (was !== undefined) return;
-    let kept: string | null = null;
-    try {
-      kept = store ? localStorage.getItem(store) : null;
-    } catch {
-      // no storage: the default stands
-    }
+    const kept = store ? read(store) : undefined;
     if (kept === "1" || kept === "0") set(kept === "1");
     else if (from !== undefined && innerWidth >= from) set(false);
   }, []);

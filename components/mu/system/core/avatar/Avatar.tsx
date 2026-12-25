@@ -7,9 +7,11 @@
    (12/16 up to 28, 13 at 32, 14 at 40, 16 at 46); at 16 there are no
    letters and the face is a dot of its tint. The agent glyph is 12, 14, 16
    or 20 by size. A 1px ink 8% hairline sits inside every face, so a dark
-   picture keeps its edge on a dark surface. At calm, initials and the
-   glyph sit on an ink plate (7%); at the expressive level, on their
-   identity tint (16%). Pictures and marks are the same at both.
+   picture keeps its edge on a dark surface. At calm, initials and the dot
+   take a hue from the name (a soft tile, the letters in its strong shade),
+   the same one on every page, and a glyph sits on an ink plate (7%); at the
+   expressive level all sit on their identity tint (16%). Pictures and marks
+   are the same at both.
 
    The state mark sits on the circle at 45° (its centre at 0.854 of the
    size), cut out by 2px of the surface (--mu-avatar-cut, the card by
@@ -51,6 +53,7 @@ import { announce as say } from "../announcer/Announcer";
 import { Badge } from "../badge/Badge";
 import { useWords } from "../language";
 import { Mark } from "../marks/Marks";
+import { hueOf } from "../plate/hue";
 import { Popover } from "../popover/Popover";
 import { Tooltip } from "../tooltip/Tooltip";
 import { UNSEEN } from "../unseen";
@@ -66,6 +69,8 @@ export type AvatarProps = Omit<ComponentPropsWithoutRef<"span">, "children"> & {
   size?: AvatarSize;
   /** A picture; if it fails, the initials show. */
   src?: string;
+  /** The picture is a company's logo: drawn bare and whole, with no plate, edge or round cut. */
+  logo?: boolean;
   /** The person's or agent's name: two initials from it (one at 20–24), and the label's default. */
   name?: string;
   /** An agent's glyph (an Icon) in place of initials. */
@@ -135,12 +140,29 @@ const sized = (size: AvatarSize) => {
 };
 
 export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
-  { size = 32, src, name, glyph, tint, mark, unread, loading, label, announce, labels, className, style, ...rest },
+  {
+    size = 32,
+    src,
+    logo,
+    name,
+    glyph,
+    tint,
+    mark,
+    unread,
+    loading,
+    label,
+    announce,
+    labels,
+    className,
+    style,
+    ...rest
+  },
   ref,
 ) {
   const [failed, setFailed] = useState<string>();
   const picture = src && failed !== src && !loading;
   const kind = loading ? "bone" : picture ? "picture" : size === 16 ? "dot" : glyph ? "agent" : "initials";
+  const hue = name && (kind === "initials" || kind === "dot") ? hueOf(name) : undefined;
   const big = size >= 40 && mark !== "away";
   // a server-drawn picture that failed before the page woke never fires onError: read it as it stands
   const img = useRef<HTMLImageElement>(null);
@@ -164,8 +186,17 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
       data-mu-system="core"
       data-size={size}
       data-kind={kind}
+      data-logo={(logo && !!picture) || undefined}
       data-away={mark === "away" || undefined}
-      style={{ ...sized(size), "--mu-avatar-tint": v(tint ?? (glyph ? "sky" : "ink")), ...style } as CSSProperties}
+      data-hue={hue}
+      style={
+        {
+          ...sized(size),
+          ...(hue && { "--mu-avatar-tile": v(`tile-${hue}`), "--mu-avatar-sign": v(`sign-${hue}`) }),
+          "--mu-avatar-tint": v(tint ?? (glyph ? "sky" : "ink")),
+          ...style,
+        } as CSSProperties
+      }
       className={cn("mu-avatar", className)}
     >
       {picture && <img ref={img} src={src} alt="" onError={() => setFailed(src)} />}

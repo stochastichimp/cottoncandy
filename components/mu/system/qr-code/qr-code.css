@@ -11,6 +11,8 @@
 @layer components {
   .mu-qr-code {
     --qr-code-ground: #ffffff;
+    /* a mark on it takes its day colours in both lights */
+    color-scheme: light;
     display: inline-flex;
     flex: none;
     max-inline-size: 100%;

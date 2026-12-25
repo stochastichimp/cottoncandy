@@ -1,6 +1,7 @@
 /* @mu-release 1.0.0 */
 /* ══ Tabs ═══ an underline that travels, panels that pass each other. Zero specificity (:where); every number is a
-   token. The line is the list's width, clipped to the current tab (Base UI measures --active-tab-left and -right):
+   token. The line is the list's width, clipped to the current tab (Base UI measures its left and its width; its end is
+   told from those on the line's own box, never from the list's scroll width, which a tab's target or dot can pass):
    paint only. To a finger, panel tabs of three or fewer are a segmented well whose thumb is clipped the same way. */
 
 @layer theme, base, components, utilities;
@@ -213,7 +214,7 @@
   :where(.mu-tab-line) {
     /* the current tab's edges, which Base UI sets on this element (not on the list): the finger's thumb reads them */
     --mu-seg-l: var(--active-tab-left);
-    --mu-seg-r: var(--active-tab-right);
+    --mu-seg-r: calc(100% - var(--active-tab-left) - var(--active-tab-width));
     position: absolute;
     inset: 0;
     pointer-events: none;
@@ -225,7 +226,7 @@
     inset-block-end: 0;
     height: var(--mu-space-0-5); /* the line: 2 */
     background: var(--mu-ink);
-    clip-path: inset(0 var(--active-tab-right) 0 var(--active-tab-left) round 1px);
+    clip-path: inset(0 var(--mu-seg-r) 0 var(--mu-seg-l) round 1px);
     transition: clip-path var(--mu-glide) var(--mu-ease-glide, var(--mu-ease-out));
   }
   :where(.mu-tab-thumb) {
@@ -237,24 +238,26 @@
     transition: clip-path var(--mu-glide) var(--mu-ease-glide, var(--mu-ease-out));
   }
 
-  /* to a finger: page tabs scroll (the scroll area's 32 fade at the end); three panel tabs or fewer are a 44
+  /* to a finger: page tabs scroll (the scroll area's 32 fade at the end); three panel tabs or fewer are a 36
      segmented control, the thumb in place of the line */
   @media (pointer: coarse) {
     :where(.mu-tab-list[data-few]) {
       --mu-tab-h: 100%;
       gap: 0;
-      height: var(--mu-size-touch);
+      /* a reader's larger text grows it round the words' line */
+      height: max(var(--mu-size-lg), calc(var(--mu-leading-md) + 2 * var(--mu-seg-in)));
       padding: var(--mu-seg-in);
-      border-radius: var(--mu-r-key);
+      /* never squarer than what travels in it: with pill keys (Modern) the track is a pill too */
+      border-radius: max(var(--mu-r-key), var(--mu-r-key-md));
       background: var(--mu-well);
       box-shadow: inset 0 0 0 1px var(--mu-well-rim);
     }
-    /* a segment's target reaches over the well's inset above and below, so it is the well's 44 to a finger, as the
-       segmented control's options are (Platform 2b) */
+    /* a segment's target reaches 4 past the well above and below, so it is 44 to a finger, as the segmented control's
+       options are */
     :where(.mu-tab-list[data-few]) > :where(.mu-tab)::after {
       content: "";
       position: absolute;
-      inset: calc(-1 * var(--mu-seg-in)) 0;
+      inset: min(-1 * var(--mu-seg-in), calc(50% - var(--mu-hit-min) / 2)) 0;
     }
     :where(.mu-tab-list[data-few]) > :where(.mu-tab) {
       flex: 1 1 0;

@@ -259,7 +259,7 @@
   :where(.mu-data-table [data-opens]) {
     cursor: pointer;
   }
-  :where(.mu-data-table :is([data-opens], [data-row-key][tabindex]):focus-visible) {
+  :where(.mu-data-table :is([data-opens], [data-row-key][tabindex], th[data-reorder]):focus-visible) {
     outline: var(--mu-focus-width) solid var(--mu-ring);
     outline-offset: calc(-1 * var(--mu-focus-width));
   }
@@ -331,14 +331,7 @@
   :where(.mu-data-table .mu-table th[data-reorder]) {
     cursor: grab;
   }
-  :where(.mu-data-table .mu-table th[data-reorder]:focus-visible) {
-    outline: var(--mu-focus-width) solid var(--mu-ring);
-    outline-offset: calc(-1 * var(--mu-focus-width));
-  }
-  :where(.mu-data-table [data-reordering]) {
-    cursor: grabbing;
-  }
-  :where(.mu-data-table [data-reordering] .mu-key, .mu-data-table [data-reordering] th[data-reorder]) {
+  :where(.mu-data-table [data-reordering], .mu-data-table [data-reordering] :is(.mu-key, th[data-reorder])) {
     cursor: grabbing;
   }
   /* the carried cells stand over the strip (sticky + 2), the strip over their neighbours */
@@ -432,8 +425,12 @@
     --mu-hit-gap-x: var(--mu-space-2);
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--mu-space-3);
+    /* while some are picked the sort key keeps its glyph alone beside your bulk keys (DataTable.tsx), so nothing
+       leaves the bar; where the count and the keys still can't share its row (a long count, a 320 phone) the keys take
+       a row of their own under it, together, at the end */
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--mu-space-1) var(--mu-space-3);
     min-height: var(--mu-row-md);
     padding-block: var(--mu-space-1);
     padding-inline: var(--mu-inset) var(--mu-space-2);
@@ -442,22 +439,11 @@
     line-height: var(--mu-leading-sm);
     color: var(--mu-ink-2);
   }
-  /* the count ("2 selected") on one line, never under the bulk keys */
-  :where(.mu-data-table-bar > .mu-check-row) {
+  /* the box and the count ("2 selected"), or how many rows there are, at the start on one line, never under the bulk keys at the end */
+  :where(.mu-data-table-bar > :first-child) {
     flex: none;
-    white-space: nowrap;
-  }
-  /* while some are picked the sort key keeps its glyph alone beside your bulk keys (DataTable.tsx), so nothing
-     leaves the bar; where the count and the keys still can't share its row (a long count, a 320 phone) the keys take
-     a row of their own under it, together, at the end */
-  :where(.mu-data-table-bar) {
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    row-gap: var(--mu-space-1);
-  }
-  /* the box and its words at the start, the keys at the end */
-  :where(.mu-data-table-bar > .mu-check-row) {
     margin-inline-end: auto;
+    white-space: nowrap;
   }
   :where(.mu-data-table-bar-keys) {
     display: inline-flex;
@@ -538,19 +524,22 @@
     overflow-wrap: anywhere;
   }
   /* the figure ends the title's line, and the quiet line has the row's whole width under both, so a long figure never
-     takes a word from it */
+     takes a word from it; where a name's longest word has no room beside it, the figure ends the line under */
   :where(.mu-data-table-words:has(> .mu-data-table-end)) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) max-content;
+    flex-flow: row wrap;
     column-gap: var(--mu-space-3);
+    overflow-wrap: break-word;
   }
   :where(.mu-data-table-words > .mu-data-table-end) {
-    grid-area: 1 / 2;
+    margin-inline-start: auto;
   }
   :where(.mu-data-table-detail) {
-    grid-column: 1 / -1;
+    order: 1;
+    flex: 1 0 100%;
   }
   :where(.mu-data-table-title) {
+    flex: 1 1 min-content;
+    min-width: 0;
     font-size: var(--mu-text-md);
     line-height: var(--mu-leading-md);
     font-weight: var(--mu-weight-medium);
@@ -567,6 +556,36 @@
         > .mu-data-table-detail
     ) {
     padding-inline-start: calc(var(--mu-icon-lg) + var(--mu-space-2));
+  }
+  /* a column's `lead`: its 24 mark, 10 before the words, on the middle of their lines; in the narrow list the title's
+     stands at the row's start and the quiet line starts under the words */
+  :where(.mu-data-table-led) {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2-5);
+    min-width: 0;
+  }
+  :where(.mu-data-table-led > :last-child) {
+    min-width: 0;
+  }
+  :where(.mu-data-table-lead) {
+    flex: none;
+    align-self: center;
+  }
+  /* in the list the tick and the mark share one middle, the title's line and the quiet line's together, however many
+     lines the words take */
+  .mu-data-table
+    :where(
+      .mu-data-table-item:has(> .mu-data-table-lead):has(.mu-data-table-detail) > :is(.mu-check, .mu-data-table-lead)
+    ) {
+    align-self: flex-start;
+    margin-block-start: calc(
+      (var(--mu-leading-md) + var(--mu-leading-sm) - var(--mu-data-table-mark, var(--mu-size-xs))) /
+      2
+    );
+  }
+  .mu-data-table :where(.mu-data-table-item > .mu-check) {
+    --mu-data-table-mark: var(--mu-icon-lg);
   }
   /* a status in the quiet line keeps to the line: its mark and word inline, on the line's top as the words are. Over
      the core's own status (zero weight) in any sheet order */

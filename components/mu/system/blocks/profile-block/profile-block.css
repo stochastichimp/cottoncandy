@@ -4,7 +4,7 @@
    one column 24 apart (--mu-space-6, the settings column's own gap): the
    banner, About you, Time and language, the save bar at the foot. The
    photo, the fields and the card's rows share its two edges; the fields
-   are 16 apart. Calm only; it fits any container from 320 up. */
+   are 16 apart, side by side from 600. Calm only; it fits any container from 320 up. */
 
 @layer theme, base, components, utilities;
 
@@ -30,6 +30,19 @@
     display: grid;
     gap: var(--mu-space-4);
     padding-block: var(--mu-space-4);
+  }
+  /* at a desk the two stand side by side (an even width, so each half is whole pixels) */
+  @container (inline-size >= 600px) {
+    .mu-profile-block-form {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      inline-size: round(down, 100%, 2px);
+    }
+  }
+  /* the two selects stand under one another, so they are one width to a finger too (a settings row lets each be as wide
+     as its own words there) */
+  .mu-profile-block .mu-profile-block-pick[data-slot="select"] {
+    --mu-select-ghost: block;
   }
   .mu-profile-block-empty {
     padding: var(--mu-space-6) var(--mu-space-4);

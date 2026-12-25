@@ -11,7 +11,7 @@
    so in the field's line and lights its chip; so does one the host
    refuses, in the host's words. Enter never adds while an input method
    composes. Off with a reason, or read-only, the chips carry no ×. The
-   chips are the core chip row: the well, 6, the one kept line, 6, the
+   chips are the core chip row: the well, 6, the one line, 6, the
    chips; with `fold` they stop at two lines. In a form each tag is sent
    under `name`. */
 
@@ -195,7 +195,9 @@ export const TagField = forwardRef<HTMLInputElement, TagFieldProps>(function Tag
         label={label}
         value={typed}
         hint={said ? undefined : hint}
-        // one line is kept under the chips, so what follows never jumps: the hint, the reason it is off, or an empty one
+        // one line under the well: the hint, the reason it is off or what is wrong; with none of them it takes no room,
+        // unless you keep one yourself (`error=""`)
+        data-line={error === "" ? undefined : "none"}
         error={said || (hint != null || held ? undefined : "")}
         // the chips are its value: the words typed are needed only while there are none
         required={rest.required && !tags.length}

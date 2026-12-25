@@ -148,6 +148,11 @@ type Shared = Omit<ComponentPropsWithoutRef<"div">, "defaultValue" | "onChange">
   /** A day with something on it: a small dot, said as "has items". Opt-in: up to three dots side by side, in order,
    *  each a state's colour or `plain` (a calendar view's day: a state first, the rest plain). */
   dots?: (day: Day) => boolean | readonly CalendarDot[];
+  /** How full a day is, 0 to 1: a bar under its number, as long as the day is busy (a small month beside a calendar).
+   *  Today is then the solid disc every calendar's own is, and a pick one in ink. */
+  bars?: (day: Day) => number;
+  /** A stretch marked behind the days, the week a calendar beside it shows: it picks nothing. */
+  marked?: DayRange | null;
   /** The week's first day, 0 Sunday … 6 Saturday; left out, the locale's. */
   weekStart?: Weekday;
   /** "Today", fixed (the server and the browser alike); left out, the reader's own, marked once the page is live. */
@@ -224,6 +229,8 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
     max,
     off,
     dots,
+    bars,
+    marked,
     weekStart,
     now,
     lit,
@@ -487,6 +494,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
       data-mu-system="core"
       data-select={select}
       data-phone={phone || undefined}
+      data-bars={bars ? "" : undefined}
       data-readonly={readOnly || undefined}
       aria-disabled={disabled || undefined}
       className={cn("mu-cal", className)}
@@ -620,10 +628,17 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
                       <tr key={week[0]}>
                         {week.map((day, i) => {
                           const figure = formatNumber(+day.slice(8), undefined, at);
+                          // the marked stretch runs through the days either side of the month too
+                          const under = (d: Day | undefined) => !!d && !!marked && inSpan(d, marked.from, marked.to);
+                          const mark = under(day)
+                            ? {
+                                "data-mark": cn(!under(week[i - 1]) && "start", !under(week[i + 1]) && "end"),
+                              }
+                            : undefined;
                           // a day of the month beside this one: shown, never pressed
                           if (!sameMonth(day, m))
                             return (
-                              <td {...cell()} aria-disabled="true" data-out="" key={day}>
+                              <td {...cell()} {...mark} aria-disabled="true" data-out="" key={day}>
                                 {figure}
                               </td>
                             );
@@ -631,7 +646,8 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
                           const isToday = day === todayIs;
                           const marks = dots?.(day);
                           const few = typeof marks === "object" ? marks.slice(0, 3) : null;
-                          const dot = few ? few.length > 0 : !!marks;
+                          const full = Math.min(1, bars?.(day) ?? 0);
+                          const dot = few ? few.length > 0 : !!marks || full > 0;
                           const why = whyOff(day);
                           const banded = inBand(day);
                           const cap = cn(
@@ -641,6 +657,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
                           return (
                             <td
                               {...cell(isEnd)}
+                              {...mark}
                               key={day}
                               data-band={banded ? (first ? "pre" : "on") : undefined}
                               data-cap={cap || undefined}
@@ -654,7 +671,8 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
                                 data-pick={isEnd || undefined}
                                 data-today={isToday || undefined}
                                 data-off={why ? "" : undefined}
-                                data-dot={(dot && !few) || undefined}
+                                data-dot={(!!marks && !few) || undefined}
+                                data-bar={full > 0 || undefined}
                                 // the opt-in's dots are drawn under the figure, never in its words
                                 data-dots={few?.length || undefined}
                                 style={
@@ -664,7 +682,9 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
                                         "--mu-cal-db": few[1] && DOT[few[1]],
                                         "--mu-cal-dc": few[2] && DOT[few[2]],
                                       } as CSSProperties)
-                                    : undefined
+                                    : full > 0
+                                      ? ({ "--mu-cal-bar": full } as CSSProperties)
+                                      : undefined
                                 }
                                 data-lit={day === lit || undefined}
                                 tabIndex={day === stop ? 0 : -1}

@@ -2,6 +2,42 @@
 
 What changed in the free pieces, newest first. Dates are the day it reached this repository. The app pieces share one version, 1.0.0 today.
 
+## 26 December 2026
+
+Colour, and less to press.
+
+**New**
+- CottonCandy has a new logo.
+- `Bot avatar`: all eight robots are brighter. Their pictures are new files in `public/mu/bot/2`. The earlier ones still work if your page names them.
+- `Icon tile` takes a colour (`hue`), or a name (`name`) and draws its first letter on a colour of its own.
+- `Avatar` can show a company's logo whole (`logo`), with no circle round it.
+- `Sidebar`: a menu on every chat to pin, rename, archive or delete it, with Undo. New chat can ask which agent. Chats can be filtered, sorted and kept in folders.
+- `Workspace switcher` and `Icon sidebar` can hold Sign out (`onSignOut`). The sidebar can hold New workspace too.
+- `Calendar` can show how busy each day is (`bars`) and mark the week you're looking at (`marked`).
+- `Dropdown menu`: a second line under a row (`description`). A menu that picks a value can open as a sheet on a phone (`pick`).
+- `Radio group` can look like a menu's rows (`variant="panel"`).
+- `Card` can go without its frame, inside a panel that has one (`bare`).
+- `Data table` can put a small mark before a cell's words (`lead`), and a search with no match can offer a way back (`filtered`).
+- `Banner` can keep its error code folded away until it's asked for (`foldCode`).
+- `Settings row` has room for a quiet note, such as "Updated 9 minutes ago" (`said`).
+- `Time entry` can offer More, for what its row has no room for (`onMore`). `Profile settings` has room for a clock choice (`clock`).
+
+**Changed**
+- `Switch` is green when it's on. Set `--mu-switch-on` to your `--mu-ink` to have the old look back.
+- `Banner` is one slim row, and `Timer` is three.
+- `Settings layout`: the menu beside the page is 240 wide, not 320. Its title has a row of its own, with the switch under it.
+- `Drawer` is made for forms 420 wide. On a phone its two buttons share one row.
+- `Segmented control`, and up to three tabs in a panel, are 36 tall on a phone, not 44. Each still answers a finger over 44.
+- `Danger zone` shows no Delete row until you pass `onDelete`, and `Workspace settings` no Language row until you pass `languages`.
+
+**Fixed**
+- `Searchable select`: typing right after a choice replaces it, not only when the list is opened again.
+- `One-time code input`: a new code that can't be sent says so, and the button is free to press again.
+- `Date picker` and `Time picker`: a value set from outside replaces one that was refused, and the form is no longer blocked.
+- `Date picker` in Japanese and Chinese writes the day in figures, so it fits half a form.
+- `Tabs`: the line under the current tab is the right width when the page first loads.
+- `Button` with an icon alone is round in the Modern look, like every other button.
+
 ## 24 December 2026
 
 **New**

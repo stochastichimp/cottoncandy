@@ -1,7 +1,7 @@
 /* @mu-release 1.0.0 */
 /* ══ Timer control: this item's own layout ══════════════════
-   The figure at 32 with its line right under it, the work 24 below on its project's edge, the keys at the end. It takes
-   the width it is given: 288 in a popover, a drawer's or a phone's. Calm, one look. */
+   The work and its time on one line, what it is for right under them, the day so far and the keys 12 below. It takes the
+   width it is given: 300 with its popover's inset, a drawer's or a phone's. Calm, one look. */
 
 @layer theme, base, components, utilities;
 
@@ -9,44 +9,154 @@
   .mu-timer-control,
   .mu-timer-control > form {
     display: grid;
-    gap: var(--mu-space-6);
     min-inline-size: 0;
     color: var(--mu-ink);
   }
-  .mu-timer-control[data-idle] > form {
+  .mu-timer-control > form {
     gap: var(--mu-space-4);
   }
+  /* the work, its time at the end on the same line */
+  .mu-timer-control-task {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--mu-space-3);
+    min-inline-size: 0;
+  }
+  .mu-timer-control-what {
+    display: -webkit-box;
+    min-inline-size: 0;
+    overflow: hidden;
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
   .mu-timer-control .mu-timer {
+    flex: none;
+    /* a pixel down stands its digits on the words' first line, in whole pixels in every browser */
+    margin-block-start: 1px;
+    margin-inline-start: auto;
     color: var(--mu-ink);
-    letter-spacing: var(--mu-tracking-title);
+  }
+  /* its pencil at the line's end, on its first line; the row stays as tall as its words */
+  .mu-timer-control-about {
+    display: flex;
+    gap: var(--mu-space-2);
+  }
+  .mu-timer-control-about > [data-slot="key"] {
+    flex: none;
+    margin-block: calc((var(--mu-leading-sm) - var(--mu-size-xs)) / 2);
   }
   .mu-timer-control-line {
-    margin: var(--mu-space-1) 0 0;
+    display: flex;
+    flex: 1;
+    min-inline-size: 0;
+    flex-wrap: wrap;
+    column-gap: var(--mu-space-3);
+    margin: 0;
     color: var(--mu-ink-3);
     font-size: var(--mu-text-sm);
     line-height: var(--mu-leading-sm);
-    text-wrap: balance;
   }
-  .mu-timer-control[data-news="unsaved"] .mu-timer-control-line {
+  .mu-timer-control-on {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--mu-space-1-5);
+    min-inline-size: 0;
+    color: var(--mu-ink-2);
+  }
+  .mu-timer-control[data-news="unsaved"] .mu-timer-control-since {
     color: var(--mu-fail-ink);
   }
   .mu-timer-control-keys {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-end;
     gap: var(--mu-space-2);
+    margin-block-start: var(--mu-space-3);
   }
-  .mu-timer-control-keys[data-stack] {
-    flex-flow: column;
+  .mu-timer-control > form > .mu-timer-control-keys {
+    margin-block-start: 0;
   }
-  .mu-timer-control-keys[data-stack] > * {
-    inline-size: 100%;
+  .mu-timer-control-total {
+    flex: 1;
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    font-variant-numeric: tabular-nums;
   }
   .mu-timer-control-dot {
     display: block;
+    flex: none;
     inline-size: var(--mu-space-2);
     block-size: var(--mu-space-2);
     margin: auto;
     border-radius: var(--mu-space-0-5);
+  }
+
+  /* the chip's card is as wide as three slim rows ask, and named, not titled: its key is the title */
+  .mu-timer-chip-card {
+    inline-size: calc(var(--mu-space-6) * 12.5);
+  }
+
+  /* the chip, for a top bar: the time, whose it is, and its stop; the project gives way on a phone */
+  .mu-timer-chip {
+    --mu-hit-gap-x: var(--mu-space-2); /* its two keys' targets meet halfway between them */
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+    box-sizing: border-box;
+    block-size: var(--mu-size-md);
+    padding-inline: var(--mu-space-0-5) var(--mu-space-1);
+    border-radius: var(--mu-r-pill);
+    background: var(--mu-well);
+    box-shadow: inset 0 0 0 1px var(--mu-wash-edge);
+  }
+  /* the running dot's ring keeps its whole round inside the key's words, which cut what stands out of them */
+  .mu-timer-chip .mu-timer {
+    margin-inline-start: var(--mu-space-1);
+    line-height: inherit;
+  }
+  /* the time and the project on one line: the readout's line is its digits', not its dot's foot */
+  .mu-timer-chip .mu-timer > [aria-hidden]:last-child {
+    align-self: baseline;
+  }
+  /* the time's key fills the chip's start, 2 in on each side */
+  .mu-timer-chip > [data-slot="key"]:first-of-type {
+    --mu-key-r: calc(var(--mu-size-md) / 2 - var(--mu-space-0-5));
+    padding-inline: var(--mu-space-3) var(--mu-space-2-5);
+  }
+  /* its stop is concentric with the chip's end */
+  .mu-timer-chip > [data-slot="key"][data-size="24"] {
+    --mu-key-r: calc(var(--mu-size-md) / 2 - var(--mu-space-1));
+    --mu-hit-gap-x: var(--mu-size-touch); /* all of its reach: the room for it is the chip's own */
+  }
+  /* to a finger Stop has 44 to itself: 10 past it on each side, clear of the timer's target and of what stands next */
+  @media (pointer: coarse) {
+    .mu-timer-chip {
+      --mu-hit-gap-x: var(--mu-space-1);
+      gap: var(--mu-space-3);
+      padding-inline-end: var(--mu-space-2);
+    }
+  }
+  .mu-timer-chip-name {
+    display: block;
+    max-inline-size: calc(var(--mu-width-sm) * 0.4);
+    margin-inline-start: var(--mu-space-2);
+    overflow-x: clip;
+    color: var(--mu-ink-2);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @container (width < 600px) {
+    .mu-timer-chip-name {
+      display: none;
+    }
   }
 }

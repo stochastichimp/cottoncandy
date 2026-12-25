@@ -7,6 +7,7 @@
 
 @layer components {
   .mu-money-amount {
+    position: relative; /* its spoken words stay with it, in whatever scrolls it */
     display: inline-flex;
     flex-direction: column;
     /* the end of its column in a table, the start anywhere else: it follows the text round it */

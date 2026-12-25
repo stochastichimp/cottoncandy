@@ -9,6 +9,7 @@ const zhHans = {
     checking: "正在验证",
     resend: "重新发送验证码",
     resendIn: "重新发送验证码（{time}）",
+    resendFailed: "未能重新发送验证码。请重试。",
     expiresIn: "{time}后到期",
     expired: "此验证码已过期。",
   },

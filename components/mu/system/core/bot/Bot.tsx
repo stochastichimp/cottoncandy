@@ -6,12 +6,15 @@
    straight on, its black screen centred and two eyes on it, at 16 (an
    icon's step), 24, 28, 32 (a turn), 36 (a row), 46 (a profile) or 64
    (`hero`). Drawn in Blender as one grey
-   master and tinted there: a still body per colour and size, the screen
-   stacked over it, the eyes drawn on the screen. The body takes the
-   colour, the shine never does, so highlights stay white on all eight.
+   master and tinted from it: a still body per colour and size, the screen
+   stacked over it, the eyes drawn on the screen. The colour runs over the
+   whole head, its shadow a deeper step of the same hue, under one thin
+   white shine.
 
-   The colour is one of eight muted tints, the agent's identity; none is the
-   grey master. Never a meaning colour: those belong to the mark, which sits
+   The colour is one of eight lively tints, the agent's identity; none is the
+   grey master. A tint's name is older than its colour and stays: navy is
+   blue, petrol teal, sage green, sand honey, clay coral, plum violet,
+   graphite slate, silver sky. Never a meaning colour: those belong to the mark, which sits
    where the 45° diagonal leaves the head, cut out by the surface
    (--mu-bot-cut, the card by default): done mint, asking amber, running
    lilac, failed cherry.
@@ -48,7 +51,7 @@
    said after `label`; `say` says a new word politely when it changes.
 
    The pictures are files the install puts in your public folder, at twice
-   their size (mu/bot/1/bot-<layer>-<size>.svg, each a WebP): a bot loads
+   their size (mu/bot/2/bot-<layer>-<size>.svg, each a WebP): a bot loads
    only its own two, from your own site, never ours. One BotStills provider
    (or a bot's `src`) names another folder: a base path, a CDN. Until both
    pictures have drawn, or if one never comes (a missing file, a content
@@ -78,7 +81,7 @@ import {
 import { cn } from "@/lib/utils";
 import { announce } from "../announcer/Announcer";
 
-/** An agent's identity: one of eight muted colours. */
+/** An agent's identity: one of eight colours: blue, teal, green, honey, coral, violet, slate and sky, in this order. */
 export const BOT_TINTS = ["navy", "petrol", "sage", "sand", "clay", "plum", "graphite", "silver"] as const;
 export type BotTint = (typeof BOT_TINTS)[number];
 /** The state on the bot: done, asking (needs you), running or failed (the orb's four). */
@@ -101,8 +104,8 @@ export const BOT_WORDS: Record<BotMark | BotMood | "unread", string> = {
 export const BOT_SIZES = [16, 24, 28, 32, 36, 46] as const;
 export type BotSize = (typeof BOT_SIZES)[number];
 
-/** Where the install puts the pictures: your public folder's mu/bot/1, served from your site's root. */
-export const BOT_STILLS = "/mu/bot/1";
+/** Where the install puts the pictures: your public folder's mu/bot/2, served from your site's root. */
+export const BOT_STILLS = "/mu/bot/2";
 /** The folder every bot below it loads its pictures from (bot-<layer>-<size>.svg), when they are not at BOT_STILLS (a
     base path, a CDN); a bot's own `src` still wins. */
 export const BotStills = createContext<string>(BOT_STILLS);

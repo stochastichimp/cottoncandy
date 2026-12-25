@@ -12,7 +12,7 @@
    is at 0.45 and says why in its tip. The panel slides ±100% toward the
    new tab's side over --mu-morph; under reduced motion the line and the
    panel change at once. To a finger, page tabs scroll sideways with a
-   32 fade, and panel tabs of three or fewer become a 44 segmented
+   32 fade, and panel tabs of three or fewer become a 36 segmented
    control. On Base UI Tabs: `value` / `defaultValue` / `onValueChange`.
 
    <Tabs defaultValue="runs"><TabList label="Agent"><Tab value="runs" count={12}>Runs</Tab>…</TabList>

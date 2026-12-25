@@ -85,7 +85,7 @@ export type SettingsSelectRowProps = Common & {
   choices: readonly SettingsChoice[];
   /** Saves the choice: a throw or a refused thenable puts the old one back. */
   onSave: (id: string) => unknown;
-  /** It stands as it is, and the hint says why. */
+  /** It stands as it is: plain words, and the hint says why. */
   fixed?: boolean;
 };
 /** A choice that saves as it is picked. */
@@ -110,13 +110,15 @@ export function SettingsSelectRow({
       reason={reason}
       error={at.refused ? failed : undefined}
       onRetry={at.again}
+      // one that stands as it is reads as words, never as a dimmed field
+      link={fixed ? choices.find((c) => c.id === value)?.label : undefined}
       control={(row) => (
         <Select
           size={32}
           fit="items"
           {...row.props}
           busy={row.busy}
-          disabled={fixed || row.disabled}
+          disabled={row.disabled}
           reason={row.reason}
           value={at.now}
           items={Object.fromEntries(choices.map((c) => [c.id, c.label]))}

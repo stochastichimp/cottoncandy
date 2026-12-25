@@ -5,19 +5,18 @@
    Something about this place a person should know before they act: a
    model that didn't answer, a limit close at hand, a fact worth a line.
 
-   Calm, one look (first cut, 8 Dec): the core well, its own corner in on
-   every side (14 on the calm core, never under 12), so any corner inside it
-   sits on the straight edge and is right. At the start the core plate (28) with the
-   tone's glyph: info a ring with an i in sky, ok the core tick in mint, ask
-   a warning triangle in amber, fail the core cross in cherry. A tone is
-   never colour alone: the glyph and the words say it too. Then the words:
-   the fact (14/20, weight 500, ink), one line under it (13/18, ink-2), and
-   a quiet meta line (12/16, ink-3): where it came from ("Provider ·
-   model") and a code in mono ("E-401"), with the core copy key 4 after
-   it when asked (`copyCode`). At the end one action, the core
-   key at 28, and the dismiss, a ghost key at 28 with a cross. The words'
-   first line is centred on the plate's 28 ((28 − 20) / 2 above it), and
-   every part is top-aligned on that line, so a long fact never moves them.
+   Calm, one look, one slim row (25 Dec): the core well, 12 in at its
+   start, 40 tall for a fact alone and 56 with its line. First the tone's
+   glyph, bare, 16: info a ring with an i in sky, ok the core tick in
+   mint, ask a warning triangle in amber, fail the core cross in cherry.
+   A tone is never colour alone: the glyph and the words say it too. Then
+   the words: the fact (13/18, weight 500, ink), one line under it (13/18,
+   ink-2), and a quiet meta line (12/16, ink-3): where it came from
+   ("Provider · model") and a code in mono ("E-401"), with the core copy
+   key 4 after it when asked (`copyCode`). At the row's end, centred on
+   it, one action, the core key at 28, and the dismiss, a ghost key at 28
+   with a cross. The two go under the words, still at the end, only where
+   the words would have less than 160.
 
    Fail and ask draw the card's own tone edge on the plain well (cherry
    35%, amber 30%), with no wash; ok and info stay neutral, so only news
@@ -25,9 +24,8 @@
 
    Two variants: inline (the well, rounded, in a column or a stack) and
    band (across a region: square, a hairline above and below, the card's
-   16 inset at its ends; `full` is its old word, still taken). Under 600
-   wide (its own width, so a side panel narrows it as a phone does) the
-   action takes its own line under the words, from the words' edge.
+   16 inset at its ends, the line after the fact on one line; `full` is
+   its old word, still taken).
 
    Dismissed, it folds away on the core grow row and focus, if it was in
    the banner, goes on to the next stop after it (else the one before),
@@ -51,6 +49,7 @@ import {
   useImperativeHandle,
   useLayoutEffect,
   useRef,
+  useState,
 } from "react";
 import { cn } from "@/lib/utils";
 import { useAction } from "../core/action";
@@ -58,13 +57,12 @@ import { CopyCode } from "../core/copy-key/CopyKey";
 import { useValue } from "../core/float";
 import { GrowRow } from "../core/grow-row/GrowRow";
 import { Icon } from "../core/icon/Icon";
-import { Info, TriangleAlert, X } from "../core/icon/icons";
+import { ChevronDown, ChevronUp, Info, TriangleAlert, X } from "../core/icon/icons";
 import { focusBy } from "../core/input";
 import type { Tone } from "../core/key/Key";
 import { Key } from "../core/key/Key";
 import { useWords } from "../core/language";
-import { GLYPH, glyph } from "../core/marks/Marks";
-import { Plate } from "../core/plate/Plate";
+import { Mark } from "../core/marks/Marks";
 import type { Connection, Pressable } from "../core/states";
 import { Well } from "../core/well/Well";
 
@@ -87,6 +85,8 @@ export type BannerLabels = {
   dismiss: string;
   /** Said politely when the action is refused: the banner stays up. */
   failed: string;
+  /** The key that shows the code (with `foldCode`). */
+  details?: string;
   /** The code's copy key (with `copyCode`): its name at rest, once copied, and when the clipboard refuses. */
   copy?: string;
   copied?: string;
@@ -104,6 +104,7 @@ export type BannerLabels = {
 export const BANNER_LABELS: BannerLabels = {
   dismiss: "Dismiss",
   failed: "That didn't work. The banner stays up.",
+  details: "Details",
   connecting: "Connecting",
   connectingLine: "What you send goes once it connects.",
   reconnecting: "Reconnecting",
@@ -135,6 +136,8 @@ export type BannerProps = Omit<ComponentProps<"div">, "ref" | "title" | "childre
   code?: string;
   /** The code takes the core copy key, 4 after it: pressed, a tick and "Copied". Off by default. */
   copyCode?: boolean;
+  /** The meta and the code wait behind a chevron after the line, for a code nobody needs until they ask for help. */
+  foldCode?: boolean;
   /** The one thing that fixes it. */
   action?: BannerAction;
   /** inline: the well, rounded, in a column; band: a square band across a region. `full` is band's old word, kept
@@ -157,10 +160,10 @@ export type BannerProps = Omit<ComponentProps<"div">, "ref" | "title" | "childre
 };
 
 const GLYPHS: Record<BannerTone, ReactNode> = {
-  info: <Icon icon={Info} size={14} />,
-  ok: glyph(GLYPH.done),
-  ask: <Icon icon={TriangleAlert} size={14} />,
-  fail: glyph(GLYPH.failed),
+  info: <Icon icon={Info} size={16} />,
+  ok: <Mark mark="done" />,
+  ask: <Icon icon={TriangleAlert} size={16} />,
+  fail: <Mark mark="failed" />,
 };
 
 // the stops a person can reach by Tab, for where focus goes once the banner leaves
@@ -186,6 +189,7 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
     meta,
     code,
     copyCode,
+    foldCode,
     action,
     variant = "inline",
     connection,
@@ -234,6 +238,20 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
   };
 
   const fail = toneNow === "fail";
+  const [told, setTold] = useState(false);
+  const folds = !!foldCode && !!code;
+  const says = !folds || told;
+  const more = folds && (
+    <Key
+      size={24}
+      intent="ghost"
+      icon={<Icon icon={told ? ChevronUp : ChevronDown} size={14} />}
+      label={L.details ?? ""}
+      aria-expanded={told}
+      onClick={() => setTold(!told)}
+      className="mu-banner-more"
+    />
+  );
   // words are a paragraph; more than words (a list, a scroll) can't stand in one
   const Line = typeof lineNow === "string" ? "p" : "div";
   return (
@@ -250,14 +268,26 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
     >
       <GrowRow open={shown}>
         <Well className="mu-banner-well">
-          <Plate tone={toneNow} className="mu-banner-plate">
-            {GLYPHS[toneNow]}
-          </Plate>
           {/* the words are the live part: a failure is said at once, the rest politely */}
           <div className="mu-banner-words" role={fail ? "alert" : "status"}>
+            <span className="mu-banner-mark">
+              {/* a standing note across a region is a dot on its wash; news keeps its glyph */}
+              {toneNow === "info" && !connection && (variant === "band" || variant === "full") ? (
+                <span className="mu-banner-note" />
+              ) : (
+                GLYPHS[toneNow]
+              )}
+            </span>
             <p className="mu-banner-title">{titleNow}</p>
-            {lineNow != null && <Line className="mu-banner-line">{lineNow}</Line>}
-            {copyCode && code ? (
+            {lineNow != null && !more && <Line className="mu-banner-line">{lineNow}</Line>}
+            {/* its details open from the words they belong to, so the row's end is the action's alone */}
+            {more && (
+              <div className="mu-banner-fold">
+                {lineNow != null && <Line className="mu-banner-line">{lineNow}</Line>}
+                {more}
+              </div>
+            )}
+            {!says ? null : copyCode && code ? (
               // the code with its copy key: the meta, a dot, then the core's code and key, on one centred line
               <p className="mu-banner-meta" data-copy="">
                 {meta != null && <span className="mu-banner-from">{meta}</span>}
@@ -280,9 +310,9 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
               )
             )}
           </div>
-          {action && (
-            <div className="mu-banner-act">
-              {
+          {(action || canDismiss) && (
+            <div className="mu-banner-keys">
+              {action && (
                 <Key
                   size={28}
                   busy={busy}
@@ -290,21 +320,22 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
                   disabled={action.disabled}
                   reason={action.reason}
                   onClick={act}
+                  className="mu-banner-act"
                 >
                   {action.label}
                 </Key>
-              }
+              )}
+              {canDismiss && (
+                <Key
+                  size={28}
+                  intent="ghost"
+                  icon={<Icon icon={X} size={14} />}
+                  label={L.dismiss}
+                  onClick={dismiss}
+                  className="mu-banner-close"
+                />
+              )}
             </div>
-          )}
-          {canDismiss && (
-            <Key
-              size={28}
-              intent="ghost"
-              icon={<Icon icon={X} size={14} />}
-              label={L.dismiss}
-              onClick={dismiss}
-              className="mu-banner-close"
-            />
           )}
         </Well>
       </GrowRow>

@@ -6,8 +6,9 @@
    a raised round thumb 2 in on all four sides, its size the track's height: 16
    (28 × 16) for dense rows, 20 (36 × 20, the default), 24 (40 × 24, and
    every size to a finger). Off is ink at 14% under a raised thumb; on
-   is ink, the solid key's fill, never a meaning colour (mint would read
-   "done"), with an --mu-on-solid thumb.
+   is green (--mu-switch-on: #059669 by day, #10b981 by night), with an
+   --mu-on-solid thumb; the thumb's side says it too, so the colour is never
+   alone, and a danger or a done never wears it.
    Hover deepens the track; a press under a pointer that hovers stretches
    the thumb 4 toward where it goes (the core press, mu-press); the thumb
    rides spring.glide, the side it stretches from with it, and the track's

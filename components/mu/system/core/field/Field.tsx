@@ -177,10 +177,8 @@ export const FIELD_LABELS = { count: "{n} of {max}" };
 /** The frame of a text control, shared by Field and Textarea: `props` go on the control (its id, name, held state,
  * aria and handlers) with `own` as its ref, `wrap` puts the label line, the hint and the error round it, `error` is
  * what it says now. */
-export function useFieldFrame<T extends Control>(
-  { id, label, hint, error: given, validate, reason, count, ...rest }: FieldFrame & ControlProps,
-  ref: ForwardedRef<T>,
-) {
+export function useFieldFrame<T extends Control>(all: FieldFrame & ControlProps, ref: ForwardedRef<T>) {
+  const { id, label, hint, error: given, validate, reason, count, ...rest } = all;
   const auto = useId();
   const fid = id ?? auto;
   const { disabled } = rest;
@@ -205,8 +203,8 @@ export function useFieldFrame<T extends Control>(
   };
   useEffect(() => check(touched));
   // how much is written, for the count
-  const [typed, setTyped] = useState(() => String(rest.defaultValue ?? "").length);
-  const length = rest.value != null ? String(rest.value).length : typed;
+  const [typed, setTyped] = useState(rest.defaultValue ?? "");
+  const { length } = String(rest.value ?? typed);
   const max = rest.maxLength;
   const loc = useLocale();
   const W = useWords("core-field", FIELD_LABELS);
@@ -219,10 +217,11 @@ export function useFieldFrame<T extends Control>(
         : count(length, max)
       : undefined;
   const error = given !== undefined ? given : validate ? said : undefined;
-  // the frame comes with a label, a hint, an error or a count; a held reason alone is a line after the control, so the
-  // control is never remounted (and never loses focus) as it becomes held
+  // the frame comes with a label, a hint, an error or a count. A field given a hint or an error that is empty for now
+  // has the frame's box from the start, laid out as nothing, so the control is never remounted (and never loses the
+  // caret) as its line comes and goes; a held reason alone is a line after the control
   const framed = label != null || hint != null || error !== undefined || counted != null;
-  const required = !!rest.required || `${rest["aria-required"]}` === "true";
+  const boxed = framed || "hint" in all || "error" in all;
   const props = {
     ...rest,
     id: fid,
@@ -235,13 +234,13 @@ export function useFieldFrame<T extends Control>(
     "aria-describedby":
       cn(
         rest["aria-describedby"],
-        framed && counted != null && `${fid}-count`,
+        counted != null && `${fid}-count`,
         note != null && `${fid}-hint`,
-        framed && error && `${fid}-error`,
+        error && `${fid}-error`,
       ) || undefined,
     onChange: (e: { target: Control; currentTarget: Control }) => {
       rest.onChange?.(e);
-      setTyped(e.target.value.length);
+      setTyped(e.target.value);
       check(touched);
     },
     onBlur: (e: never) => {
@@ -267,37 +266,33 @@ export function useFieldFrame<T extends Control>(
       clearOfKeyboard(e.currentTarget);
     },
   };
+  const name = label != null && (
+    <FieldLabel htmlFor={fid} required={rest.required || `${rest["aria-required"]}` === "true"}>
+      {label}
+    </FieldLabel>
+  );
+  const line = note != null && <FieldHint id={`${fid}-hint`}>{note}</FieldHint>;
   const wrap = (control: ReactElement, className?: string) =>
-    framed ? (
-      <div data-mu-system="core" className={cn("mu-field-group", className)}>
+    boxed ? (
+      <div data-mu-system="core" className={framed ? cn("mu-field-group", className) : "mu-field-bare"}>
         {counted != null ? (
           <div className="mu-field-top">
-            {label != null ? (
-              <FieldLabel htmlFor={fid} required={required}>
-                {label}
-              </FieldLabel>
-            ) : (
-              <span />
-            )}
+            {name}
             <span id={`${fid}-count`} className="mu-field-count" data-invalid={error ? "" : undefined}>
               {counted}
             </span>
           </div>
         ) : (
-          label != null && (
-            <FieldLabel htmlFor={fid} required={required}>
-              {label}
-            </FieldLabel>
-          )
+          name
         )}
         {control}
-        {note != null && <FieldHint id={`${fid}-hint`}>{note}</FieldHint>}
+        {line}
         {error !== undefined && <FieldError id={`${fid}-error`}>{error}</FieldError>}
       </div>
     ) : (
       <>
         {control}
-        {held && <FieldHint id={`${fid}-hint`}>{reason}</FieldHint>}
+        {line}
       </>
     );
   return { props, wrap, framed, error, own };

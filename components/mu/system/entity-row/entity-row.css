@@ -96,6 +96,40 @@
   .mu-entity-row[data-align="core"] .mu-entity-row-threads {
     --mu-entity-row-gap: var(--mu-space-2);
   }
+  /* the row's own key, over its end: in the time's place while a pointer or focus is on the row (or its menu is open) */
+  .mu-entity-row,
+  .mu-entity-row-thread-line {
+    position: relative;
+  }
+  .mu-entity-row-more {
+    position: absolute;
+    inset-block-start: calc((var(--mu-row-lg) - var(--mu-size-xs)) / 2);
+    inset-inline-end: calc((var(--mu-row-lg) - var(--mu-size-lg)) / 2);
+  }
+  .mu-entity-row-thread-line > .mu-entity-row-more {
+    inset-block-start: calc((var(--mu-row-sm) - var(--mu-size-xs)) / 2);
+    inset-inline-end: calc((var(--mu-row-sm) - var(--mu-size-xs)) / 2);
+  }
+  @media (hover: hover) {
+    .mu-entity-row-more {
+      opacity: 0;
+    }
+    :is(.mu-entity-row-hit, .mu-entity-row-thread):is(:hover, :focus-visible) ~ .mu-entity-row-more,
+    .mu-entity-row-more:is(:hover, :focus-within) {
+      opacity: 1;
+    }
+    .mu-entity-row:has(> .mu-entity-row-hit:is(:hover, :focus-visible) ~ .mu-entity-row-more) .mu-entity-row-end,
+    .mu-entity-row:has(> .mu-entity-row-more:is(:hover, :focus-within)) .mu-entity-row-end,
+    .mu-entity-row-thread-line:has(> .mu-entity-row-more):is(:hover, :focus-within) .mu-entity-row-thread-end {
+      opacity: 0;
+    }
+  }
+  /* to a finger the row's menu is a press and hold, so its dots never stand over the time */
+  @media (hover: none) {
+    .mu-entity-row-more {
+      display: none;
+    }
+  }
   .mu-entity-row-thread {
     font-size: var(--mu-text-sm);
     line-height: var(--mu-leading-sm);
@@ -109,6 +143,25 @@
     line-height: var(--mu-leading-xs);
     color: var(--mu-ink-3);
     font-variant-numeric: tabular-nums;
+  }
+  /* carried to another place (carry.ts): the row in the hand, and the line where it would land */
+  .mu-entity-row-held {
+    position: relative;
+    z-index: var(--mu-layer-sticky);
+    border-radius: var(--mu-r-row);
+    background: var(--mu-raised);
+    box-shadow: var(--mu-shadow-float);
+    cursor: grabbing;
+    pointer-events: none;
+  }
+  .mu-entity-row-drop {
+    position: absolute;
+    inset-inline: var(--mu-space-3);
+    block-size: var(--mu-space-0-5);
+    margin-block-start: calc(var(--mu-space-0-5) / -2);
+    border-radius: var(--mu-r-pill);
+    background: var(--mu-ink);
+    pointer-events: none;
   }
   @media (forced-colors: active) {
     .mu-entity-row-tag {

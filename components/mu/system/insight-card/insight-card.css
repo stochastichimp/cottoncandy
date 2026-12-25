@@ -13,23 +13,41 @@
     align-content: start;
     gap: var(--mu-space-3);
     min-inline-size: 0;
-    min-block-size: 248px;
     padding: var(--mu-space-6);
     border: 1px solid var(--mu-rule);
     border-radius: var(--mu-r-card);
     background: var(--mu-card);
     color: var(--mu-ink);
   }
+  /* beside others a row's cards are one height; alone in its column a card is as tall as what it holds */
+  @container (width >= 600px) {
+    .mu-insight-card:not([data-kind="compact"]) {
+      min-block-size: 248px;
+    }
+  }
   /* a laptop's window: the picture's row gives up its spare air, so two rows of cards leave room under them */
   @container mu-app-page (height < 960px) and (width >= 960px) {
-    .mu-insight-card {
+    .mu-insight-card:not([data-kind="compact"]) {
       gap: var(--mu-space-2);
       min-block-size: 212px;
       padding-block: var(--mu-space-5);
     }
   }
+  /* a phone's card: its corner's own radius in on every side, so a tile or a key stands clear of the round, and more
+     room for its words, so a row's hint keeps to two lines beside its key */
+  @container (width < 600px) {
+    .mu-insight-card {
+      grid-template-rows: none; /* as many as it has: with no picture an empty row left its gap under the way in */
+      padding: var(--mu-inset);
+    }
+  }
+  /* the one lit card a page may have: the ground runs under the edge, so there is no rim round it */
   .mu-insight-card[data-kind="lead"] {
-    background: color-mix(in oklab, var(--mu-ink) 3.5%, var(--mu-card));
+    border-color: transparent;
+    background: var(--mu-lit) border-box;
+  }
+  .mu-insight-card[data-kind="lead"] :is(.mu-insight-card-foot a, .mu-insight-card-go) {
+    color: var(--mu-ink-2);
   }
   .mu-insight-card-label {
     display: flex;
@@ -67,6 +85,14 @@
     color: var(--mu-ink-2);
     font-size: calc(var(--mu-text-lg) * 1.0625);
     line-height: calc(var(--mu-text-lg) * 1.625);
+  }
+  /* the week in a row of cards: its words fill the height the others need */
+  @container (width >= 960px) {
+    .mu-insight-card[data-kind="lead"] .mu-insight-card-say {
+      font-size: calc(var(--mu-text-heading-lg) * 1.2);
+      line-height: var(--mu-space-8);
+      letter-spacing: var(--mu-tracking-title);
+    }
   }
   .mu-insight-card-bones {
     display: block;
@@ -123,11 +149,8 @@
     padding: 0;
     list-style: none;
   }
-  /* where a row is under 320 (a phone's card) its key goes under its words, at their edge: what waits reads in full
-     lines, and a key never squeezes a name and a sum */
+  /* a key stands at its row's end, centred on it; where the words would have under 160 it goes under them */
   .mu-insight-card-rows > li {
-    --mu-insight-card-lead: 0px;
-    --mu-insight-card-under: calc((var(--mu-width-sm) - 100%) * 999);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -138,14 +161,8 @@
   .mu-insight-card-rows > li + li {
     border-block-start: 1px solid var(--mu-rule);
   }
-  .mu-insight-card-rows > li:has(> :first-child:not(.mu-insight-card-words)) {
-    --mu-insight-card-lead: calc(var(--mu-space-4) + var(--mu-space-3));
-  }
-  .mu-insight-card-rows > li > .mu-insight-card-words {
-    flex-basis: clamp(0px, var(--mu-insight-card-under), 100% - var(--mu-insight-card-lead));
-  }
-  .mu-insight-card-rows > li > .mu-insight-card-words + * {
-    margin-inline-start: clamp(0px, var(--mu-insight-card-under), var(--mu-insight-card-lead));
+  .mu-insight-card-words + * {
+    margin-inline-start: auto;
   }
   .mu-insight-card-rows > li > svg {
     flex: none;
@@ -153,7 +170,7 @@
   }
   .mu-insight-card-words {
     display: flex;
-    flex: 1;
+    flex: 1 1 144px;
     flex-direction: column;
     min-inline-size: 0;
     overflow-wrap: break-word;
@@ -174,11 +191,126 @@
   .mu-insight-card[data-kind="compact"] {
     grid-template-rows: auto auto auto;
     gap: var(--mu-space-1-5);
-    min-block-size: 0;
   }
   .mu-insight-card[data-kind="compact"] .mu-insight-card-visual {
     min-block-size: 46px;
     justify-content: center;
+  }
+
+  /* ── the figures over a list: 74 tall, 60 on a phone ── */
+  .mu-insight-sums {
+    container-type: inline-size;
+    min-inline-size: 0;
+    border: 1px solid var(--mu-rule);
+    border-radius: var(--mu-r-card);
+    background: var(--mu-card);
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  .mu-insight-sums > dl {
+    /* a share each, the last taking the odd pixel, so the lines between stand on whole ones */
+    --mu-insight-sums-share: calc(100cqi / var(--mu-insight-sums-of));
+    display: flex;
+    margin: 0;
+  }
+  .mu-insight-sums > dl > div {
+    flex: none;
+    box-sizing: border-box;
+    inline-size: round(down, var(--mu-insight-sums-share), 1px);
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: baseline;
+    column-gap: var(--mu-space-2);
+    min-inline-size: 0;
+    padding: var(--mu-space-3) var(--mu-inset);
+  }
+  .mu-insight-sums > dl > div:last-child {
+    flex: 1;
+  }
+  .mu-insight-sums > dl > div + div {
+    border-inline-start: 1px solid var(--mu-rule);
+  }
+  .mu-insight-sums dt {
+    flex: 1 0 100%;
+  }
+  .mu-insight-sums dd {
+    margin: 0;
+  }
+  .mu-insight-sums dt + dd {
+    color: var(--mu-ink);
+    font-size: var(--mu-text-heading-lg);
+    line-height: var(--mu-space-6);
+    font-weight: var(--mu-weight-medium);
+    font-variant-numeric: tabular-nums;
+    min-block-size: 1lh;
+  }
+  /* a loading figure's bar, concentric with the strip's corner it stands in */
+  .mu-insight-sums .mu-bone > i {
+    border-radius: calc(var(--mu-r-card) - var(--mu-insight-sums-in, var(--mu-inset)));
+  }
+  .mu-insight-sums [data-tone="ask"] > dt {
+    color: var(--mu-ask-ink);
+  }
+  /* the short form, a phone's: for the eye alone */
+  .mu-insight-sums [aria-hidden] + [aria-hidden] {
+    display: none;
+  }
+  .mu-insight-sums > p {
+    margin: 0;
+    padding: 0 var(--mu-inset) var(--mu-space-2);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+  }
+  @container (width < 600px) {
+    /* a phone's go by their words, each at least nine tenths of an even share and a whole pixel wide, so the lines
+       between are crisp; the last takes what is left. The words of all start alike, 12 to 16 in (nth-child: the last
+       one too, over its rule above). No room for them all: the middle one gives way first, a label takes a second
+       line, a figure never does, and none runs into the next */
+    .mu-insight-sums > dl > div:nth-child(n) {
+      --mu-insight-sums-in: clamp(var(--mu-space-3), round(4cqi, 1px), var(--mu-space-4));
+      flex: 0 100000 auto;
+      display: flex;
+      flex-flow: column nowrap;
+      align-items: stretch;
+      justify-content: flex-end;
+      inline-size: calc-size(
+        max-content,
+        round(up, max(size + var(--mu-space-1), 0.9 * var(--mu-insight-sums-share)), 1px)
+      );
+      min-inline-size: calc-size(min-content, round(up, size, 1px));
+      padding-inline: var(--mu-insight-sums-in) var(--mu-space-1);
+    }
+    @supports not (inline-size: calc-size(auto, size)) {
+      .mu-insight-sums > dl > div:nth-child(n) {
+        inline-size: auto;
+        min-inline-size: min-content;
+      }
+    }
+    .mu-insight-sums > dl > div:first-child {
+      flex-shrink: 1;
+    }
+    .mu-insight-sums > dl > div:last-child {
+      flex: 1 1 0;
+    }
+    .mu-insight-sums dt {
+      flex: none;
+      font-size: var(--mu-text-xs);
+      text-wrap: balance;
+    }
+    .mu-insight-sums dt + dd {
+      /* 16, and 14 on the narrowest phone, where three long figures stand side by side */
+      font-size: clamp(var(--mu-text-md), 5.5cqi, var(--mu-text-lg));
+      line-height: var(--mu-leading-lg);
+      white-space: nowrap;
+    }
+    .mu-insight-sums :is(dd + dd, [aria-hidden]:not(:last-child)) {
+      display: none;
+    }
+    .mu-insight-sums [aria-hidden] + [aria-hidden] {
+      display: inline;
+    }
   }
 
   /* ── the pictures ── */

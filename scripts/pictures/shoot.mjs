@@ -14,13 +14,14 @@ mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch();
 let bad = 0;
 /* Pro's app isn't in this repository: its picture is the one running on the website, with its run open
-   and the usage meter left out */
+   and the usage meter and the model's name left out */
 async function proApp(sky) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, reducedMotion: "reduce", colorScheme: sky === "night" ? "dark" : "light", locale: "en-GB" });
   await page.goto(`https://cottoncandy.dev/sys-frame-app.html?id=agent-workspace-app&sky=${sky}&look=modern&fill=1&screen=chat-screen`, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: /^Opus Session/ }).evaluate((meter) => { meter.style.display = "none"; });
-  await page.getByRole("button", { name: "Side panel" }).click();
-  await page.getByRole("tab", { name: "Run" }).or(page.getByRole("button", { name: "Run", exact: true })).or(page.getByRole("radio", { name: "Run" })).first().click();
+  for (const name of [/\bSession\b/, /^Model:/]) await page.getByRole("button", { name }).first().evaluate((key) => { key.style.visibility = "hidden"; });
+  const run = page.getByRole("tab", { name: "Run" }).or(page.getByRole("button", { name: "Run", exact: true })).or(page.getByRole("radio", { name: "Run" })).first();
+  if (!(await run.isVisible())) await page.getByRole("button", { name: "Side panel" }).click();
+  await run.click();
   await page.mouse.move(700, 640);
   await page.waitForTimeout(1500);
   await page.screenshot({ path: path.join(ROOT, `.shots/pro-${sky}.png`) });

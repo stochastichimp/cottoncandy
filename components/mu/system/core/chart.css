@@ -136,8 +136,9 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  /* things side by side with no room on one line (AxisX steps="all"): every other name on a second */
-  :where(.mu-chart-xs[data-two]) {
+  /* things side by side with no room on one line (AxisX steps="all"): every other name on a second. The names on their way
+     out give that line up at once, so a chart made wider doesn't jump after them */
+  :where(.mu-chart-xs[data-on][data-two]) {
     height: calc(2 * var(--mu-leading-xs));
   }
   :where(.mu-chart-xs[data-two] > span:nth-child(even)) {
@@ -254,12 +255,12 @@
     --mu-icon-xs: var(--mu-space-1-5);
     gap: var(--mu-space-1);
   }
-  /* to a finger the range takes its own row under the title, full width, its options 44 tall (the segmented control's
-     public hook, --mu-segmented-h); a key's target is 44 tall, so the legend's rows stand far enough apart that two
+  /* to a finger the range takes its own row under the title, full width, 36 tall as every segmented control; a
+     key's target is 44 tall, so the legend's rows stand far enough apart that two
      never overlap */
   @media (pointer: coarse) {
     .mu-chart .mu-chart-head {
-      --mu-segmented-h: var(--mu-size-touch);
+      --mu-segmented-h: var(--mu-size-md); /* the options; the track adds its inset */
       flex-wrap: wrap;
     }
     .mu-chart .mu-chart-head .mu-seg {

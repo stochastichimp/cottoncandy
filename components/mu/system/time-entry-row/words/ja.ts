@@ -18,6 +18,8 @@ const ja = {
     length: "長さ",
     lengthError: "1:30のように入力してください",
     delete: "削除",
+    more: "詳細",
+    moreName: "プロジェクト、日付、請求対象を変更",
     cancel: "キャンセル",
     save: "保存",
     failed: "保存できませんでした。変更した内容はここに残っています。",

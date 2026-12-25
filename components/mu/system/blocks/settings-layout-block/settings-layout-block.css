@@ -1,10 +1,10 @@
 /* @mu-release 1.0.0 */
 /* ══ Settings layout: the nav's and the page column's own layout ═════════════════════
    The core's parts style themselves; this sheet places them in the core's --mu-* tokens. The nav fills the app
-   frame's list: its head 40 tall (--mu-size-xl), 12 down and 16 in, the title and the switch 12 apart; the search 12
+   frame's list: its head 40 tall (--mu-size-xl), 12 down and 16 in, the title and the switch 12 apart (at 240 the switch 16 under it); the search 12
    under it and 8 in; the groups 12 apart, 8 in, scrolling on their own. The page column is 760 at most
    (--mu-shell-page), centred, 24 in at a desk (16 on a phone), its parts 24 apart; the title row is as tall as a 32
-   key and stands 8 over its line (24 less 16). The page's title is 24/32 (--mu-text-xl) at 600, the line 13/18 in
+   key and stands 8 over its line (24 less 16). The page's title is 24/28 (--mu-text-xl) at 600, the line 13/18 in
    ink-3, 60 characters at most. On a phone frame (the app frame's own width under 600, read by its container) the
    title row gives way to the phone's bar: a row with a key keeps the key at its end. A page split by tabs sets the core
    page tabs in the column's 24 rhythm, the open section's groups 24 apart in its panel; the side list is as wide as its
@@ -63,6 +63,21 @@
     > *
     > .mu-settings-layout-block-nav-body {
     padding-block-start: var(--mu-space-4);
+  }
+  /* a menu of 240 has no room for the title beside the switch: under 280 inside, each takes its row, the switch as
+     wide as the rows, as under a brand (no container query: the folds are a closed list) */
+  .mu-settings-layout-block-nav-head:not([data-brand]):has(.mu-settings-layout-block-nav-title) {
+    --mu-settings-nav-short: calc((var(--mu-size-xl) * 7 - 100%) * 999);
+    flex-wrap: wrap;
+    row-gap: var(--mu-space-4);
+  }
+  .mu-settings-layout-block-nav-head:not([data-brand]) > .mu-settings-layout-block-nav-title {
+    flex-basis: max(0px, var(--mu-settings-nav-short));
+  }
+  .mu-settings-layout-block-nav-head:not([data-brand]) > .mu-settings-layout-block-nav-title + [data-slot="segmented"] {
+    flex-shrink: 0;
+    min-inline-size: clamp(0px, var(--mu-settings-nav-short), 100% + var(--mu-space-4));
+    margin-inline: calc(-1 * clamp(0px, var(--mu-settings-nav-short), var(--mu-space-2)));
   }
   .mu-settings-layout-block-nav-count {
     color: var(--mu-ink-3);
@@ -212,6 +227,10 @@
     min-block-size: var(--mu-size-md);
     margin-block-end: calc(var(--mu-space-4) * -1);
   }
+  /* its line 8 under it; with no line, the groups start at the column's own 24 */
+  .mu-settings-layout-block-head:not(:has(+ :is(.mu-settings-layout-block-lede, .mu-settings-layout-block-lede-row))) {
+    margin-block-end: 0;
+  }
   .mu-settings-layout-block-title {
     flex: 1;
     min-inline-size: 0;
@@ -235,6 +254,16 @@
     font-size: var(--mu-text-sm);
     line-height: var(--mu-leading-sm);
   }
+  /* only a phone's frame sets the two in one line, and only it says how many */
+  .mu-settings-layout-block-beside {
+    display: contents;
+  }
+  .mu-settings-layout-block-count {
+    display: none;
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+  }
   .mu-settings-layout-block-lede-row {
     display: flex;
     align-items: baseline;
@@ -257,14 +286,7 @@
     line-height: var(--mu-leading-sm);
   }
 
-  /* the large head: the title at the figure step, its line a step up */
-  .mu-settings-layout-block[data-head="large"] .mu-settings-layout-block-title {
-    font-size: var(--mu-text-figure);
-    line-height: var(--mu-leading-figure);
-  }
-  .mu-settings-layout-block[data-head="large"] .mu-settings-layout-block-head {
-    min-block-size: var(--mu-leading-figure);
-  }
+  /* the large head: its line a step up, the title the one size every page's is */
   .mu-settings-layout-block[data-head="large"] .mu-settings-layout-block-lede {
     font-size: var(--mu-text-md);
     line-height: var(--mu-leading-md);
@@ -331,8 +353,30 @@
     .mu-settings-layout-block-head > .mu-settings-layout-block-title {
       display: none;
     }
+    .mu-settings-layout-block-head[data-moves] {
+      display: none;
+    }
     .mu-settings-layout-block-head[data-key] {
+      justify-content: flex-end;
       margin-block-end: calc(var(--mu-space-2) * -1);
+    }
+    .mu-settings-layout-block-count {
+      display: block;
+      flex: 1;
+    }
+    .mu-settings-layout-block-beside {
+      display: flex;
+      align-items: center;
+      gap: var(--mu-space-3);
+    }
+    .mu-settings-layout-block-beside > .mu-settings-layout-block-head {
+      order: 1;
+      flex: none;
+      margin: 0;
+    }
+    .mu-settings-layout-block-beside > .mu-settings-layout-block-lede {
+      flex: 1;
+      min-inline-size: 0;
     }
     /* the side list is the page: a row pushes its section in the list's place, Back at its top returns */
     .mu-settings-layout-block-sides {
@@ -363,7 +407,8 @@
       order: -2;
     }
     /* the way back, what the section is for, then the section's own key */
-    [data-pushed] > :is(.mu-settings-layout-block-lede, .mu-settings-layout-block-lede-row) {
+    [data-pushed]
+      > :is(.mu-settings-layout-block-lede, .mu-settings-layout-block-lede-row, .mu-settings-layout-block-beside) {
       order: -1;
     }
     /* page tabs come first, then what the open section is for: its line wraps to two on some sections, and the tabs
@@ -372,7 +417,7 @@
       display: contents;
     }
     .mu-settings-layout-block-col:has(> .mu-settings-layout-block-tabs)
-      > :is(.mu-settings-layout-block-lede, .mu-settings-layout-block-lede-row) {
+      > :is(.mu-settings-layout-block-lede, .mu-settings-layout-block-lede-row, .mu-settings-layout-block-beside) {
       order: 1;
     }
     .mu-settings-layout-block-tabs > .mu-settings-layout-block-panel {

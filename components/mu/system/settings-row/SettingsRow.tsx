@@ -12,8 +12,9 @@
 
    Kinds: a switch (20), a select (32, at least 160 wide so a short value never makes a stub), a segmented (28), a
    link (the value in ink-3 and a chevron, the whole key one press), and a value with its copy key (the core
-   CopyCode). The row is at least 62 (--mu-row-lg) and grows with its words; under 320 a select, a segmented or a
-   link drops under the words, start-aligned, so a long title never squeezes it; a switch stays at the row's end.
+   CopyCode). The row is at least 62 (--mu-row-lg) and grows with its words; the control stands
+   at its end at every width, a long title or value wrapping; only one that would leave the words less than 120 goes
+   under them. To a finger a select is 36 and as wide as the words it shows, and a segmented takes a line of its own.
 
    The group: a section's title (16/22 at 600) with a count and an end slot, a 13/18 line 4 under it, then the
    core card 8 under that, its rows on core separators, 16 in from the card's sides. Its card can be left out
@@ -59,7 +60,8 @@ export type SettingsRowProps = Omit<ComponentProps<"div">, "children" | "title">
   /** The one control at the end: a core Switch (20), Select (32) or Segmented (28). As a function it is handed the
    *  row's names and state, so it is read with the title and says saving and off in its own face. */
   control?: ReactNode | ((row: SettingsRowControl) => ReactNode);
-  /** A link row: the value in ink-3 with a chevron, one key to where it is set (with `href` or `onOpen`). */
+  /** A link row: the value in ink-3 with a chevron, one key to where it is set (with `href` or `onOpen`; with neither,
+   *  the value alone). */
   link?: ReactNode;
   /** Where the link row goes. */
   href?: string;
@@ -126,6 +128,9 @@ export function SettingsRow({
         <Key {...face} href={href}>
           {words}
         </Key>
+      ) : !onOpen && !off ? (
+        // nowhere to go: the value is read, not pressed
+        words
       ) : (
         <Key {...face} onClick={onOpen} disabled={off} reason={off ? reason : undefined}>
           {words}
@@ -186,6 +191,11 @@ export type SettingsGroupProps = Omit<ComponentProps<"section">, "title"> & {
   count?: ReactNode;
   /** At the header's end: one key or a filter field. */
   end?: ReactNode;
+  /** A quiet word on it ("Updated 9 minutes ago", "Resets on 6 Jan"): before its end; on a phone under the title. */
+  said?: ReactNode;
+  /** The page's own key, on this first header's line where a phone's bar says the page's title (the page's head then
+   *  gives it up: `SettingsLayoutHead`'s `moves`). */
+  pageEnd?: ReactNode;
   /** A 13/18 line under the title: what the group is for. */
   hint?: ReactNode;
   /** The title's heading level: 3 by default (2 on a page of its own). */
@@ -201,6 +211,8 @@ export function SettingsGroup({
   title,
   count,
   end,
+  said,
+  pageEnd,
   hint,
   level = 3,
   card = true,
@@ -219,7 +231,7 @@ export function SettingsGroup({
       {...rest}
       className={cn("mu-settings-group", className)}
     >
-      {(title != null || end != null) && (
+      {(title != null || end != null || said != null) && (
         <div className="mu-settings-group-bar">
           {title != null && (
             <H id={`${id}h`} className="mu-settings-group-title">
@@ -227,6 +239,8 @@ export function SettingsGroup({
               {count != null && <span className="mu-settings-group-count">{count}</span>}
             </H>
           )}
+          {pageEnd != null && <div className="mu-settings-group-page-end">{pageEnd}</div>}
+          {said != null && <div className="mu-settings-group-said">{said}</div>}
           {end != null && <div className="mu-settings-group-end">{end}</div>}
         </div>
       )}

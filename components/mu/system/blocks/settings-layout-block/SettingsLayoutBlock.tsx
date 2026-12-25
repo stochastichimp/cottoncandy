@@ -10,7 +10,7 @@
    list's sides), then the pages grouped by job, each group a core section head over core rows of 32, each a link (a 16
    glyph or a 24 face). Typing searches both sets at once: the hits stand under a head for each set with its count,
    each naming the page it lives on; nothing found says so, with Clear search. In the page's place stands this block:
-   the page column, 760 at most (the core's --mu-shell-page), 24 in at a desk and 16 on a phone, its title row (24/32
+   the page column, 760 at most (the core's --mu-shell-page), 24 in at a desk and 16 on a phone, its title row (24/28
    at 600, the page's one key at its end), a 13/18 line in ink-3 on what the page holds, then the page's groups, 24
    apart: a slot, so any page block sits in it. On a phone the title row gives way to the phone's bar (its key stays,
    at the row's end), and with no page open the nav itself is the page. The path row (`SettingsLayoutPath`, a core
@@ -21,8 +21,8 @@
    it back and says so in the row with Try again. Identity fields save together: the core save bar (`save`) floats at
    the column's foot with the count, Saving…, the refusal's reason, and Saved.
 
-   `head="large"` sets the title at the figure step (32/36) and its line at 14/20, for a page that leads with its
-   title. `aside` is the page's right panel: 336 (the sm width and 16) at the page's end, a hairline at its start,
+   `head="large"` sets the line under the title at 14/20, for a page that leads with its title (the title is 24/28 on
+   every page). `aside` is the page's right panel: 336 (the sm width and 16) at the page's end, a hairline at its start,
    the page's full height, holding what the page reads beside its groups (the next invoice, an open delivery); under
    960 of the page it stands under the groups, the hairline above it.
 
@@ -496,16 +496,19 @@ export function useSettingSave<T>(
   };
 }
 
-/** A settings page's head: its title row (24/32 at 600, the page's one key at its end) and its line (13/18, ink-3).
+/** A settings page's head: its title row (24/28 at 600, the page's one key at its end) and its line (13/18, ink-3).
  *  The page column draws it from `title`, `lede` and `end`; a page block that brings its own head (its title changes
  *  with what it shows) draws this, so every page's head is the same. On a phone frame the title gives way to the
- *  phone's bar and only the key stays. */
+ *  phone's bar, and the key ends the line that is left, never one of its own: the count's, else its own line's. A page
+ *  whose groups follow gives the key to the first one's header (`moves` here, `pageEnd` there). */
 export function SettingsLayoutHead({
   title,
   lede,
   end,
   eyebrow,
   ledeEnd,
+  count,
+  moves,
   level = 1,
 }: {
   title?: ReactNode;
@@ -515,34 +518,55 @@ export function SettingsLayoutHead({
   eyebrow?: ReactNode;
   /** At the line's end: a quiet link out (Billing help). */
   ledeEnd?: ReactNode;
+  /** On a phone, at the start of the key's line: how many there are ("12 categories"). */
+  count?: ReactNode;
+  /** On a phone the key is on the first group's header (its `pageEnd`), so the head gives it up. */
+  moves?: boolean;
   level?: 1 | 2 | 3;
 }) {
   const H = `h${level}` as "h1";
+  const line = lede != null && <p className="mu-settings-layout-block-lede">{lede}</p>;
+  const head = (title != null || end) && (
+    <div
+      className="mu-settings-layout-block-head"
+      data-key={!!end || undefined}
+      data-moves={(!!end && moves) || undefined}
+    >
+      {title != null && (
+        <H className="mu-settings-layout-block-title" dir="auto">
+          {title}
+        </H>
+      )}
+      {end && count != null && <span className="mu-settings-layout-block-count">{count}</span>}
+      {end && <div className="mu-settings-layout-block-end">{end}</div>}
+    </div>
+  );
   return (
     <>
       {eyebrow != null && title != null && <p className="mu-settings-layout-block-eyebrow">{eyebrow}</p>}
-      {(title != null || end) && (
-        <div className="mu-settings-layout-block-head" data-key={!!end || undefined}>
-          {title != null && (
-            <H className="mu-settings-layout-block-title" dir="auto">
-              {title}
-            </H>
-          )}
-          {end && <div className="mu-settings-layout-block-end">{end}</div>}
+      {end && !moves && count == null && line && ledeEnd == null ? (
+        // on a phone the two share a line: its words, then the key
+        <div className="mu-settings-layout-block-beside">
+          {head}
+          {line}
         </div>
-      )}
-      {lede != null && ledeEnd == null && <p className="mu-settings-layout-block-lede">{lede}</p>}
-      {lede != null && ledeEnd != null && (
-        <div className="mu-settings-layout-block-lede-row">
-          <p className="mu-settings-layout-block-lede">{lede}</p>
-          <span className="mu-settings-layout-block-lede-end">{ledeEnd}</span>
-        </div>
+      ) : (
+        <>
+          {head}
+          {ledeEnd == null
+            ? line
+            : line && (
+                <div className="mu-settings-layout-block-lede-row">
+                  {line}
+                  <span className="mu-settings-layout-block-lede-end">{ledeEnd}</span>
+                </div>
+              )}
+        </>
       )}
     </>
   );
 }
 
-/** A settings page's bones while it loads: a title line, its line, a group, another; for a core skeleton's shape. */
 export function SettingsLayoutBones() {
   return (
     <div className="mu-settings-layout-block-bones">
@@ -557,12 +581,14 @@ export function SettingsLayoutBones() {
 
 export type SettingsLayoutBlockProps = Omit<ComponentProps<"section">, "children" | "title"> &
   SettingsLayoutNavProps & {
-    /** The page's title (24/32 at 600); left out when the page block brings its own head. */
+    /** The page's title (24/28 at 600); left out when the page block brings its own head. */
     title?: ReactNode;
     /** A line under the title on what the page holds (13/18, ink-3). */
     lede?: ReactNode;
     /** The title row's end: the page's one key ("Your own provider"). On a phone it stays, at the row's end. */
     end?: ReactNode;
+    /** On a phone, at the start of that key's line: how many the page holds ("12 categories"). */
+    count?: ReactNode;
     /** The page: its groups, or a page block. */
     children?: ReactNode;
     /** Where the page is; `done` by default. `loading` stands its bones, `empty` is the nav finding nothing. */
@@ -577,8 +603,8 @@ export type SettingsLayoutBlockProps = Omit<ComponentProps<"section">, "children
     readOnly?: boolean;
     /** The page title's heading level (1: the page's own). */
     level?: 1 | 2 | 3;
-    /** The title row's size: `page` (24/32, by default) or `large`, the title at the figure step (32/36) with its line
-     *  at 14/20, for a page that leads with its title (Plan and billing). */
+    /** The title row's size: the title is 24/28 on every page, its line 13/18 (`page`, by default) or 14/20 (`large`),
+     *  for a page that leads with its title (Plan and billing). */
     head?: "page" | "large";
     /** A small line over the title: where the page is ("Workspace · Billing"). */
     eyebrow?: ReactNode;
@@ -602,6 +628,9 @@ export type SettingsLayoutBlockProps = Omit<ComponentProps<"section">, "children
     showPanel?: boolean;
     defaultShowPanel?: boolean;
     onShowPanelChange?: (shown: boolean) => void;
+    /** `false`: your app's own bar draws the way back on a phone (it sets `showPanel` false), so no Back key stands
+     *  over the section. */
+    backKey?: boolean;
   };
 
 /** The settings page column: title row, line and the page's groups (a slot), the save bar; on a phone with no page
@@ -624,6 +653,7 @@ export function SettingsLayoutBlock({
   title,
   lede,
   end,
+  count,
   children,
   region = "done",
   loadFailed,
@@ -644,6 +674,7 @@ export function SettingsLayoutBlock({
   showPanel,
   defaultShowPanel = false,
   onShowPanelChange,
+  backKey = true,
   className,
   ...rest
 }: SettingsLayoutBlockProps) {
@@ -652,6 +683,16 @@ export function SettingsLayoutBlock({
   const [pushed, setPushed] = useValue<boolean>(showPanel, defaultShowPanel, onShowPanelChange);
   const back = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
   const side = useRef<HTMLElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  // sent back from your own bar, whose key went with the section: the focus it left goes to the section's row
+  const was = useRef(pushed);
+  useEffect(() => {
+    const left = was.current && !pushed;
+    was.current = pushed;
+    if (!left || backKey || (document.activeElement && document.activeElement !== document.body)) return;
+    const row = side.current?.querySelector<HTMLElement>("[aria-current=page]");
+    if (row?.checkVisibility()) focusBy(row);
+  }, [pushed, backKey]);
   const page = at ? [...pagesOf(data, "yours"), ...pagesOf(data, "workspace")].find((p) => p.id === at) : undefined;
   const name = page?.label ?? words.title;
   const loading = !!at && region === "loading" && !loadFailed;
@@ -714,9 +755,12 @@ export function SettingsLayoutBlock({
                       e.preventDefault();
                       setOpen(t.id);
                       setPushed(true);
-                      // on a phone the list gives way to the section: focus goes to its Back key, never to the page
+                      // on a phone the list gives way to the section: focus goes to its Back key (or the section
+                      // itself, with the way back in your bar), never to the page
                       requestAnimationFrame(() => {
-                        if (back.current?.checkVisibility()) focusBy(back.current);
+                        if (back.current?.checkVisibility()) return focusBy(back.current);
+                        if (!backKey && !side.current?.checkVisibility({ visibilityProperty: true }))
+                          focusBy(panel.current);
                       });
                     }}
                   >
@@ -728,7 +772,12 @@ export function SettingsLayoutBlock({
               </Row>
             ))}
           </nav>
-          <section className="mu-settings-layout-block-panel" aria-label={current.label}>
+          <section
+            ref={panel}
+            tabIndex={backKey ? undefined : -1}
+            className="mu-settings-layout-block-panel"
+            aria-label={current.label}
+          >
             {children}
           </section>
         </div>
@@ -756,7 +805,7 @@ export function SettingsLayoutBlock({
         data-sides={listed || undefined}
         data-pushed={(listed && pushed) || undefined}
       >
-        {listed && (
+        {listed && backKey && (
           <Key
             ref={back}
             intent="ghost"
@@ -775,7 +824,7 @@ export function SettingsLayoutBlock({
             {words.back}
           </Key>
         )}
-        <SettingsLayoutHead title={title} lede={lede} end={end} eyebrow={eyebrow} ledeEnd={ledeEnd} level={level} />
+        <SettingsLayoutHead {...{ title, lede, end, count, eyebrow, ledeEnd, level }} />
         {groups}
         {save && <SaveBar {...save} onActionError={onActionError} />}
       </div>

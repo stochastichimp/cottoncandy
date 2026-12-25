@@ -21,12 +21,11 @@
     /* the options' row is a public hook, --mu-segmented-h (set on the track or round it); unset, the size's own */
     height: max(
       calc(var(--mu-segmented-h, var(--mu-seg-h) - 2 * var(--mu-seg-in)) + 2 * var(--mu-seg-in)),
-      var(--mu-hit-min),
       calc(var(--mu-seg-lh) + 2 * var(--mu-seg-in))
     );
     padding: var(--mu-seg-in);
     /* the options' targets (the core's mu-hit) touch side to side and reach over the track's inset above and below,
-       so the track's whole height is theirs */
+       so the track's whole height is theirs; to a finger 4 past it each way, 44 */
     --mu-hit-gap-x: 0px;
     --mu-hit-y: var(--mu-seg-in);
     border-radius: var(--mu-r-key-md);
@@ -42,7 +41,8 @@
     --mu-seg-rad: var(--mu-r-key-md);
     --mu-seg-h: var(--mu-step-lg);
     --mu-seg-lh: var(--mu-leading-md);
-    border-radius: var(--mu-r-key);
+    /* never squarer than what travels in it: with pill keys (Modern) the track is a pill too */
+    border-radius: max(var(--mu-r-key), var(--mu-r-key-md));
   }
 
   /* the options: as wide as their words, 13 at 500. In a narrow track they give way by their width, so a long one
@@ -57,7 +57,7 @@
     align-items: center;
     justify-content: center;
     height: 100%;
-    padding: 0 var(--mu-space-3);
+    padding: 0 var(--mu-segmented-pad, var(--mu-space-3)); /* a public hook, for three words in a narrow card */
     /* whole pixels wide, as the key is, so the next one never lands between device pixels */
     width: calc-size(fit-content, round(up, size, 1px));
     border: 0;
@@ -120,6 +120,10 @@
     overflow-x: clip;
     text-overflow: ellipsis;
     text-box: trim-both cap alphabetic;
+  }
+  /* a Japanese or Chinese character stands lower on the line than a capital does: half of this lifts it to the centre */
+  :where(.mu-seg-text:is(:lang(ja), :lang(zh))) {
+    margin-block-end: 0.05em;
   }
   :where(.mu-seg-words > svg) {
     flex: none;
@@ -213,15 +217,15 @@
     transition: clip-path var(--mu-glide) var(--mu-ease-glide, var(--mu-ease-out));
   }
 
-  /* to a finger: 44, the full width, the options sharing it */
+  /* to a finger: 36 in words of 14, the full width, the options sharing it */
   @media (pointer: coarse) {
     :where(.mu-seg) {
       --mu-seg-rad: var(--mu-r-key-md);
-      --mu-seg-h: var(--mu-size-touch);
+      --mu-seg-h: var(--mu-size-lg);
       --mu-seg-lh: var(--mu-leading-md);
       display: flex;
       width: 100%;
-      border-radius: var(--mu-r-key);
+      border-radius: max(var(--mu-r-key), var(--mu-r-key-md));
     }
     :where(.mu-seg-opt) {
       flex: 1 1 0;

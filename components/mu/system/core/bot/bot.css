@@ -336,28 +336,28 @@
   }
 
   :where(.mu-bot[data-tint="navy"]) {
-    --mu-bot-body: #202d43;
+    --mu-bot-body: #417bdd;
   }
   :where(.mu-bot[data-tint="petrol"]) {
-    --mu-bot-body: #264449;
+    --mu-bot-body: #2fa1a6;
   }
   :where(.mu-bot[data-tint="sage"]) {
-    --mu-bot-body: #616d59;
+    --mu-bot-body: #4aa97f;
   }
   :where(.mu-bot[data-tint="sand"]) {
-    --mu-bot-body: #988a6e;
+    --mu-bot-body: #dda749;
   }
   :where(.mu-bot[data-tint="clay"]) {
-    --mu-bot-body: #79584d;
+    --mu-bot-body: #d87d57;
   }
   :where(.mu-bot[data-tint="plum"]) {
-    --mu-bot-body: #493847;
+    --mu-bot-body: #856dd6;
   }
   :where(.mu-bot[data-tint="graphite"]) {
-    --mu-bot-body: #474a4f;
+    --mu-bot-body: #747d93;
   }
   :where(.mu-bot[data-tint="silver"]) {
-    --mu-bot-body: #9da0a1;
+    --mu-bot-body: #71b2dc;
   }
   /* the fallback, under the pictures until both have drawn, alone if one never comes: the head's own box (a rounded oblong, as wide as
      the picture's head and 76% as tall), the body's colour, the agent's initial in its middle */
@@ -368,8 +368,8 @@
     place-items: center;
     border-radius: 34% / 42%;
     background: var(--mu-bot-body);
-    /* the letter light on a dark body, dark on a light one */
-    color: oklch(from var(--mu-bot-body) clamp(0.2, (0.6 - l) * 99, 0.98) 0 0);
+    /* the letter dark on all eight and the grey (4.7:1 or more); light on a dark body of your own */
+    color: oklch(from var(--mu-bot-body) clamp(0.15, (0.56 - l) * 99, 0.98) 0 0);
     font-size: calc(var(--mu-bot-size) * 0.4);
     font-weight: var(--mu-weight-semibold);
   }

@@ -152,8 +152,8 @@ export const WORKSPACE_GENERAL_BLOCK_LABELS = {
 export type WorkspaceGeneralBlockProps = Omit<ComponentProps<"section">, "children" | "title"> & {
   /** The workspace, as saved. */
   workspace: WorkspaceGeneralBlockWorkspace;
-  /** The languages new people can start with, each in its own words. */
-  languages: readonly WorkspaceGeneralBlockOption[];
+  /** The languages new people can start with, each in its own words. Left out, no Language row. */
+  languages?: readonly WorkspaceGeneralBlockOption[];
   /** The time zones routines can start in. */
   zones: readonly WorkspaceGeneralBlockOption[];
   /** The address's host, before the words; "app.example.com/" by default. */
@@ -339,7 +339,7 @@ export function WorkspaceGeneralBlock({
           </div>
         </SettingsGroup>
         <SettingsGroup title={words.people} hint={words.peopleHint} level={level}>
-          <SettingsRow title={words.language} control={pick("language", languages)} />
+          {languages && <SettingsRow title={words.language} control={pick("language", languages)} />}
           <SettingsRow title={words.zone} control={pick("zone", zones)} />
           <SettingsRow
             title={words.week}

@@ -64,7 +64,7 @@
       --mu-field-text: var(--mu-text-input);
       --mu-field-lead: var(--mu-leading-input);
     }
-    :where(:not(.mu-fbox):has(> :is(.mu-field, .mu-fbox)) > .mu-key) {
+    :where(:not(.mu-fbox):has(> :is(.mu-field, .mu-fbox, .mu-field-bare)) > .mu-key:not(.mu-tool)) {
       --mu-key-h: var(--mu-size-touch);
       --mu-key-pad: var(--mu-space-4);
       --mu-key-r: var(--mu-r-key-md);
@@ -196,15 +196,19 @@
     align-content: start; /* a stack: its rows keep their height when the cell beside it is taller */
     gap: var(--mu-space-1-5);
   }
+  /* the box of a field with nothing to say yet: it takes no part in the layout */
+  :where(.mu-field-bare) {
+    display: contents;
+  }
   /* the label's line with a count at its end: how much is written, quiet and tabular (red with an error) */
   :where(.mu-field-top) {
     display: flex;
     align-items: baseline;
-    justify-content: space-between;
     gap: var(--mu-space-3);
   }
   :where(.mu-field-count) {
     flex: none;
+    margin-inline-start: auto; /* at the end with no label too */
     color: var(--mu-ink-3);
     font-size: var(--mu-text-xs);
     line-height: var(--mu-leading-xs);
@@ -269,6 +273,12 @@
   :where(.mu-field-error) {
     min-height: var(--mu-leading-xs);
     color: var(--mu-fail-ink);
+  }
+  /* a field that says things as they are typed (a day, a tag) keeps its error's line mounted, so it is read out when it
+     speaks, and out of the way until it does: `data-line="none"` on the input */
+  :where(.mu-field-group:has([data-line="none"])) > :where(.mu-field-error:empty) {
+    position: absolute;
+    min-height: 0;
   }
   :where(.mu-field-error > svg) {
     width: var(--mu-icon-xs);

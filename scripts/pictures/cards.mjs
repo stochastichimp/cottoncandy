@@ -19,7 +19,8 @@ const ids = JSON.parse(readFileSync(path.join(ROOT, "catalog.json"), "utf8")).fi
 const USE = {
   "code-input": async (p) => { await p.locator("input").first().click(); await p.keyboard.type("4821", { delay: 60 }); },
   "undo-toast": async (p) => { await p.getByRole("button", { name: /archive/i }).click(); await p.mouse.move(2, 2); },
-  "title-field": async (p) => { await p.getByRole("textbox", { name: "Section" }).click(); await p.keyboard.press("End"); await p.keyboard.type(" by Friday"); await p.mouse.move(2, 2); },
+  /* the usage meter stays out of the picture */
+  "nav-rail-block": async (p) => { await p.getByRole("button", { name: /Session \d+% left/ }).first().evaluate((meter) => { meter.style.visibility = "hidden"; }); },
   "core-skip-link": async (p) => { await p.keyboard.press("Tab"); },
 };
 /* drawn here (card-demo.tsx), because the website shows it across a whole page */

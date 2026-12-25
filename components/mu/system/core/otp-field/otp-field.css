@@ -142,7 +142,12 @@
     animation: mu-key-turn var(--mu-turn) linear infinite;
   }
   /* the code's clock and the resend key, on one line under the note */
+  /* the clock is whole pixels wide, so the key after it starts on the device grid */
+  :where(.mu-otp-foot > span) {
+    inline-size: calc-size(fit-content, round(up, size, 1px));
+  }
   :where(.mu-otp-foot) {
+    justify-self: stretch; /* the field's width: sized to its words, the key's hanging inset would be taken off the key */
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -151,6 +156,10 @@
     font-size: var(--mu-text-xs);
     line-height: var(--mu-leading-xs);
     font-variant-numeric: tabular-nums;
+  }
+  /* first in its row, the resend key's words start where the cells do: its press area hangs out by its own padding */
+  :where(.mu-otp-foot > .mu-key:first-child) {
+    margin-inline-start: calc(-1 * var(--mu-key-pad-q, var(--mu-key-pad)));
   }
   /* to a finger: 36 × 44, so eight cells, six gaps and the run gap make 340 and fit a 354 column */
   @media (pointer: coarse) {

@@ -27,12 +27,17 @@ export type CardProps = ComponentPropsWithoutRef<"div"> & {
   /** "none": what it holds lies flush inside its rim (a table, a list edge to edge), each child clipped to the rim's
    *  inner corner, so a band at its edge (a table's head row, a picked row) never covers the rim. */
   inset?: "none";
+  /** No surface, rim or padding: what it holds stands in a panel or a sheet that has them already. */
+  bare?: boolean;
 };
 
 /** What a card tells the header in it: the id its title takes, and a way to say the card is named by it. */
 export const CardName = createContext<{ id: string; name: (on: boolean) => void } | null>(null);
 
-export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({ tone, inset, className, ...rest }, ref) {
+export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
+  { tone, inset, bare, className, ...rest },
+  ref,
+) {
   // a header with a heading names the card: it is then a region (a section) a reader can move to by that name
   const id = `${useId()}card`;
   const [named, name] = useState(false);
@@ -47,6 +52,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card({ tone, 
         data-mu-system="core"
         data-tone={tone}
         data-inset={inset}
+        data-bare={bare || undefined}
         className={cn("mu-card", className)}
       />
     </CardName.Provider>

@@ -84,11 +84,14 @@ export type Format = string | Options | ((v: number) => string);
 export const toneOf = (s: Pick<Series, "tone">, j: number) =>
   s.tone === "fail" ? "var(--mu-cherry)" : `var(--mu-plot-${s.tone ?? (j % 5) + 1})`;
 /** an axis tick's words in a unit: a template round the bare number ("£{v}k" is £30k, and −£5k under 0), so a chart in
-    thousands says so on its axis. 0 is 0 in every unit; left out, the bare number (AxisY's own) */
+    thousands says so on its axis; {k} is the tick compact, as in a format. 0 is 0 in every unit; left out, the bare number (AxisY's own) */
 export const axisUnit = (unit: string | undefined, at?: string) =>
   unit === undefined
     ? undefined
-    : (n: number) => (n ? `${n < 0 ? "−" : ""}${fill(unit, { v: axisWord(Math.abs(n), at) })}` : axisWord(0, at));
+    : (n: number) =>
+        n
+          ? `${n < 0 ? "−" : ""}${fill(unit, { v: axisWord(Math.abs(n), at), k: formatter("{k}", at)(Math.abs(n)) })}`
+          : axisWord(0, at);
 
 /* ── numbers (format.ts, through the core's one locale: core/format) ── */
 /** fill a template's {name} slots */

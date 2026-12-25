@@ -62,6 +62,10 @@
     font-weight: var(--mu-weight-semibold);
     line-height: 1;
   }
+  /* a logo stands bare, with nothing drawn round it */
+  .mu-avatar-upload-mark:has(img) {
+    background: none;
+  }
   .mu-avatar-upload-mark img {
     inline-size: 100%;
     block-size: 100%;

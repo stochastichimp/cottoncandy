@@ -195,6 +195,8 @@ export const TabBar = forwardRef<HTMLElement, TabBarProps>(function TabBar(
           intent: "ghost",
           size: 40,
           icon: glyph,
+          // which place a press goes to, for an app that fetches its page as a finger or the pointer reaches it
+          "data-goes": item.id,
           "aria-current": here ? (item.href != null ? ("page" as const) : ("true" as const)) : undefined,
           className: "mu-tab-bar-key",
           // with a short name shown, the place keeps its full name for a screen reader

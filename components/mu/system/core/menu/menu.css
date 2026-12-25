@@ -187,6 +187,30 @@
   }
 
   /* reduced motion: the rows are in place as the float fades in */
+  /* the grabber: 36 by 4 in a band of 20, the band the handle a finger drags */
+  :where(.mu-menu-grab) {
+    position: sticky;
+    top: 0;
+    height: calc(var(--mu-space-4) + var(--mu-space-1));
+    margin: 0 calc(-1 * var(--mu-space-4));
+    touch-action: none;
+  }
+  :where(.mu-menu-grab)::before {
+    content: "";
+    position: absolute;
+    /* 36 wide, as the sheet's grabber: half of it each side of the centre */
+    inset: var(--mu-space-2) calc(50% - (var(--mu-space-8) + var(--mu-space-1)) / 2) auto;
+    height: var(--mu-space-1);
+    border-radius: var(--mu-space-0-5);
+    background: color-mix(in oklab, var(--mu-ink) 22%, transparent);
+  }
+  /* on a phone the sheet carries the list's name */
+  :where(.mu-menu-title:not(:empty)) {
+    padding: var(--mu-space-3) var(--mu-space-2) var(--mu-space-2);
+    font-size: var(--mu-text-lg);
+    line-height: var(--mu-leading-lg);
+    font-weight: var(--mu-weight-medium);
+  }
   @media (prefers-reduced-motion: reduce) {
     :where(.mu-float[data-starting-style] .mu-menu-item) {
       opacity: 1;

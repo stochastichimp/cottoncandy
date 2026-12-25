@@ -32,20 +32,21 @@
   :where(.mu-ws-turn) {
     color: var(--mu-ink-2);
   }
-  /* both faces (at rest, switching) fill the key, so the chevron stays on its end; each starts at the key's start */
-  :where(.mu-ws-key [data-slot="key-faces"]) {
+  /* both faces (at rest, switching) fill the key, so the chevron stays on its end; each starts at the key's start
+     (plain selectors: they outweigh the key's own, whichever stylesheet comes last) */
+  .mu-ws-key [data-slot="key-faces"] {
     flex: 1;
     min-width: 0;
   }
-  :where(.mu-ws-key [data-slot="key-face"]) {
+  .mu-ws-key [data-slot="key-face"] {
     justify-content: flex-start;
   }
   /* switching: the key's 12 spinner centred where the 24 mark was, so the words never move */
-  :where(.mu-ws-key [data-slot="key-face"] + [data-slot="key-face"]) {
+  .mu-ws-key [data-slot="key-face"] + [data-slot="key-face"] {
     padding-inline-start: calc((var(--mu-size-xs) - var(--mu-icon-xs)) / 2);
   }
   /* switching: the new name over "Switching" (the key's busy words and their second line), where the name was */
-  :where(.mu-ws-key [data-slot="key-face"] + [data-slot="key-face"] > [data-slot="key-lines"]) {
+  .mu-ws-key [data-slot="key-face"] + [data-slot="key-face"] > [data-slot="key-lines"] {
     margin-inline-start: calc((var(--mu-size-xs) - var(--mu-icon-xs)) / 2);
   }
 
@@ -68,6 +69,13 @@
     gap: var(--mu-space-1);
     padding: var(--mu-space-0-5) var(--mu-menu-pad) var(--mu-menu-pad);
   }
+  /* a row ends where its keycap does: 8 in, as from top and foot */
+  .mu-ws-rows .mu-list-item:has(> .mu-list-end > .mu-keycap) {
+    padding-inline-end: var(--mu-space-2);
+  }
+  .mu-ws-rows .mu-list-end > .mu-keycap {
+    margin-inline-end: 0;
+  }
   /* a plan with under 4em of room steps out whole (still read with its name), never a stub of a word */
   :where(.mu-ws-plan) {
     display: block;
@@ -75,6 +83,15 @@
     overflow-x: clip;
     text-overflow: ellipsis;
     text-box: inherit;
+  }
+  /* who is signed in, at Sign out's end */
+  :where(.mu-ws-who) {
+    overflow: clip;
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   :where(.mu-ws-sep) {
     display: grid;

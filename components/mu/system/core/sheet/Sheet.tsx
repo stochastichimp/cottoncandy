@@ -12,8 +12,8 @@
    64 (the title 16/22 and a 28 × key), a body 24 in with 16 between
    groups, a footer of 32 keys on a hairline. On a phone, to a finger, it
    is a bottom sheet at 88% of the window: a grabber, a 44 ×, fields at
-   44 and its keys full width at the thumb, its foot clear of the home
-   indicator. It travels from its edge in --mu-sheet-in (340ms) and goes
+   44 and its keys in one row at the thumb (the quiet one as wide as its
+   words, the solid one the rest), its foot clear of the home indicator. It travels from its edge in --mu-sheet-in (340ms) and goes
    back in --mu-sheet-out (170ms); it closes past about half, or on a
    flick (Base UI). A bottom sheet is as tall as what it holds, up to
    88%; a long one (`half`) opens at half the window and rests there or
@@ -85,7 +85,8 @@ const HALF = [0.5, 0.88];
 
 /** The edge a sheet comes from: logical, so `start` is the left in a left-to-right page. */
 export type SheetSide = "end" | "start" | "bottom";
-/** How wide a side panel is, in px: 420 for one record, 560 for a form, 680 for a page that is read or written in it. */
+/** How wide a side panel is, in px: 420 for a record or a form, 680 for a document read or
+ * written in it, 560 only where what it holds needs the room (a table of columns). */
 export const SHEET_SIZES = [420, 560, 680] as const;
 export type SheetSize = (typeof SHEET_SIZES)[number];
 
@@ -102,7 +103,8 @@ export type SheetProps = Omit<ComponentPropsWithoutRef<"div">, "title" | "childr
   description?: ReactNode;
   /** The body: fields, switches, groups. */
   children?: ReactNode;
-  /** The keys at its foot (Cancel, Save): 32 on a hairline, full width at 44 on a phone. */
+  /** The keys at its foot, the quiet one first (Cancel, Save): 32 on a hairline; on a phone (give them 40) one row, the
+   * solid one taking what the others leave. */
   footer?: ReactNode;
   /** Open, when you hold it (with onOpenChange). */
   open?: boolean;
@@ -121,8 +123,8 @@ export type SheetProps = Omit<ComponentPropsWithoutRef<"div">, "title" | "childr
   /** A bottom sheet with a long list or record: it opens at half the window and rests there or at 88% (a drag moves
    * it), laid out at its rest, so its foot stays in sight. */
   half?: boolean;
-  /** Its width as a side panel: 420 (the default), 560 for a form, or 680 for a page, whose head, body and foot stand
-   * 40 in. A phone's bottom sheet is the window's width whatever it says. */
+  /** Its width as a side panel: 420 (the default: a record, a form), 680 for a document, whose head, body and foot
+   * stand 40 in, or 560 for a table that needs the room. A phone's bottom sheet is the window's width whatever it says. */
   size?: SheetSize;
   /** `light`: the page behind stays readable, under a faint shade with no blur (a record opened from a list). */
   scrim?: "light";

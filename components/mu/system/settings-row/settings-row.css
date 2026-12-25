@@ -7,30 +7,25 @@
 @layer theme, base, components, utilities;
 
 @layer components {
-  /* the row: the words and the control share a line while the row is 320 or wider (the words' basis is nothing
-     there, and more than the row under it, so the control wraps under them, start-aligned: no container query,
-     so a row keeps a width of its own wherever it is placed) */
+  /* the row: the words, then its one control at the end, at every width. The words keep 120 (three 40 steps); only a
+     control that would leave them less goes under them. A value never goes under: it takes all the room its words
+     leave, and only one longer than that takes a second line. No container
+     query, so a row keeps a width of its own wherever it is placed: the gap is 24, and 12 on a row under 320 */
   .mu-settings-row {
+    --mu-settings-row-least: calc(var(--mu-size-xl) * 3);
+    --mu-settings-row-gap: clamp(var(--mu-space-3), (100% - var(--mu-width-sm)) * 999, var(--mu-space-6));
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--mu-space-2) var(--mu-space-6);
+    gap: var(--mu-space-2) var(--mu-settings-row-gap);
     box-sizing: border-box;
     min-block-size: var(--mu-row-lg);
     padding-block: var(--mu-space-2-5);
     color: var(--mu-ink);
   }
   .mu-settings-row-words {
-    flex: 1 1 calc((var(--mu-width-sm) - 100%) * 999);
+    flex: 1 1 var(--mu-settings-row-least);
     min-width: 0;
-  }
-  /* a switch is small and says on or off for its row, so it stays at the row's end at every width: only a field, a
-     select or a segmented goes under the words */
-  .mu-settings-row:has(> .mu-settings-row-end > [data-slot="switch"]) {
-    flex-wrap: nowrap;
-  }
-  .mu-settings-row:has(> .mu-settings-row-end > [data-slot="switch"]) > .mu-settings-row-words {
-    flex-basis: 0;
   }
   .mu-settings-row-title {
     font-size: var(--mu-text-md);
@@ -51,15 +46,35 @@
     min-width: 0;
     max-width: 100%;
   }
-  /* under the words, a link's value starts on their edge: its key's own 6 goes outside it (beside them, nothing moves) */
+  .mu-settings-row:has(.mu-settings-row-value) {
+    flex-wrap: nowrap;
+  }
   .mu-settings-row-end:has(.mu-settings-row-value) {
-    margin-inline-start: calc(-1 * var(--mu-space-1-5));
+    flex: 0 1 auto;
+  }
+  /* beside a value the words keep 96, or all they are where that is less */
+  .mu-settings-row:has(.mu-settings-row-value) > .mu-settings-row-words {
+    --mu-settings-row-least: calc(var(--mu-space-12) * 2);
+    flex: 1 0 var(--mu-settings-row-least);
+    flex-basis: calc-size(max-content, min(size, var(--mu-settings-row-least)));
   }
   /* a select at least four 40 steps wide, so a short value never makes a stub of it; whole pixels wide, so it never
      lands between device pixels (calc-size is read by one engine; the others drop the line and keep its own width) */
   .mu-settings-row-end [data-slot="select"] {
     min-width: calc(var(--mu-size-xl) * 4);
     width: calc-size(fit-content, round(up, size, 1px));
+  }
+  /* to a finger, 36 in words of 14 and as wide as the words it shows (it answers over 44) */
+  @media (pointer: coarse) {
+    .mu-settings-row-end [data-slot="select"] {
+      --mu-field-h: var(--mu-size-lg);
+      --mu-field-pad: var(--mu-space-3);
+      --mu-field-r: var(--mu-r-key-md);
+      --mu-field-text: var(--mu-text-md);
+      --mu-field-lead: var(--mu-leading-md);
+      --mu-select-ghost: none;
+      min-width: 0;
+    }
   }
   /* off with a reason: the row's own line says it already, so the select doesn't say it again under itself (it would
      widen the row's end and leave the selects ragged) */
@@ -80,23 +95,36 @@
       padding-block-start: calc((var(--mu-size-xs) - var(--mu-leading-md)) / 2);
     }
   }
-  /* to a finger the core segmented is 44 and takes the full width, its options sharing it: here it takes its own
+  /* to a finger the core segmented is 36 and takes the full width, its options sharing it: here it takes its own
      line under the words, so each option's words hold whole instead of being cut */
   @media (pointer: coarse) {
     .mu-settings-row-end:has(> [data-slot="segmented"]) {
       flex: 1 1 100%;
     }
   }
-  /* the link row's value is quieter than its title */
+  /* the link row's value is quieter than its title; a long one takes a second line, its key as tall as its words */
+  .mu-settings-row-end > [data-slot="key"]:has(.mu-settings-row-value) {
+    height: auto;
+    min-height: var(--mu-key-h);
+    /* given less than its words want, still whole pixels wide. The quarter: at a browser's 90% the row's end comes out a
+       hair under the key it holds, and a key that fits must not lose a pixel to it */
+    max-width: round(down, 100% + 0.25px, 1px);
+    white-space: normal;
+  }
   .mu-settings-row-value {
     min-width: 0;
     /* whole pixels wide, so the key's chevron after it lands on the device grid (where calc-size is missing, its own
        width: the line is dropped) */
     width: calc-size(fit-content, round(up, size, 1px));
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: break-word;
+    text-align: end;
+    text-wrap: pretty;
     color: var(--mu-ink-3);
+  }
+  /* with nowhere to go it stands alone, in the row's own size */
+  .mu-settings-row-end > .mu-settings-row-value {
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
   }
   /* failed and put back: a cherry cross, the words, and Try again, 4 under the line */
   .mu-settings-row-error {
@@ -153,6 +181,36 @@
     display: flex;
     flex: none;
     margin-inline-start: auto;
+  }
+  /* a quiet word follows the title; it never floats at the end */
+  .mu-settings-group-said {
+    max-inline-size: 100%;
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    color: var(--mu-ink-3);
+  }
+  .mu-settings-group-page-end {
+    display: none;
+  }
+  /* a phone: the keys at the end of the title's line, the quiet word under the title at the start, never on the right */
+  @container (width < 600px) {
+    .mu-settings-group-title {
+      flex: 1 1 calc(var(--mu-size-xl) * 3);
+    }
+    .mu-settings-group-page-end {
+      display: flex;
+      flex: none;
+      margin-inline-start: auto;
+    }
+    .mu-settings-group-said {
+      order: 1;
+      flex: 1 1 100%;
+    }
+    /* with the page's key on the title's line, the group's own end (a filter) takes the next, whole */
+    .mu-settings-group-page-end ~ .mu-settings-group-end {
+      flex: 1 1 100%;
+      margin-block-start: var(--mu-space-2);
+    }
   }
   /* to a finger, a wrapped row showing Try again: the control under the words sits 20 below, so its target and Try
      again's meet rather than overlap */

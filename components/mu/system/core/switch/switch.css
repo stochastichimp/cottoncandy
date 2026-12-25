@@ -11,6 +11,8 @@
 
 @layer components {
   :where(.mu-switch) {
+    /* the track's colour: ink off, green on (--mu-switch-on); how much of it, --mu-sw-ink */
+    --mu-sw-fill: var(--mu-ink);
     /* the track and the thumb: 16 (28 × 16), 20 (36 × 20), 24 (40 × 24); the thumb sits 2 in */
     --mu-sw-w: var(--mu-size-lg);
     --mu-sw-h: var(--mu-icon-lg);
@@ -34,7 +36,7 @@
     padding: 0;
     border: 0;
     border-radius: var(--mu-r-pill);
-    background: color-mix(in oklab, var(--mu-ink) var(--mu-sw-ink), transparent);
+    background: color-mix(in oklab, var(--mu-sw-fill) var(--mu-sw-ink), transparent);
     /* a fine inner edge in its own ink, the field's 3:1 edge: the off track shows itself (M16). The solid track has
        none (by night it ringed the light track); it goes at once, under the fill's crossfade */
     box-shadow: inset 0 0 0 1px
@@ -68,10 +70,14 @@
   /* the target is the core's (mu-hit): 24 to a pointer, 44 to a finger */
   :where(.mu-switch[data-checked]) {
     --mu-sw-on: 1;
+    --mu-sw-fill: var(--mu-switch-on);
   }
   @media (hover: hover) and (pointer: fine) {
     :where(.mu-switch:hover:not([data-disabled], [aria-disabled="true"], [data-readonly])) {
-      --mu-sw-ink: calc(22% + 64% * var(--mu-sw-on)); /* off 22%, on 86% */
+      --mu-sw-ink: calc(22% + 78% * var(--mu-sw-on)); /* off 22%; on, whole, a step toward the ink */
+    }
+    :where(.mu-switch[data-checked]:hover:not([data-disabled], [aria-disabled="true"], [data-readonly])) {
+      --mu-sw-fill: color-mix(in oklab, var(--mu-switch-on) 88%, var(--mu-ink));
     }
   }
   /* a drag carries the thumb under the hand */

@@ -34,8 +34,8 @@
    outside. Busy, Cancel waits; failed, one red line sits over the keys
    and shakes once. `confirmText` asks for a name typed first: a field
    last, by the keys, and the verb stays off, saying so, until what is
-   typed is that name exactly (case kept, spaces at its ends trimmed). On a phone it stays centred, its keys stacked full
-   width at 44 with the verb first. */
+   typed is that name exactly (case kept, spaces at its ends trimmed). On a phone it stays centred with no plate, Cancel
+   and the verb side by side at 44; one too long for its half puts them one over the other, the verb on top. */
 
 import "../tokens.css";
 import "./dialog.css";
@@ -43,7 +43,6 @@ import { AlertDialog as Alert } from "@base-ui/react/alert-dialog";
 import { Dialog as Base } from "@base-ui/react/dialog";
 import {
   type ComponentPropsWithoutRef,
-  Fragment,
   forwardRef,
   type KeyboardEvent,
   type ReactElement,
@@ -510,18 +509,6 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function
   const said = held ? { ...verb, disabled: true, reason: fill(L.typeFirst, { name }) } : verb;
   // a destructive verb never runs on a plain Enter
   const { run, onKeyDown, left } = useVerb(said, popup, !danger, onDone);
-  const keys = [
-    <Fragment key="v">{verbOf(said, phone ? 40 : 32, run, danger)}</Fragment>,
-    <Alert.Close
-      key="c"
-      ref={no}
-      render={
-        <Key intent="raised" size={phone ? 40 : 32} disabled={busy}>
-          {L.cancel}
-        </Key>
-      }
-    />,
-  ];
   const mount = (el: HTMLDivElement | null) => {
     popup.current = el;
     const o = from.current ?? opener();
@@ -562,9 +549,11 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function
           className={cn("mu-modal", className)}
         >
           <div className="mu-modal-lead">
-            <Plate size={32} tone={danger ? "fail" : undefined}>
-              {icon ?? <Icon icon={danger ? Trash2 : Check} size={14} />}
-            </Plate>
+            {!phone && (
+              <Plate size={32} tone={danger ? "fail" : undefined}>
+                {icon ?? <Icon icon={danger ? Trash2 : Check} size={14} />}
+              </Plate>
+            )}
             <div>
               <Alert.Title className="mu-modal-title">{title}</Alert.Title>
               {description != null && <Alert.Description className="mu-modal-desc">{description}</Alert.Description>}
@@ -603,7 +592,15 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function
                 <Keycap>↵</Keycap> {hint}
               </span>
             )}
-            {phone ? keys : keys.reverse()}
+            <Alert.Close
+              ref={no}
+              render={
+                <Key intent="raised" size={phone ? 40 : 32} disabled={busy}>
+                  {L.cancel}
+                </Key>
+              }
+            />
+            {verbOf(said, phone ? 40 : 32, run, danger)}
           </div>
         </Alert.Popup>
       </Alert.Portal>

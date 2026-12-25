@@ -13,12 +13,12 @@
   }
   /* the field takes the line's room, beside the phone's Cancel; it never wraps away from it (with a label the well
      sits one box deeper, and that box takes the room) */
-  :where(.mu-combo-bar > .mu-fbox, .mu-combo-bar > .mu-field-group) {
+  :where(.mu-combo-bar > .mu-fbox, .mu-combo-bar > .mu-field-group, .mu-combo-bar > .mu-field-bare > .mu-fbox) {
     flex: 1 1 0%;
     min-width: 0;
   }
   /* off with its reason: the field's own line, under the field */
-  :where(.mu-combo-bar > .mu-field-hint) {
+  :where(.mu-combo-bar > .mu-field-hint, .mu-combo-bar > .mu-field-bare > .mu-field-hint) {
     flex-basis: 100%;
     margin-top: 0;
   }

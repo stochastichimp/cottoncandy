@@ -52,8 +52,9 @@
     color: var(--mu-on-solid);
   }
   :where(.mu-check-box:is([data-checked], [data-mixed])) {
-    background: var(--mu-ink);
+    background: var(--mu-check-fill, var(--mu-ink)); /* a host's own colour: a calendar's, in the list that shows it */
     box-shadow: none;
+    color: var(--mu-check-tick, var(--mu-on-solid));
   }
   :where(.mu-check-box svg) {
     width: var(--mu-icon-xs);

@@ -20,7 +20,17 @@ const zhHans = {
     pick: "选择项目",
     note: "正在做什么",
     start: "开始",
+    change: "更改",
+    began: "开始时间",
+    save: "保存",
+    cancel: "取消",
     failed: "操作未成功，计时器保持原样。",
+  },
+  "timer-chip": {
+    timer: "计时器",
+    open: "计时器，{project}",
+    stop: "停止计时",
+    retry: "尚未保存，请重新保存",
   },
 } satisfies WordPack;
 

@@ -11,6 +11,8 @@ const zhHans = {
     none: "没有与“{query}”匹配的工作区",
     empty: "还没有工作区",
     create: "新建工作区",
+    signOut: "退出登录",
+    signOutFailed: "未能退出登录，请重试。",
     waiting: "{count}项待你处理",
     switching: "正在切换…",
     failed: "无法切换工作区。你仍在{name}中。",

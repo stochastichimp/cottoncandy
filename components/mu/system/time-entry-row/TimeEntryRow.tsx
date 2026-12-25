@@ -63,6 +63,8 @@ export const TIME_ENTRY_ROW_LABELS = {
   length: "Length",
   lengthError: "Try 1h 30m",
   delete: "Delete it",
+  more: "More",
+  moreName: "Change its project, its day or whether it is billed",
   cancel: "Cancel",
   save: "Save",
   failed: "It isn't saved. What you changed is still here.",
@@ -103,6 +105,9 @@ export type TimeEntryRowProps = Omit<ComponentProps<"div">, "children" | "color"
   /** Left out, the row is only read. A promise keeps Save busy; a refusal keeps the form open and says so. */
   onSave?: (change: TimeEntryChange) => unknown;
   onDelete?: () => unknown;
+  /** What the row's own form has no room for (its project, its day, whether it is billed), in a form of yours: handed
+   *  what stands in this one, saved or not. Left out, there is no More. */
+  onMore?: (change: TimeEntryChange) => void;
   labels?: TimeEntryRowLabels;
   /** A refused press, once; never rethrown. */
   onActionError?: (error: unknown) => unknown;
@@ -129,6 +134,7 @@ export function TimeEntryRow({
   onEditingChange,
   onSave,
   onDelete,
+  onMore,
   labels,
   onActionError,
   className,
@@ -177,6 +183,7 @@ export function TimeEntryRow({
           root={root}
           onSave={onSave}
           onDelete={onDelete}
+          onMore={onMore}
           onActionError={onActionError}
           onClose={() => setOpen(false)}
         />
@@ -235,6 +242,7 @@ function Edit({
   root,
   onSave,
   onDelete,
+  onMore,
   onActionError,
   onClose,
 }: {
@@ -244,6 +252,7 @@ function Edit({
   root: { current: HTMLDivElement | null };
   onSave: (change: TimeEntryChange) => unknown;
   onDelete?: () => unknown;
+  onMore?: (change: TimeEntryChange) => void;
   onActionError?: (error: unknown) => unknown;
   onClose: () => void;
 }) {
@@ -308,6 +317,17 @@ function Edit({
             disabled={save.busy}
             onClick={() => void remove.run()}
           />
+        )}
+        {onMore && (
+          <Key
+            size={28}
+            intent="ghost"
+            aria-label={w.moreName}
+            disabled={busy || wrong}
+            onClick={() => read && onMore({ ...stretch(times, { minutes: read }), note: note.trim() })}
+          >
+            {w.more}
+          </Key>
         )}
         <span />
         <Key size={28} intent="ghost" disabled={busy} onClick={onClose}>

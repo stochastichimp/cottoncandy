@@ -8,7 +8,8 @@
    corner), 6 from the trigger with its origin on it; a title 14/20 at
    500, a description 13/18 in ink-2, 12 between parts, keys of 28.
    While open its trigger answers with colour (the rim on and a 5%
-   fill), never scale. Focus moves in; Esc or a press outside closes it
+   fill), never scale. Focus moves in (to what its body marks
+   `data-first-stop`, else the first stop); Esc or a press outside closes it
    and focus goes back to the trigger.
 
    `on="hover"` is the hover preview (a source card, a person): read
@@ -184,7 +185,9 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
     else previews.closed(me);
     setShown(o);
   };
+  const popup = useRef<HTMLDivElement>(null);
   const mount = (el: HTMLDivElement | null) => {
+    popup.current = el;
     carry(from.current ?? elementOf(anchor), el);
     if (typeof ref === "function") ref(el);
     else if (ref) ref.current = el;
@@ -306,6 +309,8 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
               onKeyDown={cycle}
               {...rest}
               ref={mount}
+              // the stop its own body names (a chosen row, past the switch over it), else the first one
+              initialFocus={() => popup.current?.querySelector<HTMLElement>("[data-first-stop]") ?? true}
               finalFocus={giveBack(from)}
               data-mu-system="core"
               className={cn("mu-float mu-pop", className)}

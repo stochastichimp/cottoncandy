@@ -14,7 +14,8 @@
   }
   /* two months sit 12 apart; a day's side is the ladder's 32, and the finger's 44 where a finger is */
   :where(.mu-cal-panes) {
-    --mu-cal-cell: var(--mu-step-md);
+    --mu-cal-cell: var(--mu-cal-w, var(--mu-step-md)); /* a host's narrower month: its day's width and height */
+    --mu-cal-tall: var(--mu-cal-h, var(--mu-cal-cell));
     display: flex;
     align-items: start;
     gap: var(--mu-space-3);
@@ -67,7 +68,7 @@
     color: var(--mu-ink-3);
   }
   :where(.mu-cal-days td) {
-    height: var(--mu-cal-cell);
+    height: var(--mu-cal-tall);
     padding: 0;
     font-size: var(--mu-text-md);
     line-height: var(--mu-leading-md);
@@ -91,6 +92,18 @@
     border-end-start-radius: var(--mu-r-row);
   }
   :where(.mu-cal-days td[data-cap~="end"]) {
+    border-start-end-radius: var(--mu-r-row);
+    border-end-end-radius: var(--mu-r-row);
+  }
+  /* a stretch marked behind the days: the quiet wash, round at its two ends */
+  :where(.mu-cal-days td[data-mark]) {
+    background: var(--mu-wash-hover);
+  }
+  :where(.mu-cal-days td[data-mark~="start"]) {
+    border-start-start-radius: var(--mu-r-row);
+    border-end-start-radius: var(--mu-r-row);
+  }
+  :where(.mu-cal-days td[data-mark~="end"]) {
     border-start-end-radius: var(--mu-r-row);
     border-end-end-radius: var(--mu-r-row);
   }
@@ -120,18 +133,27 @@
     -webkit-tap-highlight-color: transparent;
     transition: background-color var(--mu-hover) var(--mu-ease-out);
   }
+  /* a figure stands a hair taller than the capitals its line is trimmed to (a 2 by a whole pixel where the page's type
+     is set on the pixel grid), so the line sits that hair lower: under a tenth of a pixel, and every size of day has it */
+  :where(.mu-cal-day) {
+    padding-block-start: calc(var(--mu-space-0-5) * 0.075);
+  }
   /* a 1 and an 11: the typeface draws a 1's ink left of its advance (0.57 at a phone's 16), so the centred figure is
      set half a pixel right, onto its plate's centre: a line indented by 1 centres half of it further on. The glyph's
-     bearing is the same in a right-to-left page, where the line starts at the right, so there it is indented back
-     (Platform 2b) */
+     bearing is the same whichever way the page reads, so its line runs left to right in both (a switch on :dir(rtl)
+     is lost where a build's minifier turns it into a list of languages). A day with dots keeps the page's way for
+     them, and is indented back */
   :where(.mu-cal-day[data-one]) {
     text-indent: 1px;
   }
-  :where(.mu-cal-day[data-one]:dir(rtl)) {
+  :where(.mu-cal-day[data-one]:not([data-dots])) {
+    direction: ltr;
+  }
+  :where(.mu-cal-day[data-one][data-dots]:dir(rtl)) {
     text-indent: -1px;
   }
   :where(.mu-cal-day) {
-    height: var(--mu-cal-cell);
+    height: var(--mu-cal-tall);
   }
   /* the keyboard's place: the core's focus ring, off the day, so it is never read as today's thin ring inside it */
   :where(.mu-cal-day, .mu-cal-tile):focus-visible {
@@ -217,6 +239,59 @@
     --mu-cal-don: var(--mu-solid-ink);
   }
 
+  /* how full a day is: a bar 3 tall at the cell's foot, 4 to 16 long, and the day a disc clear of it, round its number.
+     The target stays the cell */
+  :where(.mu-cal[data-bars] .mu-cal-panes) {
+    --mu-cal-foot: calc(var(--mu-space-1) + 1px);
+    /* as big as the cell lets it be, on whole pixels: what is left at its two sides is even */
+    --mu-cal-disc: calc(
+      var(--mu-cal-cell) -
+      2 *
+      round(up, max(0px, (var(--mu-cal-cell) - var(--mu-cal-tall) + var(--mu-cal-foot)) / 2), 1px)
+    );
+    --mu-cal-lift: round(down, (var(--mu-cal-tall) - var(--mu-cal-foot) - var(--mu-cal-disc)) / 2, 1px);
+  }
+  :where(.mu-cal[data-bars]) :where(td[data-out]) {
+    padding-block-end: var(--mu-cal-foot);
+  }
+  :where(.mu-cal[data-bars]) :where(.mu-cal-day) {
+    --mu-hit-gap-x: calc(var(--mu-cal-cell) - var(--mu-cal-disc));
+    --mu-hit-gap-y: calc(var(--mu-cal-tall) - var(--mu-cal-disc));
+    --mu-hit-x: calc(var(--mu-hit-gap-x) / 2);
+    --mu-hit-y: calc(var(--mu-hit-gap-y) / 2);
+    width: var(--mu-cal-disc);
+    height: var(--mu-cal-disc);
+    margin: var(--mu-cal-lift) auto calc(var(--mu-hit-gap-y) - var(--mu-cal-lift));
+    border-radius: var(--mu-r-pill);
+  }
+  :where(.mu-cal[data-bars]) :where(.mu-cal-day:is([data-today], [data-pick])) {
+    background: var(--mu-cal-fill, var(--mu-solid));
+    box-shadow: none;
+    color: var(--mu-cal-on, var(--mu-solid-ink));
+    font-weight: var(--mu-weight-medium);
+  }
+  :where(.mu-cal[data-bars]) :where(.mu-cal-day[data-today]) {
+    --mu-cal-fill: var(--mu-today);
+    --mu-cal-on: var(--mu-today-ink);
+  }
+  :where(.mu-cal-day[data-bar])::before {
+    --mu-cal-long: round(max(var(--mu-space-1), var(--mu-space-4) * var(--mu-cal-bar)), 2px);
+    content: "";
+    position: absolute;
+    inset-block-end: calc(1px + var(--mu-cal-lift) + var(--mu-cal-disc) - var(--mu-cal-tall));
+    inset-inline-start: calc(50% - var(--mu-cal-long) / 2);
+    inline-size: var(--mu-cal-long);
+    block-size: calc(var(--mu-space-0-5) + 1px);
+    border-radius: var(--mu-r-pill);
+    background: var(--mu-ink-3);
+    pointer-events: none;
+  }
+  /* what is carried over a day lands on it (`data-land`, set by the calendar it comes from, in its colour) */
+  :where(.mu-cal-day[data-land]) {
+    background: color-mix(in oklab, var(--mu-cal-land, var(--mu-today)) 24%, transparent);
+    box-shadow: inset 0 0 0 1.5px var(--mu-cal-land, var(--mu-today));
+  }
+
   /* the title pressed: twelve months, then twelve years, three across, 4 apart, in the days' own box (the weekdays' 24
      and six weeks), so the layer never changes size. Each cell is 2 in, so the tiles stand 4 apart, and the table
      reaches 2 past the box so the outer tiles sit on its edge */
@@ -234,7 +309,7 @@
     --mu-hit-gap-x: var(--mu-space-1);
     --mu-hit-gap-y: var(--mu-space-1);
     /* a quarter of the weekdays' row and the six weeks, less the three gaps: 51 at a desk, 78 to a finger, both whole */
-    height: calc((var(--mu-size-xs) + 6 * var(--mu-cal-cell) - 3 * var(--mu-space-1)) / 4);
+    height: calc((var(--mu-size-xs) + 6 * var(--mu-cal-tall) - 3 * var(--mu-space-1)) / 4);
   }
 
   /* the line at the foot, on a 1px rule: what comes next, how many days, and what Escape does. Its words never widen
@@ -284,10 +359,21 @@
     width: 100%;
   }
   :where(.mu-cal[data-phone] .mu-cal-panes) {
+    --mu-cal-tall: var(--mu-cal-cell);
     --mu-cal-cell: min(calc(var(--mu-size-touch) + var(--mu-space-1-5)), round(down, 100cqi / 7, 1px));
   }
   :where(.mu-cal[data-phone] .mu-cal-head) {
     min-height: var(--mu-size-touch);
+  }
+  /* the title's words start over the first day's figure: 20 in at a day of 50, less as the days narrow, so on a 320
+     phone the longest month and the two step keys still fit over them */
+  :where(.mu-cal[data-phone] .mu-cal-title) {
+    --mu-cal-title-in: round(down, calc((var(--mu-cal-cell) - var(--mu-space-2-5)) / 2), 1px);
+    padding-inline: var(--mu-cal-title-in);
+  }
+  /* 40 each and 4 apart, so their 44 targets meet and never overlap */
+  :where(.mu-cal[data-phone] .mu-cal-step + .mu-cal-step) {
+    margin-inline-start: var(--mu-space-1);
   }
   :where(.mu-cal[data-phone]) :where(.mu-cal-days td, .mu-cal-pick td) {
     font-size: var(--mu-text-lg);

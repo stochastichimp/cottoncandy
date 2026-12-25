@@ -54,6 +54,17 @@
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--mu-ink) 8%, transparent);
     pointer-events: none;
   }
+  /* a company's logo: bare and whole, so nothing is drawn round it and no corner is cut */
+  :where(.mu-avatar[data-logo]) {
+    background: none;
+    border-radius: 0;
+  }
+  :where(.mu-avatar[data-logo] > img) {
+    object-fit: contain;
+  }
+  :where(.mu-avatar[data-logo])::before {
+    content: none;
+  }
   /* the agent's glyph in its tint: 12, 14, 16, 20 by size */
   :where(.mu-avatar[data-kind="agent"]) {
     color: var(--mu-avatar-tint);
@@ -64,6 +75,22 @@
   }
   :where(.mu-avatar[data-kind="dot"]) {
     background: color-mix(in oklab, var(--mu-avatar-tint) calc(40% + 30% * var(--mu-loud)), var(--mu-avatar-cut-in));
+  }
+  /* a face with no picture, in the hue its name takes; at the expressive level, its identity tint as before */
+  :where(.mu-avatar[data-hue]) {
+    background: color-mix(
+      in oklab,
+      color-mix(in oklab, var(--mu-avatar-tint) 16%, var(--mu-avatar-cut-in)) calc(100% * var(--mu-loud)),
+      var(--mu-avatar-tile)
+    );
+    color: color-mix(in oklab, var(--mu-ink) calc(100% * var(--mu-loud)), var(--mu-avatar-sign));
+  }
+  :where(.mu-avatar[data-hue][data-kind="dot"]) {
+    background: color-mix(
+      in oklab,
+      color-mix(in oklab, var(--mu-avatar-tint) 70%, var(--mu-avatar-cut-in)) calc(100% * var(--mu-loud)),
+      color-mix(in oklab, var(--mu-avatar-sign) 55%, var(--mu-avatar-cut-in))
+    );
   }
   /* loading: a still bone circle */
   :where(.mu-avatar[data-kind="bone"]) {

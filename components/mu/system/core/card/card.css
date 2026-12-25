@@ -78,4 +78,14 @@
   :where(.mu-card[data-tone="ask"]) {
     --mu-tone: var(--mu-tone-ask);
   }
+  /* bare: inside a panel or a sheet that has the surface and the padding, so there is no frame in a frame */
+  :where(.mu-card[data-bare]) {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    outline: none;
+  }
+  :where(.mu-card[data-bare])::after {
+    content: none;
+  }
 }

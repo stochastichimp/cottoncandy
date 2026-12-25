@@ -110,6 +110,7 @@ export type DangerZoneBlockProps = Omit<ComponentProps<"section">, "children" | 
   defaultDeleteOpen?: boolean;
   onDeleteOpenChange?: (open: boolean) => void;
   /** Delete it; a promise keeps the verb busy. A refusal keeps the dialog and what was typed. */
+  /** Left out, no Delete row; with no `onTransfer` either, nothing is drawn. */
   onDelete?: () => unknown;
   /** Why the last delete was refused, in the host's words; set, the confirm says it. */
   deleteError?: string;
@@ -179,6 +180,7 @@ export function DangerZoneBlock({
     setDeleting(open);
   };
   const person = data.people?.find((p) => p.id === to);
+  if (!onDelete && !onTransfer && !readOnly) return null;
 
   return (
     <section
@@ -211,13 +213,13 @@ export function DangerZoneBlock({
             }
           />
         )}
-        <SettingsRow
-          title={words.deleteTitle}
-          hint={data.deleteHint}
-          disabled={readOnly}
-          reason={why}
-          control={
-            onDelete ? (
+        {(onDelete || readOnly) && (
+          <SettingsRow
+            title={words.deleteTitle}
+            hint={data.deleteHint}
+            disabled={readOnly}
+            reason={why}
+            control={
               <Key
                 intent="danger"
                 size={28}
@@ -228,9 +230,9 @@ export function DangerZoneBlock({
               >
                 {words.deleteKey}
               </Key>
-            ) : undefined
-          }
-        />
+            }
+          />
+        )}
       </SettingsGroup>
       <AlertDialog
         open={visible}

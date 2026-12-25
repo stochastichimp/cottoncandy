@@ -20,14 +20,14 @@
   :where(.mu-time-field-key + .mu-time-field-key) {
     margin-inline-start: calc(var(--mu-space-1) - var(--mu-space-2));
   }
-  /* to a finger each key's target is 44 tall and stops at the middle of the 4 between the pair, so the two never
-     overlap; its other side reaches the core's full 4 */
+  /* to a finger each key's target is 44 by 44 round its 36: it stops at the middle of the 4 between the pair, so the two
+     never overlap, and its other side reaches 6 */
   @media (pointer: coarse) {
     :where(.mu-time-field-key:has(+ .mu-time-field-key))::after {
-      inset-inline-end: calc(var(--mu-space-1) / -2);
+      inset-inline: calc(var(--mu-space-1-5) * -1) calc(var(--mu-space-1) / -2);
     }
     :where(.mu-time-field-key + .mu-time-field-key)::after {
-      inset-inline-start: calc(var(--mu-space-1) / -2);
+      inset-inline: calc(var(--mu-space-1) / -2) calc(var(--mu-space-1-5) * -1);
     }
   }
 }

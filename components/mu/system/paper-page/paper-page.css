@@ -26,6 +26,8 @@
   }
   /* paper's own white and ink, whatever theme is round it: its greys and hairlines are mixed from them */
   .mu-paper-page[data-variant="page"] {
+    /* a logo on it takes its day colours too */
+    color-scheme: light;
     --mu-card: white;
     --mu-ink: color-mix(in oklab, black 91%, white);
     --mu-well: color-mix(in oklab, var(--mu-ink) 4%, white);

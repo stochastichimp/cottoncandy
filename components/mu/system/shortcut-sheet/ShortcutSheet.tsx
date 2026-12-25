@@ -44,7 +44,7 @@ import { cn } from "@/lib/utils";
 import { Dialog } from "../core/dialog/Dialog";
 import { useOpen, useValue } from "../core/float";
 import { Icon } from "../core/icon/Icon";
-import { Keyboard, Search } from "../core/icon/icons";
+import { Search } from "../core/icon/icons";
 import { composing, focusBy, keyTaken } from "../core/input";
 import { asWords, Keycap } from "../core/keycap/Keycap";
 import { fill, type SomeOf, useWords } from "../core/language";
@@ -195,7 +195,10 @@ export function ShortcutSheet({
     >
       {touch ? (
         // a touch screen has no keys (the core keycap hides itself there): the sheet says so, once
-        <EmptyView align="start" icon={<Icon icon={Keyboard} />} title={L.touch} hint={L.touchHint} />
+        <p className="mu-shortcut-sheet-touch">
+          <b>{L.touch}</b>
+          {L.touchHint}
+        </p>
       ) : (
         <>
           <SearchField

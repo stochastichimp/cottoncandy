@@ -47,6 +47,10 @@
     gap: var(--mu-space-2);
     margin-inline-end: var(--mu-space-4);
   }
+  /* alone in the lead they need no room of their own after them: the title stands 12 past them, on the page's line */
+  .mu-top-bar-block-window:only-child {
+    margin-inline-end: calc(var(--mu-space-3) * -1);
+  }
   .mu-top-bar-block-window > i {
     inline-size: var(--mu-space-3);
     block-size: var(--mu-space-3);
@@ -77,7 +81,7 @@
     display: flex;
     flex: none;
     align-items: center;
-    gap: var(--mu-space-1);
+    gap: var(--mu-top-bar-end-gap, var(--mu-space-1));
     margin-inline-start: auto;
   }
   .mu-top-bar-block-status {
@@ -167,6 +171,10 @@
     display: flex;
     flex-direction: column;
     min-inline-size: 0;
+  }
+  /* with no key or face before it a page's name stands on the page's own line, 16 in */
+  .mu-top-bar-block[data-form="phone"] > :first-child .mu-top-bar-block-words:first-child {
+    margin-inline-start: var(--mu-space-2);
   }
   .mu-top-bar-block-name {
     overflow: hidden;

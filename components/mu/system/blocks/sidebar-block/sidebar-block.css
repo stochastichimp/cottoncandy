@@ -63,6 +63,19 @@
   .mu-sidebar-block-folders-head {
     --mu-hit-gap-y: var(--mu-space-4);
   }
+  /* a folder's own keys wait for the pointer or the focus, as a chat's do */
+  @media (hover: hover) and (pointer: fine) {
+    .mu-sidebar-block-folder-more:not([aria-expanded="true"], :focus-visible) {
+      opacity: 0;
+    }
+    .mu-section-head:hover .mu-sidebar-block-folder-more {
+      opacity: 1;
+    }
+  }
+  /* a chat carried to another place: its row on the float over the rest, and a line where it would land */
+  .mu-sidebar-block-list {
+    position: relative;
+  }
   .mu-sidebar-block-rows {
     margin: 0;
     padding: 0;
@@ -115,5 +128,64 @@
     --mu-hit-gap-y: var(--mu-space-1-5);
     overflow-y: auto;
     list-style: none;
+  }
+  /* an agent's threads (ChatThreads): 44 rows, the folds of the ones put away under them */
+  .mu-sidebar-block-threads {
+    display: grid;
+    gap: var(--mu-space-2);
+    justify-items: start;
+  }
+  .mu-sidebar-block-threads > :not(.mu-key) {
+    inline-size: 100%;
+  }
+  .mu-sidebar-block-thread {
+    position: relative;
+  }
+  .mu-sidebar-block-thread-end {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  .mu-sidebar-block-more {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: var(--mu-space-2);
+    display: flex;
+    align-items: center;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .mu-sidebar-block-more {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .mu-sidebar-block-thread:is(:hover, :focus-within) > .mu-sidebar-block-more {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .mu-sidebar-block-thread:has(> .mu-sidebar-block-more):is(:hover, :focus-within) .mu-sidebar-block-thread-end {
+      opacity: 0;
+    }
+  }
+  @media not ((hover: hover) and (pointer: fine)) {
+    .mu-sidebar-block-more {
+      display: none;
+    }
+  }
+  /* New chat's menu: the agents scroll, and New agent stands at the foot over them, its hairline above. It takes the
+     float's own inset with it, and a row reached by the keys stops clear of it */
+  .mu-sidebar-block-menu {
+    scroll-padding-block-end: calc(var(--mu-size-touch) + 2 * var(--mu-menu-pad));
+  }
+  .mu-sidebar-block-menu-foot {
+    position: sticky;
+    inset-block-end: calc(-1 * var(--mu-menu-pad));
+    margin: var(--mu-space-1) calc(-1 * var(--mu-menu-pad)) calc(-1 * var(--mu-menu-pad));
+    padding: var(--mu-space-1) var(--mu-menu-pad) var(--mu-menu-pad);
+    border-block-start: 1px solid var(--border, var(--mu-wash-edge));
+    background: var(--mu-float);
   }
 }

@@ -39,7 +39,7 @@ import {
 import { cn } from "@/lib/utils";
 import { CardName } from "../card/Card";
 import { composing } from "../input";
-import { Plate, type PlateTone } from "../plate/Plate";
+import { Plate, type PlateHue, type PlateTone } from "../plate/Plate";
 
 export type CardHeaderProps = Omit<ComponentPropsWithoutRef<"div">, "title"> & {
   /** The glyph (a 14-unit svg, stroke currentColor), on a plate. */
@@ -48,6 +48,8 @@ export type CardHeaderProps = Omit<ComponentPropsWithoutRef<"div">, "title"> & {
   mark?: string;
   /** The plate's tone. */
   tone?: PlateTone;
+  /** A topic's own colour for its glyph's tile (cash green, invoices blue): never a state, which `tone` says. */
+  hue?: PlateHue;
   /** The status word. */
   status: ReactNode;
   /** A quiet figure beside the status ("3 files"), in ink-3: the row lays it out, so nothing is written into the
@@ -84,6 +86,7 @@ export const CardHeader = forwardRef<HTMLDivElement, CardHeaderProps>(function C
     icon,
     mark,
     tone,
+    hue,
     status,
     count,
     wrap,
@@ -127,7 +130,7 @@ export const CardHeader = forwardRef<HTMLDivElement, CardHeaderProps>(function C
       }}
     >
       {icon != null && (
-        <Plate key={mark} tone={tone}>
+        <Plate key={mark} tone={tone} hue={hue}>
           {icon}
         </Plate>
       )}

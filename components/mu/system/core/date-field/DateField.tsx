@@ -55,6 +55,15 @@ import { useLocale } from "../locale";
 import { Popover, type PopoverAnchor } from "../popover/Popover";
 import { Sheet } from "../sheet/Sheet";
 
+/* A day as the field writes it: in words ("22 Dec 2026"). Where the words are characters as wide as they are tall
+   (2026年12月22日) they don't fit half a form beside the two keys, and the year comes first in any case, so it is the
+   figures: 2026/12/22. */
+const FIGURES = { year: "numeric", month: "2-digit", day: "2-digit" } as const;
+const written = (day: Day, at?: string) => {
+  const words = dayWords(day, at);
+  return /[\u3040-\u9fff\uac00-\ud7a3]/.test(words) ? dayWords(day, at, FIGURES) : words;
+};
+
 /** A quick pick: its words and the day it takes. */
 export type DateOffer = { label: string; day: Day };
 
@@ -372,8 +381,10 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(function D
         data-mu-system="core"
         className={cn("mu-date", className)}
         placeholder={placeholder ?? L.placeholder[order]}
-        value={typed ?? (day ? dayWords(day, at) : "")}
+        value={typed ?? (day ? written(day, at) : "")}
         hint={line}
+        // its error's line takes no room until it speaks, unless you keep one yourself (`error=""`)
+        data-line={error === "" ? undefined : "none"}
         error={said || (line != null ? undefined : "")}
         onChange={(e) => {
           setTyped(e.target.value);

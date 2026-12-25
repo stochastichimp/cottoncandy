@@ -29,8 +29,8 @@
    last), the list stays open, and the form posts each.
 
    With one chosen its name sits in the field, taken whole when the
-   field is come to or opened, so typing replaces it; a press in the
-   open field puts the caret where it lands. Until something is typed
+   field is come to or opened, or it is picked, so typing replaces it; a
+   press in the open field puts the caret where it lands. Until something is typed
    the list is whole (to `limit`), the chosen row marked; Esc, or
    leaving, puts the name back.
 
@@ -141,6 +141,8 @@ export type ComboboxProps = Omit<ComponentPropsWithoutRef<"input">, "value" | "d
   size?: Step | 44;
   /** Its name, above it. */
   label?: ReactNode;
+  /** The sign at the field's start; left out, the search glass (a field for addresses takes a mail sign). */
+  icon?: ReactNode;
   /** A line under it. */
   hint?: ReactNode;
   /** What is wrong, in words; its line is kept (pass "" while all is well). */
@@ -203,6 +205,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     noneHint,
     actions,
     onAction,
+    icon,
     reason,
     busy,
     clear: clearIs,
@@ -307,10 +310,10 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   };
   // one choice: the chosen name taken whole, once the press or key that asked is done with the caret, and only while
   // the field still has the focus (words taken in a field already left would draw the next Tab back to it)
-  const whole = () =>
+  const whole = (name = chosen?.label) =>
     requestAnimationFrame(() => {
       const t = bar.current?.querySelector("input");
-      if (t && t === document.activeElement && t.value === chosen?.label) t.select();
+      if (t && t === document.activeElement && t.value === name) t.select();
     });
   // PageUp and PageDown move the keys' row a view's worth, an arrow at a time, each drawn before the next (the list
   // reads its row from what was drawn); the arrows stop at the ends, so a page key never wraps
@@ -353,7 +356,11 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
           // several: the pick joins the chips and what was typed goes, for the next
           setValue(list.map((x) => x.value));
           setTyped("");
-        } else setValue(list[0]?.value ?? null);
+        } else {
+          setValue(list[0]?.value ?? null);
+          // the next search starts over the name just picked, never after it
+          if (list[0]) whole(list[0].label);
+        }
       }}
       inputValue={typed}
       // nothing new is no change: an input method's word that ends as it began (a composition cancelled) moves no row
@@ -416,7 +423,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
                   if (!shown && !((Number(b) - Number(a)) % v.length)) whole();
                   setShown(true);
                 }}
-                start={SEARCH}
+                start={icon ?? SEARCH}
                 end={
                   busy ? (
                     <span className="mu-key-spin mu-combo-spin" aria-hidden="true" />

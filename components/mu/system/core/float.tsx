@@ -245,8 +245,9 @@ if (typeof document !== "undefined") {
   const note = (e: Event) => {
     const t = e.target;
     if (!(t instanceof Element) || t.closest("[data-mu-layer], [data-base-ui-focus-guard], .mu-toasts")) return;
-    // a row the keys reach takes focus before its list makes it the one stop, so it is no control yet
-    const el = t.closest(CONTROL) ?? (e.type === "focusin" && t.matches(`:is(${ROW}):focus-visible`) ? t : null);
+    // a row the keys reach takes focus before its list makes it the one stop, so it is no control yet: read first, or
+    // the region that scrolls round the rows would be the nearest one
+    const el = e.type === "focusin" && t.matches(`:is(${ROW}):focus-visible`) ? t : t.closest(CONTROL);
     if (!el) return;
     const row = t.closest(ROW);
     used = { el, next: row?.nextElementSibling ?? null, prev: row?.previousElementSibling ?? null };

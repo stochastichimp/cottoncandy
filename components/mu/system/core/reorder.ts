@@ -115,8 +115,11 @@ export type CarryPoint = { x: number; y: number; t: number };
 export type CarryHooks = {
   /** The press has become a carry. `at` is where the press began, so what is carried keeps its place under the hand
    *  (a ride to where the hand is now follows at once). Return false to leave it be; return what scrolls round the
-   *  carried thing (and on which axis) for the hand to scroll it when it rests near that box's side. */
-  lift: (at: CarryPoint) => false | { scroller?: HTMLElement | null; axis?: "x" | "y" } | undefined;
+   *  carried thing (and on which axis) for the hand to scroll it when it rests near that box's side
+   *  (`still`: not now, the hand is over another place). */
+  lift: (
+    at: CarryPoint,
+  ) => false | { scroller?: HTMLElement | null; axis?: "x" | "y"; still?: () => boolean } | undefined;
   /** Every point while it rides, and again after each step the hand scrolls. */
   ride: (at: CarryPoint) => void;
   /** It let go: on release, or `cancelled` by Esc or a lost pointer. */
@@ -162,7 +165,7 @@ export function useCarry(): Carry {
     let last: CarryPoint = { ...from, t: performance.now() };
     // a finger waits out its hold; a mouse or pen is ready at once
     let ready = !finger;
-    let scroll: { el: HTMLElement; axis: "x" | "y" } | null = null;
+    let scroll: { el: HTMLElement; axis: "x" | "y"; still?: () => boolean } | null = null;
     let frame = 0;
     const mine = { end, up: false };
     now.current = mine;
@@ -182,13 +185,13 @@ export function useCarry(): Carry {
       const got = hooks.lift({ ...from, t: at.t });
       if (got === false) return end("quiet");
       mine.up = true;
-      scroll = got?.scroller ? { el: got.scroller, axis: got.axis ?? "y" } : null;
+      scroll = got?.scroller ? { el: got.scroller, axis: got.axis ?? "y", still: got.still } : null;
     }
 
     // a resting hand near a side of what scrolls: one step a frame, quicker the closer it is
     function nudge() {
       frame = 0;
-      if (!scroll || !mine.up) return;
+      if (!scroll || !mine.up || scroll.still?.()) return;
       const r = scroll.el.getBoundingClientRect();
       const lo = scroll.axis === "x" ? r.left : r.top;
       const hi = scroll.axis === "x" ? r.right : r.bottom;

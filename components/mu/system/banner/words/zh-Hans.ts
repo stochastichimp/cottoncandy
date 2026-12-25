@@ -7,6 +7,7 @@ const zhHans = {
   banner: {
     dismiss: "关闭",
     failed: "操作未成功，这条通知会继续显示。",
+    details: "详情",
     connecting: "正在连接",
     connectingLine: "连接后，你发送的内容就会发出。",
     reconnecting: "正在重新连接",

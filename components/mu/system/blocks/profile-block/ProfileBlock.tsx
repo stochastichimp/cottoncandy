@@ -6,7 +6,7 @@
 
    A settings page's body, under the settings layout's title and line. About you: the photo row (avatar-upload:
    initials or the picture, Upload or Change and Remove, the crop window, the ring while it uploads), then Name and
-   Email, 36 fields 16 apart, 16 in from the card's rows (the locked Profile's form). Time and language: Time zone and
+   Email, 36 fields 16 apart, side by side from 600, 16 in from the card's rows. Time and language: Time zone and
    Language, each a settings row with a 32 select, both about you. The four fields save together through the core
    save bar at the column's foot (the count, Discard, Save; the refusal's words where the count was); the photo
    saves on its own the moment it uploads. A new email is held until its link is opened: while it is unsaved the ask
@@ -125,6 +125,8 @@ export const PROFILE_BLOCK_LABELS = {
 export type ProfileBlockProps = Omit<ComponentProps<"section">, "children" | "title"> & {
   /** Your own groups under these, over the save bar (how they sign in). */
   children?: ReactNode;
+  /** A row of your own after Language, with the time: 24 hours or 12. */
+  clock?: ReactNode;
   /** You, as saved. */
   person: ProfileBlockPerson;
   /** The time zones to choose from. */
@@ -204,6 +206,7 @@ export function ProfileBlock({
   labels,
   photoLabels,
   onActionError,
+  clock,
   children,
   className,
   ref,
@@ -233,9 +236,11 @@ export function ProfileBlock({
   const pick = (k: "zone" | "language", list: readonly ProfileBlockOption[]) => (row: { props: object }) => (
     <Select
       {...row.props}
+      className="mu-profile-block-pick"
       size={32}
       fit="items"
-      items={optionsOf(list)}
+      // both are as wide as the longer of the two shown, so their edges line up
+      items={optionsOf([...zones, ...languages].filter((o) => o.value === shown.zone || o.value === shown.language))}
       value={shown[k]}
       readOnly={readOnly}
       onValueChange={(v) => v != null && set(k, String(v))}
@@ -319,6 +324,7 @@ export function ProfileBlock({
         <SettingsGroup title={words.time} level={level}>
           <SettingsRow title={words.zone} hint={words.zoneHint} control={pick("zone", zones)} />
           <SettingsRow title={words.language} hint={words.languageHint} control={pick("language", languages)} />
+          {clock}
         </SettingsGroup>
         {children}
         {!readOnly && (

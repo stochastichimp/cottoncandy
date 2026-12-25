@@ -14,6 +14,7 @@
     gap: var(--mu-space-2);
     padding-inline-end: var(--mu-select-end);
     text-align: start;
+    min-width: 0; /* its words cut before it runs past the box it is in */
     white-space: nowrap;
     cursor: default;
   }
@@ -27,6 +28,18 @@
     --mu-select-glyph: var(--mu-icon-sm);
     gap: var(--mu-select-end);
   }
+  /* among a page's tools (`mu-tool`, core/key): a finger's 36, as wide as its words, never the row's */
+  @media (pointer: coarse) {
+    :where(.mu-select.mu-tool) {
+      --mu-field-h: var(--mu-size-lg);
+      --mu-field-pad: clamp(var(--mu-space-2), 100cqi - var(--mu-space-10) * 7, var(--mu-space-3));
+      --mu-field-r: var(--mu-r-key-md);
+      --mu-field-text: var(--mu-text-md);
+      --mu-field-lead: var(--mu-leading-md);
+      flex: 0 1 auto;
+      width: calc-size(fit-content, round(up, size, 1px));
+    }
+  }
   /* trimmed to the capitals as a key's words and a field's are, so a select, a field and a key in one row share a
      baseline (clipped across only, so a descender is never cut) */
   :where(.mu-select-value) {
@@ -37,7 +50,8 @@
     text-box: trim-both cap alphabetic;
   }
   /* fit="items": as wide as the widest item, on a whole pixel, never the row's; the words and every item's words share
-     one cell, the others unseen and no taller than nothing, so the trigger keeps its height */
+     one cell, the others unseen and no taller than nothing, so the trigger keeps its height
+     (`--mu-select-ghost: none` on a box round it lets it be as wide as the words it shows) */
   :where(.mu-select[data-fit="items"]) {
     width: calc-size(fit-content, round(up, size, 1px));
     max-width: 100%;
@@ -52,6 +66,7 @@
     grid-area: 1 / 1;
   }
   :where(.mu-select-ghost) {
+    display: var(--mu-select-ghost, block);
     block-size: 0;
     overflow: hidden;
     visibility: hidden;
@@ -117,30 +132,6 @@
     min-width: round(up, var(--anchor-width), 1px);
   }
 
-  /* the grabber: 36 by 4 in a band of 20, the band the handle a finger drags */
-  :where(.mu-select-grab) {
-    position: sticky;
-    top: 0;
-    height: calc(var(--mu-space-4) + var(--mu-space-1));
-    margin: 0 calc(-1 * var(--mu-space-4));
-    touch-action: none;
-  }
-  :where(.mu-select-grab)::before {
-    content: "";
-    position: absolute;
-    /* 36 wide, as the sheet's grabber: half of it each side of the centre */
-    inset: var(--mu-space-2) calc(50% - (var(--mu-space-8) + var(--mu-space-1)) / 2) auto;
-    height: var(--mu-space-1);
-    border-radius: var(--mu-space-0-5);
-    background: color-mix(in oklab, var(--mu-ink) 22%, transparent);
-  }
-  /* on a phone the sheet carries the list's name */
-  :where(.mu-select-title) {
-    padding: var(--mu-space-3) var(--mu-space-2) var(--mu-space-2);
-    font-size: var(--mu-text-lg);
-    line-height: var(--mu-leading-lg);
-    font-weight: var(--mu-weight-medium);
-  }
   @media (prefers-reduced-motion: reduce) {
     :where(.mu-select-chevron) {
       transition: none;

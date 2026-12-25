@@ -37,9 +37,12 @@
    useLetGo(own, now, go)  what is typed in a field gives way to a
                  value set from outside it, and to its form's reset;
                  never to the field's own change, nor to a host that
-                 only draws again. */
+                 only draws again.
+   FOOT, dragShut(shut)  a list that picks a value is a sheet from the
+                 foot on a phone (core select, a menu with `pick`):
+                 where it hangs, and its grabber dragged down. */
 
-import { type RefObject, useEffect, useRef } from "react";
+import { type PointerEvent as ReactPointerEvent, type RefObject, useEffect, useRef } from "react";
 
 type Composed = { isComposing?: boolean; keyCode?: number };
 /** A DOM KeyboardEvent, or React's (its nativeEvent is the DOM one). */
@@ -221,3 +224,35 @@ export const pinInput =
     if (typeof ref === "function") ref(el);
     else if (ref) ref.current = el;
   };
+
+/** Where a phone's sheet hangs from: the window's foot, full width. The anchor is the window's last row, so the
+ * positioner never takes it for one off the screen (which hides the sheet), and the sheet drawn over that row (offset
+ * -1) meets the foot. Spread it on the positioner. */
+export const FOOT = {
+  anchor: { getBoundingClientRect: () => new DOMRect(0, window.innerHeight - 1, window.innerWidth, 1) },
+  side: "top" as const,
+  align: "start" as const,
+  sideOffset: -1,
+  collisionPadding: 0,
+};
+
+/** A phone's sheet closed by its grabber: dragged down past a third of the sheet's height, `shut` runs. */
+export const dragShut = (shut: () => void) => (e: ReactPointerEvent<HTMLElement>) => {
+  const pop = e.currentTarget.closest<HTMLElement>(".mu-float");
+  if (!pop) return;
+  const y0 = e.clientY;
+  const band = e.currentTarget;
+  band.setPointerCapture(e.pointerId);
+  const move = (m: PointerEvent) => pop.style.setProperty("--mu-drag", `${Math.max(0, m.clientY - y0)}px`);
+  // a lift, or a press the browser takes back (a scroll, a system gesture): the listeners go, the sheet goes back
+  const up = (u: PointerEvent) => {
+    band.removeEventListener("pointermove", move);
+    band.removeEventListener("pointerup", up);
+    band.removeEventListener("pointercancel", up);
+    pop.style.removeProperty("--mu-drag");
+    if (u.type === "pointerup" && u.clientY - y0 > pop.offsetHeight / 3) shut();
+  };
+  band.addEventListener("pointermove", move);
+  band.addEventListener("pointerup", up);
+  band.addEventListener("pointercancel", up);
+};

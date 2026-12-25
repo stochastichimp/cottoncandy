@@ -93,6 +93,16 @@
     --mu-calendar-7: #64748b;
     --mu-today: #2563eb;
     --mu-today-ink: #ffffff;
+    /* ── words found by a search, one highlighter yellow everywhere (a chat's find, search results, a diff): every
+       match, and the one you stand on, which its place also underlines, so colour is never the only sign. Never the
+       amber, which waits for you. Words on the first are the ink; on the second the ink by day (12:1) and near-black
+       by night: color-mix(in oklab, var(--mu-on-solid) calc(100% * var(--mu-night)), var(--mu-ink)) ── */
+    --mu-found: #fff1a8;
+    --mu-found-here: #ffd94a;
+    /* a topic's one hue the calendar has not (what goes out: spending); the other six are the calendar's */
+    --mu-hue-orange: #f97316;
+    /* a switch that is on: green, under its on-solid thumb (3.8:1 on the card by day, 6.7 by night) */
+    --mu-switch-on: #059669;
     /* ── ink: words; tier 1 (your --foreground); its tones (secondary words, meta, the rims and edges) are made
        from it on [data-mu-system], below ── */
     --mu-ours-ink: #16161a;
@@ -364,6 +374,10 @@
     /* by night the amber is gold (its paper reads brown otherwise) and the slate lighter */
     --mu-calendar-4: #ffc21a;
     --mu-calendar-7: #94a3b8;
+    /* a wash of the same yellow under bright words, and the whole of it under near-black ones (12:1) */
+    --mu-found: color-mix(in oklab, #f2cc4d 26%, transparent);
+    --mu-found-here: #f2cc4d;
+    --mu-switch-on: #10b981;
     --mu-ours-ink: #f2f0f3;
     --mu-night: 1;
     --mu-scheme: dark;
@@ -489,6 +503,53 @@
       color-mix(in oklab, black calc(6.55% * var(--mu-night)), var(--mu-card))
     );
     --mu-card-lit: color-mix(in oklab, white calc(100% - 94.12% * var(--mu-night)), transparent);
+    /* a topic's soft tile and the sign on it (core Plate's `hue`): one colour a topic, wherever it shows. The tile is the
+       hue 16% over the card by day and 27% by night; the sign the same hue toward black by day and white by night, each
+       only as far as 4.6:1 on its tile asks (amber and lime furthest), by night 30% for all. By day
+       amber and orange turn 20 toward yellow in the tile, as either reads pink that pale on white */
+    --mu-tile-mix: calc(16% + 11% * var(--mu-night));
+    --mu-sign-to: color-mix(in oklab, white calc(100% * var(--mu-night)), black);
+    --mu-tile-blue: color-mix(in oklab, var(--mu-calendar-1) var(--mu-tile-mix), var(--mu-card));
+    --mu-tile-green: color-mix(in oklab, var(--mu-calendar-2) var(--mu-tile-mix), var(--mu-card));
+    --mu-tile-violet: color-mix(in oklab, var(--mu-calendar-3) var(--mu-tile-mix), var(--mu-card));
+    --mu-tile-amber: color-mix(
+      in oklab,
+      oklch(from var(--mu-calendar-4) l c calc(h + 20 * (1 - var(--mu-night)))) var(--mu-tile-mix),
+      var(--mu-card)
+    );
+    --mu-tile-cyan: color-mix(in oklab, var(--mu-calendar-5) var(--mu-tile-mix), var(--mu-card));
+    --mu-tile-lime: color-mix(in oklab, var(--mu-calendar-6) var(--mu-tile-mix), var(--mu-card));
+    --mu-tile-orange: color-mix(
+      in oklab,
+      oklch(from var(--mu-hue-orange) l c calc(h + 20 * (1 - var(--mu-night)))) var(--mu-tile-mix),
+      var(--mu-card)
+    );
+    --mu-sign-blue: color-mix(in oklab, var(--mu-calendar-1) calc(78% - 8% * var(--mu-night)), var(--mu-sign-to));
+    --mu-sign-green: color-mix(in oklab, var(--mu-calendar-2) 70%, var(--mu-sign-to));
+    --mu-sign-violet: color-mix(in oklab, var(--mu-calendar-3) calc(78% - 8% * var(--mu-night)), var(--mu-sign-to));
+    --mu-sign-amber: color-mix(in oklab, var(--mu-calendar-4) calc(66% + 4% * var(--mu-night)), var(--mu-sign-to));
+    --mu-sign-cyan: color-mix(in oklab, var(--mu-calendar-5) 70%, var(--mu-sign-to));
+    --mu-sign-lime: color-mix(in oklab, var(--mu-calendar-6) calc(64% + 6% * var(--mu-night)), var(--mu-sign-to));
+    --mu-sign-orange: color-mix(in oklab, var(--mu-hue-orange) calc(72% - 2% * var(--mu-night)), var(--mu-sign-to));
+    /* the one lit card a page may have (insight-card's `lead`): sky into a little sun by day, deep blue into teal by
+       night, no gold then. Ink and its second tone read on all of it */
+    --mu-lit: linear-gradient(
+      135deg,
+      oklch(
+        calc(0.92 - 0.585 * var(--mu-night)) calc(0.045 + 0.037 * var(--mu-night)) calc(236 + 15 * var(--mu-night))
+      ),
+      oklch(calc(0.955 - 0.58 * var(--mu-night)) calc(0.024 + 0.044 * var(--mu-night)) 236) 50%,
+      oklch(
+        calc(0.962 - 0.562 * var(--mu-night)) calc(0.062 - 0.004 * var(--mu-night)) calc(97 + 114 * var(--mu-night))
+      )
+    );
+    /* a person's own words in a chat: a pale blue by day, a deep one under white words by night (6.9:1) */
+    --mu-mine: color-mix(
+      in oklab,
+      oklch(from var(--mu-calendar-1) 0.465 calc(c * 0.87) h) calc(100% * var(--mu-night)),
+      color-mix(in oklab, var(--mu-calendar-1) 13%, var(--mu-card))
+    );
+    --mu-mine-ink: color-mix(in oklab, white calc(100% * var(--mu-night)), var(--mu-ink));
   }
   :where([data-mu-system]) {
     /* 0 at calm and below, 1 at expressive: how much of the showcase light a value keeps */
@@ -747,6 +808,7 @@
        the day's brown on it: 3.2:1). Your own colours keep the page's floors (--mu-w, --mu-m): under your theme the
        frame is your canvas, light by day, so the night's floors would wash them out on it */
     --mu-ours-mint: #78e8aa;
+    --mu-switch-on: #10b981;
     --mu-ours-cherry: #ff5a52;
     --mu-ours-amber: #ffbe5c;
     --mu-ours-ask-mark: #ffbe5c;

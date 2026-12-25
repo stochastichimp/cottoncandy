@@ -80,6 +80,35 @@
     --mu-key-pad: var(--mu-space-6);
     --mu-key-gap: var(--mu-space-2);
   }
+  /* a phone's row that two keys share (`mu-key-share` on it): each grows from its own words. The row and what each
+     grows from are even, so the room left over halves into whole pixels */
+  @container (width < 600px) {
+    :where(.mu-key-share) {
+      flex-wrap: wrap;
+      max-inline-size: round(down, 100%, 2px);
+    }
+    :where(.mu-key-share) > :where(.mu-key) {
+      flex: 1 1 auto;
+      flex-basis: calc-size(max-content, round(up, size, 2px));
+    }
+  }
+  /* a page's tools with no field typed in beside them (`mu-tool` on each: a filter, a period, an order, the page's
+     one act, ⋯): 36 to a finger in words of 14, and each still answers over 44. A key in the typing field's own row
+     goes without it, and stands as tall as the field (core/field) */
+  @media (pointer: coarse) {
+    :where(.mu-key.mu-tool) {
+      --mu-key-h: var(--mu-size-lg);
+      /* 12, giving 4 at each end on the narrowest phones so a filter, a period and the act keep one row */
+      --mu-key-pad: clamp(var(--mu-space-2), 100cqi - var(--mu-space-10) * 7, var(--mu-space-3));
+      --mu-key-own: var(--mu-r-key-md);
+      font-size: var(--mu-text-md);
+      line-height: var(--mu-leading-md);
+    }
+    /* a lone figure (a filter's count) starts on the device grid */
+    :where(.mu-key.mu-tool > [data-slot="key-words"]) {
+      width: calc-size(fit-content, round(up, size, 1px));
+    }
+  }
   /* quiet: words on the surface, 4 in from the step's padding; danger rests as red words */
   :where(.mu-key[data-quiet]) {
     --mu-key-pad-q: calc(var(--mu-key-pad) - var(--mu-space-1));
@@ -108,10 +137,9 @@
     width: var(--mu-key-h);
     padding: 0;
   }
-  /* a raised icon-only key is a keycap, never a pill: its own corner (--mu-r-cap-sm at 24–28, --mu-r-cap-md above), a
-     firmer rim (22% by day, 16% by night), a 2 lip at its foot, and a closer drop. Hover still firms the rim */
+  /* a raised icon-only key wears the corner of every raised key its step (round where those are pills), with a firmer
+     rim (22% by day, 16% by night), a 2 lip at its foot, and a closer drop. Hover still firms the rim */
   :where(.mu-key[data-square][data-intent="raised"]) {
-    --mu-key-own: var(--mu-r-cap-sm);
     --mu-key-rim: var(--mu-h-rim, color-mix(in oklab, var(--mu-rim-ink) calc(22% - 6% * var(--mu-night)), transparent));
     box-shadow:
       inset 0 0 0 1px var(--mu-key-rim),
@@ -119,9 +147,6 @@
       color-mix(in oklab, var(--mu-rim-ink) calc(7% + 4% * var(--mu-night)), transparent),
       inset 0 calc(2px - var(--mu-night) * 1px) 0 var(--mu-key-lit),
       0 1px 2px var(--mu-key-drop);
-  }
-  :where(.mu-key[data-square][data-intent="raised"]:is([data-size="32"], [data-size="36"], [data-size="40"])) {
-    --mu-key-own: var(--mu-r-cap-md);
   }
   :where(.mu-key[data-square]:is([data-size="36"], [data-size="40"])) {
     --mu-key-glyph: var(--mu-icon-lg);

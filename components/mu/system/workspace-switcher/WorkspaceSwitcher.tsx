@@ -61,7 +61,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { cn } from "@/lib/utils";
-import { settle } from "../core/action";
+import { settle, useAction } from "../core/action";
 import { announce } from "../core/announcer/Announcer";
 import { Avatar, type AvatarTint } from "../core/avatar/Avatar";
 import { Badge } from "../core/badge/Badge";
@@ -69,7 +69,7 @@ import { Field } from "../core/field/Field";
 import { usePhone } from "../core/float";
 import { formatNumber } from "../core/format";
 import { Icon } from "../core/icon/Icon";
-import { ChevronsUpDown, Plus, Search } from "../core/icon/icons";
+import { ChevronsUpDown, LogOut, Plus, Search } from "../core/icon/icons";
 import { composing, focusBy, keyTaken } from "../core/input";
 import { Key } from "../core/key/Key";
 import { Keycap } from "../core/keycap/Keycap";
@@ -105,6 +105,9 @@ export type WorkspaceSwitcherLabels = {
   /** No workspaces at all: in the list, and as the trigger's name. */
   empty: string;
   create: string;
+  /** Sign out, and what its row says once it was refused. */
+  signOut: string;
+  signOutFailed: string;
   /** The waiting count's words: {count}. */
   waiting: string;
   /** The keycaps' modifier; left out, the platform's (⌘ on an Apple device, else Ctrl). */
@@ -121,6 +124,8 @@ const LABELS: WorkspaceSwitcherLabels = {
   none: "No workspace matches “{query}”",
   empty: "No workspaces yet",
   create: "New workspace",
+  signOut: "Sign out",
+  signOutFailed: "Couldn't sign out. Try again.",
   waiting: "{count} waiting on you",
   switching: "Switching…",
   failed: "Couldn't switch workspace. You're still in {name}.",
@@ -146,6 +151,10 @@ export type WorkspaceSwitcherProps = WorkspaceSwitcherRoot & {
   onCreate?: () => void;
   /** New workspace off, with why (`{ disabled: true, reason: "Your plan holds one workspace" }`). */
   create?: Pressable;
+  /** Sign out of the app, the last row, with who is signed in (`email`) at its end: drawn only when given. A promise
+   *  keeps the row until it lands; a refusal is said on it and handed to onActionError. */
+  onSignOut?: () => unknown;
+  email?: string;
   /** ⌘1 to ⌘9 (Ctrl off an Apple device) jump to the first nine, never while a person types in a field. Off by default:
    *  they are the browser's own tab keys, so turn them on only where the app owns them. Off binds none and shows no
    *  keycaps. */
@@ -177,6 +186,8 @@ export const WorkspaceSwitcher = forwardRef<HTMLDivElement, WorkspaceSwitcherPro
     onActionError,
     onCreate,
     create,
+    onSignOut,
+    email,
     disabled,
     reason,
     shortcuts = false,
@@ -301,7 +312,8 @@ export const WorkspaceSwitcher = forwardRef<HTMLDivElement, WorkspaceSwitcherPro
     }
   };
 
-  const face = (w: Workspace | undefined) => <Avatar size={24} name={w?.name} src={w?.src} tint={w?.tint} />;
+  const leave = useAction(() => onSignOut?.(), { onError: onActionError, words: { failed: L.signOutFailed }, root });
+  const face = (w: Workspace | undefined) => <Avatar size={24} name={w?.name} src={w?.src} logo tint={w?.tint} />;
   const named = L.trigger
     .replace("{name}", here?.name ?? L.empty)
     .replace("{plan}", here?.plan ?? "")
@@ -386,7 +398,7 @@ export const WorkspaceSwitcher = forwardRef<HTMLDivElement, WorkspaceSwitcherPro
                   reason={w.reason}
                   onClick={() => pick(w.id)}
                   end={
-                    (waiting > 0 || (caps && place <= 9)) && (
+                    waiting > 0 || (caps && place <= 9) ? (
                       <>
                         {waiting > 0 && (
                           <Badge
@@ -401,31 +413,44 @@ export const WorkspaceSwitcher = forwardRef<HTMLDivElement, WorkspaceSwitcherPro
                           </Keycap>
                         )}
                       </>
-                    )
+                    ) : undefined
                   }
                 >
                   {w.name}
                 </ListItem>
               );
             })}
+            {(onCreate || onSignOut) && (
+              <li role="none" className="mu-ws-sep">
+                <Separator />
+              </li>
+            )}
             {onCreate && (
-              <>
-                <li role="none" className="mu-ws-sep">
-                  <Separator />
-                </li>
-                <ListItem
-                  size={32}
-                  lead={<Icon icon={Plus} />}
-                  disabled={create?.disabled}
-                  reason={create?.reason}
-                  onClick={() => {
-                    setShown(false);
-                    onCreate();
-                  }}
-                >
-                  {L.create}
-                </ListItem>
-              </>
+              <ListItem
+                size={32}
+                lead={<Icon icon={Plus} />}
+                disabled={create?.disabled}
+                reason={create?.reason}
+                onClick={() => {
+                  setShown(false);
+                  onCreate();
+                }}
+              >
+                {L.create}
+              </ListItem>
+            )}
+            {onSignOut && (
+              <ListItem
+                size={32}
+                lead={<Icon icon={LogOut} />}
+                end={email && !leave.failed ? <span className="mu-ws-who">{email}</span> : undefined}
+                aria-busy={leave.busy || undefined}
+                onClick={async () => {
+                  if (!leave.busy && (await leave.run())) setShown(false);
+                }}
+              >
+                {leave.failed ? L.signOutFailed : L.signOut}
+              </ListItem>
             )}
           </List>
         </div>

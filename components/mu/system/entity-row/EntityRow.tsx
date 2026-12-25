@@ -81,6 +81,8 @@ export type EntityThread = ({ href: string } | { render: ReactElement }) & {
   glyph?: ReactNode;
   /** Where the thread is: the row is a link there. */
   href?: string;
+  /** A key of its own at the row's end (its menu's three dots), in the time's place under a pointer or focus. */
+  more?: ReactNode;
   /** In place of the link: your router's link (the core row's `render`). */
   render?: ReactElement;
   /** The open thread: the core row's selected wash. */
@@ -125,6 +127,8 @@ export type EntityRowProps = Omit<ComponentProps<"div">, "children" | "title"> &
   align?: "own" | "core";
   /** The agent's threads, under its row: each a 32 core row set in to the row's words, a link of its own. */
   threads?: readonly EntityThread[];
+  /** A key of its own at the row's end (its menu's three dots), in the time's place under a pointer or focus. */
+  more?: ReactNode;
 };
 
 /** One agent in the chat list: a link to its chat (`href`), or the element you `render`. */
@@ -147,6 +151,7 @@ export function EntityRow({
   unreadOnFace,
   align,
   threads,
+  more,
   className,
   ...rest
 }: EntityRowProps) {
@@ -224,6 +229,7 @@ export function EntityRow({
           {name}
         </span>
       </Row>
+      {more && <span className="mu-entity-row-more">{more}</span>}
       {threads && threads.length > 0 && (
         // a named group of links (the group element, its frame reset in the sheet), named by the agent when the words
         // are left empty
@@ -232,27 +238,29 @@ export function EntityRow({
             const n = t.unread ?? 0;
             const told = L.unread.replace("{n}", formatCount(n, 99, loc));
             return (
-              <Row
-                key={t.id}
-                size={32}
-                render={t.render ?? (t.href != null ? createElement("a", { href: t.href }) : undefined)}
-                selected={t.selected}
-                aria-current={t.selected && t.href != null ? "true" : undefined}
-                lead={t.glyph ?? <Icon icon={MessageSquareText} size={14} />}
-                trail={
-                  t.when != null || n > 0 ? (
-                    <span className="mu-entity-row-thread-end">
-                      {n > 0 && <Badge count={n} label={told} />}
-                      {t.when != null && <span>{t.when}</span>}
-                    </span>
-                  ) : undefined
-                }
-                className="mu-entity-row-thread"
-              >
-                <span className="mu-entity-row-line" dir="auto">
-                  {t.title}
-                </span>
-              </Row>
+              <div key={t.id} data-chat={t.id} className="mu-entity-row-thread-line">
+                <Row
+                  size={32}
+                  render={t.render ?? (t.href != null ? createElement("a", { href: t.href }) : undefined)}
+                  selected={t.selected}
+                  aria-current={t.selected && t.href != null ? "true" : undefined}
+                  lead={t.glyph ?? <Icon icon={MessageSquareText} size={14} />}
+                  trail={
+                    t.when != null || n > 0 ? (
+                      <span className="mu-entity-row-thread-end">
+                        {n > 0 && <Badge count={n} label={told} />}
+                        {t.when != null && <span>{t.when}</span>}
+                      </span>
+                    ) : undefined
+                  }
+                  className="mu-entity-row-thread"
+                >
+                  <span className="mu-entity-row-line" dir="auto">
+                    {t.title}
+                  </span>
+                </Row>
+                {t.more && <span className="mu-entity-row-more">{t.more}</span>}
+              </div>
             );
           })}
         </fieldset>

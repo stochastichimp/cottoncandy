@@ -171,7 +171,16 @@ export type NavRailFold = {
   foldStore?: string | false;
 };
 
-const Shared = createContext<NavRailFold & Pick<NavRailBlockProps, "meters">>({});
+const Shared = createContext<
+  NavRailFold &
+    Pick<NavRailBlockProps, "meters"> & {
+      /** New workspace, a row under the workspaces in the switcher. */
+      onNewWorkspace?: () => void;
+      /** Sign out, the last row in the switcher, and who is signed in. */
+      onSignOut?: () => unknown;
+      email?: string;
+    }
+>({});
 /** What every rail under it shares, so each page of an app has the same side without saying so: whether it is open, and
  *  the meters at its foot. A rail's own props win. */
 export const NavRailShare = Shared.Provider;
@@ -237,6 +246,9 @@ export function NavRailBlock(props: NavRailBlockProps) {
     onFoldedChange,
     foldKey,
     foldStore,
+    onNewWorkspace,
+    onSignOut,
+    email,
     className,
     ref,
     ...rest
@@ -283,6 +295,7 @@ export function NavRailBlock(props: NavRailBlockProps) {
         row.group && i > 0 ? <MenuSeparator key={`${row.id}-sep`} /> : null,
         <MenuItem
           key={row.id}
+          data-goes={row.id}
           icon={row.icon ? <Icon icon={row.icon} size={16} /> : undefined}
           shortcut={row.shortcut}
           selected={row.current}
@@ -354,7 +367,7 @@ export function NavRailBlock(props: NavRailBlockProps) {
       return <li key={place.id}>{place.opens ? place.opens(trigger) : menuOf(place, trigger)}</li>;
     }
     return (
-      <li key={place.id}>
+      <li key={place.id} data-goes={place.id}>
         <NavItem
           icon={<Icon icon={place.icon} size={16} />}
           label={place.label}
@@ -434,7 +447,13 @@ export function NavRailBlock(props: NavRailBlockProps) {
           {workspace && (
             <li className="mu-nav-rail-block-mark">
               <span className="mu-nav-rail-block-hair" aria-hidden />
-              <WorkspaceSwitcher {...workspace} mark={!wide} />
+              <WorkspaceSwitcher
+                onCreate={onNewWorkspace}
+                onSignOut={onSignOut}
+                email={email}
+                {...workspace}
+                mark={!wide}
+              />
             </li>
           )}
         </ul>

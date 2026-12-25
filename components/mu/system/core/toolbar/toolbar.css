@@ -13,7 +13,8 @@
     gap: var(--mu-space-0-5);
     height: var(--mu-size-lg);
     padding: var(--mu-space-1);
-    border-radius: var(--mu-r-key);
+    /* never squarer than what travels in it: with pill keys (Modern) the track is a pill too */
+    border-radius: max(var(--mu-r-key), var(--mu-r-key-md));
     background: var(--mu-well);
     box-shadow: inset 0 0 0 1px var(--mu-well-rim);
   }

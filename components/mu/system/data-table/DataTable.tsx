@@ -83,7 +83,8 @@ import {
 } from "../core/column-tools/ColumnTools";
 import { ContextMenu } from "../core/context-menu/ContextMenu";
 import { applyRule, type FilterField, type FilterGroup, ruleCount } from "../core/filter";
-import { formatNumber, numberFormat } from "../core/format";
+import { useValue } from "../core/float";
+import { formatNumber, numberFormat, type Plural, plural } from "../core/format";
 import { Icon } from "../core/icon/Icon";
 import { ArrowDown, ArrowUp, ArrowUpDown, Ellipsis, GripVertical } from "../core/icon/icons";
 import { composing, focusBy, keyTaken } from "../core/input";
@@ -120,6 +121,9 @@ export type DataTableColumn<R> = {
   header: string;
   /** What the cell shows. */
   cell: (row: R) => ReactNode;
+  /** A 24 mark before the cell's words (a customer's tile: the core plate with a `name`). In the narrow list the title's
+   * stands at the row's start, centred on its lines. */
+  lead?: (row: R) => ReactNode;
   /** The value it sorts by: the column sorts here, in the browser. */
   sortBy?: (row: R) => string | number;
   /** It sorts, but your server does it (onSortChange): no local sort. */
@@ -161,6 +165,8 @@ export type DataTableAction = Pressable & {
   icon?: ReactNode;
   /** Red words, after a thin line at the end of the menu. */
   danger?: boolean;
+  /** A thin line stands between two groups: give the actions that belong together one word ("money"). */
+  group?: string;
   onSelect: () => void;
 };
 
@@ -197,6 +203,9 @@ export type DataTableLabels = {
   selectAll: string;
   /** {n}: how many are picked, in the header (the list's bar on a phone) and said aloud. */
   selected: string;
+  /** {count}: how many rows, at the start of the narrow list's bar where none can be picked; your own noun ("14
+   *  invoices"). */
+  rows: Plural;
   /** Said aloud once the last pick is cleared. */
   none: string;
   /** The key that clears every pick. */
@@ -242,6 +251,7 @@ export type DataTableLabels = {
 export const DATA_TABLE_LABELS: DataTableLabels = {
   selectAll: "Select all",
   selected: "{n} selected",
+  rows: { one: "{count} row", other: "{count} rows" },
   none: "None selected",
   empty: "Nothing here yet",
   clear: "Clear",
@@ -319,8 +329,9 @@ export type DataTableProps<R> = Omit<ComponentProps<"div">, "ref" | "children" |
   loading?: boolean;
   /** What it says when there are no rows. */
   empty?: DataTableEmpty;
-  /** The rows were filtered: with none left it says "No rows match", never the empty words. */
-  filtered?: boolean;
+  /** The rows were filtered: with none left it says "No rows match", never the empty words; give words and a key of your
+   * own as `empty` takes them ("Clear the search"). */
+  filtered?: boolean | Partial<DataTableEmpty>;
   /** The load failed: the header stays, the body says so. */
   failed?: boolean;
   /** With `failed`: a Retry key that calls this. */
@@ -443,6 +454,9 @@ function placeOf<R>(c: DataTableColumn<R>, i: number, all: readonly DataTableCol
   if (i === 0) return "title";
   return c.numeric && all.findIndex((x) => x.numeric) === i ? "end" : "detail";
 }
+
+/* a list of ids the table keeps unless you hold it: what it hands over is yours to change */
+type Kept = (ids: readonly string[]) => void;
 
 function DataTableInner<R>(
   {
@@ -571,18 +585,8 @@ function DataTableInner<R>(
   const inOrder = <T,>(xs: readonly T[], key: (x: T) => string, keys: readonly string[] | null) =>
     keys ? [...xs].sort((a, b) => rank(keys, key(a)) - rank(keys, key(b))) : xs;
   // the hidden columns left out, and the pinned ones first (each list kept by the table unless you hold it)
-  const [ownHidden, setOwnHidden] = useState(defaultHiddenColumns ?? NONE);
-  const [ownPinned, setOwnPinned] = useState(defaultPinnedColumns ?? NONE);
-  const hidden = hiddenColumns ?? ownHidden;
-  const pinned = pinnedColumns ?? ownPinned;
-  const setHidden = (ids: string[]) => {
-    if (hiddenColumns === undefined) setOwnHidden(ids);
-    onHiddenColumnsChange?.(ids);
-  };
-  const setPinned = (ids: string[]) => {
-    if (pinnedColumns === undefined) setOwnPinned(ids);
-    onPinnedColumnsChange?.(ids);
-  };
+  const [hidden, setHidden] = useValue(hiddenColumns, defaultHiddenColumns ?? NONE, onHiddenColumnsChange as Kept);
+  const [pinned, setPinned] = useValue(pinnedColumns, defaultPinnedColumns ?? NONE, onPinnedColumnsChange as Kept);
   const ordered = moveColumns ? inOrder(columns, (c) => c.id, colOrder) : columns;
   const seen = hidden.length ? ordered.filter((c) => !hidden.includes(c.id)) : ordered;
   const pins = seen.filter((c) => pinned.includes(c.id)).length;
@@ -651,18 +655,19 @@ function DataTableInner<R>(
   const firstOf = (c: DataTableColumn<R>): SortDirection => c.first ?? (c.numeric ? "descending" : "ascending");
 
   // the picking
-  const [ownPicked, setOwnPicked] = useState<readonly string[]>(defaultSelected);
-  const picked = selected ?? ownPicked;
-  const setPicked = (ids: string[]) => {
-    if (selected === undefined) setOwnPicked(ids);
-    onSelectedChange?.(ids);
-  };
+  const [picked, setPicked] = useValue(selected, defaultSelected, onSelectedChange as Kept);
   const ids = shown.map(rowKey);
-  const pickedHere = ids.filter((id) => picked.includes(id)).length;
-  const all = ids.length > 0 && pickedHere === ids.length;
-  const some = pickedHere > 0 && !all;
-  const pickAll = (on: boolean) =>
-    setPicked(on ? [...new Set([...picked, ...ids])] : picked.filter((id) => !ids.includes(id)));
+  const here = picked.filter((id) => ids.includes(id));
+  const picking = !!here.length;
+  const all = picking && here.length === ids.length;
+  const most = total ?? 0;
+  const more = most > ids.length;
+  // "Select all {total}" went through: the rows past this page are picked too
+  const every = all && more && picked.length >= most;
+  const pickedIds = every ? [...picked] : here;
+  const pick = (some: readonly string[], on: boolean) =>
+    setPicked(on ? [...new Set([...picked, ...some])] : picked.filter((id) => !some.includes(id)));
+  const pickAll = (on: boolean) => pick(on ? ids : pickedIds, on);
   // Shift with a click picks (or clears) the run from the last box pressed to this one, as a mail list does
   const anchor = useRef<string | null>(null);
   const shift = useRef(false);
@@ -672,19 +677,16 @@ function DataTableInner<R>(
     const run = shift.current && from >= 0 && to >= 0 ? ids.slice(Math.min(from, to), Math.max(from, to) + 1) : [id];
     anchor.current = id;
     shift.current = false;
-    setPicked(on ? [...new Set([...picked, ...run])] : picked.filter((x) => !run.includes(x)));
+    pick(run, on);
   };
   const heldShift = (e: MouseEvent) => {
     shift.current = e.shiftKey;
   };
-  const pickedIds = picked.filter((id) => ids.includes(id));
-  const more = total !== undefined && total > ids.length;
-  const count = more
-    ? fill(L.selectedOf, {
-        n: formatNumber(pickedHere, undefined, loc),
-        total: formatNumber(total ?? 0, undefined, loc),
-      })
-    : fill(L.selected, { n: formatNumber(pickedHere, undefined, loc) });
+  const counts = {
+    n: formatNumber(pickedIds.length, undefined, loc),
+    total: formatNumber(most, undefined, loc),
+  };
+  const count = fill(more ? L.selectedOf : L.selected, counts);
   // Esc clears the picks, from anywhere inside the card (a menu's own Esc, in its float, never reaches here); the key
   // is spent there, so a dialog or sheet round the table does not shut on the same press
   const clearKeys = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -705,7 +707,7 @@ function DataTableInner<R>(
       e.preventDefault();
       pickAll(true);
     }
-    if (e.key === "Escape" && pickedHere > 0 && !e.defaultPrevented && e.currentTarget.contains(e.target as Node)) {
+    if (e.key === "Escape" && picking && !e.defaultPrevented && e.currentTarget.contains(e.target as Node)) {
       e.preventDefault();
       e.stopPropagation();
       pickAll(false);
@@ -850,24 +852,17 @@ function DataTableInner<R>(
       onClick={() => setSort(null)}
     />
   );
-  const emptyKey = empty?.action ? (
-    <Key size={28} onClick={() => empty.action?.onAction()}>
-      {empty.action.label}
-    </Key>
-  ) : undefined;
   // with nothing to show: a failed load (with Retry), a filter that left none, or the host's empty words
-  const none: DataTableEmpty & { key?: ReactNode } = failed
-    ? {
-        title: L.failed,
-        key: onRetry && (
-          <Key size={28} onClick={onRetry}>
-            {L.retry}
-          </Key>
-        ),
-      }
+  const none: DataTableEmpty = failed
+    ? { title: L.failed, action: onRetry && { label: L.retry, onAction: onRetry } }
     : filtered || ruleCount(group, (fields && allFields) as readonly FilterField[] | undefined) > 0
-      ? { title: L.noMatch }
-      : { title: empty?.title ?? L.empty, hint: empty?.hint, key: emptyKey };
+      ? { title: L.noMatch, ...(typeof filtered === "object" && filtered) }
+      : { title: L.empty, ...empty };
+  const noneKey = none.action && (
+    <Key size={28} onClick={() => none.action?.onAction()}>
+      {none.action.label}
+    </Key>
+  );
   const body = failed ? [] : shown;
   // a long table's rows in view (windowRows): the scroll's view is the box, a row's height read from the first drawn
   const view = useRef<HTMLElement | null>(null);
@@ -881,24 +876,22 @@ function DataTableInner<R>(
   });
   const drawnRows = windowed ? body.slice(rowsIn.start, rowsIn.end) : body;
 
-  // a row's actions as menu rows: the plain ones, then the danger ones after a line
+  // a row's actions as menu rows: the plain ones in their groups, then the danger ones, a line between
   const items = (list: readonly DataTableAction[]) => {
-    const plain = list.filter((a) => !a.danger);
-    const danger = list.filter((a) => a.danger);
-    return (
-      <>
-        {plain.map((a) => (
-          <MenuItem key={a.id} icon={a.icon} disabled={a.disabled} reason={a.reason} onClick={a.onSelect}>
-            {a.label}
-          </MenuItem>
-        ))}
-        {plain.length > 0 && danger.length > 0 && <MenuSeparator />}
-        {danger.map((a) => (
-          <MenuItem key={a.id} icon={a.icon} danger disabled={a.disabled} reason={a.reason} onClick={a.onSelect}>
-            {a.label}
-          </MenuItem>
-        ))}
-      </>
+    let was: string | undefined;
+    return [false, true].flatMap((danger) =>
+      list
+        .filter((a) => !!a.danger === danger)
+        .map(({ id, label, group = "", onSelect, ...a }) => {
+          const line = was !== undefined && was !== group + danger && <MenuSeparator key="line" />;
+          was = group + danger;
+          return [
+            line,
+            <MenuItem key={id} {...a} onClick={onSelect}>
+              {label}
+            </MenuItem>,
+          ];
+        }),
     );
   };
   const menu = (r: R) => {
@@ -1002,7 +995,6 @@ function DataTableInner<R>(
   // picked: the count, Clear and your bulk keys lie over the column names in the header's own 32, from the end of the
   // pick column to the row's end, so nothing below moves; the names stay in the table under them, so every cell is
   // still read with its column's name
-  const picking = pickedHere > 0;
   // the bar's reach: from the pick column's end to the row's end, or the view's where the table is wider than the card:
   // the bar holds with the pinned pick column, so its keys end in view, never past the card's edge
   useIso(() => {
@@ -1119,7 +1111,7 @@ function DataTableInner<R>(
               <Checkbox
                 aria-label={L.selectAll}
                 checked={all}
-                indeterminate={some}
+                indeterminate={picking && !all}
                 disabled={!canPick}
                 onCheckedChange={pickAll}
               />
@@ -1133,8 +1125,8 @@ function DataTableInner<R>(
                       {L.clear}
                     </Key>
                     {onSelectEvery && (
-                      <Key size={28} intent="ghost" hidden={!(all && more)} onClick={onSelectEvery}>
-                        {fill(L.selectEvery, { total: formatNumber(total ?? 0, undefined, loc) })}
+                      <Key size={28} intent="ghost" hidden={!all || !more || every} onClick={onSelectEvery}>
+                        {fill(L.selectEvery, counts)}
                       </Key>
                     )}
                     {bulk && <span className="mu-data-table-bulk">{bulk(pickedIds)}</span>}
@@ -1187,9 +1179,9 @@ function DataTableInner<R>(
               aria-sort={live && by?.column === c.id ? by.direction : undefined}
               data-marked={c.marked || undefined}
               style={live ? widthOf(c) : c.width ? { width: c.width } : undefined}
-              {...(live && moveColumns && !picking
-                ? { "data-col": c.id, tabIndex: 0, ...colMove.handle(c.id) }
-                : live && (moveColumns || resizeColumns || headerMenu)
+              {...(live && moveColumns
+                ? { "data-col": c.id, tabIndex: picking ? -1 : 0, ...(picking ? {} : colMove.handle(c.id)) }
+                : live && (resizeColumns || headerMenu)
                   ? { "data-col": c.id }
                   : {})}
             >
@@ -1250,7 +1242,7 @@ function DataTableInner<R>(
             columns={span}
             title={none.title}
             hint={none.hint}
-            action={none.key}
+            action={noneKey}
             className="mu-data-table-empty"
           />
         ) : (
@@ -1298,7 +1290,14 @@ function DataTableInner<R>(
                     data-quiet={c.quiet || undefined}
                   >
                     {!ci && tree.mark(r)}
-                    {c.cell(r)}
+                    {c.lead ? (
+                      <span className="mu-data-table-led">
+                        {c.lead(r)}
+                        <span>{c.cell(r)}</span>
+                      </span>
+                    ) : (
+                      c.cell(r)
+                    )}
                   </TableCell>
                 ))}
                 {actions && <TableCell className="mu-data-table-act">{menu(r)}</TableCell>}
@@ -1342,6 +1341,7 @@ function DataTableInner<R>(
       {BONES.map((b) => (
         <li key={b.id} className="mu-data-table-item" data-row-band="">
           {selectable && <Bone kind="key" width={20} height={20} />}
+          {titleCol?.lead && <Bone kind="key" width={24} height={24} className="mu-data-table-lead" />}
           <span className="mu-data-table-words">
             <Bone width={b.w} />
             <Bone kind="line-sm" width="40%" />
@@ -1356,7 +1356,7 @@ function DataTableInner<R>(
         <li className="mu-data-table-none">
           <b>{none.title}</b>
           {none.hint != null && <span>{none.hint}</span>}
-          {none.key && <div>{none.key}</div>}
+          {noneKey && <div>{noneKey}</div>}
         </li>
       ) : (
         body.slice(0, paged.upTo).map((r) => {
@@ -1384,6 +1384,7 @@ function DataTableInner<R>(
                 />
               )}
               {tree.mark(r)}
+              {titleCol?.lead && <span className="mu-data-table-lead">{titleCol.lead(r)}</span>}
               <span className="mu-data-table-words">
                 <span className="mu-data-table-title">{titleCol?.cell(r)}</span>
                 {detailCols.length > 0 && (
@@ -1410,19 +1411,19 @@ function DataTableInner<R>(
       )}
     </ul>
   );
-  const bar = (selectable || sortable.length > 0) && (
+  const bar = (selectable || (sortable[0] && rows[0])) && (
     <div className="mu-data-table-bar" data-row-band="">
       {selectable ? (
-        <Checkbox size={20} checked={all} indeterminate={some} disabled={!canPick} onCheckedChange={pickAll}>
-          {pickedHere > 0 ? count : L.selectAll}
+        <Checkbox size={20} checked={all} indeterminate={picking && !all} disabled={!canPick} onCheckedChange={pickAll}>
+          {picking ? count : L.selectAll}
         </Checkbox>
       ) : (
-        <span />
+        <span>{plural(total ?? rows.length, L.rows, loc)}</span>
       )}
       {/* your bulk keys and the sort key as one: where they can't share the count's row they go under it together */}
       <span className="mu-data-table-bar-keys">
         {bulk && (
-          <span className="mu-data-table-bulk" hidden={pickedHere === 0}>
+          <span className="mu-data-table-bulk" hidden={!picking}>
             {bulk(pickedIds)}
           </span>
         )}
@@ -1430,6 +1431,7 @@ function DataTableInner<R>(
           <Menu
             align="end"
             aria-label={L.sortBy}
+            pick
             trigger={
               // while your bulk keys share the bar it keeps its glyph (the order's arrow) and says the rest by its name
               // and its tip, so the count, the bulk keys and the sort all stay
@@ -1556,7 +1558,7 @@ function DataTableInner<R>(
                 {paged.foot}
               </div>,
             )}
-          {selectable && <Announcer words={pickedHere > 0 ? count : L.none} />}
+          {selectable && <Announcer words={picking ? count : L.none} />}
         </Skeleton>
         {below != null && <div className="mu-data-table-below">{below}</div>}
       </Card>

@@ -16,7 +16,7 @@
    the field at a desk, where focus stays in the field, the arrows move
    through the times and Enter picks one; a sheet from the bottom on a
    phone. An off time is in the list, faded, with its reason. With a
-   time in it the well also holds a clear key. With a `name` it sends
+   time in it the well also holds a clear key, but not a required one. With a `name` it sends
    "HH:MM" on the 24-hour clock, whatever the locale draws. It takes the
    core field's frame: label, hint, error, required, read-only, off with
    a reason. */
@@ -303,7 +303,7 @@ export const TimeField = forwardRef<HTMLInputElement, TimeFieldProps>(function T
   const was = useRef(false);
   const end = (
     <>
-      {now != null && draft == null && !locked && (
+      {now != null && draft == null && !locked && !rest.required && (
         <Key
           size={24}
           intent="ghost"

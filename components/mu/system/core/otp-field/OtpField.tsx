@@ -37,7 +37,9 @@
    Busy (`busy`), between onComplete and the answer: read-only, aria-busy,
    and a quiet spinner line ("Checking"). With `onResend`, a ghost key of
    28 under it sends a new code, off for `resendIn` seconds with its
-   countdown; with `expiresIn`, the line beside it counts the code down
+   countdown (from when it was sent: an `onResend` that answers later is
+   waited for, and one that refuses says so on the error line, with the
+   key free to press again); with `expiresIn`, the line beside it counts the code down
    ("Expires in 9:42"), then says it has expired; a resend starts both
    again. On a phone, focused, it is scrolled clear of the keyboard. */
 
@@ -56,6 +58,7 @@ import {
   useState,
 } from "react";
 import { cn } from "@/lib/utils";
+import { useAction } from "../action";
 import { FieldError, RequiredMark } from "../field/Field";
 import { formatDuration } from "../format";
 import { clearOfKeyboard, composing } from "../input";
@@ -71,6 +74,7 @@ export type OtpFieldLabels = {
   checking: string;
   resend: string;
   resendIn: string;
+  resendFailed: string;
   expiresIn: string;
   expired: string;
 };
@@ -79,6 +83,7 @@ export const OTP_FIELD_LABELS: OtpFieldLabels = {
   checking: "Checking",
   resend: "Send a new code",
   resendIn: "Send a new code in {time}",
+  resendFailed: "Couldn't send a new code. Try again.",
   expiresIn: "Expires in {time}",
   expired: "This code has expired.",
 };
@@ -97,19 +102,22 @@ export type OtpFieldProps = Omit<
   verified?: boolean;
   /** The code is being checked (between onComplete and the answer): read-only, aria-busy, a quiet spinner line. */
   busy?: boolean;
-  /** Sends a new code: a ghost key under the cells. */
-  onResend?: () => void;
-  /** Seconds before a new code can be sent: the key is off and counts down (again after each resend). */
+  /** Sends a new code: a ghost key under the cells. A promise is waited for (the key is busy); refused, or on a throw,
+   * the field says so on its error line and nothing starts again. */
+  onResend?: () => unknown;
+  /** Seconds before a new code can be sent: the key is off and counts down (again once a new one is sent). */
   resendIn?: number;
   /** Seconds the code works for: counted down beside the key, then said to have expired (again after a resend). */
   expiresIn?: number;
   /** Its words: `verified` ("Verified"), `checking` ("Checking"), `resend` ("Send a new code"), `resendIn` and
-   * `expiresIn` (from the time left, "0:42"), `expired` ("This code has expired."). */
+   * `expiresIn` (from the time left, "0:42"), `resendFailed` ("Couldn't send a new code. Try again."), `expired`
+   * ("This code has expired."). */
   labels?: {
     verified?: string;
     checking?: string;
     resend?: string;
     resendIn?: (time: string) => string;
+    resendFailed?: string;
     expiresIn?: (time: string) => string;
     expired?: string;
   };
@@ -182,6 +190,7 @@ export const OtpField = forwardRef<HTMLInputElement, OtpFieldProps>(function Otp
   const clock = (s: number) => formatDuration(s, "clock", loc);
   const input = useRef<HTMLInputElement>(null);
   const row = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => input.current as HTMLInputElement);
   const keep = (raw: string) =>
     (inputMode === "numeric" ? raw.replace(/\D/g, "") : raw.replace(/[^0-9a-z]/gi, "").toUpperCase()).slice(0, length);
@@ -237,6 +246,7 @@ export const OtpField = forwardRef<HTMLInputElement, OtpFieldProps>(function Otp
     fresh.current = false;
     const next = keep(!was ? typed : typed.length > value.length ? typed.slice(value.length) : "");
     setValueOwn(next);
+    if (send.failed) send.reset();
     onValueChange?.(next);
     if (next.length === length && next !== value) onComplete?.(next);
   };
@@ -253,8 +263,12 @@ export const OtpField = forwardRef<HTMLInputElement, OtpFieldProps>(function Otp
   const [round, setRound] = useState(0);
   const wait = useLeft(resendIn, round);
   const life = useLeft(expiresIn, round);
+  // a refused send says so on the error line, until the next send or the next digit
+  const send = useAction(onResend, { root, words: { failed: L.resendFailed } });
+  const unsent = send.failed && !verified && !busy ? L.resendFailed : undefined;
   return (
     <div
+      ref={root}
       data-mu-system="core"
       data-slot="otp-field"
       className={cn("mu-otp", className)}
@@ -295,7 +309,7 @@ export const OtpField = forwardRef<HTMLInputElement, OtpFieldProps>(function Otp
           aria-busy={busy || undefined}
           required={required}
           aria-invalid={error ? true : undefined}
-          aria-describedby={note ? `${id}-note` : undefined}
+          aria-describedby={note || unsent ? `${id}-note` : undefined}
           data-typing={at >= 0 || undefined}
           style={{ "--mu-otp-n": value.length } as CSSProperties}
           onChange={(e) => change(e.target.value)}
@@ -352,10 +366,11 @@ export const OtpField = forwardRef<HTMLInputElement, OtpFieldProps>(function Otp
           </span>
         ))}
       </div>
-      {note && !verified && !busy && error ? (
-        // a wrong code: the field's error line, with its mark, said at once
-        <FieldError id={`${id}-note`} role="alert">
-          {error}
+      {unsent || (note && !verified && !busy && error) ? (
+        // a wrong code, or a new one that couldn't be sent: the field's error line, with its mark. The first is said at
+        // once, the second by the action
+        <FieldError id={`${id}-note`} {...(unsent ? { "aria-live": "off" } : { role: "alert" })}>
+          {unsent ?? error}
         </FieldError>
       ) : note ? (
         <p
@@ -393,10 +408,12 @@ export const OtpField = forwardRef<HTMLInputElement, OtpFieldProps>(function Otp
               size={28}
               intent="ghost"
               disabled={wait > 0 || held}
-              onClick={() => {
-                onResend();
-                setRound((r) => r + 1);
-              }}
+              busy={send.busy}
+              // the spinner alone, so the key keeps its words' width and they stay on the cells' edge
+              busyLabel={L.resend}
+              busyUnseen
+              // both clocks start when it is sent
+              onClick={() => void send.run().then((sent) => sent && setRound((r) => r + 1))}
             >
               {wait ? (resendWords?.(clock(wait)) ?? fill(L.resendIn, { time: clock(wait) })) : L.resend}
             </Key>

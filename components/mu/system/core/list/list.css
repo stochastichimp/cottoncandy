@@ -142,9 +142,10 @@
   :where(.mu-list-item > .mu-list-two:has(+ .mu-list-sub)) {
     flex: 0 1 auto;
   }
-  /* a two-line row's words and line wrap rather than cut, whole as a control's words are: the row grows past 62 */
+  /* a two-line row's words and line wrap rather than cut, whole as a control's words are: the row grows past 62. A list
+     of one height sets --mu-list-wrap to nowrap, and what doesn't fit ends in an ellipsis */
   :where(.mu-list-two > .mu-list-words, .mu-list-two > .mu-list-line) {
-    white-space: normal;
+    white-space: var(--mu-list-wrap, normal);
     overflow-wrap: anywhere;
   }
   :where(.mu-list-item > svg, .mu-list-end > svg) {

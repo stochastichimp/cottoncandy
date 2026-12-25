@@ -42,6 +42,22 @@
   :where(.mu-plate[data-tone="ink"]) {
     color: var(--mu-ink-3);
   }
+  /* a topic's tile: its hue soft on the card, the sign or the letter in the hue's strong shade (tokens: --mu-tile-*,
+     --mu-sign-*). A keycap's corner, no rim, and it stands still: a list of them never pops in */
+  :where(.mu-plate[data-hue]) {
+    border-radius: var(--mu-r-cap-sm);
+    background: var(--mu-plate-tile);
+    box-shadow: none;
+    color: var(--mu-plate-sign);
+    font-size: var(--mu-text-xs);
+    line-height: 1;
+    font-weight: var(--mu-weight-semibold);
+    animation: none;
+  }
+  :where(.mu-plate[data-hue][data-size="32"]) {
+    border-radius: var(--mu-r-cap-md);
+    font-size: var(--mu-text-md);
+  }
   :where(.mu-plate) :where(svg) {
     flex: none;
     width: var(--mu-icon-sm);
@@ -51,6 +67,17 @@
     stroke-width: var(--mu-icon-stroke);
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+  :where(.mu-plate[data-hue][data-size="32"]) :where(svg) {
+    width: var(--mu-icon-md);
+    height: var(--mu-icon-md);
+  }
+  /* forced colours clear the tile: an edge keeps its shape, the sign takes the words' colour */
+  @media (forced-colors: active) {
+    :where(.mu-plate[data-hue]) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     :where(.mu-plate) {

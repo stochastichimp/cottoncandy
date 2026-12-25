@@ -11,6 +11,8 @@ const ja = {
     none: "「{query}」に一致するワークスペースはありません",
     empty: "ワークスペースはまだありません",
     create: "新しいワークスペース",
+    signOut: "サインアウト",
+    signOutFailed: "サインアウトできませんでした。もう一度お試しください。",
     waiting: "{count}件が対応待ち",
     switching: "切り替え中…",
     failed: "ワークスペースを切り替えられませんでした。現在も{name}を開いています。",

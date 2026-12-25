@@ -17,7 +17,7 @@ const loop = q.get("loop");
 const scene = SCENES[q.get("scene") ?? "orders"]!;
 const form = q.get("form") === "phone" ? "phone" : "desk";
 const DRAW: Record<string, React.ReactNode> = {
-  orders: <OrdersScreen form={form} mark="/press/cottoncandy-mark-white.svg" face="/people/lucia.avif" />,
+  orders: <OrdersScreen form={form} mark="/press/cottoncandy-mark-night.svg" face="/people/lucia.avif" />,
   settings: <SettingsScreen form={form} face="/people/lucia.avif" />,
   customers: <CustomersScreen form={form} faces={Object.fromEntries([["levin", "noa"], ["ruiz", "mateo"], ["iyer", "asha"], ["webb", "arthur"], ["chen", "wei"], ["hart", "callum"]].map(([who, face]) => [who, `/people/${face}.avif`]))} />,
   theme: <ThemePair form={form} />,
@@ -35,7 +35,7 @@ const DRAW: Record<string, React.ReactNode> = {
         <p>Free React components for apps that people and AI agents use together.</p>
       </div>
       <div className="pic-social-app">
-        <OrdersScreen form="desk" mark="/press/cottoncandy-mark-white.svg" face="/people/lucia.avif" />
+        <OrdersScreen form="desk" mark="/press/cottoncandy-mark-night.svg" face="/people/lucia.avif" />
       </div>
     </div>
   ),

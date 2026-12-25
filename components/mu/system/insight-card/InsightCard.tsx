@@ -12,9 +12,15 @@
    cards is read by its figures.
 
    Three more shapes hold the same anatomy. `lead` says the week in a
-   larger sentence on a tinted ground. `rows` is what waits for a person:
+   larger sentence on the one lit ground a page may have. `rows` is what waits for a person:
    up to three, each with its one key, at one height whatever it holds.
    `compact` is a figure with a line either side, for a strip of tiles.
+   Over a list, `InsightSums` is one slim card of up to four figures side
+   by side, so the list starts on the first screen; on a phone too.
+
+   A topic has one colour wherever it shows: `hue` puts a card's sign, or a
+   row's, on its soft tile (cash green, invoices blue, time violet). It
+   names the topic, never a state.
 
    The pictures are flat and small on purpose: no axes, no fill, one
    caption at most. The current period is the first chart blue and the one
@@ -23,14 +29,18 @@
 
 import "../core/tokens.css";
 import "./insight-card.css";
-import { type ComponentProps, type CSSProperties, type FocusEvent, type ReactNode, useEffect, useRef } from "react";
+import { type ComponentProps, type CSSProperties, type ReactNode, type SyntheticEvent, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { useAction } from "../core/action";
+import { formatMoney, formatNumber, moneyDigits } from "../core/format";
 import { Icon, type IconGlyph } from "../core/icon/Icon";
 import { focusBy } from "../core/input";
 import { Key } from "../core/key/Key";
 import { Link } from "../core/link/Link";
+import { useLocale } from "../core/locale";
+import { Plate, type PlateHue } from "../core/plate/Plate";
 import { Bone } from "../core/skeleton/Skeleton";
+import { Unseen } from "../core/unseen";
 
 /** The way in at the card's foot: an address, or an act of the host's. */
 export type InsightLink = { label: string; href: string } | { label: string; onAction: () => unknown };
@@ -38,6 +48,8 @@ export type InsightLink = { label: string; href: string } | { label: string; onA
 export type InsightRow = {
   id: string;
   icon?: IconGlyph;
+  /** Its topic's colour: the sign on a soft tile. */
+  hue?: PlateHue;
   title: ReactNode;
   hint?: ReactNode;
   /** A promise keeps the key busy until it answers. `solid` is the card's first thing to do: one row at most. */
@@ -46,6 +58,8 @@ export type InsightRow = {
 
 export type InsightCardProps = Omit<ComponentProps<"article">, "children" | "title"> & {
   icon?: IconGlyph;
+  /** Its topic's colour, the same one wherever the topic shows: the sign on a soft tile. */
+  hue?: PlateHue;
   /** What the card is about, in a word or two: "Cash". It names the card. */
   label: string;
   /** The label's heading level, where the page puts it. */
@@ -55,7 +69,7 @@ export type InsightCardProps = Omit<ComponentProps<"article">, "children" | "tit
   /** One picture under it: `InsightBars`, `InsightLine`, `InsightFigure`, or the host's own. */
   visual?: ReactNode;
   link?: InsightLink;
-  /** `card`; `lead`, a larger sentence on a tinted ground; `compact`, a figure between its label and a line. */
+  /** `card`; `lead`, a larger sentence on the lit ground, one a page; `compact`, a figure between its label and a line. */
   kind?: "card" | "lead" | "compact";
   /** What waits, in place of the sentence: up to three rows, one key each. */
   rows?: readonly InsightRow[];
@@ -105,6 +119,16 @@ function Act({
   );
 }
 
+// a card's or a row's sign: on its topic's tile, or bare
+const Sign = ({ icon, hue, size }: { icon: IconGlyph; hue?: PlateHue; size: 14 | 16 }) =>
+  hue ? (
+    <Plate hue={hue} size={size === 14 ? 24 : 28}>
+      <Icon icon={icon} size={14} />
+    </Plate>
+  ) : (
+    <Icon icon={icon} size={size} />
+  );
+
 const Bones = ({ widths }: { widths: string[] }) => (
   <span className="mu-insight-card-bones">
     {widths.map((w) => (
@@ -115,6 +139,7 @@ const Bones = ({ widths }: { widths: string[] }) => (
 
 export function InsightCard({
   icon,
+  hue,
   label,
   level = 3,
   children,
@@ -134,19 +159,19 @@ export function InsightCard({
   const lead = kind === "lead";
 
   // a row that was dealt with takes its key away: focus goes on to the key now in its place, else to the card
-  const held = useRef<{ card: HTMLElement; row: number } | null>(null);
+  const held = useRef<{ card: HTMLElement; row: number; of: number } | null>(null);
   useEffect(() => {
     const was = held.current;
-    if (!was || document.activeElement !== document.body) return;
+    if (!was || (rows?.length ?? 0) >= was.of || document.activeElement !== document.body) return;
     const keys = was.card.querySelectorAll<HTMLElement>(".mu-insight-card-rows button");
     if (!keys.length) was.card.tabIndex = -1;
     held.current = null;
     focusBy(keys[Math.min(was.row, keys.length - 1)] ?? was.card);
   });
-  const hold = (e: FocusEvent<HTMLElement>) => {
+  const hold = (e: SyntheticEvent<HTMLElement>) => {
     const card = e.currentTarget.closest<HTMLElement>(".mu-insight-card");
-    const row = [...e.currentTarget.children].findIndex((li) => li.contains(e.target));
-    held.current = card && { card, row };
+    const row = [...e.currentTarget.children].findIndex((li) => li.contains(e.target as Node));
+    held.current = card && { card, row, of: e.currentTarget.children.length };
   };
 
   return (
@@ -162,20 +187,23 @@ export function InsightCard({
       className={cn("mu-insight-card", className)}
     >
       <H className="mu-insight-card-label">
-        {icon && <Icon icon={icon} size={14} />}
+        {icon && <Sign icon={icon} hue={hue} size={14} />}
         <span>{label}</span>
       </H>
       {rows ? (
         <ul
           className="mu-insight-card-rows"
+          // on the press too: focus a closing dialog hands over tells no one
           onFocus={hold}
-          onBlur={() => {
-            held.current = null;
+          onClickCapture={hold}
+          // a key that goes as it is pressed blurs to nothing: only a move to somewhere else lets go
+          onBlur={(e) => {
+            if (e.relatedTarget) held.current = null;
           }}
         >
           {(loading ? BONE_ROWS : rows).map((r) => (
             <li key={r.id}>
-              {loading ? <Bone kind="circle" width={16} /> : r.icon && <Icon icon={r.icon} size={16} />}
+              {loading ? <Bone kind="circle" width={16} /> : r.icon && <Sign icon={r.icon} hue={r.hue} size={16} />}
               <span className="mu-insight-card-words">
                 <span className="mu-insight-card-title">{r.title}</span>
                 {r.hint != null && <span className="mu-insight-card-hint">{r.hint}</span>}
@@ -304,7 +332,7 @@ export type InsightLineProps = Omit<ComponentProps<"figure">, "children"> & {
   points: readonly number[];
   /** What it shows, for a reader: "Cash, January to December". */
   label: string;
-  /** Words under it: a name and its figure ("Runway", "5.3 months"). */
+  /** Words under it: a name and its figure ("Runway", "5.5 months"). */
   children?: ReactNode;
 };
 const W = 240;
@@ -350,3 +378,79 @@ export const InsightFigure = ({ children, note, tone, className, ref, ...rest }:
     )}
   </p>
 );
+
+export type InsightSum = {
+  label: string;
+  /** A sum of money, in minor units. */
+  amount?: number;
+  /** Or a figure of the host's own: a count. */
+  value?: ReactNode;
+  /** A word or two beside it, where there is room: "2 invoices". */
+  note?: ReactNode;
+  /** Something is late: its name in the ask ink. */
+  tone?: "ask";
+};
+export type InsightSumsProps = Omit<ComponentProps<"div">, "children"> & {
+  /** Up to four, in the order they are read. */
+  sums: readonly InsightSum[];
+  /** ISO 4217, for each `amount`. */
+  currency?: string;
+  loading?: boolean;
+  /** What none of them counts: "Leaves out 2 in other currencies". */
+  foot?: ReactNode;
+};
+/** The figures over a list, side by side on one slim card. The pence go when every sum is whole. */
+export function InsightSums({ sums, currency = "GBP", loading, foot, className, ref, ...rest }: InsightSumsProps) {
+  const locale = useLocale();
+  const one = 10 ** moneyDigits(currency);
+  const minor = sums.some((s) => (s.amount ?? 0) % one !== 0);
+  const whole = (n: number) => formatMoney(n, currency, { minor }, locale);
+  return (
+    <div data-slot="insight-sums" {...rest} ref={ref} data-mu-system className={cn("mu-insight-sums", className)}>
+      <dl style={{ "--mu-insight-sums-of": sums.length } as CSSProperties}>
+        {sums.map(({ label, amount, value, note, tone }) => {
+          const long = Math.abs(amount ?? 0) >= 1e6 * one || undefined;
+          return (
+            <div key={label} data-tone={tone}>
+              <dt>{label}</dt>
+              {/* seven figures and more are shortened where a phone has no room: a reader still hears the whole */}
+              <dd>
+                {loading ? (
+                  <Bone
+                    kind="block"
+                    width="min(72px, 20cqi)"
+                    height="calc(var(--mu-space-6) + var(--mu-space-3) - var(--mu-insight-sums-in, var(--mu-inset)))"
+                  />
+                ) : amount === undefined ? (
+                  value
+                ) : (
+                  <>
+                    {long && <Unseen>{whole(amount)}</Unseen>}
+                    <span aria-hidden={long}>{whole(amount)}</span>
+                    {long && (
+                      <span aria-hidden="true">
+                        {formatNumber(
+                          amount / one,
+                          {
+                            style: "currency",
+                            currency,
+                            currencyDisplay: "narrowSymbol",
+                            notation: "compact",
+                            maximumFractionDigits: 1,
+                          },
+                          locale,
+                        )}
+                      </span>
+                    )}
+                  </>
+                )}
+              </dd>
+              {note != null && !loading && <dd>{note}</dd>}
+            </div>
+          );
+        })}
+      </dl>
+      {foot && !loading ? <p>{foot}</p> : null}
+    </div>
+  );
+}

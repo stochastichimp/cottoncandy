@@ -7,6 +7,7 @@ const ja = {
   "data-table": {
     selectAll: "すべて選択",
     selected: "{n}件を選択中",
+    rows: { one: "{count}行", other: "{count}行" },
     none: "選択なし",
     empty: "まだ何もありません",
     clear: "クリア",

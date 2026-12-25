@@ -124,6 +124,19 @@
   :where(.mu-sheet-head > button) {
     margin-block: calc((var(--mu-sheet-line) - var(--mu-sheet-key)) / 2);
   }
+  /* data-bare on it (a phone's sheet of one short choice, its title unseen words): nothing drawn over what it holds, which stands 16 in, 8 under the grabber; the × shows as it takes focus */
+  :where(.mu-sheet[data-bare] .mu-sheet-head) {
+    position: absolute;
+    inset: 0 0 auto auto;
+    padding: 0;
+    pointer-events: none;
+  }
+  :where(.mu-sheet[data-bare] .mu-sheet-head > button:not(:focus-visible)) {
+    opacity: 0;
+  }
+  .mu-sheet[data-bare] .mu-sheet-body {
+    padding-inline: var(--mu-space-4);
+  }
   /* a step back before the title, as far in as the × is from the end */
   :where(.mu-sheet-head:has(> .mu-sheet-back)) {
     padding-inline-start: calc(var(--mu-space-4) + var(--mu-space-1));
@@ -218,7 +231,9 @@
     margin: 0;
     color: var(--mu-ink-2);
   }
-  /* the footer on a hairline: its keys at the end; on a phone full width at the thumb, clear of the home indicator */
+  /* the footer on a hairline: its keys at the end; on a phone one row at the thumb, clear of the home indicator: the
+     quiet keys as wide as their words, the solid one last with the rest of the line. Words too long for one line put
+     the solid key over the others; anything that is no key has the line to itself */
   :where(.mu-sheet-foot) {
     flex: none;
     display: flex;
@@ -240,11 +255,18 @@
     padding-block: var(--mu-space-4) var(--mu-space-10);
   }
   /* (a min-width, so it holds whichever part's width rule comes later) */
-  :where(.mu-sheet[data-side="bottom"] .mu-sheet-foot > *) {
+  :where(.mu-sheet[data-side="bottom"] .mu-sheet-foot > :not(.mu-key)) {
     min-width: 100%;
   }
+  :where(.mu-sheet[data-side="bottom"] .mu-sheet-foot) > :where(.mu-key) {
+    flex: 1 0 auto;
+  }
+  :where(.mu-sheet[data-side="bottom"] .mu-sheet-foot) > :where(.mu-key[data-intent="solid"]) {
+    flex: 999999 1 auto; /* all of it: a share for the quiet key would put it off the pixels */
+    order: 1;
+  }
   :where(.mu-sheet[data-side="bottom"] .mu-sheet-foot) {
-    flex-flow: column;
+    flex-flow: row wrap-reverse;
     padding: var(--mu-space-3) var(--mu-space-6)
       max(var(--mu-space-4), var(--mu-space-2) + env(safe-area-inset-bottom, 0px));
   }
