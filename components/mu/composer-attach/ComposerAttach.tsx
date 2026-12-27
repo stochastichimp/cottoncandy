@@ -21,7 +21,9 @@
    above the edge over the next free dock.
 
    Send waits for uploads: pressing it while a photo is going up says
-   so in words and sends the moment the last one lands. The pinch:
+   so in words and sends the moment the last one lands. If one fails,
+   nothing sends itself any more: once it is up on a retry (or taken
+   off) the send key is live, a line says so, and you press. The pinch:
    the beads and a message body rise RISE 104 on spring.glide and
    thin out as they leave; a drop below the goo's reach is a
    deliberate pinch-off. If `onSend` rejects, the words and photos
@@ -79,6 +81,8 @@ export type ComposerAttachLabels = {
   failed?: string;
   /** `onSend` rejected. */
   notSent?: string;
+  /** The send that a failed photo stopped can go now: it waits for your press. */
+  ready?: string;
 };
 
 export type ComposerAttachProps = Omit<
@@ -161,6 +165,7 @@ export function ComposerAttach({
   const depth = useRef(0);
   const [waiting, setWaiting] = useState(false);
   const waits = useRef(false); // the same, for the upload callbacks
+  const [stopped, setStopped] = useState(false); // a failed photo stopped the send that was asked for
   const wait = (on: boolean) => {
     waits.current = on;
     setWaiting(on);
@@ -215,11 +220,13 @@ export function ComposerAttach({
     const land = (p: Partial<ComposerAttachFile>) => {
       if (ac.signal.aborted) return;
       patch(item.id, p);
-      /* send waits for uploads: it goes the moment the last one lands */
-      const left = list.current;
-      if (!waits.current || left.some((f) => f.state === "uploading")) return;
-      if (left.some((f) => f.state === "failed")) wait(false);
-      else go();
+      if (!waits.current) return;
+      /* send waits for uploads: it goes the moment the last one lands. A failure ends the wait there and then, so a
+         retry that works never sends by itself */
+      if (p.state === "failed") {
+        wait(false);
+        setStopped(true);
+      } else if (!list.current.some((f) => f.state === "uploading")) go();
     };
     out.then(
       (result) => land({ state: "done", progress: 1, result }),
@@ -246,6 +253,11 @@ export function ComposerAttach({
     ctrl.get(f.id)?.abort();
     if (f.preview) URL.revokeObjectURL(f.preview);
     commit(list.current.filter((x) => x.id !== f.id));
+    // the last one it waited for is off: the wait ends, and the send is yours to press again
+    if (waits.current && !list.current.some((x) => x.state === "uploading")) {
+      wait(false);
+      setStopped(true);
+    }
   };
 
   const busy = files.some((f) => f.state === "uploading");
@@ -256,6 +268,7 @@ export function ComposerAttach({
     const L = live.current;
     const sent = { key: ++seq, text: L.text.trim(), files: list.current };
     wait(false);
+    setStopped(false);
     setFlight(sent);
     setPhase("sending");
     commit([]);
@@ -312,7 +325,9 @@ export function ComposerAttach({
             ? `${labels?.uploading ?? "Uploading"} ${Math.round((files.reduce((a, f) => a + f.progress, 0) / files.length) * 100)}%`
             : state === "sent"
               ? (labels?.sent ?? "Sent")
-              : "";
+              : stopped && ready
+                ? (labels?.ready ?? "Ready to send")
+                : "";
 
   const carries = (e: DragEvent) => !disabled && Array.from(e.dataTransfer?.types ?? []).includes("Files");
   const allow = (e: DragEvent) => {

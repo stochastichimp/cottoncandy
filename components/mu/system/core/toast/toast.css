@@ -184,7 +184,10 @@
     transform-origin: left;
     animation: mu-toast-drain linear forwards;
   }
-  :where(.mu-toast-bar[data-drain] i:dir(rtl)) {
+  :where(
+    .mu-toast-bar[data-drain]
+      i:is(:dir(rtl), [dir="rtl"], [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *)))
+  ) {
     transform-origin: right;
   }
   :where(.mu-toast-bar[data-drain] i)::after {

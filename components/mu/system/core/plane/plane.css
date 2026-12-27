@@ -1,0 +1,55 @@
+/* @mu-release 1.0.0 */
+/* ══ Plane ═══ a well a thumb rides on, across and up. Zero specificity (:where); every number is a token. The thumb
+   sits at its share of the field each way (--mu-plane-x from the start, --mu-plane-y from the top), its middle on
+   the point; a host paints the field under it, and may paint the thumb through --mu-plane-thumb-paint,
+   --mu-plane-thumb-ring and --mu-plane-thumb-size. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-plane) {
+    position: relative;
+    min-block-size: var(--mu-size-xl);
+    border-radius: var(--mu-r-well);
+    background: var(--mu-well);
+    box-shadow: inset 0 0 0 1px var(--mu-field-edge);
+    touch-action: none;
+    cursor: crosshair;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :where(.mu-plane:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  :where(.mu-plane[data-disabled]) {
+    opacity: var(--mu-disabled);
+    cursor: not-allowed;
+  }
+  :where(.mu-plane-thumb) {
+    position: absolute;
+    inset-inline-start: calc(var(--mu-plane-x) * 100%);
+    inset-block-start: calc(var(--mu-plane-y) * 100%);
+    inline-size: var(--mu-plane-thumb-size, var(--mu-icon-md));
+    block-size: var(--mu-plane-thumb-size, var(--mu-icon-md));
+    translate: -50% -50%;
+    border-radius: var(--mu-r-pill);
+    background: var(--mu-plane-thumb-paint, var(--mu-ink));
+    box-shadow: var(--mu-plane-thumb-ring, 0 0 0 2px var(--mu-card), 0 1px 3px var(--mu-key-drop));
+    pointer-events: none;
+  }
+  :where(.mu-plane-thumb:is(:dir(rtl), [dir="rtl"], [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *)))) {
+    translate: 50% -50%;
+  }
+  @media (forced-colors: active) {
+    :where(.mu-plane) {
+      border: 1px solid CanvasText;
+    }
+    :where(.mu-plane-thumb) {
+      forced-color-adjust: none;
+      background: var(--mu-plane-thumb-paint, Highlight);
+      box-shadow:
+        0 0 0 2px Canvas,
+        0 0 0 3px CanvasText;
+    }
+  }
+}

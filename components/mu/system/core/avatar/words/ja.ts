@@ -22,6 +22,7 @@ const ja = {
     left: "{name}さんが退出しました",
     show: "他{n}人：全員を表示",
     others: "、他{n}人",
+    othersOne: "、他{n}人",
   },
 } satisfies WordPack;
 

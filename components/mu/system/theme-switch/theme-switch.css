@@ -66,7 +66,13 @@
   :where(.mu-theme-switch[data-look="switch"][data-dark]) {
     --mu-theme-switch-on: 1;
   }
-  :where(.mu-theme-switch[data-look="switch"]:dir(rtl)) {
+  :where(
+    .mu-theme-switch[data-look="switch"]:is(
+      :dir(rtl),
+      [dir="rtl"],
+      [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *))
+    )
+  ) {
     --mu-theme-switch-dir: -1;
   }
   /* the knob's glyph: over the knob's circle, which is centred in a box the track's height at either end; ink-2 on

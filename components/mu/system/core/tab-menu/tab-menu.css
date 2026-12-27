@@ -1,0 +1,61 @@
+/* @mu-release 1.0.0 */
+/* ══ Tab menu ═══ the active tab's ⋯ key after the tabs, and the field a rename lays over the tab. Zero specificity
+   (:where); every number is a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* no box of its own: the key sits in the strip's row, and the field is placed against the strip */
+  :where(.mu-tab-menu) {
+    display: contents;
+  }
+  :where(.mu-tab-more-slot) {
+    display: flex;
+    flex: none;
+    min-inline-size: var(--mu-size-xs);
+  }
+  /* a tab without a menu, or one being renamed: its room is held, nothing is shown or reachable */
+  :where(.mu-tab-more[data-idle]) {
+    visibility: hidden;
+  }
+  :where(.mu-tab-more) :where(svg) {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: calc(var(--mu-icon-stroke) * 1.6);
+    stroke-linecap: round;
+  }
+  /* renaming, the tab keeps its room under the field */
+  :where(.mu-tab[data-renaming]) > :where(.mu-tab-face) {
+    visibility: hidden;
+  }
+  /* the field stands on the tab's middle, its words where the tab's were (8 out into the gap each side), and grows
+     with what is typed; to a finger it is 44 and 16/22, so a phone never zooms into it */
+  :where(.mu-tab-rename) {
+    position: absolute;
+    z-index: var(--mu-layer-sticky);
+    box-sizing: content-box;
+    field-sizing: content;
+    height: max(var(--mu-size-md), 1lh);
+    margin: 0 calc(-1 * var(--mu-space-2));
+    padding: 0 var(--mu-space-2);
+    translate: 0 -50%;
+    border: 0;
+    border-radius: var(--mu-r-key-md);
+    background: var(--mu-well);
+    box-shadow: inset 0 0 0 1px var(--mu-field-edge);
+    color: var(--mu-ink);
+    font: inherit;
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  @media (pointer: coarse) {
+    :where(.mu-tab-rename) {
+      height: var(--mu-size-touch);
+      font-size: var(--mu-text-input);
+      line-height: var(--mu-leading-input);
+    }
+  }
+}

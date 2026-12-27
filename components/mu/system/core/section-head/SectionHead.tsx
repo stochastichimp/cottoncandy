@@ -15,7 +15,12 @@
    or by the head (`defaultOpen`), through the core's useValue; with none
    of the three it never folds and draws no key. The name is user data and
    may cut at its end; the count never cuts. 8 above it, 4 below it; 6
-   between its parts. No colour: the rows under it carry the states. */
+   between its parts. No colour: the rows under it carry the states.
+
+   `heads` makes it the head of something larger, in ink and on that thing's own
+   edge: `card` (16/22 at 600, a card of its own beside a page) and `page`
+   (30/36, a page's title on the frame above it, 24/28 under 600), with one
+   line of quiet words after it (`note`: a date). */
 
 import "../tokens.css";
 import "./section-head.css";
@@ -57,21 +62,41 @@ export type SectionHeadProps = Omit<ComponentPropsWithoutRef<"div">, "children" 
   controls?: string;
   /** After the count: a 24 key (New folder) or a short word. */
   end?: ReactNode;
+  /** What it heads: `group`, rows in a list (the default); `card`, a card beside a page; `page`, a page, on the frame
+   *  above it. The last two have no inset of their own. */
+  heads?: "group" | "card" | "page";
+  /** With `card` or `page`: quiet words after the name ("Thursday 28 January"). They cut before the name does. */
+  note?: ReactNode;
   /** Its heading's level: 3 by default. */
-  level?: 2 | 3 | 4;
+  level?: 1 | 2 | 3 | 4;
   labels?: SectionHeadLabels;
 };
 
 /** One group's head in a list: the fold key, the name in caps, its count, an end slot. */
 export const SectionHead = forwardRef<HTMLDivElement, SectionHeadProps>(function SectionHead(
-  { name, count, icon, open, defaultOpen, onOpenChange, controls, end, level = 3, labels, className, ...rest },
+  {
+    name,
+    count,
+    icon,
+    open,
+    defaultOpen,
+    onOpenChange,
+    controls,
+    end,
+    heads = "group",
+    note,
+    level = 3,
+    labels,
+    className,
+    ...rest
+  },
   ref,
 ) {
   const words = useWords("core-section-head", SECTION_HEAD_LABELS, labels);
   const at = useLocale();
   const folds = open !== undefined || defaultOpen !== undefined || onOpenChange !== undefined;
   const [isOpen, setOpen] = useValue(open, defaultOpen ?? true, onOpenChange);
-  const H = `h${level}` as "h2" | "h3" | "h4";
+  const H = `h${level}` as "h1" | "h2" | "h3" | "h4";
   const said = (count === 1 ? words.countOne : words.count).replace("{n}", () =>
     formatNumber(count ?? 0, undefined, at),
   );
@@ -82,6 +107,7 @@ export const SectionHead = forwardRef<HTMLDivElement, SectionHeadProps>(function
       ref={ref}
       data-mu-system="core"
       data-open={folds ? String(isOpen) : undefined}
+      data-heads={heads === "group" ? undefined : heads}
       className={cn("mu-section-head", className)}
     >
       <H className="mu-section-head-h">
@@ -113,7 +139,12 @@ export const SectionHead = forwardRef<HTMLDivElement, SectionHeadProps>(function
           </span>
         )}
       </H>
-      {end != null && <span className="mu-section-head-end">{end}</span>}
+      {note != null && heads !== "group" && (
+        <span className="mu-section-head-note">
+          <bdi>{note}</bdi>
+        </span>
+      )}
+      {end != null && <span className="mu-section-head-end">{typeof end === "string" ? <bdi>{end}</bdi> : end}</span>}
     </div>
   );
 });

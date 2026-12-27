@@ -1,0 +1,275 @@
+/* @mu-release 1.0.0 */
+/* ══ Tasks: the sections' own layout ════════════════════
+   The core's parts style themselves; this sheet stands the sections in
+   one column 8 apart (--mu-space-2), the filter chips 6 apart
+   (--mu-space-1-5) with 4 over and under them (so a finger's 44 clears its neighbours), and Finished under a hairline
+   (--mu-wash-edge) 8 clear of it. A row's end word is 13/18 in
+   ink-3, tabular, amber (ask) or cherry (fail) by its tone.
+   Slice B: a card under a list of rows with a second line, inset 4
+   (--mu-space-1) so a row's wash stays in its ring, its head 8 over it
+   and the next section 24 under it; a running row's end,
+   its tick bar 160 wide then "31 / 43", 12 apart (--mu-space-3), the
+   bar gone under 600 of the block's width; a failed run's line in the
+   danger ink, its key after the row; the query bar's field
+   over its chips, 8 apart; the opened task's body 16 apart, its title
+   14/20 at 600. Calm only. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-tasks-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-2);
+    min-inline-size: 0;
+    color: var(--mu-ink);
+    container-type: inline-size;
+    --mu-bot-cut: var(--mu-card);
+  }
+  .mu-tasks-block-section,
+  .mu-tasks-block-bones {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+  .mu-tasks-block-closed {
+    padding-block-start: var(--mu-space-2);
+    border-block-start: 1px solid var(--mu-wash-edge);
+  }
+  .mu-tasks-block-bones {
+    gap: var(--mu-space-3);
+  }
+  .mu-tasks-block-bone {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+  }
+  .mu-tasks-block-filters {
+    display: flex;
+    gap: var(--mu-space-1-5);
+    min-inline-size: 0;
+    margin: 0;
+    padding: var(--mu-space-1) 0;
+    border: 0;
+  }
+  .mu-tasks-block-none {
+    margin: 0;
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  .mu-tasks-block-sum {
+    display: inline-flex;
+    gap: var(--mu-space-3);
+  }
+  .mu-tasks-block-word {
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--mu-leading-sm);
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mu-tasks-block-word[data-tone="ask"] {
+    color: var(--mu-ask-ink);
+  }
+  .mu-tasks-block-word[data-tone="fail"] {
+    color: var(--mu-fail-ink);
+  }
+  .mu-tasks-block-card {
+    --mu-tasks-block-in: max(0px, calc(var(--mu-r-card) - var(--mu-space-1)));
+    padding: var(--mu-space-1);
+  }
+  /* a failed run's row is an ask's (approvals-block): the 36 face as far from the row's side as from its top, and
+     its key as far from the end */
+  .mu-tasks-block {
+    --mu-tasks-block-ask: calc((var(--mu-row-lg) - 2 * var(--mu-leading-md)) / 2);
+  }
+  .mu-tasks-block-broke {
+    padding-inline: var(--mu-tasks-block-ask);
+  }
+  /* On hold's one-line rows keep Running's inset, so to a finger too the two cards' faces and names share an edge */
+  .mu-tasks-block-card .mu-list-item:not([data-line]) {
+    padding-inline: calc((var(--mu-row-md) - var(--mu-list-lead, var(--mu-size-xs))) / 2);
+  }
+  /* a row at the card's corner rounds with it: the card's radius less its inset 4 (a row with keys after it, on its
+     start side alone) */
+  .mu-tasks-block-card [data-slot="list"] > :first-child > [data-slot="list-item"] {
+    border-start-start-radius: var(--mu-tasks-block-in);
+  }
+  .mu-tasks-block-card [data-slot="list"] > :first-child:not([data-after]) > [data-slot="list-item"] {
+    border-start-end-radius: var(--mu-tasks-block-in);
+  }
+  .mu-tasks-block-card [data-slot="list"] > :last-child > [data-slot="list-item"] {
+    border-end-start-radius: var(--mu-tasks-block-in);
+  }
+  .mu-tasks-block-card [data-slot="list"] > :last-child:not([data-after]) > [data-slot="list-item"] {
+    border-end-end-radius: var(--mu-tasks-block-in);
+  }
+  /* a title, and the line under it, is one line: what doesn't fit ends in an ellipsis, and is whole in what the row
+     opens */
+  .mu-tasks-block {
+    --mu-list-wrap: nowrap;
+  }
+  /* On hold's rows on a card to a finger: 40 tall and 4 apart, the target still 44, so a face sits 10 in from the
+     card's top and foot as from its side */
+  @media (pointer: coarse) {
+    .mu-tasks-block-card [data-slot="list"]:has(.mu-list-item:not([data-line])) {
+      gap: var(--mu-space-1);
+    }
+    .mu-tasks-block-card .mu-list-item:not([data-line]) {
+      position: relative;
+      block-size: max(var(--mu-size-xl), 1lh);
+    }
+    .mu-tasks-block-card .mu-list-item:not([data-line])::after {
+      content: "";
+      position: absolute;
+      inset: calc((var(--mu-size-xl) - var(--mu-size-touch)) / 2) 0;
+    }
+  }
+  /* keys after a row, 4 from it and from each other: each target reaches its neighbour's face, never into it */
+  .mu-tasks-block [data-slot="list"] > [data-after] {
+    --mu-hit-gap-x: calc(2 * var(--mu-space-1));
+  }
+  /* a section on a card stands its head 8 over the card, and the next section 24 under it */
+  .mu-tasks-block-section:has(> .mu-tasks-block-card) {
+    gap: var(--mu-space-2);
+  }
+  .mu-tasks-block-section:has(> .mu-tasks-block-card) + .mu-tasks-block-section {
+    margin-block-start: var(--mu-space-6);
+  }
+  .mu-tasks-block-end {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mu-space-3);
+    /* a long word gives way, never the face after it */
+    min-inline-size: 0;
+  }
+  .mu-tasks-block-again {
+    min-inline-size: calc(var(--mu-size-xl) * 2);
+    margin-inline-end: var(--mu-tasks-block-ask);
+  }
+  .mu-tasks-block-bar {
+    display: inline-flex;
+    inline-size: 160px;
+  }
+  .mu-tasks-block-tick {
+    inline-size: 100%;
+  }
+  .mu-tasks-block-figure {
+    min-inline-size: var(--mu-space-12);
+    color: var(--mu-ink);
+    font-size: var(--mu-text-sm);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--mu-leading-sm);
+    text-align: end;
+    white-space: nowrap;
+  }
+  .mu-tasks-block-fail {
+    color: var(--mu-fail-ink);
+  }
+  .mu-tasks-block-code {
+    white-space: nowrap;
+    color: var(--mu-ink-3);
+    font-family: var(--mu-font-mono);
+    font-size: var(--mu-text-xs);
+  }
+  /* the mark stands on the title's line, before both */
+  .mu-tasks-block-finished .mu-list-words,
+  .mu-tasks-block-finished .mu-tasks-block-fail {
+    padding-inline-start: calc(var(--mu-size-xs) + var(--mu-space-2));
+  }
+  .mu-tasks-block-finished .mu-list-words {
+    position: relative;
+    overflow-y: visible;
+  }
+  .mu-tasks-block-mark {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 0.5cap;
+    transform: translateY(-50%);
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--mu-size-xs);
+    color: var(--mu-ink-2);
+  }
+  /* one flat list (`even`): every row 12 in with a face of 28, a finished one's mark in the middle of a face's room */
+  .mu-tasks-block[data-even] .mu-tasks-block-section + .mu-tasks-block-section {
+    margin-block-start: var(--mu-space-4);
+  }
+  .mu-tasks-block[data-even] :is(.mu-list-item, .mu-section-head, .mu-tasks-block-bones) {
+    padding-inline: var(--mu-space-3);
+  }
+  .mu-tasks-block[data-even] .mu-tasks-block-closed {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+  .mu-tasks-block[data-even] .mu-tasks-block-finished :is(.mu-list-words, .mu-tasks-block-fail) {
+    padding-inline-start: calc(var(--mu-size-sm) + var(--mu-space-2));
+  }
+  .mu-tasks-block[data-even] .mu-tasks-block-again {
+    margin-inline-end: var(--mu-space-3);
+  }
+  .mu-tasks-block[data-even] .mu-tasks-block-mark {
+    inline-size: var(--mu-size-sm);
+  }
+  .mu-tasks-block-query {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-2);
+    min-inline-size: 0;
+  }
+  .mu-tasks-block-detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-4);
+    min-inline-size: 0;
+    /* what holds it (the side panel, a sheet) gives its sides, so its words start on the panel's own line */
+    padding-block: var(--mu-space-1) var(--mu-space-4);
+    color: var(--mu-ink);
+  }
+  /* what opens under a row in the list starts on the row's own words */
+  .mu-tasks-block-under {
+    min-inline-size: 0;
+    padding-inline: calc(var(--mu-space-3) + var(--mu-size-sm) + var(--mu-space-2)) var(--mu-space-3);
+    list-style: none;
+  }
+  .mu-tasks-block-detail-title {
+    margin: 0;
+    font-size: var(--mu-text-md);
+    font-weight: var(--mu-weight-semibold);
+    line-height: var(--mu-leading-md);
+  }
+  /* the list's words are 4 in from its edge: out by those, they start on the title's line */
+  .mu-tasks-block-detail-steps {
+    margin-inline: calc(-1 * var(--mu-space-1));
+  }
+  .mu-tasks-block-detail-fail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--mu-space-2);
+    margin: 0;
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  .mu-tasks-block-detail-fail > .mu-tasks-block-fail {
+    flex-basis: 100%;
+  }
+  .mu-tasks-block-detail-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mu-space-2);
+  }
+  @container (width < 600px) {
+    .mu-tasks-block-bar {
+      display: none;
+    }
+    /* a finished row's day gives its room to the title; a host whose word is how it ended keeps it (`block`) */
+    .mu-tasks-block-finished .mu-tasks-block-word {
+      display: var(--mu-tasks-block-finished-word, none);
+    }
+  }
+}

@@ -88,7 +88,14 @@
   :where(.mu-search-field[data-expanding][data-cover]) {
     --mu-search-field-w: var(--mu-search-field-room);
   }
-  :where(.mu-search-field[data-expanding]:dir(rtl) .mu-search-field-slot) {
+  :where(
+    .mu-search-field[data-expanding]:is(
+        :dir(rtl),
+        [dir="rtl"],
+        [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *))
+      )
+      .mu-search-field-slot
+  ) {
     clip-path: inset(0 calc(100% - var(--mu-search-field-key)) 0 0 round var(--mu-r-field));
   }
   /* open: revealed from the key's edge outward on the travel curve */

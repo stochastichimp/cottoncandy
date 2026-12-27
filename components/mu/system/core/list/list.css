@@ -198,7 +198,8 @@
   :where(.mu-list-item > .mu-list-end:last-child > .mu-keycap:last-child) {
     --mu-keycap-in: calc((var(--mu-list-h) - var(--mu-keycap-h)) / 2);
     margin-inline-end: calc(var(--mu-keycap-in) - (var(--mu-list-h) - var(--mu-list-lead, var(--mu-size-xs))) / 2);
-    border-radius: max(0px, var(--mu-r-row) - var(--mu-keycap-in));
+    /* by the cap's own name: its sheet may load after this one */
+    --mu-keycap-r: max(0px, var(--mu-r-row) - var(--mu-keycap-in));
   }
   /* the end's words (a reason, a time) take its shrinking, so a long one cuts inside the cap */
   :where(.mu-list-end > .mu-list-sub) {

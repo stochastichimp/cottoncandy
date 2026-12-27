@@ -187,7 +187,15 @@
     margin-inline-start: 0;
     rotate: -90deg;
   }
-  :where(.mu-fold[data-variant="quiet"]:dir(rtl)) > :where(.mu-fold-head, .mu-fold-h) :where(.mu-fold-chevron) {
+  :where(
+      .mu-fold[data-variant="quiet"]:is(
+        :dir(rtl),
+        [dir="rtl"],
+        [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *))
+      )
+    )
+    > :where(.mu-fold-head, .mu-fold-h)
+    :where(.mu-fold-chevron) {
     rotate: 90deg;
   }
   :where(.mu-fold[data-variant="quiet"][data-open]) > :where(.mu-fold-head, .mu-fold-h) :where(.mu-fold-chevron) {

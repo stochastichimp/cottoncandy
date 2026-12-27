@@ -240,7 +240,8 @@ export const OtpField = forwardRef<HTMLInputElement, OtpFieldProps>(function Otp
     shook.current = error;
   }, [error]);
 
-  const change = (typed: string) => {
+  // a whole code pasted is sent though it is the one that stands there: the last try may never have arrived
+  const change = (typed: string, pasted?: boolean) => {
     // after a wrong code, the first key starts a new one (what it added, or nothing for a Backspace)
     const was = fresh.current;
     fresh.current = false;
@@ -248,7 +249,7 @@ export const OtpField = forwardRef<HTMLInputElement, OtpFieldProps>(function Otp
     setValueOwn(next);
     if (send.failed) send.reset();
     onValueChange?.(next);
-    if (next.length === length && next !== value) onComplete?.(next);
+    if (next.length === length && (pasted || next !== value)) onComplete?.(next);
   };
   // a cell is its place in the code
   const cells = Array.from({ length }, (_, i) => `cell-${i}`);
@@ -320,7 +321,7 @@ export const OtpField = forwardRef<HTMLInputElement, OtpFieldProps>(function Otp
             if (!got || e.currentTarget.readOnly) return;
             e.preventDefault();
             fresh.current = false;
-            change(got.length === length || error || value.length === length ? got : value + got);
+            change(got.length === length || error || value.length === length ? got : value + got, true);
           }}
           onKeyDown={(e) => {
             rest.onKeyDown?.(e);

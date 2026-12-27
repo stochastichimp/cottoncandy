@@ -32,6 +32,8 @@ import "./empty-view.css";
 import { type ComponentProps, forwardRef, type ReactNode, useImperativeHandle, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { useAction } from "../core/action";
+import { Icon } from "../core/icon/Icon";
+import { CloudOff } from "../core/icon/icons";
 import { Key } from "../core/key/Key";
 import { useWords } from "../core/language";
 import type { Pressable } from "../core/states";
@@ -51,8 +53,17 @@ export type EmptyViewAction = Pressable & {
 export type EmptyViewLabels = {
   /** Said politely when the action is refused: the view stays as it is. */
   failed: string;
+  /** A part of a page that couldn't be fetched (PartMissed): what to do, and the key that asks for it again. */
+  missed: string;
+  missedHint: string;
+  again: string;
 };
-export const EMPTY_VIEW_LABELS: EmptyViewLabels = { failed: "That didn't work. Nothing changed." };
+export const EMPTY_VIEW_LABELS: EmptyViewLabels = {
+  failed: "That didn't work. Nothing changed.",
+  missed: "That couldn't open",
+  missedHint: "Check your connection, then try again.",
+  again: "Try again",
+};
 
 /** What stands over the words: a glyph on the tile, or a figure in its place; never both. */
 type EmptyViewArt =
@@ -144,3 +155,17 @@ export const EmptyView = forwardRef<HTMLDivElement, EmptyViewProps>(function Emp
     </div>
   );
 });
+
+/** In the place of a part that couldn't be fetched (core-later's `failed`), with the key that asks for it again. */
+export function PartMissed({ again }: { again: () => void }) {
+  const L = useWords("empty-view", EMPTY_VIEW_LABELS);
+  return (
+    <EmptyView
+      icon={<Icon icon={CloudOff} size={20} />}
+      tone="fail"
+      title={L.missed}
+      hint={L.missedHint}
+      action={{ label: L.again, onAction: again }}
+    />
+  );
+}

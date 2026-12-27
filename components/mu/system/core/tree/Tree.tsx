@@ -277,7 +277,15 @@ export const Tree = forwardRef<HTMLDivElement, TreeProps>(function Tree(
             data-id={n.id}
             data-note={r.note}
             className="mu-tree-row"
-            style={{ "--mu-tree-depth": r.level - 1 } as CSSProperties}
+            style={
+              {
+                // each level in by its chevron and the gap (16 to a finger), and never past the words' own 15em
+                "--mu-tree-at": `min(${r.level - 1} * var(--mu-tree-in, calc(var(--mu-icon-md) + var(--mu-tree-gap))), 100% - 15em)`,
+                // the room the row has for its end: none under 17em, where the words take it (a note's key and an off
+                // row's reason stay)
+                "--mu-tree-room": r.note || n.disabled ? undefined : "(100cqi - 17em) * 99",
+              } as CSSProperties
+            }
             role="treeitem"
             tabIndex={hide ? undefined : -1}
             data-rove={hide ? undefined : ""}

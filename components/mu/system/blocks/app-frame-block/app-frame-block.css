@@ -1,0 +1,581 @@
+/* @mu-release 1.0.0 */
+/* ══ App frame: this block's own layout ═════════════════════
+   The core's parts style themselves; this sheet only places the frame's
+   regions, in the core's --mu-* tokens, every number from the ladder.
+   The locked chat screen's structure (13 Dec): the top row 48 across the
+   window and the rail 56 under it, both on the frame and both the core's
+   own shell roles (--mu-shell-top, --mu-shell-rail); the work on one core
+   card inset 4 from the window's end and foot, holding the list 320 (the
+   sm width; a settings menu 240), the page and the panel 320, 1px edges in the edge wash
+   between them. Calm at rest: nothing glows. The frame folds by its own
+   width (960, then 600), never by the pointer. */
+
+@layer theme, base, components, utilities;
+
+@layer base {
+  :where(.mu-app-frame-block) {
+    cursor: default;
+  }
+}
+
+@layer components {
+  .mu-app-frame-block {
+    --mu-app-frame-list: var(--mu-width-sm);
+    --mu-shell-sidebar: var(--mu-app-frame-list);
+    --mu-shell-panel: var(--mu-width-sm);
+    /* a place's notice dot and a tab's count are cut from the surface they sit on */
+    --mu-nav-item-under: var(--mu-frame);
+    --mu-tab-bar-under: var(--mu-frame);
+    position: relative;
+    box-sizing: border-box;
+    block-size: 100%;
+    min-inline-size: 0;
+    background: var(--mu-frame);
+    color: var(--mu-ink);
+    container-type: inline-size;
+  }
+  /* a menu of pages is as wide as the open rail, 240; a list of chats, tasks or entries keeps 320 */
+  .mu-app-frame-block:has(.mu-app-frame-block-list [data-slot="settings-layout-nav"]) {
+    --mu-app-frame-list: calc(var(--mu-size-xl) * 6);
+  }
+  /* no list beside the page: the top row's title starts on the page's own line, 24 past the rail, not past a list
+     that isn't there */
+  .mu-app-frame-block:not([data-list]) .mu-app-frame-block-top {
+    --mu-shell-sidebar: var(--mu-space-2);
+  }
+  .mu-app-frame-block-frame {
+    /* the skip link shows on the page's corner, past the rail (and the list) */
+    --mu-skip-link-start: calc(var(--mu-shell-rail) + var(--mu-space-2));
+    display: grid;
+    grid-template-columns: var(--mu-shell-rail) minmax(0, 1fr);
+    grid-template-rows: var(--mu-shell-top) minmax(0, 1fr);
+    grid-template-areas:
+      "top top"
+      "rail work";
+    block-size: 100%;
+  }
+  [data-list] > .mu-app-frame-block-frame {
+    --mu-skip-link-start: calc(var(--mu-shell-rail) + var(--mu-shell-sidebar) + var(--mu-space-2));
+  }
+  /* a rail block opened to its names: its column takes the open width, and the page, the list and the top row's lead
+     follow it as it travels */
+  .mu-app-frame-block:has([data-slot="nav-rail-block"][data-open]) {
+    --mu-shell-rail: var(--mu-nav-rail-open, calc(var(--mu-size-xl) * 6));
+  }
+  .mu-app-frame-block:has([data-slot="nav-rail-block"][data-slim]) {
+    --mu-nav-rail-open: calc(var(--mu-space-2) * 26);
+  }
+  .mu-app-frame-block:has([data-slot="nav-rail-block"][data-moves]) {
+    --mu-shell-moves: var(--mu-enter);
+  }
+  .mu-app-frame-block[data-side] > .mu-app-frame-block-frame {
+    transition: grid-template-columns var(--mu-shell-moves, var(--mu-now)) var(--mu-ease-travel);
+  }
+  .mu-app-frame-block[data-side] .mu-app-frame-block-list {
+    transition:
+      inline-size var(--mu-shell-moves, var(--mu-now)) var(--mu-ease-travel),
+      visibility var(--mu-shell-moves, var(--mu-now)) var(--mu-ease-travel);
+  }
+  /* the rail and an open panel leave the page too little: the list gives way, and its key stands at the end of the open
+     rail's top row, or under the key that opens it. It narrows under its own edge, its rows as wide as they were */
+  .mu-app-frame-block[data-list-away] {
+    --mu-shell-sidebar: 0px;
+  }
+  .mu-app-frame-block[data-list-away] .mu-app-frame-block-list {
+    overflow: hidden;
+    border: 0;
+    visibility: hidden;
+  }
+  .mu-app-frame-block[data-list-away] .mu-app-frame-block-list > * {
+    flex: none;
+    inline-size: var(--mu-app-frame-list);
+  }
+  .mu-app-frame-block[data-list-away]:has([data-slot="nav-rail-block"][data-folds]) .mu-app-frame-block-list-key {
+    position: absolute;
+    inset-inline-end: var(--mu-space-2);
+  }
+  .mu-app-frame-block[data-list-away]:has([data-slot="nav-rail-block"][data-folds]:not([data-open])) {
+    --mu-nav-rail-under: 1;
+    .mu-app-frame-block-list-key {
+      inset-block-start: calc(var(--mu-size-xl) + var(--mu-space-1-5));
+    }
+  }
+  /* a laptop's short window: 2 apart, as the rail block's own */
+  @container mu-rail (height < 600px) {
+    .mu-app-frame-block[data-list-away]:has([data-slot="nav-rail-block"][data-folds]:not([data-open]))
+      .mu-app-frame-block-list-key {
+      inset-block-start: calc(var(--mu-size-xl) + var(--mu-space-0-5));
+    }
+  }
+  /* the list on the frame (listOn="frame"): a column of its own between the rail and the card, on the frame's paint,
+     no edge of its own (the card's rim is the edge) */
+  [data-list-on="frame"] > .mu-app-frame-block-frame {
+    grid-template-columns: var(--mu-shell-rail) var(--mu-shell-sidebar) minmax(0, 1fr);
+    grid-template-areas:
+      "top top top"
+      "rail list work";
+  }
+  [data-list-on="frame"]:not([data-top]) > .mu-app-frame-block-frame {
+    grid-template-areas: "rail list work";
+  }
+  /* no rail at a desk (deskRail={false}): the list on the frame is the side, the rail's 56 given to the page */
+  .mu-app-frame-block[data-rail="none"] {
+    --mu-shell-sidebar: calc(var(--mu-width-sm) - var(--mu-shell-rail));
+  }
+  [data-list-on="frame"][data-rail="none"] > .mu-app-frame-block-frame {
+    --mu-skip-link-start: calc(var(--mu-shell-sidebar) + var(--mu-space-2));
+    grid-template-columns: var(--mu-shell-sidebar) minmax(0, 1fr);
+    grid-template-areas:
+      "top top"
+      "list work";
+  }
+  [data-list-on="frame"][data-rail="none"]:not([data-top]) > .mu-app-frame-block-frame {
+    grid-template-areas: "list work";
+  }
+  .mu-app-frame-block-list[data-on="frame"] {
+    grid-area: list;
+    inline-size: auto;
+    border-inline-end: 0;
+    background: var(--mu-frame);
+    color: var(--mu-ink);
+  }
+  /* no top row: the rail and the work meet the frame's top, the card 4 from it */
+  :not([data-top]) > .mu-app-frame-block-frame {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: "rail work";
+  }
+  :not([data-top]) > .mu-app-frame-block-frame > .mu-app-frame-block-work {
+    margin-block-start: var(--mu-space-1);
+  }
+
+  /* the top row, across the window: its block lays out its own keys */
+  .mu-app-frame-block-top {
+    grid-area: top;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    block-size: var(--mu-shell-top);
+    /* its words in its own ink: on the frame (data-mu-chrome) that is the chrome's, so a host's title reads there */
+    color: var(--mu-ink);
+  }
+
+  /* the rail, under the top row: the places at its top 6 apart, the foot's places, the mark and you at the bottom; it
+     scrolls only when the frame is shorter than its places */
+  .mu-app-frame-block-rail {
+    grid-area: rail;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-block-size: 0;
+    padding-block: var(--mu-space-1) var(--mu-space-3);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  /* a rail block in the slot: it is its own nav with its own padding, so the box round it adds none */
+  .mu-app-frame-block-rail[data-slotted] {
+    /* the block in it asks how high it is, for a laptop's short window: @container mu-rail */
+    container: mu-rail / size;
+    position: relative;
+    padding-block: 0;
+  }
+  /* the list's key over a rail block: 4 from the top, and the block's own 4 under it make a place's step of 6 */
+  .mu-app-frame-block-rail[data-slotted] > .mu-app-frame-block-list-key {
+    margin-block-end: calc(var(--mu-space-1-5) - var(--mu-space-1));
+    padding-block-start: var(--mu-space-1);
+  }
+  /* between a phone and a desk: the key that brings the list back, above the places, a place's step apart */
+  .mu-app-frame-block-list-key {
+    margin-block-end: var(--mu-space-1-5);
+  }
+  .mu-app-frame-block-places {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--mu-space-1-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mu-app-frame-block-places[data-foot] {
+    margin-block-start: auto;
+    padding-block-start: var(--mu-space-1-5);
+  }
+  .mu-app-frame-block-places > li {
+    display: flex;
+  }
+  /* the workspace mark, under a 20 hairline at the foot */
+  .mu-app-frame-block-places > .mu-app-frame-block-mark {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--mu-space-1-5);
+  }
+  .mu-app-frame-block-hair {
+    inline-size: var(--mu-space-5);
+    block-size: 1px;
+    background: var(--mu-wash-edge);
+  }
+
+  /* the work: one core card, 4 from the window's end and foot, holding the list, the page and the panel */
+  .mu-app-frame-block-work {
+    grid-area: work;
+    display: flex;
+    min-block-size: 0;
+    min-inline-size: 0;
+    margin-block: 0 var(--mu-space-1);
+    margin-inline: 0 var(--mu-space-1);
+    overflow: hidden;
+  }
+  /* the card's one row (or the split, with resize): the flush card clips it to its inner corners, and the list, the
+     page and the panel stand side by side in it, each scrolling on its own */
+  .mu-app-frame-block-row {
+    /* the row's corner, the card's inner one, published so what sits in it (the sidebar's search) can follow it */
+    --mu-frame-row-r: var(--mu-card-in);
+    display: flex;
+    flex: 1;
+    min-block-size: 0;
+    min-inline-size: 0;
+  }
+  /* sized by a person (resize): the split holds the width and draws the edge; what stands in its cells fills them */
+  .mu-app-frame-block-split {
+    --mu-frame-row-r: var(--mu-card-in);
+    flex: 1;
+    min-inline-size: 0;
+    block-size: 100%;
+  }
+  /* a pane that is not beside the page (the list under 960, the panel shut): the split stays round the page, so the
+     page keeps its place in the tree, and its pane's cell and its edge go */
+  .mu-app-frame-block-split[data-bare] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mu-app-frame-block-split[data-bare] > :not(:last-child) {
+    display: none;
+  }
+  /* each part that scrolls holds what it scrolls: words only a screen reader reads (unseen, position: absolute) stay in
+     it, where they would else stretch the work card, and a jump to a place in the page then scroll the whole page out of
+     the card */
+  :is(.mu-app-frame-block-page, .mu-app-frame-block-list, .mu-app-frame-block-panel) {
+    position: relative;
+  }
+  .mu-app-frame-block-list {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    box-sizing: border-box;
+    inline-size: var(--mu-shell-sidebar);
+    min-block-size: 0;
+    min-inline-size: 0;
+    overflow: auto;
+    border-inline-end: 1px solid var(--mu-wash-edge);
+  }
+  .mu-app-frame-block-page {
+    display: grid;
+    flex: 1;
+    min-block-size: 0;
+    min-inline-size: 0;
+    overflow: auto;
+  }
+  /* a screen that ends inside a laptop's window (data-fits) asks this page how high it is: @container mu-app-page */
+  .mu-app-frame-block-page:has([data-fits]) {
+    container: mu-app-page / size;
+  }
+  .mu-app-frame-block-bones {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-3);
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: var(--mu-width-xl);
+    margin-inline: auto;
+    padding: var(--mu-space-6);
+  }
+  .mu-app-frame-block-panel {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    box-sizing: border-box;
+    inline-size: var(--mu-shell-panel);
+    min-block-size: 0;
+    min-inline-size: 0;
+    overflow: auto;
+    border-inline-start: 1px solid var(--mu-wash-edge);
+  }
+  .mu-app-frame-block-split :is(.mu-app-frame-block-list, .mu-app-frame-block-panel) {
+    inline-size: auto;
+    border: 0;
+  }
+  .mu-app-frame-block-split
+    :is(.mu-app-frame-block-split, .mu-app-frame-block-page, .mu-app-frame-block-list, .mu-app-frame-block-panel) {
+    block-size: 100%;
+  }
+  /* the panel with the page's room as well: the page is out of sight, and keeps its place */
+  [data-panel-full] :is(.mu-app-frame-block-split[data-side="end"], .mu-app-frame-block-row) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-panel-full] :is(.mu-app-frame-block-split[data-side="end"] > :not(:first-child), .mu-app-frame-block-page) {
+    display: none;
+  }
+  [data-panel-full] .mu-app-frame-block-row > .mu-app-frame-block-panel {
+    flex: 1;
+  }
+  .mu-app-frame-block-tabs {
+    display: none;
+  }
+  /* a phone's list sheet: the mark at its head, the places the bar has no room for, the list, then you */
+  .mu-app-frame-block-sheet-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-3);
+  }
+  /* the places a phone's bar has no room for: full-width keys, a place's step apart */
+  .mu-app-frame-block-sheet-places {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mu-app-frame-block-sheet-places > li {
+    display: grid;
+  }
+  .mu-app-frame-block-sheet-mark {
+    display: flex;
+    align-items: center;
+  }
+
+  /* ── the page and what is beside it as sheets of their own on the frame (`head`, `panelOn="frame"`), and a row under
+     the top one (`under`): laid by lines, since any of them may be there. --mu-app-frame-gap is the space between two
+     sheets and round them (10) ── */
+  .mu-app-frame-block:is([data-sheets], [data-under]) > .mu-app-frame-block-frame {
+    grid-template-columns: var(--mu-shell-rail) minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas: none;
+    > .mu-app-frame-block-top {
+      grid-area: 1 / 1 / 2 / -1;
+    }
+    > .mu-app-frame-block-under {
+      grid-area: 2 / 1 / 3 / -1;
+    }
+    > .mu-app-frame-block-rail {
+      grid-area: 3 / 1 / 5 / 2;
+    }
+    > .mu-app-frame-block-list {
+      grid-area: 3 / 2 / 5 / 3;
+    }
+    > .mu-app-frame-block-head {
+      grid-area: 3 / -3 / 4 / -2;
+    }
+    > .mu-app-frame-block-work {
+      grid-area: 4 / -3 / 5 / -2;
+    }
+    > .mu-app-frame-block-side {
+      grid-area: 3 / -2 / 5 / -1;
+    }
+  }
+  .mu-app-frame-block[data-list-on="frame"]:is([data-sheets], [data-under]) > .mu-app-frame-block-frame {
+    grid-template-columns: var(--mu-shell-rail) var(--mu-shell-sidebar) minmax(0, 1fr) auto;
+  }
+  .mu-app-frame-block[data-rail="none"]:is([data-sheets], [data-under]) > .mu-app-frame-block-frame {
+    grid-template-columns: var(--mu-shell-sidebar) minmax(0, 1fr) auto;
+    > .mu-app-frame-block-list {
+      grid-column: 1 / 2;
+    }
+  }
+  .mu-app-frame-block[data-sheets] {
+    --mu-app-frame-gap: 10px;
+    /* a sheet lies flat: the card's plain paint, no rim, no lit top, so a tab over it has no line to cross */
+    > .mu-app-frame-block-frame > .mu-app-frame-block-work {
+      --mu-card-in: var(--mu-r-card);
+      /* what stands on it can ask how wide it is, scroll bar and all */
+      container-type: inline-size;
+      margin-block: 0 var(--mu-app-frame-gap);
+      margin-inline: 0 var(--mu-app-frame-gap);
+      padding: 0;
+      outline: 0;
+      background: var(--mu-card);
+      box-shadow: none;
+    }
+    > .mu-app-frame-block-frame > .mu-app-frame-block-work::after {
+      display: none;
+    }
+  }
+  /* the page on the frame itself: no sheet under it, and the frame's space is inside what scrolls */
+  .mu-app-frame-block[data-page-on="frame"] > .mu-app-frame-block-frame > .mu-app-frame-block-work {
+    margin: 0;
+    border-radius: 0;
+    background: none;
+    .mu-app-frame-block-page {
+      padding-block: var(--mu-app-frame-gap);
+      padding-inline: 0 var(--mu-app-frame-gap);
+      scrollbar-width: none;
+    }
+  }
+  /* a row over it is its space at the top */
+  .mu-app-frame-block[data-page-on="frame"]:is([data-top], [data-under]) .mu-app-frame-block-page {
+    padding-block-start: 0;
+  }
+  /* as wide as the page under it */
+  .mu-app-frame-block-head {
+    min-inline-size: 0;
+    margin-inline-end: var(--mu-app-frame-gap);
+  }
+  .mu-app-frame-block:not([data-top]) .mu-app-frame-block-head,
+  .mu-app-frame-block-side {
+    padding-block-start: var(--mu-app-frame-air, var(--mu-app-frame-gap));
+  }
+  .mu-app-frame-block-side {
+    --mu-app-frame-card-pad: calc(var(--mu-space-4) + var(--mu-space-0-5)); /* 18 */
+    --mu-app-frame-card-apart: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-app-frame-gap);
+    box-sizing: border-box;
+    inline-size: calc(var(--mu-space-2) * 37 + var(--mu-app-frame-gap));
+    min-block-size: 0;
+    padding-block-end: var(--mu-app-frame-gap);
+    padding-inline-end: var(--mu-app-frame-gap);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .mu-app-frame-block-card {
+    flex: none;
+    min-inline-size: 0;
+  }
+  .mu-app-frame-block-card-in {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+  }
+  .mu-app-frame-block-side > .mu-app-frame-block-card > .mu-app-frame-block-card-in {
+    padding: calc(var(--mu-space-3) + var(--mu-space-0-5)) var(--mu-app-frame-card-pad) var(--mu-app-frame-card-pad);
+  }
+  /* in the sheet they are parts of one page, on its own edges */
+  .mu-app-frame-block-card + .mu-app-frame-block-card {
+    margin-block-start: var(--mu-app-frame-card-apart, var(--mu-space-6));
+  }
+  /* the last one takes the height that is left, and never less than three of its rows; what is in it scrolls */
+  .mu-app-frame-block-side > .mu-app-frame-block-card:last-child {
+    flex: 1 0 0;
+    min-block-size: calc(var(--mu-space-16) * 3);
+    > .mu-app-frame-block-card-in {
+      padding-block-end: 0;
+    }
+    .mu-app-frame-block-card-body {
+      flex: 1 1 0;
+      min-block-size: 0;
+      /* it scrolls from edge to edge, so a ring in it is never cut, with no bar, so its rows end where its head does */
+      scrollbar-width: none;
+      margin-inline: calc(-1 * var(--mu-app-frame-card-pad));
+      padding-inline: var(--mu-app-frame-card-pad);
+      padding-block-end: var(--mu-space-2);
+      overflow-y: auto;
+    }
+  }
+
+  /* under 960 of its own width the list gives way to the page, and an open panel comes as the core sheet */
+  @container (width < 960px) {
+    [data-list] > .mu-app-frame-block-frame {
+      --mu-skip-link-start: calc(var(--mu-shell-rail) + var(--mu-space-2));
+    }
+    .mu-app-frame-block-list,
+    .mu-app-frame-block-panel {
+      display: none;
+    }
+    [data-list-on="frame"] > .mu-app-frame-block-frame {
+      grid-template-columns: var(--mu-shell-rail) minmax(0, 1fr);
+      grid-template-areas:
+        "top top"
+        "rail work";
+    }
+    [data-list-on="frame"]:not([data-top]) > .mu-app-frame-block-frame {
+      grid-template-areas: "rail work";
+    }
+  }
+  /* a phone's frame, by its own width: the page alone on the card's paint, the top row the phone's bar, the places in
+     the tab bar at the foot */
+  @container (width < 600px) {
+    .mu-app-frame-block-frame {
+      --mu-skip-link-start: var(--mu-space-2);
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        "top"
+        "work"
+        "tabs";
+    }
+    :not([data-top]) > .mu-app-frame-block-frame {
+      grid-template-areas:
+        "work"
+        "work"
+        "tabs";
+    }
+    [data-list-on="frame"] > .mu-app-frame-block-frame {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "top"
+        "work"
+        "tabs";
+    }
+    [data-list-on="frame"]:not([data-top]) > .mu-app-frame-block-frame {
+      grid-template-areas:
+        "work"
+        "work"
+        "tabs";
+    }
+    .mu-app-frame-block:is([data-sheets], [data-under]) > .mu-app-frame-block-frame {
+      grid-template-columns: minmax(0, 1fr);
+      > :is(.mu-app-frame-block-head, .mu-app-frame-block-work) {
+        grid-column: 1 / -1;
+      }
+      > .mu-app-frame-block-tabs {
+        grid-area: 5 / 1 / 6 / -1;
+      }
+    }
+    .mu-app-frame-block-rail {
+      display: none;
+    }
+    .mu-app-frame-block-top {
+      block-size: auto;
+      /* the card's paint; a dark frame's own where the look has one (--mu-bar) */
+      background: var(--mu-bar, var(--mu-card));
+    }
+    /* the same card, lying flat: no corner, rim, lit top or inset, on the card's plain paint */
+    .mu-app-frame-block-work,
+    :not([data-top]) > .mu-app-frame-block-frame > .mu-app-frame-block-work {
+      --mu-card-in: 0;
+      margin: 0;
+      padding: 0;
+      border-radius: 0;
+      outline: 0;
+      background: var(--mu-card);
+      font-variant-numeric: inherit;
+    }
+    .mu-app-frame-block-work::after {
+      display: none;
+    }
+    .mu-app-frame-block-head {
+      margin: 0;
+    }
+    /* a sheet under its head keeps its two top corners */
+    .mu-app-frame-block[data-sheets] > .mu-app-frame-block-frame > .mu-app-frame-block-work {
+      margin: 0;
+      border-radius: var(--mu-r-card) var(--mu-r-card) 0 0;
+    }
+    .mu-app-frame-block[data-page-on="frame"] > .mu-app-frame-block-frame > .mu-app-frame-block-work {
+      border-radius: 0;
+      .mu-app-frame-block-page {
+        padding: 0;
+      }
+    }
+    .mu-app-frame-block-tabs {
+      grid-area: tabs;
+      display: flex;
+    }
+  }
+
+  /* on a phone a toast stands under the top row, clear of Back and the menu's key; the app's own inset wins */
+  :root:has(.mu-app-frame-block[data-width="phone"]) [data-slot="toaster"][data-position^="top"] {
+    --mu-toast-inset: calc(var(--mu-shell-top) + var(--mu-space-2));
+  }
+}

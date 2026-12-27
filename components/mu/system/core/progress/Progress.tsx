@@ -273,8 +273,8 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(function Progr
 export type ProgressRingProps = Omit<ComponentPropsWithoutRef<"svg">, "children"> &
   Shared & {
     /** The ring's own size, a glyph's and not a control's height (so not a `Step`): 16 in a row's lead, 20 in a card
-     * header, 34 round a mark (`middle`) in a rail. */
-    size?: 16 | 20 | 34;
+     * header, 28 beside a line of bold words, 34 round a mark (`middle`) in a rail. */
+    size?: 16 | 20 | 28 | 34;
     /** What stands in the ring's middle, still while the ring turns: a provider's or an agent's 16 or 20 mark (at 34).
      *  Given, the ring and its middle share a box (the ref stays on the ring, the className goes to the box), and done
      *  closes the ring with no tick, so the mark stays. */
@@ -323,7 +323,7 @@ export const ProgressRing = forwardRef<SVGSVGElement, ProgressRingProps>(functio
   useImperativeHandle(ref, () => own.current as SVGSVGElement);
   useMoving(value, own);
   const c = size / 2;
-  const r = c - 1;
+  const r = c - (size === 28 ? 2 : 1);
   const v = value == null ? QUARTER : share(value, max);
   // its ending: done at its max (while it runs), or failed; neither while it is paused (a square draws no done). An
   // indeterminate ring's v is a quarter, so it never reads as done

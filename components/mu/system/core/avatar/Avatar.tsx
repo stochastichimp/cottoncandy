@@ -55,6 +55,7 @@ import { useWords } from "../language";
 import { Mark } from "../marks/Marks";
 import { hueOf } from "../plate/hue";
 import { Popover } from "../popover/Popover";
+import { type ShadeColor, shadeOf } from "../shade";
 import { Tooltip } from "../tooltip/Tooltip";
 import { UNSEEN } from "../unseen";
 
@@ -65,7 +66,7 @@ export type AvatarTint = (typeof AVATAR_TINTS)[number];
 export const AVATAR_MARKS = ["done", "asking", "waiting", "failed", "running", "unread", "away"] as const;
 export type AvatarMark = (typeof AVATAR_MARKS)[number];
 
-export type AvatarProps = Omit<ComponentPropsWithoutRef<"span">, "children"> & {
+export type AvatarProps = Omit<ComponentPropsWithoutRef<"span">, "children" | "color"> & {
   size?: AvatarSize;
   /** A picture; if it fails, the initials show. */
   src?: string;
@@ -75,6 +76,9 @@ export type AvatarProps = Omit<ComponentPropsWithoutRef<"span">, "children"> & {
   name?: string;
   /** An agent's glyph (an Icon) in place of initials. */
   glyph?: ReactNode;
+  /** A person's own colour, the same on every page: a calendar's number (1 to 8) or your own. With no picture their
+   *  face is one letter on its pale shade. Left out, the hue their name takes. */
+  color?: ShadeColor;
   /** The identity tint the expressive level shows: none by default (the ink, neutral), sky for an agent. */
   tint?: AvatarTint;
   /** The state mark at its corner. */
@@ -146,6 +150,7 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
     logo,
     name,
     glyph,
+    color,
     tint,
     mark,
     unread,
@@ -162,7 +167,10 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
   const [failed, setFailed] = useState<string>();
   const picture = src && failed !== src && !loading;
   const kind = loading ? "bone" : picture ? "picture" : size === 16 ? "dot" : glyph ? "agent" : "initials";
-  const hue = name && (kind === "initials" || kind === "dot") ? hueOf(name) : undefined;
+  const plain = kind === "initials" || kind === "dot";
+  const own = plain && color;
+  const hue = own ? "own" : name && plain ? hueOf(name) : undefined;
+  const letters = initialsOf(name, own ? 24 : size);
   const big = size >= 40 && mark !== "away";
   // a server-drawn picture that failed before the page woke never fires onError: read it as it stands
   const img = useRef<HTMLImageElement>(null);
@@ -192,15 +200,18 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
       style={
         {
           ...sized(size),
-          ...(hue && { "--mu-avatar-tile": v(`tile-${hue}`), "--mu-avatar-sign": v(`sign-${hue}`) }),
-          "--mu-avatar-tint": v(tint ?? (glyph ? "sky" : "ink")),
+          ...(hue && {
+            "--mu-avatar-tile": own ? shadeOf(own, "paper") : v(`tile-${hue}`),
+            "--mu-avatar-sign": own ? shadeOf(own, "detail") : v(`sign-${hue}`),
+          }),
+          "--mu-avatar-tint": own ? shadeOf(own, "mark") : v(tint ?? (glyph ? "sky" : "ink")),
           ...style,
         } as CSSProperties
       }
       className={cn("mu-avatar", className)}
     >
       {picture && <img ref={img} src={src} alt="" onError={() => setFailed(src)} />}
-      {kind === "initials" && (quiet ? <span aria-hidden>{initialsOf(name, size)}</span> : initialsOf(name, size))}
+      {kind === "initials" && (quiet ? <span aria-hidden>{letters}</span> : letters)}
       {kind === "agent" && (quiet ? <span aria-hidden>{glyph}</span> : glyph)}
       {quiet && <span className={UNSEEN}>{word}</span>}
       {mark && (
@@ -219,7 +230,7 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
   return announce && said ? <Tooltip content={named}>{face}</Tooltip> : face;
 });
 
-export type AvatarPerson = Pick<AvatarProps, "src" | "glyph" | "tint"> & {
+export type AvatarPerson = Pick<AvatarProps, "src" | "glyph" | "color" | "tint"> & {
   name: string;
   /** Here now: a mint dot on the face, and "online" in the phrase. */
   online?: boolean;
@@ -241,6 +252,7 @@ export type AvatarStackLabels = {
   show: string;
   /** with `names`: the end of a list too long to show whole, "and {n} others" */
   others: string;
+  othersOne: string;
 };
 const STACK_WORDS: AvatarStackLabels = {
   more: "{n} more",
@@ -251,6 +263,7 @@ const STACK_WORDS: AvatarStackLabels = {
   left: "{name} left",
   show: "{n} more: show who",
   others: "and {n} others",
+  othersOne: "and {n} other",
 };
 /* the most "+N" lists by name; past it, a count */
 const LISTED = 12;
@@ -341,7 +354,11 @@ export const AvatarStack = forwardRef<HTMLSpanElement, AvatarStackProps>(functio
                   <span className="mu-avatar-rest-name">{said({ ...p, online })}</span>
                 </li>
               ))}
-              {rest_ > LISTED && <li className="mu-avatar-rest-more">{fill(words.others, "n", rest_ - LISTED)}</li>}
+              {rest_ > LISTED && (
+                <li className="mu-avatar-rest-more">
+                  {fill(rest_ - LISTED === 1 ? words.othersOne : words.others, "n", rest_ - LISTED)}
+                </li>
+              )}
             </ul>
           </Popover>
         ) : (

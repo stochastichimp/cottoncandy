@@ -87,8 +87,14 @@ export type ComboboxItem = {
 type Group = { value: string; items: ComboboxItem[] };
 // a group of the list's own rows (the foot, Retry): no label
 const OWN = "\0";
-// case, spaces, hyphens and underscores fold, so "gpt 4" finds "gpt-4"
-const fold = (s: string) => s.toLowerCase().replace(/[\s_-]+/g, " ");
+// case, accents, spaces, hyphens and underscores fold, so "lucia" finds "Lucía" and "gpt 4" finds "gpt-4"
+const fold = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .normalize()
+    .replace(/[\s_-]+/g, " ");
 
 /** One choice (the default). */
 type One = {
@@ -99,6 +105,8 @@ type One = {
   defaultValue?: string | null;
   /** Called with the value just chosen (null when cleared). */
   onValueChange?: (value: string | null) => void;
+  /** One is always chosen: there is no clear key, and words deleted or left half typed give the chosen name back. */
+  keep?: boolean;
 };
 /** Several (a token field): each pick a removable chip under the field. */
 type Many = {
@@ -106,6 +114,7 @@ type Many = {
   value?: string[];
   defaultValue?: string[];
   onValueChange?: (value: string[]) => void;
+  keep?: undefined;
 };
 
 export type ComboboxProps = Omit<ComponentPropsWithoutRef<"input">, "value" | "defaultValue" | "size" | "children"> & {
@@ -119,6 +128,9 @@ export type ComboboxProps = Omit<ComponentPropsWithoutRef<"input">, "value" | "d
   defaultInputValue?: string;
   /** Called with each change to what is typed. */
   onInputValueChange?: (value: string) => void;
+  /** With `multiple`: what is typed stays when the field is left, for words that count without a pick. Left out, the
+   *  field is emptied. */
+  keepTyped?: boolean;
   /** Open, when you hold it (with onOpenChange). */
   open?: boolean;
   /** Open on first render. */
@@ -193,9 +205,11 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     value,
     defaultValue,
     onValueChange,
+    keep,
     inputValue,
     defaultInputValue,
     onInputValueChange,
+    keepTyped,
     open,
     defaultOpen,
     onOpenChange,
@@ -269,6 +283,10 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     setOwn([picked, n]);
     onInputValueChange?.(n);
   };
+  // one that is always chosen is read again, whatever was left typed
+  const again = () => {
+    if (keep && chosen && typed !== chosen.label) setTyped(chosen.label);
+  };
   // what lights up is what the person typed, never the chosen name sitting in the field
   const said = typed.trim();
   const q = (chosen?.label === typed ? "" : said).toLowerCase();
@@ -297,14 +315,20 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   }
   // a hit's typed letters in ink (an action row, which matched nothing, reads plain)
   const lit = (s: string) => {
-    const at = q && hits.length ? s.toLowerCase().indexOf(q) : -1;
-    return at < 0 ? (
-      s
-    ) : (
+    const from = q && hits.length ? fold(s).indexOf(fold(q)) : -1;
+    if (from < 0) return s;
+    // a place in the folded words, back in the words as written
+    const place = (n: number) => {
+      let i = 0;
+      while (i < s.length && fold(s.slice(0, i + 1)).length <= n) i++;
+      return i;
+    };
+    const [a, b] = [place(from), place(from + fold(q).length)];
+    return (
       <span className="mu-combo-hit">
-        {s.slice(0, at)}
-        <b>{s.slice(at, at + q.length)}</b>
-        {s.slice(at + q.length)}
+        {s.slice(0, a)}
+        <b>{s.slice(a, b)}</b>
+        {s.slice(b)}
       </span>
     );
   };
@@ -356,7 +380,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
           // several: the pick joins the chips and what was typed goes, for the next
           setValue(list.map((x) => x.value));
           setTyped("");
-        } else {
+        } else if (list[0] || !keep) {
           setValue(list[0]?.value ?? null);
           // the next search starts over the name just picked, never after it
           if (list[0]) whole(list[0].label);
@@ -366,7 +390,11 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
       // nothing new is no change: an input method's word that ends as it began (a composition cancelled) moves no row
       // back to the top; nor is a pick of the list's own row (the foot, Retry)
       onInputValueChange={(n, d) =>
-        n === typed || (own$.current && (d.reason as string) === "item-press") ? d.cancel() : setTyped(n)
+        n === typed ||
+        (own$.current && (d.reason as string) === "item-press") ||
+        (keepTyped && !n && (d.reason as string) === "input-clear" && !("isItemPress" in d && d.isItemPress))
+          ? d.cancel()
+          : setTyped(n)
       }
       loopFocus={false}
       open={shown}
@@ -389,6 +417,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
         } else {
           setShown(o);
           if (!o) setAll(false);
+          if (!o && (d.reason as string) !== "item-press") again();
         }
       }}
       name={held ? undefined : name}
@@ -415,6 +444,11 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
                   // by a press, its click has the say
                   if (!e.currentTarget.matches(":active")) whole();
                 }}
+                onBlur={(e) => {
+                  rest.onBlur?.(e);
+                  // left with its list already shut: the choice kept is read again
+                  if (!shown) again();
+                }}
                 onClick={(e) => {
                   rest.onClick?.(e);
                   if (lock) return;
@@ -429,7 +463,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
                     <span className="mu-key-spin mu-combo-spin" aria-hidden="true" />
                   ) : (
                     (typed || many.length > 0) &&
-                    !lock && (
+                    !(lock || keep) && (
                       <Key
                         size={24}
                         intent="ghost"

@@ -11,6 +11,8 @@ const ja = {
     value: "{name} {v}",
     actual: "現時点",
     expected: "見込み",
+    undo: "元に戻す",
+    refused: "完了できませんでした。何も変更されていません。",
   },
 } satisfies WordPack;
 

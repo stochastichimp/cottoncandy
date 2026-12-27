@@ -1,9 +1,25 @@
 /* The README's pictures and the pieces they show. `id` is the piece's name in catalog.json: build-free.mjs stops if one
    isn't free. `find` is where it stands in the scene, `at` where its number goes (a share of its box, then pixels).
+   `asked` scenes are photographed only when named: shoot.mjs agents.
    `size` is the width the screen is laid out at: a real window, whole, then scaled to GitHub's column. */
 export const SCENES = {
+  /* a chat with an agent: the page links to its code and shows no picture. `needs` names the marked pieces and the working dots, which show once a message is sent */
+  agents: {
+    file: "examples/AgentChats.tsx",
+    asked: true,
+    needs: ["sidebar-block", "top-bar-block", "core-key", "voice-composer", "core-working-dots"],
+    size: { desk: 1024, phone: 390 },
+    marks: [
+      { n: 1, id: "sidebar-block", on: "desk", find: '[data-slot="sidebar-block"]', at: [0, 0, 106, 66] },
+      { n: 2, id: "top-bar-block", find: '[data-slot="top-bar-block"]', at: [0, 0.5, 418, 0], phone: [0, 0.5, 106, -9] },
+      { n: 3, id: "core-key", find: ".agent-chats-ideas > :first-child", at: [0, 0.5, -18, 0] },
+      { n: 4, id: "voice-composer", find: ".agent-chats-page > :last-child", at: [0, 0, 6, 6] },
+    ],
+  },
+  /* the first picture on the page. Kept as drawn on 26 December: it is only drawn again when named */
   orders: {
     file: "examples/OrdersScreen.tsx",
+    asked: true,
     size: { desk: 1024, phone: 390 },
     marks: [
       { n: 1, id: "top-bar-block", find: '[data-slot="top-bar-block"]', at: [0, 0.5, 330, 0], phone: [0, 0.5, 84, -9] },
@@ -26,5 +42,5 @@ export const SCENES = {
   /* what Pro looks like: the website's own published picture, with its mark */
   pro: { size: { desk: 1024 }, marks: [] },
   /* the picture a shared link shows; it is set by hand in the repository's settings */
-  social: { size: { desk: 1280 }, marks: [], sky: "night", dsf: 1 },
+  social: { asked: true, size: { desk: 1280 }, marks: [], sky: "night", dsf: 1 },
 };

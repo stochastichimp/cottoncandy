@@ -269,14 +269,14 @@
       color: var(--mu-ink);
     }
   }
-  /* a nav list: words and glyph in ink-2, ink when current */
+  /* a nav list: words and glyph in ink-2, ink when current, or chosen where the page has no address of its own */
   :where(nav .mu-row) {
     color: var(--mu-ink-2);
   }
   :where(nav .mu-row-lead) {
     color: inherit;
   }
-  :where(nav .mu-row[aria-current="page"]) {
+  :where(nav .mu-row:is([aria-current="page"], [data-selected])) {
     color: var(--mu-ink);
   }
   /* an option in a list float is picked, not read: the menu row's arrow, never the caret its words would show */

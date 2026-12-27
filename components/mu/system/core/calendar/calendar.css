@@ -46,7 +46,9 @@
     padding-inline-start: calc(var(--mu-space-2-5) - var(--mu-space-1));
   }
   /* the step keys point the way the page reads */
-  :where(.mu-cal-step:dir(rtl) svg) {
+  :where(
+    .mu-cal-step:is(:dir(rtl), [dir="rtl"], [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *))) svg
+  ) {
     scale: -1 1;
   }
 
@@ -149,7 +151,13 @@
   :where(.mu-cal-day[data-one]:not([data-dots])) {
     direction: ltr;
   }
-  :where(.mu-cal-day[data-one][data-dots]:dir(rtl)) {
+  :where(
+    .mu-cal-day[data-one][data-dots]:is(
+      :dir(rtl),
+      [dir="rtl"],
+      [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *))
+    )
+  ) {
     text-indent: -1px;
   }
   :where(.mu-cal-day) {
@@ -203,6 +211,11 @@
     color: var(--mu-solid-ink);
     font-weight: var(--mu-weight-medium);
   }
+  /* today as the pick: the same, or the colours its page gives it */
+  :where(.mu-cal-day[data-pick][data-today]) {
+    background: var(--mu-cal-now-pick, var(--mu-solid));
+    color: var(--mu-cal-now-pick-ink, var(--mu-solid-ink));
+  }
   :where(.mu-cal-day[data-pick][data-dot])::before {
     background: var(--mu-solid-ink);
   }
@@ -232,11 +245,16 @@
   :where(.mu-cal-day[data-dots]) {
     --mu-cal-dx: var(--mu-space-1-5);
   }
-  :where(.mu-cal-day[data-dots]:dir(rtl)) {
+  :where(
+    .mu-cal-day[data-dots]:is(:dir(rtl), [dir="rtl"], [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *)))
+  ) {
     --mu-cal-dx: calc(var(--mu-space-1-5) * -1);
   }
   :where(.mu-cal-day[data-pick][data-dots]) {
     --mu-cal-don: var(--mu-solid-ink);
+  }
+  :where(.mu-cal-day[data-pick][data-today][data-dots]) {
+    --mu-cal-don: var(--mu-cal-now-pick-ink, var(--mu-solid-ink));
   }
 
   /* how full a day is: a bar 3 tall at the cell's foot, 4 to 16 long, and the day a disc clear of it, round its number.
@@ -286,6 +304,70 @@
     background: var(--mu-ink-3);
     pointer-events: none;
   }
+  /* how full a day is, in three steps: the day a tile 4 short of its cell's height, darker the fuller it is, all in
+     today's blue. The outer tiles stand on the month's own edges, the title's words and the last step key's arrow with
+     them; the target stays the cell */
+  :where(.mu-cal[data-fills] .mu-cal-panes) {
+    --mu-cal-weeks: 5; /* the weeks most months have here: what the title's jump stands in */
+    --mu-cal-disc: calc(var(--mu-cal-tall) - var(--mu-space-1));
+    --mu-cal-side: calc((var(--mu-cal-cell) - var(--mu-cal-disc)) / 2);
+    margin-inline: calc(-1 * var(--mu-cal-side));
+  }
+  :where(.mu-cal[data-fills] .mu-cal-head) {
+    margin-inline: calc(var(--mu-cal-side) - var(--mu-space-1-5)) calc(var(--mu-cal-side) - var(--mu-space-1-5));
+  }
+  :where(.mu-cal[data-fills] .mu-cal-title) {
+    font-size: var(--mu-text-lg);
+    line-height: var(--mu-leading-lg);
+    font-weight: var(--mu-weight-semibold);
+  }
+  :where(.mu-cal[data-fills]) :where(.mu-cal-days td) {
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  /* a figure on no key isn't trimmed to its capitals: a pixel lower, it stands on the others' line */
+  :where(.mu-cal[data-fills]) :where(td[data-out]) {
+    padding-block-start: var(--mu-space-0-5);
+  }
+  :where(.mu-cal[data-fills]) :where(.mu-cal-day) {
+    --mu-hit-gap-x: calc(2 * var(--mu-cal-side));
+    --mu-hit-gap-y: var(--mu-space-1);
+    --mu-hit-x: var(--mu-cal-side);
+    --mu-hit-y: var(--mu-space-0-5);
+    width: var(--mu-cal-disc);
+    height: var(--mu-cal-disc);
+    margin: var(--mu-space-0-5) auto;
+    font-weight: var(--mu-weight-medium);
+  }
+  :where(.mu-cal-day[data-fill]:not([data-pick])) {
+    background: color-mix(in oklab, var(--mu-today) calc((5% + 2.5% * var(--mu-night)) * var(--mu-cal-n)), transparent);
+  }
+  :where(.mu-cal-day[data-fill="1"]) {
+    --mu-cal-n: 1;
+  }
+  :where(.mu-cal-day[data-fill="2"]) {
+    --mu-cal-n: 2;
+  }
+  :where(.mu-cal-day[data-fill="3"]) {
+    --mu-cal-n: 3.4;
+  }
+  :where(.mu-cal[data-fills]) :where(.mu-cal-day[data-today]) {
+    background: var(--mu-today);
+    box-shadow: none;
+    color: var(--mu-today-ink);
+    font-weight: var(--mu-weight-semibold);
+  }
+  /* forced colours clear a tint: a day with something on it keeps an edge, and today a thicker one */
+  @media (forced-colors: active) {
+    :where(.mu-cal-day[data-fill]) {
+      outline: 1px solid GrayText;
+      outline-offset: -1px;
+    }
+    :where(.mu-cal[data-fills]) :where(.mu-cal-day[data-today]) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
   /* what is carried over a day lands on it (`data-land`, set by the calendar it comes from, in its colour) */
   :where(.mu-cal-day[data-land]) {
     background: color-mix(in oklab, var(--mu-cal-land, var(--mu-today)) 24%, transparent);
@@ -309,7 +391,7 @@
     --mu-hit-gap-x: var(--mu-space-1);
     --mu-hit-gap-y: var(--mu-space-1);
     /* a quarter of the weekdays' row and the six weeks, less the three gaps: 51 at a desk, 78 to a finger, both whole */
-    height: calc((var(--mu-size-xs) + 6 * var(--mu-cal-tall) - 3 * var(--mu-space-1)) / 4);
+    height: calc((var(--mu-size-xs) + var(--mu-cal-weeks, 6) * var(--mu-cal-tall) - 3 * var(--mu-space-1)) / 4);
   }
 
   /* the line at the foot, on a 1px rule: what comes next, how many days, and what Escape does. Its words never widen

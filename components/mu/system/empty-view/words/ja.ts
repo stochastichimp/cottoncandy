@@ -6,6 +6,9 @@ import type { WordPack } from "../../core/language";
 const ja = {
   "empty-view": {
     failed: "うまくいきませんでした。何も変更されていません。",
+    missed: "開けませんでした",
+    missedHint: "接続を確認して、もう一度お試しください。",
+    again: "再試行",
   },
 } satisfies WordPack;
 

@@ -1,6 +1,7 @@
 /* ?scene=orders&form=desk|phone&sky=day|night&marks=1 */
 import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
+import { AgentChats } from "../../examples/AgentChats";
 import { CustomersScreen } from "../../examples/CustomersScreen";
 import { FirstDays } from "../../examples/FirstDays";
 import { OrdersScreen } from "../../examples/OrdersScreen";
@@ -17,6 +18,7 @@ const loop = q.get("loop");
 const scene = SCENES[q.get("scene") ?? "orders"]!;
 const form = q.get("form") === "phone" ? "phone" : "desk";
 const DRAW: Record<string, React.ReactNode> = {
+  agents: <AgentChats form={form} />,
   orders: <OrdersScreen form={form} mark="/press/cottoncandy-mark-night.svg" face="/people/lucia.avif" />,
   settings: <SettingsScreen form={form} face="/people/lucia.avif" />,
   customers: <CustomersScreen form={form} faces={Object.fromEntries([["levin", "noa"], ["ruiz", "mateo"], ["iyer", "asha"], ["webb", "arthur"], ["chen", "wei"], ["hart", "callum"]].map(([who, face]) => [who, `/people/${face}.avif`]))} />,

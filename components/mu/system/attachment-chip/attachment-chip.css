@@ -1,0 +1,85 @@
+/* @mu-release 1.0.0 */
+/* ══ Attachment chip: this part's own layout ════════════════
+   The core chip styles itself; this sheet holds its glyph to ink, draws the
+   image thumb and the upload line, in the core's --mu-* tokens. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-attachment-chip {
+    position: relative;
+    display: inline-flex;
+    max-width: 100%;
+    vertical-align: middle;
+  }
+  /* the × (the chip's one button): pushed to the chip's end, so the whole-pixel width the core rounds to puts it on
+     the device grid, not after the words' fraction. Its target runs from the chip's end back over the words to
+     --mu-hit-min (24 to a pointer, 44 to a finger): never past the chip's end, so a row's next chip keeps its own */
+  .mu-attachment-chip [data-slot="chip"] > button {
+    margin-inline-start: auto;
+  }
+  .mu-attachment-chip [data-slot="chip"] > button::after {
+    inset-inline: calc(var(--mu-space-4) + var(--mu-space-1) - var(--mu-hit-min)) calc(-1 * var(--mu-space-1));
+  }
+  /* the glyph stays the chip's ink even when its × is cherry */
+  .mu-attachment-chip-glyph {
+    color: var(--mu-ink-2);
+  }
+  /* the size: plain weight, kept whole while the name cuts */
+  .mu-attachment-chip-size {
+    color: var(--mu-ink-2);
+    font-weight: var(--mu-weight-regular);
+  }
+  /* an image: a 14 thumb in the glyph's place */
+  .mu-attachment-chip-thumb {
+    flex: none;
+    width: var(--mu-icon-sm);
+    height: var(--mu-icon-sm);
+    overflow: hidden;
+    border-radius: var(--mu-r-check);
+    background: linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--mu-ink) 22%, var(--mu-card)),
+      color-mix(in oklab, var(--mu-ink) 8%, var(--mu-card))
+    );
+    box-shadow: inset 0 0 0 1px var(--mu-well-rim);
+  }
+  .mu-attachment-chip-thumb > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* going up: a 2 ink-3 line along the chip's foot, to how far it is (clipped to the chip's corners) */
+  .mu-attachment-chip-load {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: var(--mu-r-chip);
+    pointer-events: none;
+  }
+  .mu-attachment-chip-load > i {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: var(--mu-space-0-5);
+    background: var(--mu-ink-3);
+    transform-origin: left;
+    scale: var(--mu-attachment-chip-p, 0) 1;
+    transition: scale var(--mu-row) var(--mu-ease-out);
+  }
+  :is(:dir(rtl), [dir="rtl"], [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *)))
+    .mu-attachment-chip-load
+    > i {
+    transform-origin: right;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mu-attachment-chip-load > i {
+      transition: none;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) .mu-attachment-chip-load > i {
+    transition: none;
+  }
+}

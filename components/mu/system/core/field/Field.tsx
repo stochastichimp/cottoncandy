@@ -77,6 +77,8 @@ export type FieldProps = Omit<ComponentPropsWithoutRef<"input">, "size"> &
     start?: ReactNode;
     /** A key or a keycap after the words, at an even inset. */
     end?: ReactNode;
+    /** Its well alone, with no edge until it is pointed at or typed in: the one field of a quiet card. */
+    quiet?: boolean;
     /** The value was checked and is fine: a tick draws at the end and the edge turns mint (say so in the hint too).
      * Pass false while it is not, so the well keeps its shape. */
     valid?: boolean;
@@ -305,7 +307,7 @@ const TICK = (
 );
 
 export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
-  { size = 32, start, end, valid, onCommit, onRevert, className, ...rest },
+  { size = 32, start, end, quiet, valid, onCommit, onRevert, className, ...rest },
   ref,
 ) {
   // Enter commits and Escape reverts, after the caller's own keys, never while composing
@@ -332,6 +334,7 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
       ref={own}
       data-mu-system="core"
       data-size={size}
+      data-quiet={quiet || undefined}
       className={cn("mu-field", !framed && !box && className)}
     />
   );
@@ -341,6 +344,7 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
         data-mu-system="core"
         data-slot="field-group"
         data-size={size}
+        data-quiet={quiet || undefined}
         data-valid={(valid && !error) || undefined}
         className={cn("mu-fbox", !framed && className)}
         // a press anywhere on the well (its glyph, the gap, the padding) puts the caret in the field; a key keeps its own

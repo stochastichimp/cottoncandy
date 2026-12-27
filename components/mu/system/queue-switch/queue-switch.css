@@ -1,0 +1,27 @@
+/* @mu-release 1.0.0 */
+/* ══ Queue switch: this part's own layout ═══════════════════
+   The core segmented control styles itself (28; 36 and full width to a
+   finger; in a narrow track its options cut their words); this sheet
+   carries each option's target to the track's edge to a finger. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-queue-switch {
+    display: inline-flex;
+    max-width: 100%;
+    min-width: 0;
+  }
+  /* words longer than the room: both options give way by their width and cut their words at the end (the core
+     segmented control's own narrow track; each full name stays its accessible name), so the chosen one is never the
+     only one cut and neither runs past the track */
+  @media (pointer: coarse) {
+    .mu-queue-switch {
+      display: flex;
+      width: 100%;
+    }
+    .mu-queue-switch > .mu-seg {
+      flex: 1;
+    }
+  }
+}

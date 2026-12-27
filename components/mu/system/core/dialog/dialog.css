@@ -117,6 +117,10 @@
     outline: 0;
     transition: border-color var(--mu-hover) var(--mu-ease-out);
   }
+  /* while its edges come in, the keys come with the foot */
+  :where(.mu-modal[data-closing] > .mu-modal-form) {
+    flex-grow: 1;
+  }
   :where(.mu-modal > .mu-modal-form[data-above]) {
     border-block-start-color: var(--border, var(--mu-wash-edge));
   }

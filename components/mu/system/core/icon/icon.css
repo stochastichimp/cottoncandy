@@ -27,7 +27,9 @@
   /* a glyph that points the way you read (back and forward, a panel's side, reply, send, log in and out, undo and
      redo; Icon marks it data-mirror) turns in right-to-left words; every other glyph keeps its drawing. On `scale`,
      the property a part that turns its own glyph sets (link, pagination, breadcrumb), so none turns twice */
-  :where(.mu-icon[data-mirror]:dir(rtl)) {
+  :where(
+    .mu-icon[data-mirror]:is(:dir(rtl), [dir="rtl"], [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *)))
+  ) {
     scale: -1 1;
   }
 }

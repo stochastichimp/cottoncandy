@@ -26,6 +26,14 @@
     font-weight: var(--mu-weight-regular);
     font-variant-numeric: tabular-nums;
   }
+  /* a key that opens turns what stands at its end, as a chevron; a count and a dot turn back with it, so they stay upright */
+  .mu-nav-item-count,
+  .mu-nav-item-dot {
+    transition: rotate var(--mu-morph) var(--mu-ease-travel);
+  }
+  .mu-nav-item-open[aria-expanded="true"] :is(.mu-nav-item-count, .mu-nav-item-dot) {
+    rotate: -180deg;
+  }
   .mu-nav-item-count[data-tone="ask"] {
     color: var(--mu-ask-ink);
   }

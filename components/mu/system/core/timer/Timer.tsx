@@ -237,12 +237,15 @@ export function useTimer(options: TimerOptions = {}): TimerControl {
 
 /* ── the readout ── */
 /** ms as a running time: 1:42:16, the hours always there so nothing moves when the first one passes; `short` leaves
- *  the seconds out (1:42). In the locale's own figures. */
-export function timerText(ms: number, at?: string, short = false) {
+ *  the seconds out (1:42), and `trimHours` the hours until there is one (7:00). In the locale's own figures. */
+export function timerText(ms: number, at?: string, short = false, trimHours = false) {
   const s = Math.floor(Math.max(0, ms) / SECOND);
   const two = (n: number) => formatNumber(n, { minimumIntegerDigits: 2 }, at);
-  const h = formatNumber(Math.floor(s / 3600), { useGrouping: false }, at);
-  return `${h}:${two(Math.floor(s / 60) % 60)}${short ? "" : `:${two(s % 60)}`}`;
+  const plain = (n: number) => formatNumber(n, { useGrouping: false }, at);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor(s / 60) % 60;
+  if (trimHours && !short && !h) return `${plain(m)}:${two(s % 60)}`;
+  return `${plain(h)}:${two(m)}${short ? "" : `:${two(s % 60)}`}`;
 }
 
 export const TIMER_LABELS = {
@@ -263,6 +266,8 @@ export type TimerReadoutProps = Omit<ComponentPropsWithoutRef<"span">, "children
   dot?: boolean;
   /** Hours and minutes only (1:42). */
   short?: boolean;
+  /** No hours until the first has passed (7:00, then 1:07:00), for what is mostly shorter; not with `short`. */
+  trimHours?: boolean;
   /** The host's clock against this browser's, in ms, as `useTimer`'s. */
   offset?: number;
   /** A fixed moment (ms) to show it at, with no tick: a still, a picture, a printed page. */
@@ -271,7 +276,7 @@ export type TimerReadoutProps = Omit<ComponentPropsWithoutRef<"span">, "children
 };
 /** A timer's time, live. It ticks on its own, so the page round it never draws again. */
 export const TimerReadout = forwardRef<HTMLSpanElement, TimerReadoutProps>(function TimerReadout(
-  { value, size = 13, dot = size !== 32, short, offset = 0, at, labels, className, ...rest },
+  { value, size = 13, dot = size !== 32, short, trimHours, offset = 0, at, labels, className, ...rest },
   ref,
 ) {
   const words = useWords("core-timer", TIMER_LABELS, labels);
@@ -299,7 +304,7 @@ export const TimerReadout = forwardRef<HTMLSpanElement, TimerReadoutProps>(funct
     >
       {dot && <span className="mu-timer-dot" aria-hidden="true" />}
       <span className="mu-timer-time" aria-hidden="true">
-        {timerText(ms, locale, short)}
+        {timerText(ms, locale, short, trimHours)}
       </span>
     </span>
   );

@@ -120,7 +120,15 @@
   .mu-data-table :where(.mu-scroll[data-overflow-x-end] > [data-slot="scroll-area-view"]) {
     mask-image: linear-gradient(to left, transparent, var(--mu-ink) var(--mu-data-table-gutter));
   }
-  .mu-data-table :where(.mu-scroll[data-overflow-x-end]:dir(rtl) > [data-slot="scroll-area-view"]) {
+  .mu-data-table
+    :where(
+      .mu-scroll[data-overflow-x-end]:is(
+          :dir(rtl),
+          [dir="rtl"],
+          [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *))
+        )
+        > [data-slot="scroll-area-view"]
+    ) {
     mask-image: linear-gradient(to right, transparent, var(--mu-ink) var(--mu-data-table-gutter));
   }
 
@@ -283,7 +291,11 @@
     opacity: 0;
     transition: opacity var(--mu-fast) var(--mu-ease-out);
   }
-  .mu-data-table :where(.mu-table [data-stuck="last"]:dir(rtl))::after {
+  .mu-data-table
+    :where(
+      .mu-table
+        [data-stuck="last"]:is(:dir(rtl), [dir="rtl"], [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *)))
+    )::after {
     background: linear-gradient(to left, color-mix(in oklab, var(--mu-ink) 8%, transparent), transparent);
   }
   .mu-data-table :where(.mu-scroll[data-overflow-x-start] .mu-table [data-stuck="last"])::after {

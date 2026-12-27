@@ -22,7 +22,7 @@
     font-size: var(--mu-text-sm);
     line-height: var(--mu-leading-sm);
   }
-  :where(.mu-progress:dir(rtl)) {
+  :where(.mu-progress:is(:dir(rtl), [dir="rtl"], [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *)))) {
     --mu-progress-way: -1;
   }
   :where(.mu-progress-head, .mu-progress-error) {
@@ -152,6 +152,10 @@
     fill: none;
     stroke-width: var(--mu-space-0-5);
     stroke-linecap: round;
+  }
+  /* beside a line of bold words, 28: a line of 4 */
+  :where(.mu-progress-ring[data-size="28"]) {
+    stroke-width: var(--mu-space-1);
   }
   /* a ring round a mark (middle): both in one cell, the mark on the ring's centre (a 16 at 9 in the 34, a 20 at 7), still
      while the ring turns */

@@ -9,7 +9,6 @@
     --mu-scroll-fade: var(--mu-space-6);
     --mu-scroll-fade-end: var(--mu-space-6);
     --mu-scroll-linger: 300ms; /* after the 500 the bar is held: it fades 800 after the last move */
-    position: relative;
     display: grid;
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     min-width: 0;
@@ -55,7 +54,14 @@
       transparent
     );
   }
-  :where(.mu-scroll[data-fade][data-orientation="horizontal"]:dir(rtl)) > :where(.mu-scroll-view) {
+  :where(
+      .mu-scroll[data-fade][data-orientation="horizontal"]:is(
+        :dir(rtl),
+        [dir="rtl"],
+        [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *))
+      )
+    )
+    > :where(.mu-scroll-view) {
     mask-image: linear-gradient(
       to left,
       transparent,
@@ -65,24 +71,19 @@
     );
   }
 
-  /* the bar: an 8 lane 2 from the edge; the thumb 6 at rest (scaled .75), 8 under the pointer or a drag */
+  /* the bar: an 8 lane 2 from the edge; the thumb 6 at rest (scaled .75), 8 under the pointer or a drag. Its place,
+     the thumb's length and no touch panning are Base UI's own, set on the elements */
   :where(.mu-scroll-bar) {
-    position: absolute;
     display: flex;
     margin: var(--mu-space-0-5);
     opacity: 0;
-    touch-action: none;
     transition: opacity var(--mu-hover) var(--mu-ease-out) var(--mu-scroll-linger);
   }
   :where(.mu-scroll-bar[data-orientation="vertical"]) {
-    inset-block: 0;
-    inset-inline-end: 0;
     width: var(--mu-space-2);
     justify-content: center;
   }
   :where(.mu-scroll-bar[data-orientation="horizontal"]) {
-    inset-inline: 0;
-    inset-block-end: 0;
     height: var(--mu-space-2);
     align-items: center;
   }
@@ -99,12 +100,10 @@
   }
   :where(.mu-scroll-bar[data-orientation="vertical"]) > :where(.mu-scroll-thumb) {
     width: 100%;
-    height: var(--scroll-area-thumb-height);
     scale: 0.75 1;
   }
   :where(.mu-scroll-bar[data-orientation="horizontal"]) > :where(.mu-scroll-thumb) {
     height: 100%;
-    width: var(--scroll-area-thumb-width);
     scale: 1 0.75;
   }
   @media (hover: hover) and (pointer: fine) {

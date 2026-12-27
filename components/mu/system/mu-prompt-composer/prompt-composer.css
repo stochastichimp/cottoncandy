@@ -1,0 +1,279 @@
+/* @mu-release 1.0.0 */
+/* ══ Prompt composer: this item's own layout ═══════════════
+   The core's card, textarea, keys and keycaps style themselves, and so do
+   the attachment chip and the queue switch; this sheet places them, in the
+   core's --mu-* tokens. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-prompt-composer {
+    /* one line of words is as tall as the keys beside it (36): 8 above and below at 14/20, 7 at a finger's 16/22, so
+       the keys sit the card's 8 from every edge near them */
+    --mu-prompt-composer-pad-y: calc((var(--mu-size-lg) - var(--mu-leading-input)) / 2);
+  }
+  .mu-prompt-composer-card.mu-card {
+    inline-size: min(var(--mu-width-lg), 100%);
+    padding: var(--mu-space-2);
+    color: var(--mu-ink);
+    font-family: var(--mu-font-body);
+  }
+  .mu-prompt-composer[data-width="fill"] .mu-prompt-composer-card.mu-card {
+    inline-size: 100%;
+  }
+  /* focus anywhere in it, or a file held over it: the field's own focus edge, on the card's tone layer (it fades) */
+  .mu-prompt-composer:focus-within .mu-prompt-composer-card.mu-card,
+  .mu-prompt-composer[data-drop] .mu-prompt-composer-card.mu-card {
+    --mu-tone: var(--mu-field-on);
+  }
+
+  /* the files, and the switch while it works: the row grows in over the words, so they glide down to make room */
+  .mu-prompt-composer-above {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr;
+    padding-block-end: var(--mu-space-2);
+  }
+  .mu-prompt-composer-above:not([data-still]) {
+    animation: mu-prompt-composer-grow var(--mu-grow) var(--mu-ease-travel) backwards;
+  }
+  /* cut at the row's foot while it grows, so nothing in it lies over the words; whole again after */
+  .mu-prompt-composer-above:not([data-still]) > .mu-prompt-composer-ctx {
+    animation: mu-prompt-composer-clip var(--mu-grow) var(--mu-ease-travel);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mu-prompt-composer-above:not([data-still]),
+    .mu-prompt-composer-above:not([data-still]) > .mu-prompt-composer-ctx {
+      animation: none;
+    }
+  }
+  /* the same where an app asks for less motion (data-mu-motion="reduce" on <html> or the screen root) */
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts))
+    .mu-prompt-composer-above:not([data-still]),
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts))
+    .mu-prompt-composer-above:not([data-still])
+    > .mu-prompt-composer-ctx {
+    animation: none;
+  }
+  .mu-prompt-composer-ctx {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mu-space-1-5);
+    min-width: 0;
+    min-height: 0;
+  }
+  .mu-prompt-composer-file {
+    max-width: 100%;
+  }
+  .mu-prompt-composer-queue {
+    margin-inline-start: auto;
+  }
+
+  .mu-prompt-composer-line {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--mu-space-2);
+  }
+  .mu-prompt-composer-field {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+  /* the card is the field: the textarea gives up its well and edge, and keeps its type and growth */
+  .mu-prompt-composer .mu-textarea,
+  .mu-prompt-composer .mu-textarea:focus-visible {
+    min-height: calc(var(--mu-leading-input) + 2 * var(--mu-prompt-composer-pad-y));
+    max-height: calc(var(--mu-textarea-rows, 8) * var(--mu-leading-input) + 2 * var(--mu-prompt-composer-pad-y));
+    padding-block: var(--mu-prompt-composer-pad-y);
+    padding-inline: var(--mu-space-1);
+    background: none;
+    box-shadow: none;
+  }
+  /* the empty field's words, one line: a clause after the first comma that the row can't hold wraps onto a second
+     line, out of sight, so a narrow field shows the words before it whole and never a keycap cut in two */
+  .mu-prompt-composer-hint {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    row-gap: 100%; /* a second line starts past the box: never drawn */
+    padding: var(--mu-prompt-composer-pad-y) var(--mu-space-1);
+    overflow: hidden;
+    font-size: var(--mu-text-input);
+    line-height: var(--mu-leading-input);
+    color: var(--mu-ink-3);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .mu-prompt-composer-say {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mu-prompt-composer-more {
+    flex: none;
+  }
+  .mu-prompt-composer-hint .mu-keycap {
+    margin-inline: var(--mu-space-0-5);
+  }
+  .mu-prompt-composer-voice.mu-key,
+  .mu-prompt-composer-dictate.mu-key:not([aria-pressed="true"]) {
+    color: var(--mu-ink-2);
+  }
+  /* listening: four bars in the glyph's 20, rising and falling out of step; still, at their middle, under reduced
+     motion */
+  .mu-prompt-composer-bars {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--mu-space-0-5);
+    inline-size: var(--mu-icon-md);
+    block-size: var(--mu-icon-md);
+  }
+  .mu-prompt-composer-bars > i {
+    inline-size: var(--mu-space-0-5);
+    block-size: var(--mu-space-3);
+    border-radius: var(--mu-r-pill);
+    background: currentColor;
+    scale: 1 0.5;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .mu-prompt-composer-bars > i {
+      animation: mu-prompt-composer-hear calc(var(--mu-turn) / 2) var(--mu-ease-travel) infinite alternate;
+    }
+    .mu-prompt-composer-bars > i:nth-child(2) {
+      animation-delay: calc(var(--mu-turn) * -0.31);
+    }
+    .mu-prompt-composer-bars > i:nth-child(3) {
+      animation-delay: calc(var(--mu-turn) * -0.17);
+    }
+    .mu-prompt-composer-bars > i:nth-child(4) {
+      animation-delay: calc(var(--mu-turn) * -0.42);
+    }
+  }
+  /* Stop takes the send key's place, so it has the send key's corner, not a raised icon key's: the shape holds as one
+     turns into the other */
+  .mu-prompt-composer-halt {
+    --mu-key-r: var(--mu-r-key-md);
+  }
+  /* the context meter with nothing to open: the 36 square a key there would take, the ring in its middle */
+  span.mu-prompt-composer-context {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--mu-size-lg);
+    block-size: var(--mu-size-lg);
+  }
+  /* what fills the context, over its ring: as wide as a card and as tall as the room above the box */
+  .mu-prompt-composer-panel.mu-float {
+    inline-size: min(calc(var(--mu-width-sm) * 1.2), var(--available-width));
+    max-block-size: calc(var(--available-height) - var(--mu-float-safe));
+  }
+  .mu-prompt-composer-panel.mu-float[data-small] {
+    inline-size: min(300px, var(--available-width));
+    padding: var(--mu-space-3);
+  }
+  /* the start item (an agent picker) sits with the keys, at their foot */
+  .mu-prompt-composer-start {
+    display: flex;
+    flex: none;
+    min-width: 0;
+  }
+  /* a 36 key there led by a 24 face: the face at an even 6 from the key's edges (the quiet key's padding is its own
+     less 4, so 10 here), so it sits as far from the card's side as from its foot */
+  .mu-prompt-composer-start > .mu-key[data-size="36"]:has(.mu-bot, .mu-avatar) {
+    --mu-key-pad: calc((var(--mu-size-lg) - var(--mu-size-xs)) / 2 + var(--mu-space-1));
+    /* the key's width is whole and its words' aren't: the part of a pixel left goes between them, so the face and
+       the chevron sit on whole pixels */
+    justify-content: space-between;
+  }
+
+  /* stacked: the words on a line of their own, over a row of keys 4 apart; the words start where the + glyph does
+     (the card's 8, the field's 4 and 4 more), and the first key after the words goes to the row's end */
+  .mu-prompt-composer[data-layout="stacked"] .mu-prompt-composer-line {
+    flex-wrap: wrap;
+    gap: var(--mu-space-1);
+  }
+  .mu-prompt-composer[data-layout="stacked"] .mu-prompt-composer-field {
+    flex-basis: 100%;
+    order: -1;
+  }
+  .mu-prompt-composer[data-layout="stacked"] .mu-prompt-composer-field + :not([data-base-ui-focus-guard]),
+  .mu-prompt-composer[data-layout="stacked"] .mu-prompt-composer-field + [data-base-ui-focus-guard] + * {
+    margin-inline-start: auto;
+  }
+  .mu-prompt-composer[data-layout="stacked"] .mu-textarea,
+  .mu-prompt-composer[data-layout="stacked"] .mu-textarea:focus-visible,
+  .mu-prompt-composer[data-layout="stacked"] .mu-prompt-composer-hint {
+    padding-inline: var(--mu-space-2);
+  }
+  /* on its own line, or with no key before it, the field meets the card's corners: concentric with them, 8 in */
+  .mu-prompt-composer[data-layout="stacked"] .mu-textarea,
+  .mu-prompt-composer-field:first-child .mu-textarea {
+    border-radius: calc(var(--mu-r-card) - var(--mu-space-2));
+  }
+  /* stacked, where its page is short (the page names itself the size container mu-composer-page): at rest, with nothing
+     typed or attached, it is one line of keys and words; the first letter or file opens the two rows. The field stays
+     the same element, so the caret never leaves it */
+  @container mu-composer-page (height < 600px) {
+    .mu-prompt-composer[data-layout="stacked"]:has(.mu-prompt-composer-hint):not(:has(.mu-prompt-composer-ctx)) {
+      .mu-prompt-composer-line {
+        flex-wrap: nowrap;
+      }
+      .mu-prompt-composer-field {
+        flex-basis: 0;
+        order: 0;
+      }
+    }
+  }
+
+  /* why it is off, or where the link is: a quiet line under the card, at the field's inset; nothing while it's empty */
+  .mu-prompt-composer-why {
+    margin: 0;
+    padding-inline: var(--mu-space-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    color: var(--mu-ink-3);
+  }
+  .mu-prompt-composer-why:not(:empty) {
+    padding-block-start: var(--mu-space-1-5);
+  }
+
+  /* a phone: the queue switch takes its own line under the files; stacked, the words' line is wide enough for the
+     clause after the comma, but a finger has no keycaps (the core hides them), so a clause that names one goes */
+  @media (pointer: coarse) {
+    .mu-prompt-composer[data-layout="stacked"] .mu-prompt-composer-more:has(.mu-keycap) {
+      display: none;
+    }
+    .mu-prompt-composer-queue {
+      flex-basis: 100%;
+      margin-inline-start: 0;
+    }
+  }
+}
+
+@keyframes mu-prompt-composer-grow {
+  from {
+    grid-template-rows: 0fr;
+    padding-block-end: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes mu-prompt-composer-clip {
+  from,
+  to {
+    overflow: clip;
+  }
+}
+
+@keyframes mu-prompt-composer-hear {
+  from {
+    scale: 1 0.25;
+  }
+  to {
+    scale: 1 1;
+  }
+}

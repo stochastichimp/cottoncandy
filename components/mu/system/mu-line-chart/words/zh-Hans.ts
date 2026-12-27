@@ -11,6 +11,8 @@ const zhHans = {
     value: "{name} {v}",
     actual: "目前",
     expected: "预计",
+    undo: "撤销",
+    refused: "操作未完成。未做任何更改。",
   },
 } satisfies WordPack;
 

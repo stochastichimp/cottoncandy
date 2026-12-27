@@ -239,18 +239,24 @@ export function handoff(ms: number) {
    are the stops a layer sets before and after itself to send Tab round: they stand outside it, and are part of it */
 const CONTROL = "button, a[href], input, select, textarea, [tabindex]:not([tabindex='-1'])";
 const ROW = "[role=row], tr, li, [data-row]";
-let used: { el: Element | null; next: Element | null; prev: Element | null } = { el: null, next: null, prev: null };
+type Used = { el?: Element; next?: Element | null; prev?: Element | null };
+let used: Used = {};
+// the same inside each layer: what opened one over it that has no trigger (a dialog from the menu of a sheet's row)
+const within = new WeakMap<Element, Used>();
 // from the module's load, so the press that opens the first layer is noted too
 if (typeof document !== "undefined") {
   const note = (e: Event) => {
     const t = e.target;
-    if (!(t instanceof Element) || t.closest("[data-mu-layer], [data-base-ui-focus-guard], .mu-toasts")) return;
+    if (!(t instanceof Element) || t.closest("[data-base-ui-focus-guard], .mu-toasts")) return;
     // a row the keys reach takes focus before its list makes it the one stop, so it is no control yet: read first, or
     // the region that scrolls round the rows would be the nearest one
     const el = e.type === "focusin" && t.matches(`:is(${ROW}):focus-visible`) ? t : t.closest(CONTROL);
     if (!el) return;
     const row = t.closest(ROW);
-    used = { el, next: row?.nextElementSibling ?? null, prev: row?.previousElementSibling ?? null };
+    const now = { el, next: row?.nextElementSibling, prev: row?.previousElementSibling };
+    const layer = t.closest("[data-mu-layer]");
+    if (layer) within.set(layer, now);
+    else used = now;
   };
   document.addEventListener("focusin", note, true);
   document.addEventListener("pointerdown", note, true);
@@ -259,11 +265,13 @@ if (typeof document !== "undefined") {
  * carries its light from it and grows from it). */
 export const opener = () => (used.el?.isConnected ? used.el : null);
 
-/* the opener has gone: the row after its row (or before it, at the end), else the page's heading */
-function fallback(): boolean {
-  const row = [used.next, used.prev].find((r) => r?.isConnected && r.getClientRects().length);
+/* the opener has gone: the row after its row (or before it, at the end), else the sheet or dialog it stood in, else the
+   page's heading */
+function fallback(was = used, layer?: Element): boolean {
+  const row = [was.next, was.prev].find((r) => r?.isConnected && r.getClientRects().length);
   const to =
     (row && (row.matches(CONTROL) ? row : (row.querySelector(CONTROL) ?? (row.matches("[tabindex]") ? row : null)))) ??
+    layer ??
     document.querySelector("main h1") ??
     document.querySelector("h1");
   if (!(to instanceof HTMLElement)) return true;
@@ -274,19 +282,33 @@ function fallback(): boolean {
 
 /** Where focus goes when a layer shuts (a popup's finalFocus): back to its opener, with a ring only when the last
  * input was a key (focusBy), so a picked row or a press leaves none. A layer with no trigger (opened from state) takes
- * the last control used outside a layer as its opener. Focus the person moved elsewhere (a press on another control)
+ * the last control used outside a layer as its opener; over a sheet or a dialog still open, the last one used in
+ * that. Focus the person moved elsewhere (a press on another control)
  * stays there. An opener that has left the page hands focus to the row after its row (or before it), else the page's
  * heading, else Base UI's own fallback. */
 export const giveBack = (to: { current: Element | null }) => (): boolean => {
-  const el = to.current ?? used.el;
-  if (!(el instanceof HTMLElement) || !el.isConnected) return fallback();
+  // the sheet or dialog still open under it: focus never goes behind it (the one shutting is closed by now, and a free
+  // sheet holds nothing)
+  const under = [...document.querySelectorAll("[data-mu-layer][role$=dialog]:not([data-closed], [data-free] *)")].pop();
+  const was = (under && within.get(under)) ?? used;
+  const el = to.current ?? was.el;
+  const lost = () => !document.activeElement || document.activeElement === document.body;
+  // a sheet taken off the page as it shuts still looks open here: a frame later, focus goes to the page instead
+  if (under)
+    requestAnimationFrame(() => {
+      if (under.isConnected && !under.matches("[data-closed]")) return;
+      if (!lost() && !under.contains(document.activeElement)) return;
+      if (used.el instanceof HTMLElement && used.el.isConnected) focusBy(used.el);
+      else fallback();
+    });
+  if (!(el instanceof HTMLElement) || !el.isConnected) return fallback(was, under);
   const a = document.activeElement;
   if (a && a !== document.body && !a.closest("[data-mu-layer]")) return false;
   focusBy(el);
   // the opener can leave the page in the same update that shut its layer (a row deleted from its own menu): look
   // again a frame later
   requestAnimationFrame(() => {
-    if (!el.isConnected && (!document.activeElement || document.activeElement === document.body)) fallback();
+    if (!el.isConnected && lost()) fallback(was, under);
   });
   return false;
 };

@@ -6,9 +6,9 @@ import type { WordPack } from "../../../core/language";
 const ja = {
   "appearance-block": {
     title: "外観",
-    untouched: "まだ変更はありません。明るさと動きはこのデバイスの設定に従います。",
+    untouched: "まだ変更はありません。外観モードと動きはこのデバイスの設定に従います。",
     look: "見た目",
-    light: "明るさ",
+    light: "外観モード",
     lightHint: "「デバイスに合わせる」で昼と夜が自動で切り替わります。",
     device: "デバイスに合わせる",
     day: "昼",

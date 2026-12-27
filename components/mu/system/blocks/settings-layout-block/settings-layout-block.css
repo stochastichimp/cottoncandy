@@ -57,7 +57,8 @@
   .mu-settings-layout-block-nav-head[data-brand] > [data-slot="segmented"] {
     flex: 1;
   }
-  .mu-settings-layout-block-nav-head[data-brand]
+  /* no search between them: the list keeps its distance from the switch */
+  .mu-settings-layout-block-nav-head
     + .mu-settings-layout-block-nav-scroll
     > *
     > *

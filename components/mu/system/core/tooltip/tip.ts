@@ -30,6 +30,8 @@ import { handoff } from "../float";
 import { composing, longPress } from "../input";
 import type { LayerProps } from "./layer";
 
+type TipSide = LayerProps["side"];
+
 /** While a tooltip is open, or within 300ms of one closing, the next shows at once and without its fade. */
 export const tips = handoff(300);
 
@@ -171,7 +173,7 @@ const BESIDE = new Set(["input", "textarea", "select", "img"]);
  *  an input or a textarea, gets it just after itself); the child is one element that takes children as a list. The
  *  tip sits beside the control, never round it, so a reason that comes or goes never draws the control anew: it keeps
  *  its focus. */
-export function OffReason({ reason, children }: { reason?: string; children: ReactElement }) {
+export function OffReason({ reason, side, children }: { reason?: string; side?: TipSide; children: ReactElement }) {
   const id = useId();
   const wrapped = useContext(InTooltip);
   const p = children.props as { "aria-describedby"?: string; title?: string; children?: ReactNode };
@@ -183,11 +185,17 @@ export function OffReason({ reason, children }: { reason?: string; children: Rea
     ? { "aria-describedby": [p["aria-describedby"], id].filter(Boolean).join(" "), ...(own && { title: undefined }) }
     : {};
   const el = beside ? cloneElement(children, props) : cloneElement(children, props, p.children, line);
-  return createElement(Fragment, null, el, beside && line, own && createElement(OffTip, { line: id, beside, reason }));
+  return createElement(
+    Fragment,
+    null,
+    el,
+    beside && line,
+    own && createElement(OffTip, { line: id, beside, reason, side }),
+  );
 }
 
 /* the reason's tip, anchored to the control its hidden line sits in */
-function OffTip({ line, beside, reason }: { line: string; beside: boolean; reason: string }) {
+function OffTip({ line, beside, reason, side }: { line: string; beside: boolean; reason: string; side?: TipSide }) {
   const at = useRef<HTMLElement | null>(null);
   const [shown, setShown] = useState(false);
   // open now, for Esc: the key is spent only on a tip that was open
@@ -258,7 +266,7 @@ function OffTip({ line, beside, reason }: { line: string; beside: boolean; reaso
     else tips.closed(me);
     return () => tips.closed(me);
   }, [shown, me]);
-  return L && createElement(L, { at: get, open: shown, onClose: () => setShown(false), words: reason });
+  return L && createElement(L, { at: get, open: shown, onClose: () => setShown(false), words: reason, side });
 }
 
 /** An icon key's name (and its shortcut) for a control that draws itself (the core Key): the core Tooltip's rest
@@ -269,9 +277,15 @@ export function useNameTip(
   at: RefObject<HTMLElement | null>,
   {
     on,
+    side = "top",
     open,
     onOpenChange,
-  }: { on: boolean; open: boolean; onOpenChange: (open: boolean, why?: "focus" | "dismiss" | "hover") => void },
+  }: {
+    on: boolean;
+    side?: TipSide;
+    open: boolean;
+    onOpenChange: (open: boolean, why?: "focus" | "dismiss" | "hover") => void;
+  },
 ) {
   const [quick, setQuick] = useState(false);
   // how it last opened or shut (a keyboard focus, a dismissal) or that it showed in a hand-off: Base UI's data-instant
@@ -504,7 +518,7 @@ export function useNameTip(
         onClose: (why?: string) => time.set(false, why === "escape-key" ? "dismiss" : undefined),
         words,
         shortcut,
-        side: "top",
+        side,
         handoff: quick,
         instant: open && after ? "delay" : how,
         onHover: time.hover,

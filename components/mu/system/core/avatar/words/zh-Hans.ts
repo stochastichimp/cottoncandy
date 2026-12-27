@@ -22,6 +22,7 @@ const zhHans = {
     left: "{name}已离开",
     show: "另外{n}人：查看是谁",
     others: "和另外{n}人",
+    othersOne: "和另外{n}人",
   },
 } satisfies WordPack;
 

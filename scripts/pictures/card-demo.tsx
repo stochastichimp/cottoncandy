@@ -1,5 +1,7 @@
 /* ?card=<id> : a piece's own demo from the library (LIB), bare, for the pieces the website has no display for. */
-import { type ComponentType, Suspense, lazy, useRef } from "react";
+import { type ComponentType, Suspense, lazy, useLayoutEffect, useRef } from "react";
+import { AgentTasksApp } from "../../components/mu/system/apps/agent-tasks-app/AgentTasksApp";
+import { useSampleAgents } from "../../components/mu/system/apps/agent-tasks-app/sample-agents";
 import { Card } from "../../components/mu/system/core/card/Card";
 import { ChipRow } from "../../components/mu/system/core/chip-row/ChipRow";
 import { TableGap, useRowWindow } from "../../components/mu/system/core/row-window/RowWindow";
@@ -64,7 +66,20 @@ function Profit() {
     </div>
   );
 }
-const OWN: Record<string, ComponentType> = { "insight-card": Profit, "core-chip-row": Invited, "core-row-window": Orders };
+const ME = { id: "me", name: "Asha" };
+/* a whole window, in the look of the page's other pictures, made smaller to be read here */
+function Tasks() {
+  useLayoutEffect(() => {
+    document.documentElement.dataset.muLook = "modern";
+    document.documentElement.dataset.muSurface = "ours";
+  }, []);
+  return (
+    <div className="grid h-[800px] w-[1280px] overflow-hidden rounded-[14px]" style={{ zoom: 0.74 }}>
+      <AgentTasksApp agents={useSampleAgents(ME)} me={ME} links={false} />
+    </div>
+  );
+}
+const OWN: Record<string, ComponentType> = { "agent-tasks-app": Tasks, "insight-card": Profit, "core-chip-row": Invited, "core-row-window": Orders };
 
 // biome-ignore lint: vite's own glob, read at build time
 const DEMOS = (import.meta as any).glob(["@lib/registry/mu/*/demo.tsx", "@lib/registry/mu/system/*/demo.tsx", "@lib/registry/mu/system/core/*/demo.tsx"]) as Record<string, () => Promise<{ default: ComponentType }>>;

@@ -28,6 +28,11 @@
    dot was, the meter with its words; the page beside it follows. An app
    shares one fold and its meters with every page (`NavRailShare`). Under
    the frame's 1144 it is icons alone.
+   `openSize={208}` is a slimmer side for an app whose side holds more than
+   places: its rows are 32 and 2 apart, open and folded, its glyphs on the
+   same line in both. `over` stands above the places (the app's name, Find,
+   the fold key at that row's end) and `under` below them (a person's own
+   lists); each is told whether the side is open.
    A region only moves the meters: `loading` stands two 20 bones in their
    place in the core skeleton, `empty` (no provider yet) leaves it empty;
    the dots are data.
@@ -187,6 +192,8 @@ export const NavRailShare = Shared.Provider;
 /** What is shared here (a page that would show the same meter itself leaves it to the rail). */
 export const useNavRailShare = () => useContext(Shared);
 
+type RailSlot = ReactNode | ((where: { open: boolean }) => ReactNode);
+
 export type NavRailBlockProps = Omit<ComponentProps<"nav">, "children" | "title"> &
   NavRailFold & {
     /** The places, in order: the top ones first, then the foot's (`foot`). */
@@ -207,6 +214,13 @@ export type NavRailBlockProps = Omit<ComponentProps<"nav">, "children" | "title"
     onPick?: (place: string, row: string) => unknown;
     /** Your router's link for a place with an href (the core key's `render`). */
     renderLink?: (place: NavRailPlace) => ReactElement;
+    /** How wide it opens: 240, or 208 with every row 32 high and 2 apart, for a side that holds more than places. */
+    openSize?: 240 | 208;
+    /** What stands over the places (the app's name, a key that finds). Given as a function, it is told whether the side is
+     *  open to its words. A desk only. */
+    over?: RailSlot;
+    /** What stands under the places, in the same column (a person's own lists), told the same. A desk only. */
+    under?: RailSlot;
     /** The provider meters, at the top of the foot (a desk only). */
     meters?: ReactNode;
     /** The bell, after the meters (a desk only): a notifications block's bell and its panel. */
@@ -235,6 +249,9 @@ export function NavRailBlock(props: NavRailBlockProps) {
     onOpen,
     onPick,
     renderLink,
+    openSize = 240,
+    over,
+    under,
     meters,
     bell,
     workspace,
@@ -388,6 +405,7 @@ export function NavRailBlock(props: NavRailBlockProps) {
   };
   const top = desk.filter((p) => !p.foot);
   const foot = desk.filter((p) => p.foot);
+  const slot = (what: RailSlot) => (typeof what === "function" ? what({ open: wide }) : what);
   return (
     <nav
       data-slot="nav-rail-block"
@@ -401,6 +419,7 @@ export function NavRailBlock(props: NavRailBlockProps) {
       data-open={isOpen || undefined}
       data-wide={wide || undefined}
       data-moves={side.moving || undefined}
+      data-slim={openSize === 208 || undefined}
       className={cn("mu-nav-rail-block", className)}
     >
       <SideOpen.Provider value={wide}>
@@ -411,13 +430,16 @@ export function NavRailBlock(props: NavRailBlockProps) {
               intent="ghost"
               icon={<Icon icon={PanelLeft} size={16} />}
               label={isOpen ? words.fold : words.open}
+              tipSide="inline-end"
               shortcut={side.signs}
               aria-expanded={isOpen}
               onClick={() => side.fold(isOpen)}
             />
           </div>
         )}
+        {over != null && <div className="mu-nav-rail-block-over">{slot(over)}</div>}
         {top.length > 0 && <ul className="mu-nav-rail-block-places">{top.map(key)}</ul>}
+        {under != null && <div className="mu-nav-rail-block-under">{slot(under)}</div>}
         <ul className="mu-nav-rail-block-places" data-foot>
           {/* the meters' slot: one core skeleton, their bones while the rail loads (it holds them its least time and says
             when they land), nothing before a provider (empty) */}

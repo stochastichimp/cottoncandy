@@ -90,12 +90,23 @@
   }
   .dp-goo {
     position: absolute;
+    /* 56 past the root above and below, so the reach, swell and droplet are never cut by the filter's box */
+    inset: -56px 0;
     pointer-events: none;
     filter: var(--drop-pill-goo) drop-shadow(0 10px 14px var(--drop-pill-shadow-far))
       drop-shadow(0 2px 3px var(--drop-pill-shadow-near));
   }
+  .dp-air {
+    position: absolute;
+    inset: -56px 0 100%; /* from the goo's own top, so the droplet stands where it does in there */
+    overflow: hidden;
+    pointer-events: none;
+  }
   .dp-blob {
     position: absolute;
+    /* on the pill's own middle: a taller body (the swell) stands out as far above as below */
+    inset-block: 56px;
+    margin-block: auto;
     border-radius: 999px;
     background-color: var(--drop-pill-body);
     box-shadow: inset 0 1px 0 var(--drop-pill-rim); /* the lit top edge; the filter keeps it */
@@ -149,9 +160,8 @@
     --drop-pill-fill: var(--drop-pill-ok);
   }
   .dp-drop {
+    margin-block: 0;
     background-color: var(--drop-pill-ok);
-  }
-  .dp-drop {
     width: 18px;
     height: 18px;
     transform: translateY(14px) scale(0.6);
@@ -326,6 +336,9 @@
 
   .dp-rider {
     position: absolute;
+    top: 50%;
+    left: 0;
+    translate: -50% -50%;
     width: 26px;
     height: 26px;
     /* flex, not grid: a tag wider than 26 overflows both sides evenly, so it stays centred on the swell */
@@ -357,6 +370,8 @@
 
   .dp-bead {
     position: absolute;
+    inset-block: 0;
+    margin-block: auto;
     display: grid;
     place-items: center;
     color: var(--card-foreground);
@@ -379,6 +394,7 @@
     stroke: var(--drop-pill-track);
   }
   .dp-arc {
+    stroke-dasharray: 1;
     stroke: var(--drop-pill-ok);
     transform: rotate(-90deg);
     transform-origin: 50% 50%;

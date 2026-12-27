@@ -101,6 +101,28 @@ const answers = () => {
   return unsaved.findLast((b) => at && near(b)?.contains(at)) ?? unsaved.findLast((b) => !b.off());
 };
 
+/** What was typed on pages that come and go (a settings page's sections), held above them until it is saved: spread
+ *  `unsaved(id, saved, onDraftChange)` on each page's form. `saved` is what the form changes, its words or its fields:
+ *  once that says the same, the draft is let go. */
+export function useUnsaved() {
+  const [held, setHeld] = useState<Record<string, unknown>>({});
+  return <T,>(id: string, now: unknown, told?: (draft: T) => void) => {
+    const draft = held[id] as T | undefined;
+    const same =
+      draft && typeof draft === "object"
+        ? Object.entries(draft).every(([k, v]) => v === (now as Record<string, unknown> | undefined)?.[k])
+        : draft === now;
+    if (draft !== undefined && same) setHeld({ ...held, [id]: undefined });
+    return {
+      defaultDraft: same ? undefined : draft,
+      onDraftChange: (next: T) => {
+        setHeld((was) => ({ ...was, [id]: next }));
+        told?.(next);
+      },
+    };
+  };
+}
+
 type Face = { kind: "count" | "saved" | "failed"; words: string };
 
 /** A dirty form's one place to save: the count, Discard and Save; ⌘S saves; a saved tick, then away. */

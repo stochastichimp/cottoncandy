@@ -45,8 +45,8 @@ const Across = createContext<"horizontal" | "vertical">("horizontal");
 export type ToolbarProps = Omit<ComponentPropsWithoutRef<"div">, "role"> & {
   /** What the tools act on, for a screen reader ("Text"). */
   label: string;
-  /** well: keys in a well; bare: on a card's title line. */
-  variant?: "well" | "bare";
+  /** well: keys in a well; bare: on a card's title line; standalone: over a page, at its foot, its keys 32 in a 48 pill. */
+  variant?: "well" | "bare" | "standalone";
   /** horizontal (a row, ← →) or vertical (a column at a panel's side, ↑ ↓; its separators lie flat). */
   orientation?: "horizontal" | "vertical";
 };
@@ -75,7 +75,7 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar
   );
 });
 
-/** The toolbar's key: the core key, ghost, square and 28 (44 to a finger). */
+/** The toolbar's key: the core key, ghost, square and 28 (32 in a bar that floats, 44 to a finger). */
 export const ToolbarKey = forwardRef<HTMLButtonElement | HTMLAnchorElement, KeyProps>(function ToolbarKey(props, ref) {
   return <Key intent="ghost" size={28} {...props} ref={ref} />;
 });

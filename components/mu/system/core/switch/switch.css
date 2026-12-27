@@ -64,7 +64,7 @@
       --mu-sw-k: 1.2;
     }
   }
-  :where(.mu-switch:dir(rtl)) {
+  :where(.mu-switch:is(:dir(rtl), [dir="rtl"], [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *)))) {
     --mu-sw-dir: -1;
   }
   /* the target is the core's (mu-hit): 24 to a pointer, 44 to a finger */

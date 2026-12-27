@@ -1,0 +1,93 @@
+/* @mu-release 1.0.0 */
+/* ══ Join ═══ a tab grown out of a page: one opaque paint, every part running 2 under the next. Zero specificity
+   (:where), but for the curve's size, which is the drawing's. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-join, .mu-join-page, .mu-join-curve) {
+    --mu-join-over: var(--mu-space-0-5); /* how far each part runs under the next: 2 */
+  }
+  :where(.mu-join-page) {
+    box-sizing: border-box;
+    min-width: 0;
+    border-radius: var(--mu-join-page-r, var(--mu-r-card));
+    background: var(--mu-join-paint, var(--mu-card));
+    color: var(--mu-ink);
+  }
+  :where(.mu-join) {
+    position: absolute;
+    inset: 0;
+    inset-block-end: calc(-1 * var(--mu-join-over));
+    border-radius: var(--mu-join-r, var(--mu-r-float)) var(--mu-join-r, var(--mu-r-float)) 0 0;
+    background: var(--mu-join-paint, var(--mu-card));
+    pointer-events: none;
+  }
+  :where(.mu-join-curve) {
+    display: block;
+    flex: none;
+    width: calc(var(--mu-space-3) + var(--mu-join-over));
+    height: calc(var(--mu-space-3) + var(--mu-join-over));
+    fill: var(--mu-join-paint, var(--mu-card));
+    pointer-events: none;
+  }
+  /* drawn for the start of a left-to-right tab, and turned for its other side; right to left the two change places */
+  :where(
+    .mu-join-curve[data-side="end"],
+    .mu-join-curve[data-side="start"]:is(
+      :dir(rtl),
+      [dir="rtl"],
+      [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *))
+    )
+  ) {
+    transform: scaleX(-1);
+  }
+  :where(
+    .mu-join-curve[data-side="end"]:is(
+      :dir(rtl),
+      [dir="rtl"],
+      [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *))
+    )
+  ) {
+    transform: none;
+  }
+  :where(.mu-join) > :where(.mu-join-curve) {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: calc(-1 * var(--mu-space-3));
+  }
+  :where(.mu-join) > :where(.mu-join-curve[data-side="end"]) {
+    inset-inline: auto calc(-1 * var(--mu-space-3));
+  }
+  /* a column and the box under it: its corners are the shape's, the column's, then the box's */
+  :where(.mu-join-down) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: var(--mu-r-field) var(--mu-r-card) 0 0;
+    overflow: visible;
+    fill: var(--mu-join-paint, var(--mu-picked));
+    pointer-events: none;
+  }
+  /* forced colours clear a paint: the page keeps an edge, and the tab one on the three sides that are its own, open
+     where it meets the page */
+  @media (forced-colors: active) {
+    :where(.mu-join-page) {
+      border: 1px solid CanvasText;
+    }
+    :where(.mu-join) {
+      border: 1px solid CanvasText;
+      border-block-end-color: Canvas;
+      background: Canvas;
+    }
+    :where(.mu-join-curve) {
+      display: none;
+    }
+    :where(.mu-join-down) {
+      fill: Canvas;
+      stroke: Highlight;
+      stroke-width: var(--mu-icon-stroke);
+    }
+  }
+}

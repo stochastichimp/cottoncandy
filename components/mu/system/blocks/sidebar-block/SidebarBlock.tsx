@@ -32,7 +32,10 @@
    at the `level` it is given (2): Pinned and Folders at it, each folder
    under Folders one deeper.
 
-   Parts: core-key, core-icon, core-skeleton, core-bot,
+   Each face is the entity row's flat one; `face` puts yours in its place
+   everywhere the list draws one: the rows, the strip, New chat's menu.
+
+   Parts: core-key, core-icon, core-skeleton,
    core-section-head, core-chip, entity-row, search-field, empty-view. */
 
 import "../../core/tokens.css";
@@ -41,7 +44,6 @@ import { type ComponentProps, type ReactElement, type ReactNode, useId, useRef, 
 import { cn } from "@/lib/utils";
 import { settle, useAction } from "../../core/action";
 import { AreaMenu } from "../../core/area-menu";
-import { Bot, type BotTint } from "../../core/bot/Bot";
 import { Chip } from "../../core/chip/Chip";
 import { useValue } from "../../core/float";
 import { foldText } from "../../core/format";
@@ -55,6 +57,7 @@ import { SectionHead } from "../../core/section-head/SectionHead";
 import { Bone, Skeleton } from "../../core/skeleton/Skeleton";
 import type { Region } from "../../core/states";
 import { EmptyView } from "../../empty-view/EmptyView";
+import { AgentFace, type AgentFaceSlot, type AgentTint } from "../../entity-row/AgentFace";
 import { useRowCarry } from "../../entity-row/carry";
 import { EntityRow, type EntityState, type EntityThread } from "../../entity-row/EntityRow";
 import { SearchField } from "../../search-field/SearchField";
@@ -73,8 +76,8 @@ export type SidebarChat = {
   /** The agent's name (user data: it may cut). */
   name: string;
   initial?: string;
-  /** Its bot's colour. */
-  bot?: BotTint;
+  /** Its face's colour, one of eight. */
+  bot?: AgentTint;
   /** Working, asking you or failed: the face's mark. */
   state?: EntityState;
   /** A word after the name in that state's tone ("Approve", "Failed"). */
@@ -290,6 +293,9 @@ export type SidebarBlockProps = Omit<ComponentProps<"nav">, "children"> & {
   onNewAgent?: () => unknown;
   /** The agents a new chat can start with: New chat opens their names. */
   agents?: readonly SidebarAgent[];
+  /** The agents' faces drawn your way, in the rows, the folded strip and New chat's menu: handed each one's size,
+   *  colour, initial and state (`(face) => <Bot {...face} />`). Left out, the flat one. */
+  face?: AgentFaceSlot;
   /** What can be done to a chat: its menu, by second click, press and hold, or the three dots. A row with nothing to
    *  answer it is left out; left out whole, no menu. */
   acts?: SidebarChatActs;
@@ -355,6 +361,7 @@ export function SidebarBlock({
   onNew,
   onNewAgent,
   agents,
+  face = AgentFace,
   acts,
   filters,
   on,
@@ -448,6 +455,7 @@ export function SidebarBlock({
       <AgentMenu
         trigger={plus}
         agents={agents}
+        face={face}
         label={words.pickAgent}
         onPick={(a) => make.run(a)}
         make={onNewAgent && { label: words.newAgent, onPick: () => void onNewAgent() }}
@@ -525,14 +533,12 @@ export function SidebarBlock({
                     const shared = {
                       intent: "ghost" as const,
                       size: 40 as const,
-                      icon: (
-                        <Bot
-                          size={32}
-                          tint={chat.bot}
-                          initial={chat.initial ?? [...chat.name][0]}
-                          mark={markOf(chat.state)}
-                        />
-                      ),
+                      icon: face({
+                        size: 32,
+                        tint: chat.bot,
+                        initial: chat.initial ?? [...chat.name][0],
+                        mark: markOf(chat.state),
+                      }),
                       label: nameOf(chat),
                       "aria-current": here === chat.id ? ("page" as const) : undefined,
                       onClick: () => press(chat),
@@ -566,6 +572,7 @@ export function SidebarBlock({
           name={chat.name}
           initial={chat.initial}
           bot={chat.bot}
+          face={face}
           state={chat.state}
           tag={chat.tag}
           last={chat.last}

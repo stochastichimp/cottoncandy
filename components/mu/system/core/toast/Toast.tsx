@@ -214,6 +214,16 @@ export type Toasts = ReturnType<typeof createToaster>;
 /** The page's toasts: toast.add({ title, tone, action }) from anywhere a <Toaster /> is mounted. */
 export const toast = createToaster();
 
+/** A refusal that nothing on the page has said: this message, unless a part shows words of its own by then (an alert, a
+ *  message, a line with `data-refused`). For an app's `onActionError`. */
+export function addUnsaid(o: ToastOptions) {
+  setTimeout(() => {
+    const own = [...document.querySelectorAll("[role=alert], [data-refused], .mu-toasts [data-tone=fail]")];
+    if (!own.some((e) => e.textContent && !e.closest("[inert]") && e.checkVisibility()))
+      toast.add({ tone: "fail", silent: true, ...o });
+  }, 100);
+}
+
 // the regions on each stack, in the order they mounted: the first shows it
 const seats = new WeakMap<Toasts, ((on: boolean) => void)[]>();
 
@@ -272,6 +282,8 @@ export type ToasterProps = {
 // in or open) and a toast itself; ⌘Z only a field, an input method or a handler that took it
 const OPEN = ".mu-toast:not([data-ending-style],[data-limited])";
 const shown = (e: Element) => e.getClientRects().length;
+// what the stack needs beside an open drawer: its 320, 16 either side of it and the drawer's own 8
+const BESIDE = 360;
 
 /** The stack, over the page at its corner. Mount it once near the root. */
 export const Toaster = forwardRef<HTMLDivElement, ToasterProps>(function Toaster(
@@ -282,6 +294,8 @@ export const Toaster = forwardRef<HTMLDivElement, ToasterProps>(function Toaster
   const label = labelProp ?? L.region;
   const dismiss = dismissProp ?? L.dismiss;
   const [host, setHost] = useState<Element | null>(null);
+  // how wide the drawer at the page's end is while one is open, and 0 when there is none or no room beside it
+  const [drawer, setDrawer] = useState(0);
   const here = useRef<HTMLSpanElement>(null);
   const back = useRef<Element | null>(null);
   const view = useRef<HTMLDivElement>(null);
@@ -313,12 +327,14 @@ export const Toaster = forwardRef<HTMLDivElement, ToasterProps>(function Toaster
     // while a modal holds the page (its outside hidden from a reader, presses outside it closing it), the stack
     // moves into the topmost modal's portal, beside its popup: read, reached and pressed there
     // (else the body). Read only here, after mount, so a server render touches no document
-    const find = () =>
-      setHost(
-        (document.querySelector("body>[aria-hidden=true],body>[inert]") &&
-          [...document.querySelectorAll("[role=dialog],[role=alertdialog]")].filter(shown).pop()?.closest("body>*")) ||
-          document.body,
-      );
+    const find = () => {
+      const top = document.querySelector("body>[aria-hidden=true],body>[inert]")
+        ? [...document.querySelectorAll<HTMLElement>("[role=dialog],[role=alertdialog]")].filter(shown).pop()
+        : undefined;
+      const wide = top?.matches(".mu-sheet[data-side=end]") ? top.offsetWidth : 0;
+      setHost(top?.closest("body>*") ?? document.body);
+      setDrawer(wide + BESIDE <= innerWidth ? wide : 0);
+    };
     const mo = new MutationObserver(find);
     mo.observe(document.body, {
       subtree: true,
@@ -326,10 +342,12 @@ export const Toaster = forwardRef<HTMLDivElement, ToasterProps>(function Toaster
       attributeFilter: ["aria-hidden", "inert"],
     });
     find();
+    addEventListener("resize", find);
     document.addEventListener("visibilitychange", hidden);
     addEventListener("keydown", keys);
     return () => {
       mo.disconnect();
+      removeEventListener("resize", find);
       document.removeEventListener("visibilitychange", hidden);
       removeEventListener("keydown", keys);
     };
@@ -344,6 +362,13 @@ export const Toaster = forwardRef<HTMLDivElement, ToasterProps>(function Toaster
       () => add({ id, tone: "fail", title: a.failed ?? L.failed, detail: title, action: a }),
     );
   };
+  // over a drawer it would hide the drawer's title and keys: it stands at the foot of the page beside it instead
+  const beside = drawer > 0 && !position.endsWith("left");
+  const place = beside ? "bottom-right" : position;
+  const at = {
+    ...(inset && !beside ? { "--mu-toast-inset": inset } : {}),
+    ...(beside ? { insetInlineEnd: `calc(${drawer}px + var(--mu-space-6))` } : {}),
+  } as CSSProperties;
   return (
     <Base.Provider toastManager={m} limit={limit}>
       <span ref={here} hidden />
@@ -356,9 +381,9 @@ export const Toaster = forwardRef<HTMLDivElement, ToasterProps>(function Toaster
             }}
             data-slot="toaster"
             data-mu-system="core"
-            data-position={position}
+            data-position={place}
             aria-label={label}
-            style={inset ? ({ "--mu-toast-inset": inset } as CSSProperties) : undefined}
+            style={at}
             className="mu-float-pos mu-toasts"
             // a pointer resting on the stack or a finger on it (a touch enters on down and leaves on lift)
             onPointerEnter={() => hold("pointer", true)}
@@ -369,7 +394,7 @@ export const Toaster = forwardRef<HTMLDivElement, ToasterProps>(function Toaster
             }}
             onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && hold("focus", false)}
           >
-            <List close={close} act={act} dismiss={dismiss} back={back} at={position.split("-")} />
+            <List close={close} act={act} dismiss={dismiss} back={back} at={place.split("-")} />
           </Base.Viewport>,
           host,
         )}

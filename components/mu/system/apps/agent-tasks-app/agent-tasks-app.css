@@ -1,0 +1,444 @@
+/* @mu-release 1.0.0 */
+/* ══ Agent tasks app: this app's own layout ════════════════
+   The frame, the lists, the box and the core's parts style themselves; this sheet stands them. The top row on the
+   frame: the mark on the rail's middle, the page's name, Find 320 wide on the window's middle, then day and night and
+   you. The page is two sheets on the frame, 24 apart, the list two parts and the open job three. The list:
+   the greeting 24/28 at 600 with its line, the filters, rows of 52 (one line 40), the box at its foot. The job: its
+   face, its name 18/26 at 600, its steps, what it made, and what it asks at the foot, all on one left
+   and one right edge. Under 960
+   each is a page. A running job's bar is its agent's own colour. It fits a phone at 320 and a desk at 1440. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-agent-tasks-app {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 0;
+    color: var(--mu-ink);
+    /* a sheet's margin: what stands on it. A row that can be picked has its plate 12 further out, so its face and its
+       words stand on it too */
+    --mu-agent-tasks-app-in: var(--mu-space-8);
+  }
+  .mu-agent-tasks-app :is(h1, h2, h3, p) {
+    margin: 0;
+  }
+
+  /* the top row */
+  .mu-agent-tasks-app-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--mu-width-sm)) minmax(0, 1fr);
+    align-items: center;
+    inline-size: 100%;
+    padding-inline-end: var(--mu-space-3);
+  }
+  .mu-agent-tasks-app-top > :last-child {
+    grid-column: -2;
+  }
+  .mu-agent-tasks-app-name,
+  .mu-agent-tasks-app-end {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-1);
+  }
+  .mu-agent-tasks-app-name {
+    color: var(--mu-ink-2);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  .mu-agent-tasks-app-name > span:only-child {
+    padding-inline-start: var(--mu-space-5);
+  }
+  .mu-agent-tasks-app-mark {
+    display: grid;
+    place-items: center;
+    inline-size: var(--mu-shell-rail);
+  }
+  .mu-agent-tasks-app-end {
+    justify-content: flex-end;
+  }
+
+  /* the two sheets, each its own round: the frame's row under them has none. Whole pixels wide */
+  .mu-agent-tasks-app[data-mu-system] [data-slot="app-frame-block"][data-sheets] > * > [data-slot="card"] {
+    --mu-card-in: 0px;
+  }
+  /* Find's cap: 6 in on three sides, its corner the field's less that, and as wide as the clear key it gives way to */
+  .mu-agent-tasks-app-top .mu-keycap {
+    --mu-keycap-r: calc(var(--mu-field-r, var(--mu-r-field)) - var(--mu-space-1-5));
+    margin-inline: var(--mu-space-0-5) calc(-1 * var(--mu-space-1-5));
+  }
+  .mu-agent-tasks-app-page {
+    display: grid;
+    grid-template: minmax(0, 1fr) / round(down, 40% - var(--mu-space-2-5), 1px) minmax(0, 1fr);
+    gap: var(--mu-space-6);
+    block-size: 100%;
+    /* sized by the page, never by the list, which scrolls inside it (mu-prompt-composer reads this one) */
+    container: mu-composer-page / size;
+  }
+  .mu-agent-tasks-app-page[data-one] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mu-agent-tasks-app-sheet {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 0;
+    border-radius: var(--mu-r-card);
+    background: var(--mu-card);
+  }
+  .mu-agent-tasks-app-sheet[hidden] {
+    display: none;
+  }
+  /* a title's capitals stand 24 from the sheet's top, on both sheets: its line starts 6 over them */
+  .mu-agent-tasks-app-over {
+    padding: calc(var(--mu-space-4) + var(--mu-space-0-5)) var(--mu-agent-tasks-app-in) 0;
+  }
+  .mu-agent-tasks-app-over > h1 {
+    font-size: var(--mu-text-xl);
+    font-weight: var(--mu-weight-semibold);
+    line-height: calc(var(--mu-size-sm) + var(--mu-space-0-5));
+    letter-spacing: var(--mu-tracking-title);
+    overflow-wrap: anywhere;
+  }
+  .mu-agent-tasks-app-over > p {
+    margin-block: var(--mu-space-1) var(--mu-space-2);
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+  }
+  .mu-agent-tasks-app b {
+    color: var(--mu-ink);
+    font-weight: var(--mu-weight-medium);
+  }
+  .mu-agent-tasks-app-scroll {
+    flex: 1;
+    min-block-size: 0;
+    overflow-y: auto;
+  }
+  .mu-agent-tasks-app-list {
+    --mu-row-lg: 52px;
+    --mu-row-md: 40px;
+    --mu-tasks-block-finished-word: block;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-1);
+    /* 16 from the filters' line to the first section's words: this, a hairline's room, and the head's own air */
+    border-block-start: 1px solid transparent;
+    padding: var(--mu-space-1) calc(var(--mu-agent-tasks-app-in) - var(--mu-space-3)) var(--mu-space-4);
+  }
+  .mu-agent-tasks-app .mu-agent-tasks-app-list [data-slot="tasks-block"][data-even] section + section {
+    margin-block-start: var(--mu-space-1);
+  }
+  .mu-agent-tasks-app-list span:has(> [data-slot="tick-bar"]) {
+    display: inline-flex;
+    inline-size: calc(var(--mu-size-sm) * 4);
+  }
+  /* its mark's room: the figure is beside it */
+  .mu-agent-tasks-app-list [data-slot="tick-bar"] > :nth-child(2) {
+    display: none;
+  }
+  .mu-agent-tasks-app-page[data-phone] span:has(> [data-slot="tick-bar"]) {
+    display: none;
+  }
+  /* a job that changes section passes over the others */
+  .mu-agent-tasks-app [data-over] {
+    position: relative;
+    z-index: var(--mu-layer-sticky);
+  }
+  .mu-agent-tasks-app li[data-over] {
+    border-radius: var(--mu-r-row);
+    background: var(--mu-card);
+    box-shadow: var(--mu-lift);
+  }
+  /* the open ask's key stands at the job's foot, once; its room in the row stays, so no words move */
+  .mu-agent-tasks-app [data-slot="approvals-block"] [data-current] [data-intent="raised"] {
+    visibility: hidden;
+  }
+  /* how far, in the colour of who does it */
+  .mu-agent-tasks-app-list li:has([data-tint]) [data-slot="tick-bar"] {
+    --mu-tick-bar-done: var(--agent-tasks-app-hue);
+  }
+  .mu-agent-tasks-app li:has([data-tint="navy"]) {
+    --agent-tasks-app-hue: #417ee6;
+  }
+  .mu-agent-tasks-app li:has([data-tint="petrol"]) {
+    --agent-tasks-app-hue: #1da2a7;
+  }
+  .mu-agent-tasks-app li:has([data-tint="sage"]) {
+    --agent-tasks-app-hue: #3ea97b;
+  }
+  .mu-agent-tasks-app li:has([data-tint="sand"]) {
+    --agent-tasks-app-hue: #e3a940;
+  }
+  .mu-agent-tasks-app li:has([data-tint="clay"]) {
+    --agent-tasks-app-hue: #df7b4f;
+  }
+  .mu-agent-tasks-app li:has([data-tint="plum"]) {
+    --agent-tasks-app-hue: #876dde;
+  }
+  .mu-agent-tasks-app li:has([data-tint="graphite"]) {
+    --agent-tasks-app-hue: #737d94;
+  }
+  .mu-agent-tasks-app li:has([data-tint="silver"]) {
+    --agent-tasks-app-hue: #69b1df;
+  }
+  .mu-agent-tasks-app-tick {
+    --mu-hit-gap-x: var(--mu-space-6);
+    margin-inline: var(--mu-space-2) var(--mu-space-3);
+  }
+  .mu-agent-tasks-app-none,
+  .mu-agent-tasks-app-more {
+    padding: var(--mu-space-3);
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  .mu-agent-tasks-app-none {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+  }
+  .mu-agent-tasks-app :is(.mu-agent-tasks-app-none, .mu-agent-tasks-app-row) > .mu-mark {
+    flex: none;
+    color: var(--mu-mint);
+  }
+  .mu-agent-tasks-app-row[data-how="failed"] > .mu-mark {
+    color: var(--mu-cherry);
+  }
+  .mu-agent-tasks-app-more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding-block: 0;
+  }
+  /* whole pixels wide, so what follows starts on one; each link on its own room of 44, so their targets meet */
+  .mu-agent-tasks-app-more > :first-child {
+    inline-size: calc-size(fit-content, round(up, size, 1px));
+  }
+  .mu-agent-tasks-app-more > [data-slot="link"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    block-size: calc(var(--mu-size-xl) + var(--mu-space-1));
+    padding-inline: var(--mu-space-2);
+    color: var(--mu-ink-2);
+  }
+  .mu-agent-tasks-app-more > :first-child + * {
+    margin-inline-start: var(--mu-space-2);
+  }
+  /* the picker's key alone, on a phone its face, centred on its square: its holder adds no box */
+  .mu-agent-tasks-app-pick {
+    display: contents;
+  }
+  .mu-agent-tasks-app-foot {
+    padding: var(--mu-space-2) var(--mu-agent-tasks-app-in) var(--mu-space-4);
+    border-block-start: 1px solid var(--mu-wash-edge);
+  }
+
+  /* the open job */
+  .mu-agent-tasks-app-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-4);
+    padding: calc(var(--mu-space-4) + var(--mu-space-0-5)) var(--mu-agent-tasks-app-in) var(--mu-space-5);
+  }
+  /* under the list's own words, on their edge */
+  .mu-agent-tasks-app-list > .mu-agent-tasks-app-body {
+    padding-inline: var(--mu-space-3);
+  }
+  .mu-agent-tasks-app-who {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-3);
+  }
+  .mu-agent-tasks-app-who > div {
+    flex: 1;
+    min-inline-size: 0;
+  }
+  .mu-agent-tasks-app-body h2 {
+    font-size: var(--mu-text-heading);
+    font-weight: var(--mu-weight-semibold);
+    line-height: var(--mu-leading-heading);
+    overflow-wrap: anywhere;
+  }
+  /* the plan's rows stand 4 in: out again, so its marks are under the headings */
+  .mu-agent-tasks-app-body > [data-slot="mu-plan-list"] {
+    margin-inline: calc(-1 * var(--mu-space-1));
+  }
+  .mu-agent-tasks-app-body > p {
+    color: var(--mu-ink-2);
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    overflow-wrap: anywhere;
+  }
+  .mu-agent-tasks-app :is(.mu-agent-tasks-app-who, .mu-agent-tasks-app-first) p {
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  .mu-agent-tasks-app-part {
+    display: grid;
+    gap: var(--mu-space-2);
+  }
+  .mu-agent-tasks-app-part h3 {
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    font-weight: var(--mu-weight-medium);
+    line-height: var(--mu-leading-sm);
+  }
+  /* what there is to pick from, as equal cards on the sheet's edges */
+  .mu-agent-tasks-app-choices {
+    display: grid;
+    grid-template-columns: round(down, 50% - var(--mu-space-1-5), 1px) minmax(0, 1fr);
+    gap: var(--mu-space-3);
+  }
+  .mu-agent-tasks-app-choices:has(> :nth-child(3)) {
+    --mu-agent-tasks-app-third: round(down, (100% - 2 * var(--mu-space-3)) / 3, 1px);
+    grid-template-columns: var(--mu-agent-tasks-app-third) var(--mu-agent-tasks-app-third) minmax(0, 1fr);
+  }
+  .mu-agent-tasks-app-choices > .mu-key {
+    --mu-key-r: var(--mu-r-well);
+    align-items: flex-start;
+    block-size: auto;
+    /* two lines at the least */
+    min-block-size: calc(2 * (var(--mu-leading-heading) + var(--mu-space-4)));
+    inline-size: 100%;
+    padding: var(--mu-space-4);
+    font-size: var(--mu-text-heading);
+    line-height: var(--mu-leading-heading);
+    text-align: start;
+    /* a card to press: its words are a sentence, whole on as many lines as they take, from its top */
+    white-space: normal;
+    --mu-optical: wrap centre;
+  }
+  .mu-agent-tasks-app-choices [data-slot="key-face"] {
+    align-items: flex-start;
+  }
+  /* what stands at the foot, as tall as an ask (56), so nothing jumps when one gives way to the other */
+  .mu-agent-tasks-app-ask {
+    display: grid;
+    grid-template: minmax(calc(var(--mu-size-xl) + var(--mu-space-4)), auto) / minmax(0, 1fr);
+    align-items: end;
+    padding: var(--mu-space-2) var(--mu-agent-tasks-app-in) var(--mu-space-4);
+    animation: mu-agent-tasks-app-in var(--mu-grow) var(--mu-ease-out);
+  }
+  .mu-agent-tasks-app-ask > [data-slot="mu-approval-card"] {
+    --mu-approval-card-face: var(--mu-size-md);
+    --mu-approval-card-top: 9px;
+  }
+  .mu-agent-tasks-app-back-row {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+  }
+  .mu-agent-tasks-app-row {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+    box-sizing: border-box;
+    min-block-size: 100%;
+    padding: var(--mu-space-2) var(--mu-space-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  .mu-agent-tasks-app-row > p {
+    flex: 1;
+    min-inline-size: 0;
+    color: var(--mu-ink-2);
+  }
+  .mu-agent-tasks-app-say {
+    flex: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mu-agent-tasks-app-ask {
+      animation: none;
+    }
+  }
+  [data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts) .mu-agent-tasks-app-ask {
+    animation: none;
+  }
+  @keyframes mu-agent-tasks-app-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* a low window (a laptop's browser): everything in the list stands closer, so all four parts are in view */
+  @container mu-composer-page (height < 600px) {
+    .mu-agent-tasks-app-over > p {
+      margin-block: var(--mu-space-0-5) var(--mu-space-1-5);
+    }
+    .mu-agent-tasks-app-list {
+      --mu-row-md: 36px;
+      /* the same 16: its head has less */
+      padding-block-start: var(--mu-space-2);
+    }
+    /* to a finger a head keeps its own room, so its key's target never lies over a row */
+    @media (pointer: fine) {
+      .mu-agent-tasks-app-list .mu-section-head {
+        padding-block: var(--mu-space-1);
+      }
+      .mu-agent-tasks-app-list .mu-section-head:has(> * > .mu-key) {
+        padding-block: 0;
+      }
+    }
+    .mu-agent-tasks-app-foot,
+    .mu-agent-tasks-app-ask {
+      padding-block-end: var(--mu-space-3);
+    }
+  }
+
+  /* under 600 of its own width, a phone or a window made narrow */
+  @container (width < 600px) {
+    .mu-agent-tasks-app-top {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: var(--mu-space-2);
+      padding: var(--mu-space-1-5) var(--mu-space-2);
+    }
+    .mu-agent-tasks-app-mark {
+      inline-size: var(--mu-size-lg);
+    }
+    .mu-agent-tasks-app-page {
+      --mu-agent-tasks-app-in: var(--mu-space-5);
+    }
+    /* as far from the sheet's foot as from its sides */
+    .mu-agent-tasks-app-foot,
+    .mu-agent-tasks-app-ask {
+      padding-block-end: var(--mu-agent-tasks-app-in);
+    }
+    /* the filters' targets meet: 6 of each side of a tab's words are its own; the line under them stays on the edges */
+    .mu-agent-tasks-app-over .mu-tab-list {
+      gap: 0;
+      margin-inline: calc(-1 * var(--mu-space-1-5));
+      box-shadow: none;
+    }
+    .mu-agent-tasks-app-over .mu-tab-list::before {
+      content: "";
+      position: absolute;
+      inset: auto var(--mu-space-1-5) 0;
+      border-block-end: 1px solid var(--mu-wash-edge);
+    }
+    .mu-agent-tasks-app-over .mu-tab {
+      padding-inline: var(--mu-space-1-5);
+    }
+    /* the chosen one's line under its words */
+    .mu-agent-tasks-app-over [data-slot="tab-list"] > :first-child {
+      --mu-seg-l: calc(var(--active-tab-left) + var(--mu-space-1-5));
+      --mu-seg-r: calc(100% - var(--active-tab-left) - var(--active-tab-width) + var(--mu-space-1-5));
+    }
+    .mu-agent-tasks-app-page .mu-agent-tasks-app-choices {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    /* the next job's key has a line of its own */
+    .mu-agent-tasks-app-row {
+      flex-wrap: wrap;
+    }
+    .mu-agent-tasks-app-next {
+      flex: 1 0 100%;
+    }
+  }
+}

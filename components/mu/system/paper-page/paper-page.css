@@ -473,17 +473,18 @@
     pointer-events: none;
     user-select: none;
   }
-  /* its lines are the page's at its own scale, so they are drawn, not set as edges */
-  .mu-paper-page[data-thumb] :is(th, td) {
+  /* its lines are drawn, one pixel and paler, for the page's own line is less than one here. In the cell's own box: an edge
+     or a shadow at part of a pixel leaves an upright line beside it at 125 and 150 % */
+  .mu-paper-page[data-thumb] :is(th, td, .mu-paper-page-sums > [data-total]) {
+    --mu-paper-line: color-mix(in oklab, var(--mu-rule) 60%, transparent);
     border: 0;
-    box-shadow: 0 calc(1 * var(--mu-paper-u)) 0 var(--mu-rule);
+    background: linear-gradient(var(--mu-paper-line), var(--mu-paper-line)) 0 100% / 100% 1px no-repeat;
   }
   .mu-paper-page[data-thumb] .mu-paper-page-sums > [data-total] {
-    border: 0;
-    box-shadow: 0 calc(-1 * var(--mu-paper-u)) 0 var(--mu-rule);
+    background-position: 0 0;
   }
   .mu-paper-page[data-thumb] .mu-paper-page-sums > [data-total]:first-child {
-    box-shadow: none;
+    background: none;
   }
   .mu-paper-page[data-thumb] > .mu-paper-page-sheet {
     --mu-paper-u: calc(100cqi / 600);
@@ -530,4 +531,54 @@
 }
 .mu-paper-page-stack > .mu-paper-page + .mu-paper-page {
   break-before: page;
+}
+
+@layer components {
+  /* ── its currency has changed ── a row of 56 between the foot's line and its own, over the keys it holds up */
+  .mu-sheet:not([data-side="bottom"]) :has(> .mu-paper-currency) {
+    flex-wrap: wrap;
+  }
+  .mu-paper-currency {
+    flex: 1 0 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mu-space-2) var(--mu-space-3);
+    box-sizing: border-box;
+    min-block-size: 56px;
+    margin-block: calc(-1 * var(--mu-space-4)) var(--mu-space-2);
+    padding-block: var(--mu-space-2);
+    /* a shadow, as the foot's own line is: a sheet's height ends between two pixels */
+    box-shadow: inset 0 -1px var(--mu-rule);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  .mu-paper-currency > svg {
+    flex: none;
+    align-self: start;
+    /* on the first line of the words */
+    margin-block-start: calc((var(--mu-leading-sm) - var(--mu-space-4)) / 2);
+    color: var(--mu-amber);
+  }
+  .mu-paper-currency > p {
+    flex: 1 1 180px;
+    margin: 0;
+    color: var(--mu-ink-2);
+  }
+  .mu-paper-currency b {
+    display: block;
+    color: var(--mu-ink);
+    font-weight: var(--mu-weight-medium);
+    font-variant-numeric: tabular-nums;
+  }
+  .mu-paper-currency > span {
+    display: flex;
+    gap: var(--mu-space-2);
+    margin-inline-start: auto;
+  }
+  /* a phone's foot fills from its keys up: the row stands over them */
+  .mu-sheet[data-side="bottom"] .mu-paper-currency {
+    order: 2;
+    margin-block: calc(-1 * var(--mu-space-3)) var(--mu-space-1);
+  }
 }

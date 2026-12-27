@@ -11,6 +11,14 @@ const ja = {
     openLine: "{line}を変更",
     moveHint: "移動するには、Altキーを押しながら上下の矢印キーを押します。",
   },
+  "paper-currency": {
+    turned: "{was}が{now}になりました",
+    line: "換算はしていません。",
+    keep: "{currency}のままにする",
+    right: "この単価でよい",
+    wait: "先に単価を確認してください",
+    names: { GBP: "英ポンド", EUR: "ユーロ", USD: "米ドル" },
+  },
 } satisfies WordPack;
 
 export default ja;

@@ -22,13 +22,13 @@
   }
   /* the description sits 4 under its title, not a full part's 12 */
   :where(.mu-pop-desc) {
-    margin: calc(var(--mu-space-1) - var(--mu-stack)) 0 0;
+    margin: 0;
     font-size: var(--mu-text-sm);
     line-height: var(--mu-leading-sm);
     color: var(--mu-ink-2);
   }
-  :where(.mu-pop-desc:first-child) {
-    margin-block-start: 0;
+  :where(.mu-pop-title + .mu-pop-desc) {
+    margin-block-start: calc(var(--mu-space-1) - var(--mu-stack));
   }
   /* the list mode (trap={false}): the float's own 6 in, as the menu's rows want, at least 320 and its anchor's width */
   :where(.mu-pop-list) {
@@ -41,20 +41,17 @@
   :where(.mu-pop-head) {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: var(--mu-space-2);
     min-height: var(--mu-size-sm);
-    margin-block-end: var(--mu-space-1);
+    margin-bottom: var(--mu-space-1);
     padding-inline: var(--mu-space-2);
   }
   :where(.mu-pop-head > .mu-pop-title) {
+    flex: 1;
     overflow-wrap: anywhere;
   }
-  :where(.mu-pop-head > :not(.mu-pop-title)) {
-    flex: none;
-  }
   /* a quiet key there keeps its words, not its wash, on that inset */
-  :where(.mu-pop-head > .mu-key[data-intent="ghost"]) {
+  :where(.mu-pop-head > [data-intent="ghost"]) {
     margin-inline-end: calc(-1 * var(--mu-key-pad-q, 0px));
   }
   /* the notch (notch): beside the float in its positioner (the float scrolls, and would clip it), on the trigger's
@@ -62,12 +59,12 @@
      trigger); in it a 12 square turned to point out, in the float's fill, its two outer edges in the rim, its tip
      rounded 2. Sides are physical, as Base UI placed them; Base UI sets the cross axis inline, and a top or bottom
      set as well loses to it. It comes and goes with the float: from the same 8, over the same time; with less motion
-     the float only fades, over --mu-fade, so the max() and the sum below take that fade once --mu-float-in and -out
-     read 0 */
+     the float only fades, over --mu-fade, so the max() and the sum below take that fade once --mu-float-in reads 0 */
   :where(.mu-float-notch) {
+    direction: ltr;
+    overflow: hidden;
     position: absolute;
     bottom: 100%;
-    overflow: hidden;
     width: calc(var(--mu-space-3) * 1.5);
     height: calc(var(--mu-space-3) * 0.75);
     pointer-events: none;
@@ -82,9 +79,9 @@
     top: 100%;
     width: var(--mu-space-3);
     height: var(--mu-space-3);
-    border-top-left-radius: var(--mu-space-0-5);
     background: var(--mu-float);
-    box-shadow: inset 1px 1px 0 var(--mu-float-rim);
+    box-shadow: inset 1px 1px var(--mu-float-rim);
+    border-top-left-radius: var(--mu-space-0-5);
     translate: -50% -50%;
     rotate: 45deg;
   }
@@ -93,28 +90,33 @@
   :where(.mu-float-notch[data-side="top"]) {
     --mu-notch-from: 0 var(--mu-space-2);
     top: 100%;
-    rotate: 180deg;
+    scale: 1 -1;
   }
   :where(.mu-float-notch:not([data-side="top"], [data-side="bottom"])) {
     --mu-notch-from: calc(-1 * var(--mu-space-2)) 0;
-    right: calc(100% - var(--mu-space-3) * 0.375);
+    inset-inline-end: calc(100% - var(--mu-space-3) * 0.375);
     rotate: -90deg;
   }
-  :where(
-    .mu-float-notch:is([data-side="left"], [data-side="inline-start"]:dir(ltr), [data-side="inline-end"]:dir(rtl))
-  ) {
-    left: calc(100% - var(--mu-space-3) * 0.375);
-    right: auto;
-    rotate: 90deg;
-  }
-  /* the float's own travel, by its side name */
   :where(.mu-float-notch:is([data-side="left"], [data-side="inline-start"])) {
     --mu-notch-from: var(--mu-space-2) 0;
+    inset-inline: calc(100% - var(--mu-space-3) * 0.375) auto;
+    rotate: 90deg;
+  }
+  /* left and right are the page's own sides, whichever way its words run (the box's own direction, above); a side named
+     by the words turns with them, its point the other way */
+  :where(
+    .mu-float-notch[data-side^="inline"]:is(
+      :dir(rtl),
+      [dir="rtl"],
+      [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *))
+    )
+  ) {
+    direction: rtl;
+    scale: 1 -1;
   }
   /* an app's "reduce motion", carried onto the float before it */
   :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) ~ :where(.mu-float-notch) {
     --mu-float-in: 0ms;
-    --mu-float-out: 0ms;
   }
   :where(.mu-float[data-starting-style]) ~ :where(.mu-float-notch) {
     opacity: 0;

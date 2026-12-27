@@ -155,6 +155,9 @@ export type KeyProps = Omit<ComponentPropsWithoutRef<"button">, "children"> & {
   iconEnd?: ReactNode;
   /** An icon-only key's name, shown in the core tooltip too. */
   label?: string;
+  /** Where its name's tip (or its `reason`'s) stands; "inline-end" in a column of icon keys, so it lies on none of
+   * them. It flips where there is no room. */
+  tipSide?: "top" | "bottom" | "inline-start" | "inline-end";
   /** The key that does the same ("⌘K"): in a keycap in the key's tooltip, and its aria-keyshortcuts. */
   shortcut?: string;
   /** Presses wait and the spinner takes the icon's place; the width holds. */
@@ -174,7 +177,7 @@ export type KeyProps = Omit<ComponentPropsWithoutRef<"button">, "children"> & {
   /** Where its last run landed: `done` (a tick and `doneLabel`) or `failed` (the fail edge and `failLabel`), until
    * you clear it. Written as data-state. */
   state?: "done" | "failed";
-  /** What a done key says ("Saved"); left out, its words. */
+  /** What a done key says ("Saved"); left out, its words. An icon-only key shows its tick alone and says this. */
   doneLabel?: ReactNode;
   /** What a failed key says ("Not sent"); left out, its words. */
   failLabel?: ReactNode;
@@ -253,6 +256,7 @@ export const Key = forwardRef<HTMLButtonElement | HTMLAnchorElement, KeyProps>(f
     icon,
     iconEnd,
     label,
+    tipSide,
     shortcut,
     busy,
     busyLabel,
@@ -445,6 +449,7 @@ export const Key = forwardRef<HTMLButtonElement | HTMLAnchorElement, KeyProps>(f
   // layer gave focus as it opened by an arrow (a list's ArrowDown)
   const nameTip = useNameTip(el, {
     on: named,
+    side: tipSide,
     open: tipOn,
     onOpenChange: (o, why) => setTip(o && !given.current && (why !== "focus" || (moved && !gave(el.current)))),
   });
@@ -507,6 +512,9 @@ export const Key = forwardRef<HTMLButtonElement | HTMLAnchorElement, KeyProps>(f
   // turns at once, so the name is never read twice ("Save Saving") while the faces cross
   const face = (on: boolean) => (on ? { "data-on": true } : { "aria-hidden": true });
   const waits = busy !== undefined;
+  // an icon-only key has no room for a result's words: its tick, or its glyph on the fail edge, says it (a done one's
+  // are still said, above)
+  const square = icon != null && children == null;
   const faces = waits || hold || arms || results;
   // the face that shows: busy, then a hold's or twice's words, then a result, else the key's own
   const now = busy ? "busy" : st === "keep" || st === "again" || armed ? st : (result ?? "rest");
@@ -555,11 +563,11 @@ export const Key = forwardRef<HTMLButtonElement | HTMLAnchorElement, KeyProps>(f
             <>
               <span className="mu-key-face" data-slot="key-face" {...face(now === "done")}>
                 {TICK}
-                {doneLabel != null ? wrap(doneLabel) : words}
+                {square ? null : doneLabel != null ? wrap(doneLabel) : words}
               </span>
               <span className="mu-key-face" data-slot="key-face" {...face(now === "failed")}>
                 {icon}
-                {failLabel != null ? wrap(failLabel) : words}
+                {square ? null : failLabel != null ? wrap(failLabel) : words}
               </span>
             </>
           )}
@@ -596,7 +604,7 @@ export const Key = forwardRef<HTMLButtonElement | HTMLAnchorElement, KeyProps>(f
     "data-intent": shown,
     "data-quiet": shown === "ghost" || shown === "danger" || arms || undefined,
     "data-confirm": (intent === "danger" && twice && "twice") || (hold && "hold") || undefined,
-    "data-square": (icon != null && children == null) || undefined,
+    "data-square": square || undefined,
     "data-fill": fill || undefined,
     "data-pressed": pressed || undefined,
     "data-holding": st === "holding" || undefined,
@@ -657,6 +665,8 @@ export const Key = forwardRef<HTMLButtonElement | HTMLAnchorElement, KeyProps>(f
       {nameTip.layer(label ?? children, shortcut)}
     </InTooltip.Provider>
   ) : (
-    <OffReason reason={why}>{body}</OffReason>
+    <OffReason reason={why} side={tipSide}>
+      {body}
+    </OffReason>
   );
 });

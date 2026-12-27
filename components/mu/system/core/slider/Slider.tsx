@@ -170,7 +170,8 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
   /* the hand: the thumb under it follows it exactly (its own --mu-sl-hand, a fraction, and the fill's edge on the
      fill), the value it reports is the nearest step, and on letting go both glide to that step. A press on the track
      glides the thumb to the spot; a drag that follows keeps the glide until the thumb reaches the hand, then holds it
-     there (no jump). Off or read-only, a press does nothing. */
+     there (no jump). A finger may be scrolling the page: nothing moves until it goes sideways or lifts where it fell,
+     and a press the page takes for its scroll puts back what it moved. Off or read-only, a press does nothing. */
   const press = (e: PointerEvent<HTMLDivElement>) => {
     if (still) {
       e.stopPropagation();
@@ -200,7 +201,6 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
           : 0;
     const th = thumbs[i];
     if (!th) return;
-    focusBy(th.querySelector("input"));
     // a press on the thumb keeps where the hand took it, so it never jumps to the hand's middle
     const off = grabbed >= 0 ? p0 - frac(now[i] ?? min) : 0;
     const lo = two && i === 1 ? frac(now[0] ?? min) : 0;
@@ -208,9 +208,11 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
     const edge = two && i === 0 ? "--mu-sl-hand-from" : "--mu-sl-hand-to";
     const glide = durationOf(root, "--mu-glide", 600);
     const t0 = performance.now();
+    const was = now[i] ?? min;
     let chasing = grabbed < 0 && glide > 0;
     let list = now;
-    let last = now[i] ?? min;
+    let last = was;
+    let begun = false;
     const hold = () => {
       root.setAttribute("data-held", "");
       th.setAttribute("data-held", "");
@@ -225,10 +227,22 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
         list = put(i, v);
       }
     };
-    if (!chasing) hold();
-    place(e.clientX);
+    const begin = () => {
+      begun = true;
+      focusBy(th.querySelector("input"));
+      if (!chasing) hold();
+    };
+    if (e.pointerType !== "touch") {
+      begin();
+      place(e.clientX);
+    }
     const move = (m: globalThis.PointerEvent) => {
       if (m.pointerId !== e.pointerId) return;
+      if (!begun) {
+        const across = Math.abs(m.clientX - e.clientX);
+        if (across < 4 || across <= Math.abs(m.clientY - e.clientY)) return;
+        begin();
+      }
       if (chasing) {
         // in flight: hand over to the hand once the thumb has reached it (or its glide is long done)
         const b = th.getBoundingClientRect();
@@ -244,12 +258,18 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
       removeEventListener("pointermove", move);
       removeEventListener("pointerup", up);
       removeEventListener("pointercancel", up);
+      const taken = u.type === "pointercancel";
+      if (!begun) {
+        if (taken) return;
+        begin(); // a tap
+        place(e.clientX);
+      } else if (taken && last !== was) put(i, was);
       // let go: the glide comes back and the thumb and the fill land on the step, in one style change
       root.removeAttribute("data-held");
       th.removeAttribute("data-held");
       th.style.removeProperty("--mu-sl-hand");
       fill.style.removeProperty(edge);
-      onCommit?.(two ? [list[0] ?? min, list[1] ?? max] : (list[0] ?? min));
+      if (!taken) onCommit?.(two ? [list[0] ?? min, list[1] ?? max] : (list[0] ?? min));
     };
     addEventListener("pointermove", move);
     addEventListener("pointerup", up);
@@ -276,8 +296,10 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
         onKeyDownCapture={quiet}
         name={disabled ? undefined : name}
         aria-labelledby={label != null ? `${id}-l` : undefined}
-        onValueChange={(v: number | readonly number[]) => {
+        onValueChange={(v: number | readonly number[], d) => {
           if (still) return;
+          // the hand is `press`'s alone: Base UI follows a finger by its own touch events too, a scrolling one with it
+          if (d.reason === "track-press" || d.reason === "drag") return d.cancel();
           const list = (Array.isArray(v) ? [...v] : [v]) as number[];
           hold(list);
           if (two) onRangeChange?.([list[0] ?? min, list[1] ?? max]);

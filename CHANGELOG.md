@@ -2,6 +2,38 @@
 
 What changed in the free pieces, newest first. Dates are the day it reached this repository. The app pieces share one version, 1.0.0 today.
 
+## 28 December 2026
+
+An app that runs, and the pieces an agent needs to ask first.
+
+**New**
+- `Agent tasks`: an app with one list of jobs, whether you do them or an agent does. An agent stops to ask, you say yes or answer, and it goes on. It comes with four sample agents, and `sample-agents.ts` is the one file to replace with your own.
+- Free with it: `Approval card`, `Approvals inbox`, `Task list`, `Agent plan`, `Prompt composer`, `Attachment chip`, `Message queue toggle` and `App frame`.
+- `Radio columns`: one choice laid out in columns. `Segmented timeline`: a line cut into named parts.
+- `Date range picker`, `2D slider`, `Timer`, `Tab menu`, `Board column header` and `Cell navigation` have a line of their own here.
+- `Line chart` can mark the day something changed (`change`), and say in a sentence what the line shows (`answer`).
+- `Calendar` can show how full each day is, in three steps (`fills`).
+- `Icon sidebar` has room over and under its places (`over`, `under`), and can open narrower (`openSize`).
+- `Section header` can head a card or a whole page (`heads`), with a quiet note beside the name (`note`).
+- `Searchable select` can always keep one thing chosen (`keep`). `Text field` can go without its edge until it's used (`quiet`).
+- `Button`: you choose where an icon button's name stands (`tipSide`).
+
+**Changed**
+- `Sidebar` and `Chat list item` draw a flat robot in code, in the same eight colours. They no longer bring any pictures. To keep another face, hand it to `face`.
+- `Bot avatar`, the robot drawn in 3D, is part of Pro now and has left this repository. The copy in your project stays yours, under the licence it came with.
+- Many pieces have plainer names, the ones the website uses: `Chat list row` is `Chat list item`, `Table parts` is `Table`, `Collapsible section` is `Accordion`. The `Timer` of before is `Time tracker`, and `Timer` is now the small clock inside it. Their install names and folders are as they were.
+- `Agent orb`, the page wrapper and the illustration engine are no longer listed as pieces of their own. They still arrive with what needs them.
+
+**Fixed**
+- A page that only says `dir="rtl"` is mirrored in full: sliders, switches, progress bars and arrows follow it.
+- `Slider`: a finger that swipes up or down over it scrolls the page and changes nothing.
+- `Searchable select`: "lucia" finds Lucía.
+- `Button` with an icon alone shows only its tick or its sign, and a pressed button can be read in high contrast.
+- `Message reactions`: "You and 3 more" counts you once.
+- `Drag to attach`: after a photo that failed is tried again, the message waits for you to press Send.
+- `Dialog` over a drawer: closing it puts the focus back in the drawer. `Toast notification` stands beside an open drawer.
+- `File drop button`: the file can be seen in the air, by day and by night.
+
 ## 26 December 2026
 
 Colour, and less to press.

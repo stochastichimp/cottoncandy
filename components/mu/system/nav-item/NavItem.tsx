@@ -61,7 +61,8 @@ export type NavItemProps = NavItemRoot & {
 type RailFace = Pick<NavItemProps, "icon" | "label" | "count" | "countLabel" | "needsYou" | "news">;
 /** A place's key in a rail: its glyph with its name as its tip, or, the rail open, its name beside it and its count. */
 export const railFace = (open: boolean, { icon, label, count, countLabel, needsYou, news }: RailFace) => {
-  const key = { size: 40, intent: "ghost", icon } as const;
+  // the names stand beside the rail: over a key, its name would lie on the place above it
+  const key = { size: 40, intent: "ghost", icon, tipSide: "inline-end" } as const;
   if (!open) return { ...key, label, dot: needsYou ? ("ask" as const) : !!news };
   const tone = needsYou ? "ask" : undefined;
   // the count says it, else the dot, each on one edge at the row's end

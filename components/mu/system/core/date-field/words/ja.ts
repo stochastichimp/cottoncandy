@@ -18,7 +18,7 @@ const ja = {
     nextMonday: "来週の月曜日",
     inAWeek: "1週間後",
     inAMonth: "1か月後",
-    next: "次",
+    next: "来週",
     off: "この日は選択できません。",
     placeholder: {
       mdy: "mm/dd/yyyy",

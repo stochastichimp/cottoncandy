@@ -81,7 +81,7 @@
     --mu-ours-chart-4: #d946ef;
     --mu-ours-chart-5: #eab308;
     /* ── a calendar's colours, one set for every calendar in every app (owner, 22 Dec: lively, not grey): blue, green,
-       violet, amber, cyan, lime, slate; none pink, none near a failure's red. A part tints its paper with one and
+       violet, amber, cyan, lime, slate, orange; none pink, none near a failure's red. A part tints its paper with one and
        draws its edge in it, words in ink; the name is always there, so colour is never the only sign. Today and the
        now line are one blue under white (5.2:1), day and night. Set any of them in your own :root and .dark ── */
     --mu-calendar-1: #3b82f6;
@@ -91,6 +91,9 @@
     --mu-calendar-5: #06b6d4;
     --mu-calendar-6: #84cc16;
     --mu-calendar-7: #64748b;
+    /* a topic's one hue the calendar's first seven have not (what goes out: spending), and the calendar's eighth */
+    --mu-hue-orange: #f97316;
+    --mu-calendar-8: var(--mu-hue-orange);
     --mu-today: #2563eb;
     --mu-today-ink: #ffffff;
     /* ── words found by a search, one highlighter yellow everywhere (a chat's find, search results, a diff): every
@@ -99,8 +102,6 @@
        by night: color-mix(in oklab, var(--mu-on-solid) calc(100% * var(--mu-night)), var(--mu-ink)) ── */
     --mu-found: #fff1a8;
     --mu-found-here: #ffd94a;
-    /* a topic's one hue the calendar has not (what goes out: spending); the other six are the calendar's */
-    --mu-hue-orange: #f97316;
     /* a switch that is on: green, under its on-solid thumb (3.8:1 on the card by day, 6.7 by night) */
     --mu-switch-on: #059669;
     /* ── ink: words; tier 1 (your --foreground); its tones (secondary words, meta, the rims and edges) are made
@@ -550,6 +551,100 @@
       color-mix(in oklab, var(--mu-calendar-1) 13%, var(--mu-card))
     );
     --mu-mine-ink: color-mix(in oklab, white calc(100% * var(--mu-night)), var(--mu-ink));
+    /* what is picked in a list and what it opened, one shape with it: your own words' blue by day, the blue tile's at
+       night. Ink stands on it */
+    --mu-picked: color-mix(in oklab, var(--mu-tile-blue) calc(100% * var(--mu-night)), var(--mu-mine));
+  }
+  /* ── a calendar's colour as a family of six, and today's blue as a word: made only where the day, the night or the
+     dark frame is set (the page's root, a night or day of its own, Modern's chrome), never on every piece's root, so
+     56 names cost a page nothing. Your own --mu-calendar-N goes where the seven say: your :root and .dark ── */
+  :where(
+    :root,
+    .dark,
+    [data-theme="dark"],
+    [data-mu-theme],
+    [data-mu-look="modern"]
+      :is([data-slot="top-bar-block"], [data-slot="nav-rail-block"], [data-slot="tab-bar"], [data-mu-chrome])
+  ) {
+    /* what a block of time is drawn with (day-block), day and night. One recipe for every colour, a buyer's own too: the
+       lightness is set, only the hue is the colour's, so no block shouts.
+       paper: the block; name: the words on it, a very dark shade of its own hue and never ink; detail: its time and its
+       sign; mark: a dot or a sign on the page (3:1 or near it, so never the only sign); past and past-name: the same
+       block once it is over. Names hold 8:1 or more on their paper, details 6, past names 5.5, day and night.
+       --mu-shade-h is the hue: what is warm turns up to 21 toward yellow, as orange reads pink when pale and amber tan, and a
+       violet 7 toward red, as it reads blue. --mu-shade-c is how much colour it brings: all of it, but for a near-grey
+       (a slate), which stays one. Use one as oklch(from <colour> var(--mu-shade-paper)) */
+    --mu-shade-h: calc(
+      h +
+      max(0, 21 - max(0.85 * (h - 70), 0.36 * (70 - h))) +
+      max(0, 10 - 0.5 * max(h - 298, 298 - h))
+    );
+    --mu-shade-c: clamp(0, 10 * (c - 0.02), 1);
+    --mu-shade-paper: calc(0.921 - 0.546 * var(--mu-night)) calc((0.047 + 0.023 * var(--mu-night)) * var(--mu-shade-c))
+      var(--mu-shade-h);
+    --mu-shade-name: calc(0.312 + 0.628 * var(--mu-night)) calc((0.1 - 0.067 * var(--mu-night)) * var(--mu-shade-c))
+      var(--mu-shade-h);
+    --mu-shade-detail: calc(0.43 + 0.4 * var(--mu-night)) calc((0.1 - 0.03 * var(--mu-night)) * var(--mu-shade-c))
+      var(--mu-shade-h);
+    --mu-shade-mark: calc(0.66 + 0.09 * var(--mu-night)) calc((0.145 - 0.015 * var(--mu-night)) * var(--mu-shade-c))
+      var(--mu-shade-h);
+    --mu-shade-past: calc(0.962 - 0.682 * var(--mu-night)) calc((0.018 + 0.004 * var(--mu-night)) * var(--mu-shade-c))
+      var(--mu-shade-h);
+    --mu-shade-past-name: calc(0.485 + 0.275 * var(--mu-night))
+      calc((0.05 - 0.014 * var(--mu-night)) * var(--mu-shade-c)) var(--mu-shade-h);
+    --mu-calendar-1-paper: oklch(from var(--mu-calendar-1) var(--mu-shade-paper));
+    --mu-calendar-1-name: oklch(from var(--mu-calendar-1) var(--mu-shade-name));
+    --mu-calendar-1-detail: oklch(from var(--mu-calendar-1) var(--mu-shade-detail));
+    --mu-calendar-1-mark: oklch(from var(--mu-calendar-1) var(--mu-shade-mark));
+    --mu-calendar-1-past: oklch(from var(--mu-calendar-1) var(--mu-shade-past));
+    --mu-calendar-1-past-name: oklch(from var(--mu-calendar-1) var(--mu-shade-past-name));
+    --mu-calendar-2-paper: oklch(from var(--mu-calendar-2) var(--mu-shade-paper));
+    --mu-calendar-2-name: oklch(from var(--mu-calendar-2) var(--mu-shade-name));
+    --mu-calendar-2-detail: oklch(from var(--mu-calendar-2) var(--mu-shade-detail));
+    --mu-calendar-2-mark: oklch(from var(--mu-calendar-2) var(--mu-shade-mark));
+    --mu-calendar-2-past: oklch(from var(--mu-calendar-2) var(--mu-shade-past));
+    --mu-calendar-2-past-name: oklch(from var(--mu-calendar-2) var(--mu-shade-past-name));
+    --mu-calendar-3-paper: oklch(from var(--mu-calendar-3) var(--mu-shade-paper));
+    --mu-calendar-3-name: oklch(from var(--mu-calendar-3) var(--mu-shade-name));
+    --mu-calendar-3-detail: oklch(from var(--mu-calendar-3) var(--mu-shade-detail));
+    --mu-calendar-3-mark: oklch(from var(--mu-calendar-3) var(--mu-shade-mark));
+    --mu-calendar-3-past: oklch(from var(--mu-calendar-3) var(--mu-shade-past));
+    --mu-calendar-3-past-name: oklch(from var(--mu-calendar-3) var(--mu-shade-past-name));
+    --mu-calendar-4-paper: oklch(from var(--mu-calendar-4) var(--mu-shade-paper));
+    --mu-calendar-4-name: oklch(from var(--mu-calendar-4) var(--mu-shade-name));
+    --mu-calendar-4-detail: oklch(from var(--mu-calendar-4) var(--mu-shade-detail));
+    --mu-calendar-4-mark: oklch(from var(--mu-calendar-4) var(--mu-shade-mark));
+    --mu-calendar-4-past: oklch(from var(--mu-calendar-4) var(--mu-shade-past));
+    --mu-calendar-4-past-name: oklch(from var(--mu-calendar-4) var(--mu-shade-past-name));
+    --mu-calendar-5-paper: oklch(from var(--mu-calendar-5) var(--mu-shade-paper));
+    --mu-calendar-5-name: oklch(from var(--mu-calendar-5) var(--mu-shade-name));
+    --mu-calendar-5-detail: oklch(from var(--mu-calendar-5) var(--mu-shade-detail));
+    --mu-calendar-5-mark: oklch(from var(--mu-calendar-5) var(--mu-shade-mark));
+    --mu-calendar-5-past: oklch(from var(--mu-calendar-5) var(--mu-shade-past));
+    --mu-calendar-5-past-name: oklch(from var(--mu-calendar-5) var(--mu-shade-past-name));
+    --mu-calendar-6-paper: oklch(from var(--mu-calendar-6) var(--mu-shade-paper));
+    --mu-calendar-6-name: oklch(from var(--mu-calendar-6) var(--mu-shade-name));
+    --mu-calendar-6-detail: oklch(from var(--mu-calendar-6) var(--mu-shade-detail));
+    --mu-calendar-6-mark: oklch(from var(--mu-calendar-6) var(--mu-shade-mark));
+    --mu-calendar-6-past: oklch(from var(--mu-calendar-6) var(--mu-shade-past));
+    --mu-calendar-6-past-name: oklch(from var(--mu-calendar-6) var(--mu-shade-past-name));
+    --mu-calendar-7-paper: oklch(from var(--mu-calendar-7) var(--mu-shade-paper));
+    --mu-calendar-7-name: oklch(from var(--mu-calendar-7) var(--mu-shade-name));
+    --mu-calendar-7-detail: oklch(from var(--mu-calendar-7) var(--mu-shade-detail));
+    --mu-calendar-7-mark: oklch(from var(--mu-calendar-7) var(--mu-shade-mark));
+    --mu-calendar-7-past: oklch(from var(--mu-calendar-7) var(--mu-shade-past));
+    --mu-calendar-7-past-name: oklch(from var(--mu-calendar-7) var(--mu-shade-past-name));
+    --mu-calendar-8-paper: oklch(from var(--mu-calendar-8) var(--mu-shade-paper));
+    --mu-calendar-8-name: oklch(from var(--mu-calendar-8) var(--mu-shade-name));
+    --mu-calendar-8-detail: oklch(from var(--mu-calendar-8) var(--mu-shade-detail));
+    --mu-calendar-8-mark: oklch(from var(--mu-calendar-8) var(--mu-shade-mark));
+    --mu-calendar-8-past: oklch(from var(--mu-calendar-8) var(--mu-shade-past));
+    --mu-calendar-8-past-name: oklch(from var(--mu-calendar-8) var(--mu-shade-past-name));
+    /* now, today and in progress as words, a line or a ring, never a fill: today's blue by day, and by night, and on
+       the dark frame, the same blue lifted (#93b8ff, 8.6:1 there, where the blue itself is 3.3) */
+    --mu-today-word: oklch(
+      from var(--mu-today) calc(l + (0.785 - l) * var(--mu-night)) calc(c * (1 - 0.49 * var(--mu-night))) h
+    );
   }
   :where([data-mu-system]) {
     /* 0 at calm and below, 1 at expressive: how much of the showcase light a value keeps */
@@ -811,6 +906,9 @@
     --mu-switch-on: #10b981;
     --mu-ours-cherry: #ff5a52;
     --mu-ours-amber: #ffbe5c;
+    --mu-ours-lilac: #b49cff;
+    --mu-ours-sky: #7cc4ff;
+    --mu-ours-pink: #ff8fc8;
     --mu-ours-ask-mark: #ffbe5c;
     --mu-ours-ok-ink: #9ff0c2;
     --mu-ours-fail-ink: #ff7b70;

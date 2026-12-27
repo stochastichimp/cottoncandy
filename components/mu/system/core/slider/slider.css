@@ -31,7 +31,7 @@
   :where(.mu-slider[data-held]) {
     --mu-sl-glide: 0ms; /* the hand moves it: no glide */
   }
-  :where(.mu-slider:dir(rtl)) {
+  :where(.mu-slider:is(:dir(rtl), [dir="rtl"], [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *)))) {
     --mu-sl-dir: -1;
   }
   :where(.mu-sl-top) {
@@ -55,7 +55,7 @@
     display: flex;
     align-items: center;
     height: var(--mu-hit-min);
-    touch-action: none;
+    touch-action: pan-y; /* a swipe up that starts on it scrolls the page; one along it is the thumb's */
     cursor: pointer;
   }
   :where(.mu-sl-track) {
@@ -79,7 +79,9 @@
     clip-path: inset(0 calc(100% - var(--mu-sl-b)) 0 var(--mu-sl-a) round var(--mu-r-pill));
     transition: clip-path var(--mu-sl-glide) var(--mu-ease-glide, var(--mu-ease-out));
   }
-  :where(.mu-slider:dir(rtl) .mu-sl-fill) {
+  :where(
+    .mu-slider:is(:dir(rtl), [dir="rtl"], [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *))) .mu-sl-fill
+  ) {
     clip-path: inset(0 var(--mu-sl-a) 0 calc(100% - var(--mu-sl-b)) round var(--mu-r-pill));
   }
   /* ticks: 1 × 6, 4 under the track */

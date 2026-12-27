@@ -331,6 +331,7 @@ export const Dialog = forwardRef<HTMLDivElement, DialogProps>(function Dialog(
     const o = from.current ?? opener();
     carry(o, el);
     origin(o, el);
+    if (!bare) comeIn(el);
   };
   const start = (backKey || footNote != null) && (
     <span className="mu-modal-start">
@@ -464,6 +465,49 @@ function origin(from: Element | null, el: HTMLElement | null) {
         `${Math.round(a.left + a.width / 2 - p.left)}px ${Math.round(a.top + a.height / 2 - p.top)}px`,
       );
   });
+}
+
+/* what it holds gets shorter in one step (an answer in a form's place): its edges and its keys come in to it, at once
+   with less motion. Nothing moves under a press: it holds until the finger is up. What folds by itself, grows, or
+   follows the window does as it did */
+function comeIn(el: HTMLElement | null) {
+  if (!el || watched.has(el)) return;
+  watched.add(el);
+  let [was, room, down] = [el.offsetHeight, innerHeight, false];
+  let move: Animation | undefined;
+  el.addEventListener("pointerdown", () => {
+    down = true;
+    move?.pause();
+    const over = new AbortController();
+    const go = () => {
+      down = false;
+      move?.play();
+    };
+    // two frames on: the press has found its key
+    const up = () => {
+      over.abort();
+      requestAnimationFrame(() => requestAnimationFrame(go));
+    };
+    for (const end of ["pointerup", "pointercancel"]) addEventListener(end, up, { signal: over.signal });
+  });
+  const see = new ResizeObserver(() => {
+    const [from, same] = [was, room === innerHeight];
+    [was, room] = [el.offsetHeight, innerHeight];
+    const css = getComputedStyle(el);
+    const duration = parseFloat(css.getPropertyValue("--mu-float-in")) || 0;
+    if (!was || !same || from - was < 24 || !(duration || down)) return;
+    el.dataset.closing = "in";
+    const height = [`${from}px`, `${was}px`];
+    see.unobserve(el); // its own steps are not news
+    move = el.animate({ height }, { duration: duration || 1, easing: css.getPropertyValue("--mu-ease-travel") });
+    if (down) move.pause();
+    move.onfinish = () => {
+      move = undefined;
+      delete el.dataset.closing;
+      see.observe(el);
+    };
+  });
+  see.observe(el);
 }
 
 export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function AlertDialog(

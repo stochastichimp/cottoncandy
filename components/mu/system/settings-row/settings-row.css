@@ -107,7 +107,8 @@
     height: auto;
     min-height: var(--mu-key-h);
     /* given less than its words want, still whole pixels wide. The quarter: at a browser's 90% the row's end comes out a
-       hair under the key it holds, and a key that fits must not lose a pixel to it */
+       hair under the key it holds, and a key that fits must not lose a pixel to it, nor be drawn in by that hair */
+    flex: none;
     max-width: round(down, 100% + 0.25px, 1px);
     white-space: normal;
   }

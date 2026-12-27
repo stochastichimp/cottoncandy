@@ -407,6 +407,19 @@
     opacity: 0;
   }
 
+  /* forced colours: a key that is on is the system's Highlight, so its words take the colour that goes with it (its
+     own ink, set above, comes after the core's rule), and stand on the key, not on the plate a browser lays under
+     words in the page's colour */
+  @media (forced-colors: active) {
+    :where(.mu-key:is([data-pressed], [aria-current]:not([aria-current="false"])):not([aria-disabled="true"])) {
+      color: HighlightText;
+    }
+    :where(.mu-key:is([data-pressed], [aria-current]:not([aria-current="false"])):not([aria-disabled="true"]) *) {
+      forced-color-adjust: none;
+      color: inherit;
+    }
+  }
+
   /* a result (data-state): done says it with a tick in the ok ink (a solid step's own words on its fill); failed
      takes the fail edge and the fail ink on the raised key's own paint, never a tinted one, over any intent, until it
      is cleared. After hover, so they hold under a pointer */
@@ -471,7 +484,7 @@
     clip-path: inset(0 calc(100% - var(--mu-hold-p) * 100%) 0 0);
     pointer-events: none;
   }
-  :where(.mu-key-fill:dir(rtl)) {
+  :where(.mu-key-fill:is(:dir(rtl), [dir="rtl"], [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *)))) {
     clip-path: inset(0 0 0 calc(100% - var(--mu-hold-p) * 100%));
   }
   /* reduced motion: no edge travels; the fill steps in four opaque quarters over the hold (never a fade, which reads
@@ -480,7 +493,7 @@
     :where(.mu-key-fill) {
       clip-path: inset(0 calc(100% - round(down, var(--mu-hold-p) * 4, 1) * 25%) 0 0);
     }
-    :where(.mu-key-fill:dir(rtl)) {
+    :where(.mu-key-fill:is(:dir(rtl), [dir="rtl"], [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *)))) {
       clip-path: inset(0 0 0 calc(100% - round(down, var(--mu-hold-p) * 4, 1) * 25%));
     }
   }
@@ -488,7 +501,8 @@
   :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) :where(.mu-key-fill) {
     clip-path: inset(0 calc(100% - round(down, var(--mu-hold-p) * 4, 1) * 25%) 0 0);
   }
-  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts)) :where(.mu-key-fill:dir(rtl)) {
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts))
+    :where(.mu-key-fill:is(:dir(rtl), [dir="rtl"], [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *)))) {
     clip-path: inset(0 0 0 calc(100% - round(down, var(--mu-hold-p) * 4, 1) * 25%));
   }
 }

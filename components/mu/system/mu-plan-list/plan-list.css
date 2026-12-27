@@ -1,0 +1,221 @@
+/* @mu-release 1.0.0 */
+/* ══ Plan list: this item's own layout ══════════════════════
+   The core's card, marks and key style themselves; this sheet places them,
+   in the core's --mu-* tokens. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-plan-list-card.mu-card {
+    padding: var(--mu-space-3) var(--mu-space-3) var(--mu-space-2);
+    color: var(--mu-ink);
+    font-family: var(--mu-font-body);
+  }
+  .mu-plan-list-caps {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--mu-space-3);
+    padding: 0 var(--mu-space-1) var(--mu-space-1-5);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    font-weight: var(--mu-weight-medium);
+    color: var(--mu-ink-3);
+  }
+  .mu-plan-list-count {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .mu-plan-list-empty {
+    margin: 0;
+    padding: var(--mu-space-2) var(--mu-space-1);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    color: var(--mu-ink-3);
+  }
+  .mu-plan-list-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* a row of one line is --mu-row-sm 32, its words centred; longer words wrap below, and the mark and the note stay
+     on the first line */
+  .mu-plan-list-row,
+  .mu-plan-list-press.mu-key {
+    display: grid;
+    grid-template-columns: var(--mu-icon-md) minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--mu-space-2-5);
+    min-height: var(--mu-row-sm);
+    padding: calc((var(--mu-row-sm) - 1lh) / 2) var(--mu-space-1);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  .mu-plan-list-row:has(> .mu-plan-list-press) {
+    display: block;
+    padding: 0;
+  }
+  /* the rows touch, so a key's finger target stops at its neighbour's face (a gap of 0) */
+  .mu-plan-list-press.mu-key {
+    --mu-hit-gap-y: 0px;
+    width: 100%;
+    height: auto;
+    white-space: normal;
+    text-align: start;
+    font-weight: var(--mu-weight-regular);
+  }
+  /* the mark's cell is the first line's height, so the mark centres on it */
+  .mu-plan-list-cell {
+    display: grid;
+    place-items: center;
+    width: var(--mu-icon-md);
+    height: 1lh;
+  }
+  /* the mark's colour is the step's meaning: done mint, needs you amber, failed cherry; running is the core's lilac */
+  .mu-plan-list-row[data-status="done"] .mu-mark {
+    color: var(--mu-mint);
+  }
+  .mu-plan-list-row[data-status="waiting"] .mu-mark {
+    color: var(--mu-ask-mark);
+  }
+  .mu-plan-list-row[data-status="failed"] .mu-mark {
+    color: var(--mu-cherry);
+  }
+  .mu-plan-list-words {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .mu-plan-list-row[data-status="done"] .mu-plan-list-words,
+  .mu-plan-list-row[data-status="skipped"] .mu-plan-list-words {
+    color: var(--mu-ink-3);
+  }
+  /* on the words' line, so it centres on their first line */
+  .mu-plan-list-note {
+    font-size: var(--mu-text-xs);
+    line-height: inherit;
+    font-variant-numeric: tabular-nums;
+    color: var(--mu-ink-3);
+    white-space: nowrap;
+  }
+  .mu-plan-list-row[data-status="waiting"] .mu-plan-list-note {
+    color: var(--mu-ask-ink);
+  }
+  .mu-plan-list-row[data-status="failed"] .mu-plan-list-note {
+    color: var(--mu-fail-ink);
+  }
+  /* align="core" (board lock-3): the mark 8 from the words, the core row's gap; the card 8 at the sides and the head
+     and rows 6, so head, marks and words start 14 in, the tool call's own inset, and a pressable row's 8 corner sits
+     concentric in the 16 card */
+  .mu-plan-list[data-align="core"] {
+    .mu-plan-list-card.mu-card {
+      padding-inline: var(--mu-space-2);
+    }
+    .mu-plan-list-caps {
+      padding-inline: var(--mu-space-1-5);
+    }
+    .mu-plan-list-row:not(:has(> .mu-key)),
+    .mu-plan-list-press.mu-key {
+      column-gap: var(--mu-space-2);
+      padding-inline: var(--mu-space-1-5);
+    }
+    .mu-plan-list-empty {
+      padding-inline: var(--mu-space-1-5);
+    }
+  }
+
+  /* form="bare": no card of its own, for a surface that already frames it (never a frame in a frame); the head and
+     rows keep their own 4 in, so they sit on the host's edge plus 4 */
+  .mu-plan-list-bare {
+    color: var(--mu-ink);
+    font-family: var(--mu-font-body);
+  }
+  /* form="docked": the helpers' card (4 over the head, 12 a side, 8 under the last row); the head stands 8 out (the
+     core's rule), so its wash sits 4 inside the card and its corner is the card's less that 4: concentric (the core
+     fold's flush form, which leaves the body's foot to the card). The rows on the title's edge: the body starts 4
+     short of it (the core's 14 mark + 8, less the row's own 4), so the 16 mark starts on that edge, 8 from the words
+     (the core row's gap), and a pressable row's wash stays inside the fold (a fold clips what it grows) */
+  .mu-plan-list-dock.mu-card {
+    --mu-plan-list-in: var(--mu-space-1);
+    --mu-fold-indent: calc(var(--mu-icon-sm) + var(--mu-space-2) - var(--mu-space-1));
+    padding: var(--mu-plan-list-in) var(--mu-space-3) var(--mu-space-2);
+    min-width: 0;
+    color: var(--mu-ink);
+    font-family: var(--mu-font-body);
+  }
+  /* the head's count: 13/18 in ink-3, tabular, on the title's baseline */
+  .mu-plan-list-dock .mu-plan-list-count {
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  .mu-plan-list-docked {
+    .mu-plan-list-row:not(:has(> .mu-key)),
+    .mu-plan-list-press.mu-key {
+      column-gap: var(--mu-space-2);
+    }
+  }
+
+  /* progress (opt in; the work kit's Tasks list): the docked card and fold, its head's ring 16 on the
+     head's 12, the plan's name 16/22 at 500 8 from it, the fraction 13/18 tabular in ink-3 before the chevron. The
+     rows on the name's edge (the ring's 16 and 8 less the row's own 4), 44 tall to a finger, the words 14/20: done
+     quiet in ink-3, the running step in ink at 500, to do in ink-2 */
+  .mu-plan-list-progress.mu-card {
+    --mu-fold-indent: calc(var(--mu-icon-md) + var(--mu-space-2) - var(--mu-space-1));
+  }
+  .mu-plan-list-lead {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+    min-width: 0;
+    max-width: 100%;
+  }
+  .mu-plan-list-lead > svg {
+    flex: none;
+  }
+  .mu-plan-list-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: var(--mu-text-lg);
+    line-height: var(--mu-leading-lg);
+    font-weight: var(--mu-weight-medium);
+    /* the head's baseline is the name's, not the ring's foot, so the count beside it sits on the same line */
+    align-self: baseline;
+  }
+  .mu-plan-list-progress .mu-plan-list-row:not(:has(> .mu-key)),
+  .mu-plan-list-progress .mu-plan-list-press.mu-key {
+    --mu-plan-list-row: var(--mu-size-touch);
+    min-height: var(--mu-plan-list-row);
+    padding-block: calc((var(--mu-plan-list-row) - 1lh) / 2);
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+  }
+  .mu-plan-list-progress .mu-plan-list-done {
+    color: var(--mu-ink-3);
+  }
+  .mu-plan-list-progress [aria-current="step"] .mu-plan-list-words {
+    color: var(--mu-ink);
+    font-weight: var(--mu-weight-medium);
+  }
+  .mu-plan-list-progress .mu-plan-list-todo {
+    color: var(--mu-ink-2);
+  }
+  /* a long plan in a chat (foldDone): the name at 14, rows of 32 under a mouse; the line of finished steps opens them,
+     its chevron on the notes' end */
+  .mu-plan-list-progress[data-tight] .mu-plan-list-name {
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+  }
+  @media (pointer: fine) {
+    .mu-plan-list-progress[data-tight] .mu-plan-list-row:not(:has(> .mu-key)),
+    .mu-plan-list-progress[data-tight] .mu-plan-list-press.mu-key {
+      --mu-plan-list-row: var(--mu-row-sm);
+    }
+  }
+  .mu-plan-list-turn {
+    display: block;
+    block-size: 1lh;
+    color: var(--mu-ink-3);
+  }
+  [aria-expanded="true"] .mu-plan-list-turn {
+    rotate: 180deg;
+  }
+}

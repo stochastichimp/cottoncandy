@@ -1,0 +1,140 @@
+/* @mu-release 1.0.0 */
+/* ══ Span bar ═══ a line of 8 in parts 4 apart, its names 8 over it, and the core slider lying on it with its rail and
+   fill left clear. The tip is the slider's own. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-span-bar) {
+    --mu-span-bar-gap: var(--mu-space-1);
+    position: relative;
+    min-inline-size: 0;
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  :where(.mu-span-bar-line) {
+    display: flex;
+    box-sizing: content-box;
+    block-size: var(--mu-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  :where(.mu-span-bar[data-names] .mu-span-bar-line) {
+    padding-block-start: var(--mu-span-bar-air, calc(var(--mu-leading-sm) + var(--mu-space-2)));
+  }
+  /* its corners between two parts are 2.5, the line's own two ends 4 */
+  :where(.mu-span-bar-line > li) {
+    position: relative;
+    flex: 1 1 0;
+    min-inline-size: 0;
+    border-radius: calc(var(--mu-space-1) * 0.625);
+  }
+  :where(.mu-span-bar-line > li:first-child) {
+    border-start-start-radius: var(--mu-space-1);
+    border-end-start-radius: var(--mu-space-1);
+  }
+  :where(.mu-span-bar-line > li:last-child) {
+    --mu-span-bar-gap: 0px;
+    border-start-end-radius: var(--mu-space-1);
+    border-end-end-radius: var(--mu-space-1);
+  }
+  /* the part, a third of its colour; over it all of its colour, as far as the marker, or from it on. With no colour
+     yet, the quiet ground, behind the marker and ahead of it */
+  :where(.mu-span-bar-line > li)::before,
+  :where(.mu-span-bar-line > li)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    inset-inline-end: var(--mu-span-bar-gap);
+    border-radius: inherit;
+    background: color-mix(in oklab, var(--mu-span-bar-paint) 32%, transparent);
+  }
+  :where(.mu-span-bar-line > li)::after {
+    inset-inline: calc(100% * var(--mu-span-bar-from)) max(var(--mu-span-bar-gap), 100% * var(--mu-span-bar-to));
+    background: var(--mu-span-bar-paint, transparent);
+  }
+  :where(.mu-span-bar-line > li:not([style*="paint"]))::before {
+    background: var(--mu-wash-edge);
+  }
+  /* one line high, wrapping: what has no room falls to a second line, whole and out of sight. The empty first piece is
+     what a name too long for its part wraps after */
+  :where(.mu-span-bar-name) {
+    position: absolute;
+    inset-inline: 0 var(--mu-space-2);
+    inset-block-end: calc(100% + var(--mu-space-2));
+    display: var(--mu-span-bar-names, flex);
+    flex-wrap: wrap;
+    gap: 0 var(--mu-space-2);
+    block-size: var(--mu-leading-sm);
+    overflow: hidden;
+    color: var(--mu-ink-3);
+    white-space: nowrap;
+  }
+  :where(.mu-span-bar-name)::before {
+    content: "";
+    block-size: 100%;
+    margin-inline-end: calc(-1 * var(--mu-space-2));
+  }
+  :where(.mu-span-bar-name > b) {
+    font-weight: var(--mu-weight-medium);
+    color: var(--mu-span-bar-name, var(--mu-ink-2));
+  }
+  :where([data-now] > .mu-span-bar-name > b) {
+    color: var(--mu-ink);
+  }
+
+  /* the slider over it: its band's middle is the line's */
+  .mu-span-bar-hand {
+    --mu-sl-rail: transparent;
+    --mu-sl-fill-paint: transparent;
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: calc((var(--mu-space-2) - var(--mu-hit-min)) / 2);
+    min-block-size: var(--mu-hit-min); /* with no slider in it, for the pointer's tip */
+  }
+  /* the marker: 3 by 16, cut out of the line by 2 of what the line lies on. It stands at its value, held or not, as the
+     parts are filled to the value */
+  .mu-span-bar .mu-sl-thumb,
+  .mu-span-bar-marker {
+    inline-size: 3px;
+    border-radius: var(--mu-r-pill);
+    background: var(--mu-ink);
+    box-shadow: 0 0 0 2px var(--mu-span-bar-ground, var(--mu-card));
+    scale: none;
+  }
+  .mu-span-bar .mu-sl-thumb {
+    --mu-sl-now: var(--mu-sl-p);
+    transition: none;
+  }
+  .mu-span-bar-marker {
+    position: absolute;
+    inset-inline-start: calc(100% * var(--mu-sl-p));
+    inset-block-end: calc(-1 * var(--mu-space-1));
+    block-size: var(--mu-icon-md);
+    margin-inline-start: -1.5px;
+  }
+  /* what is there, over it: its own middle on the place at the line's middle, its ends never past the line's */
+  .mu-span-bar .mu-sl-tip {
+    translate: calc(-100% * var(--mu-sl-p) * var(--mu-sl-dir)) 0;
+  }
+  .mu-span-bar-tip.mu-sl-tip {
+    inset-inline-start: calc(100% * var(--mu-sl-p));
+    opacity: 1;
+  }
+  @media (forced-colors: active) {
+    :where(.mu-span-bar-line > li)::before,
+    :where(.mu-span-bar-line > li)::after {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
+      background: Canvas;
+    }
+    :where(.mu-span-bar-line > li)::after {
+      background: CanvasText;
+    }
+    .mu-span-bar .mu-sl-thumb,
+    .mu-span-bar-marker {
+      background: Highlight;
+    }
+  }
+}

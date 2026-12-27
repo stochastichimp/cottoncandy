@@ -52,6 +52,9 @@
   :where(.mu-field, .mu-fbox):where([data-size="44"]) {
     --mu-field-h: var(--mu-size-touch);
   }
+  :where(.mu-field, .mu-fbox):where([data-quiet]) {
+    --mu-field-edge: transparent;
+  }
   /* to a finger a field is the 44 step at every size (its padding and corner too), and what a person types is 16/22,
      so a phone never zooms into it; a key in a row with a field is the finger's 44 step too: level with it, in its
      words, one padding and corner (its glyph and gap stay its step's; a key elsewhere keeps its step and grows only

@@ -102,6 +102,8 @@ export type ShortcutSheetProps = Omit<ComponentProps<"div">, "children"> & {
   cols?: 1 | 2;
   /** A touch screen with no keyboard: it says one is needed. Left out, read from the device (`pointer: coarse`). */
   touch?: boolean;
+  /** false: no search over them, for a handful that is read at a glance. */
+  search?: boolean;
   /** Its groups' heading level: 3 under a dialog's or a page's title (the default), 2 or 4 where the page wants. */
   level?: 2 | 3 | 4;
   labels?: SomeOf<ShortcutSheetLabels>;
@@ -163,6 +165,7 @@ export function ShortcutSheet({
   signs: asked,
   cols,
   touch: held,
+  search = true,
   level = 3,
   labels,
   className,
@@ -201,16 +204,18 @@ export function ShortcutSheet({
         </p>
       ) : (
         <>
-          <SearchField
-            ref={field}
-            size={32}
-            landmark={false}
-            shortcut={false}
-            placeholder={L.search}
-            labels={{ search: L.search, clear: L.clear }}
-            value={typed}
-            onValueChange={setTyped}
-          />
+          {search && (
+            <SearchField
+              ref={field}
+              size={32}
+              landmark={false}
+              shortcut={false}
+              placeholder={L.search}
+              labels={{ search: L.search, clear: L.clear }}
+              value={typed}
+              onValueChange={setTyped}
+            />
+          )}
           {shown.length === 0 ? (
             <EmptyView
               align="start"

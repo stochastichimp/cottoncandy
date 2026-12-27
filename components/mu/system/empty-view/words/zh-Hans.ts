@@ -6,6 +6,9 @@ import type { WordPack } from "../../core/language";
 const zhHans = {
   "empty-view": {
     failed: "操作未成功，未做任何更改。",
+    missed: "无法打开",
+    missedHint: "请检查网络连接，然后重试。",
+    again: "重试",
   },
 } satisfies WordPack;
 

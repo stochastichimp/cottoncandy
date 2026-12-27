@@ -144,7 +144,9 @@
   :where(.mu-sheet[data-side="bottom"] .mu-sheet-head:has(> .mu-sheet-back)) {
     padding-inline-start: var(--mu-space-3);
   }
-  :where(.mu-sheet-back:dir(rtl) svg) {
+  :where(
+    .mu-sheet-back:is(:dir(rtl), [dir="rtl"], [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *))) svg
+  ) {
     scale: -1 1;
   }
   /* keys before the ×, 4 apart */
@@ -221,7 +223,7 @@
     --mu-step-from: calc(var(--mu-space-4) * var(--mu-sheet-dir, 1));
     animation: mu-sheet-step var(--mu-float-in) var(--mu-ease-out);
   }
-  :where(.mu-sheet-step:dir(rtl)) {
+  :where(.mu-sheet-step:is(:dir(rtl), [dir="rtl"], [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *)))) {
     --mu-sheet-dir: -1;
   }
   :where(.mu-sheet-step[data-back]) {

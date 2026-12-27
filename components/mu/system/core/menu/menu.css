@@ -138,7 +138,8 @@
   :where(.mu-menu-item > .mu-menu-end:last-child > .mu-keycap:last-child) {
     --mu-keycap-in: calc((var(--mu-row-sm) - var(--mu-keycap-h)) / 2);
     margin-inline-end: calc(var(--mu-keycap-in) - var(--mu-space-2));
-    border-radius: max(0px, var(--mu-r-row) - var(--mu-keycap-in));
+    /* by the cap's own name: its sheet may load after this one */
+    --mu-keycap-r: max(0px, var(--mu-r-row) - var(--mu-keycap-in));
   }
   /* to a finger a keycap is not drawn (a touch screen has no keys to press), and an end that holds only keycaps goes
      with them: the row's words run to its end, never 16 short of an empty slot */

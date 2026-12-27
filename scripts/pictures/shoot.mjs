@@ -17,7 +17,7 @@ let bad = 0;
    and the usage meter and the model's name left out */
 async function proApp(sky) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, reducedMotion: "reduce", colorScheme: sky === "night" ? "dark" : "light", locale: "en-GB" });
-  await page.goto(`https://cottoncandy.dev/sys-frame-app.html?id=agent-workspace-app&sky=${sky}&look=modern&fill=1&screen=chat-screen`, { waitUntil: "networkidle" });
+  await page.goto(`${process.env.FROM ?? "https://cottoncandy.dev"}/sys-frame-app.html?id=agent-workspace-app&sky=${sky}&look=modern&fill=1&screen=chat-screen`, { waitUntil: "networkidle" });
   for (const name of [/\bSession\b/, /^Model:/]) await page.getByRole("button", { name }).first().evaluate((key) => { key.style.visibility = "hidden"; });
   const run = page.getByRole("tab", { name: "Run" }).or(page.getByRole("button", { name: "Run", exact: true })).or(page.getByRole("radio", { name: "Run" })).first();
   if (!(await run.isVisible())) await page.getByRole("button", { name: "Side panel" }).click();
@@ -28,7 +28,7 @@ async function proApp(sky) {
   await page.close();
 }
 for (const [name, scene] of Object.entries(SCENES)) {
-  if (only && !only.includes(name)) continue;
+  if (only ? !only.includes(name) : scene.asked) continue;
   for (const form of Object.keys(scene.size)) for (const sky of scene.sky ? [scene.sky] : ["day", "night"]) {
     if (name === "pro") await proApp(sky);
     const page = await browser.newPage({ viewport: { width: scene.size[form], height: 900 }, deviceScaleFactor: scene.dsf ?? (form === "phone" ? 3 : 2), reducedMotion: "reduce", colorScheme: sky === "night" ? "dark" : "light", locale: "en-GB" });

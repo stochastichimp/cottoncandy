@@ -18,6 +18,43 @@
   :where(.mu-line-chart-band) {
     fill: color-mix(in oklab, var(--mu-amber) var(--mu-plot-band), transparent);
   }
+  /* told its answer, it is the container the answer's card reads */
+  .mu-line-chart[data-answer] {
+    container-type: inline-size;
+  }
+  /* where something changed: an upright on the day, and what it was over it, held inside the plot */
+  .mu-line-chart-turn {
+    stroke: var(--mu-ink-2);
+    stroke-dasharray: var(--mu-front) var(--mu-front); /* the charts' dash */
+  }
+  .mu-line-chart-what {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    max-inline-size: var(--mu-line-chart-plot);
+    overflow: hidden;
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    color: var(--mu-ink-3);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    translate: round(
+      var(--mu-line-chart-at) +
+      clamp(-1 * var(--mu-line-chart-at), -50%, var(--mu-line-chart-plot) - var(--mu-line-chart-at) - 100%),
+      1px
+    );
+  }
+  /* the light where it falls */
+  .mu-line-chart-fall {
+    stop-color: var(--mu-fail-wash);
+    stop-opacity: 0;
+  }
+  .mu-line-chart-fall[data-at="0"] {
+    stop-opacity: calc(40% + 22% * var(--mu-night));
+  }
+  .mu-line-chart-fall[data-at="1"] {
+    stop-opacity: calc(13% + 7% * var(--mu-night));
+  }
   :where(.mu-line-chart-empty) {
     display: grid;
     place-items: center;

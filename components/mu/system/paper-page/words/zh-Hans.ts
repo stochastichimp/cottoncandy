@@ -11,6 +11,14 @@ const zhHans = {
     openLine: "更改{line}",
     moveHint: "要移动，请按住Alt键再按上下方向键。",
   },
+  "paper-currency": {
+    turned: "{was}变成了{now}",
+    line: "没有做任何换算。",
+    keep: "保留{currency}",
+    right: "单价没错",
+    wait: "请先确认单价",
+    names: { GBP: "英镑", EUR: "欧元", USD: "美元" },
+  },
 } satisfies WordPack;
 
 export default zhHans;

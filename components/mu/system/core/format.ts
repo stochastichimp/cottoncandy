@@ -287,6 +287,15 @@ export const hour12Of = (at = locale) => {
   return cycle === "h11" || cycle === "h12";
 };
 
+/** A time of day ("09:05") as a page of hours writes it, the same in every part: two figures for the hour on a 24-hour
+ *  clock in any language, "9:05 AM" on a 12-hour one, or "9:05" with `bare`, where a column has no room for the rest. */
+export function clockWords(time: string, at = locale, bare = false) {
+  const [h = 0, m = 0] = time.split(":").map(Number);
+  const twelve = hour12Of(at);
+  if (twelve && bare) return `${((h + 11) % 12) + 1}:${time.slice(3, 5)}`;
+  return formatTime(new Date(2000, 0, 1, h, m), { hour: twelve ? "numeric" : "2-digit", minute: "2-digit" }, at);
+}
+
 /** The locale with a person's own clock: every hour written in it is on that one. */
 export const withClock = (clock: "12" | "24", at = locale) =>
   new Intl.Locale(at, { hourCycle: clock === "12" ? "h12" : "h23" }).toString();

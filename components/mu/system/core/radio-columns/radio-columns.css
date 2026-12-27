@@ -1,0 +1,143 @@
+/* @mu-release 1.0.0 */
+/* ══ RadioColumns ═══ one choice in columns of outlined keys, the chosen one on the picked blue. Zero specificity
+   (:where); every number is a token. A host sets a key's height with --mu-radio-key. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-radio-columns) {
+    --mu-radio-key-h: var(--mu-radio-key, var(--mu-step-lg));
+    --mu-radio-columns-gap: var(--mu-space-3);
+    display: grid;
+    grid-template-columns: var(--mu-radio-columns);
+    align-items: start;
+    gap: var(--mu-radio-columns-gap);
+    min-width: 0;
+  }
+  /* the question over it, as the radio group's */
+  :where(.mu-radio-columns-asked) {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  :where(.mu-radio-columns-asked) > :where(legend) {
+    float: inline-start;
+    width: 100%;
+    margin-bottom: var(--mu-space-3);
+    padding: 0;
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+  }
+  :where(.mu-radio-columns-asked) > :where(.mu-radio-columns) {
+    clear: both;
+  }
+  :where(.mu-radio-columns[data-across]) {
+    --mu-radio-columns-gap: var(--mu-space-2);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--mu-space-5);
+  }
+  :where(.mu-radio-column) {
+    /* their targets meet across the gap */
+    --mu-hit-gap-y: var(--mu-space-2);
+    display: grid;
+    gap: var(--mu-space-2);
+    min-width: 0;
+  }
+  :where(.mu-radio-columns[data-across]) > :where(.mu-radio-column) {
+    grid-template-columns: var(--mu-radio-columns);
+  }
+  :where(.mu-radio-column-name) {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding-block-end: var(--mu-space-1);
+    color: var(--mu-ink);
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-medium);
+    text-align: center;
+  }
+  :where(.mu-radio-column-name[data-empty]) {
+    color: var(--mu-ink-2);
+  }
+  :where(.mu-radio-columns[data-across]) :where(.mu-radio-column-name) {
+    padding-block-end: 0;
+    color: var(--mu-ink-2);
+    text-align: start;
+  }
+  :where(.mu-radio-key, .mu-radio-column-none) {
+    box-sizing: border-box;
+    display: grid;
+    place-content: center;
+    min-width: 0;
+    min-height: var(--mu-radio-key-h);
+    margin: 0;
+    padding: var(--mu-space-1) var(--mu-space-2);
+    border-radius: var(--mu-r-well);
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    text-align: center;
+  }
+  :where(.mu-radio-key) {
+    position: relative;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-family: inherit;
+    font-weight: var(--mu-weight-medium);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--mu-hover) var(--mu-ease-out);
+  }
+  /* the outline on its own layer, so its colour can change (a shadow's can't, here) */
+  :where(.mu-radio-key)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--mu-field-edge);
+    border-radius: inherit;
+    pointer-events: none;
+    transition: border-color var(--mu-hover) var(--mu-ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(.mu-radio-key:not([data-checked], [data-disabled]):hover)::before {
+      border-color: var(--mu-field-on);
+    }
+  }
+  :where(.mu-radio-key[data-checked]) {
+    background: var(--mu-picked);
+    font-weight: var(--mu-weight-semibold);
+  }
+  :where(.mu-radio-key[data-checked])::before {
+    border-color: transparent;
+  }
+  :where(.mu-radio-key:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  :where(.mu-radio-key[data-disabled]) {
+    color: var(--mu-ink-3);
+    cursor: not-allowed;
+  }
+  :where(.mu-radio-key[data-disabled])::before {
+    border-color: transparent;
+  }
+  :where(.mu-radio-key[data-disabled]:not([data-checked])) {
+    background: var(--mu-plate);
+  }
+  :where(.mu-radio-column-none) {
+    background: var(--mu-plate);
+    color: var(--mu-ink-2);
+  }
+  /* the chosen one still says so where colours are the reader's own */
+  @media (forced-colors: active) {
+    :where(.mu-radio-key[data-checked])::before {
+      border: 2px solid Highlight;
+    }
+    :where(.mu-radio-key[data-disabled]) {
+      color: GrayText;
+    }
+  }
+}

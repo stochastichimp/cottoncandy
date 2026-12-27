@@ -268,8 +268,11 @@
        between are crisp; the last takes what is left. The words of all start alike, 12 to 16 in (nth-child: the last
        one too, over its rule above). No room for them all: the middle one gives way first, a label takes a second
        line, a figure never does, and none runs into the next */
-    .mu-insight-sums > dl > div:nth-child(n) {
+    .mu-insight-sums > dl > div:nth-child(n),
+    .mu-insight-sums > p {
       --mu-insight-sums-in: clamp(var(--mu-space-3), round(4cqi, 1px), var(--mu-space-4));
+    }
+    .mu-insight-sums > dl > div:nth-child(n) {
       flex: 0 100000 auto;
       display: flex;
       flex-flow: column nowrap;
@@ -281,6 +284,9 @@
       );
       min-inline-size: calc-size(min-content, round(up, size, 1px));
       padding-inline: var(--mu-insight-sums-in) var(--mu-space-1);
+    }
+    .mu-insight-sums > p {
+      padding-inline-start: var(--mu-insight-sums-in);
     }
     @supports not (inline-size: calc-size(auto, size)) {
       .mu-insight-sums > dl > div:nth-child(n) {

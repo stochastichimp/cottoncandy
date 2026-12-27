@@ -365,7 +365,7 @@ export function PaperPage({
         {table && (
           <div ref={linesBox}>
             <table aria-label={table.label}>
-              <Columns table={table} edited={!!edit} />
+              <Columns table={table} edit={edit} />
               <thead>
                 <tr>
                   {table.columns.map((c) => (
@@ -499,8 +499,11 @@ function Grip({
 
 /* each column as wide as its longest word, in the page's own units, and the one with the most to say takes the rest: so
    a column holds its place while what is in it is written, and every edge is a whole one */
-function Columns({ table: { columns, rows }, edited }: { table: NonNullable<PaperData["table"]>; edited: boolean }) {
+function Columns({ table: { columns, rows }, edit }: { table: NonNullable<PaperData["table"]>; edit?: PaperEdit }) {
   const cells = (c: PaperColumn) => Math.max(0, ...rows.map((r) => longest(r.cells[c.id] ?? "")));
+  // an empty one that asks has room for what it says
+  const asks = (c: PaperColumn) =>
+    Math.max(0, ...rows.map((r) => (r.cells[c.id] ? 0 : nameRoom(edit?.problems?.[`rows.${r.id}.${c.id}`] ?? ""))));
   const words = columns.filter((c) => !c.numeric);
   const wide = words.reduce<PaperColumn | undefined>((a, c) => (a && cells(a) >= cells(c) ? a : c), undefined);
   return (
@@ -515,8 +518,8 @@ function Columns({ table: { columns, rows }, edited }: { table: NonNullable<Pape
             c === wide
               ? undefined
               : ({
-                  "--mu-paper-w": Math.ceil((cells(c) + (edited ? 1 : 0)) * 7.5),
-                  "--mu-paper-l": nameRoom(c.label),
+                  "--mu-paper-w": Math.ceil((cells(c) + (edit ? 1 : 0)) * 7.5),
+                  "--mu-paper-l": Math.max(nameRoom(c.label), asks(c) * 1.1),
                 } as CSSProperties)
           }
         />
@@ -634,11 +637,12 @@ function Written({
   const offers = held && !shut ? (field.offers?.(typed) ?? []) : [];
   const open = offers.length > 0;
   const take = async (text: string) => {
-    if (field.pick || (text === rest && !problem)) {
+    const kept = told.current !== from;
+    // kept while it was typed, it is still to be said that it is done
+    if (field.pick || (text === rest && !problem && !kept)) {
       setDraft(undefined);
       return true;
     }
-    const kept = told.current !== from;
     told.current = text;
     const ok = await run(text);
     if (!ok) {

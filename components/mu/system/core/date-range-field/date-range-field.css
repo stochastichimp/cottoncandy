@@ -1,0 +1,52 @@
+/* @mu-release 1.0.0 */
+/* ══ Date range field ═══ the core field's well with two halves and a dash between; its layer is the date field's
+   (the quick picks beside the months, chips over one month on a phone's sheet). Zero specificity (:where); every
+   number is a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* the start is as wide as its words, the end takes the rest; the dash sits between them on the well's own gap */
+  :where(.mu-range-box > .mu-field) {
+    flex: 1 1 0;
+    text-overflow: clip;
+    font-variant-numeric: tabular-nums;
+  }
+  :where(.mu-range-box > .mu-range-from) {
+    flex: 0 1 auto;
+    width: auto;
+    field-sizing: content;
+  }
+  :where(.mu-range-dash) {
+    flex: none;
+    color: var(--mu-ink-3);
+  }
+  /* the end's words are never cut: where the two halves don't fit one line, the end and the key take a line of their
+     own under the start, each line the well's height */
+  @supports (field-sizing: content) {
+    :where(.mu-range-box) {
+      --mu-range-key: calc(var(--mu-field-h) - 2 * var(--mu-fbox-in) + var(--mu-space-2));
+      flex-wrap: wrap;
+      row-gap: 0;
+      height: auto;
+    }
+    :where(.mu-range-box > .mu-field) {
+      min-height: max(var(--mu-field-h), 1lh);
+    }
+    /* the end holds the key's room at its end and the key sits in it, so the two never part */
+    :where(.mu-range-box > .mu-range-to) {
+      flex-basis: auto;
+      width: auto;
+      field-sizing: content;
+      padding-inline-end: var(--mu-range-key);
+    }
+    :where(.mu-range-box > .mu-date-key) {
+      margin-inline-start: calc(-1 * var(--mu-range-key));
+    }
+  }
+  /* both whole pixels wide, so the end starts and stops on the device grid (their own widths where calc-size is
+     missing) */
+  :where(.mu-range-box > .mu-range-from, .mu-range-dash) {
+    width: calc-size(fit-content, round(up, size, 1px));
+  }
+}

@@ -51,7 +51,7 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 import { useAction } from "../core/action";
-import { Avatar, type AvatarTint } from "../core/avatar/Avatar";
+import { Avatar, type AvatarProps, type AvatarTint } from "../core/avatar/Avatar";
 import { usePhone } from "../core/float";
 import { Icon } from "../core/icon/Icon";
 import { ChevronsUpDown, CircleHelp, CircleUser, Keyboard, LogOut, Settings, SunMoon } from "../core/icon/icons";
@@ -75,6 +75,8 @@ export type UserMenuPerson = {
   /** A picture; initials from the name when it is missing or fails. */
   src?: string;
   tint?: AvatarTint;
+  /** Their own colour, as their face wears it everywhere (core avatar's `color`). */
+  color?: AvatarProps["color"];
 };
 
 export type UserMenuLabels = {
@@ -250,7 +252,7 @@ export const UserMenu = forwardRef<HTMLDivElement, UserMenuProps>(function UserM
     <Key
       intent="ghost"
       size={32}
-      icon={<Avatar size={24} name={me.name} src={me.src} tint={me.tint} />}
+      icon={<Avatar size={24} name={me.name} src={me.src} tint={me.tint} color={me.color} />}
       label={name}
       disabled={disabled}
       reason={reason}
@@ -262,7 +264,7 @@ export const UserMenu = forwardRef<HTMLDivElement, UserMenuProps>(function UserM
       intent="ghost"
       size={40}
       aria-label={name}
-      icon={<Avatar size={24} name={me.name} src={me.src} tint={me.tint} />}
+      icon={<Avatar size={24} name={me.name} src={me.src} tint={me.tint} color={me.color} />}
       iconEnd={<Icon icon={ChevronsUpDown} className="mu-user-menu-turn" />}
       sub={me.email || undefined}
       disabled={disabled}
@@ -376,7 +378,7 @@ export const UserMenu = forwardRef<HTMLDivElement, UserMenuProps>(function UserM
         className="mu-user-menu-float"
       >
         <div className="mu-user-menu-me">
-          <Avatar size={32} name={me.name} src={me.src} tint={me.tint} />
+          <Avatar size={32} name={me.name} src={me.src} tint={me.tint} color={me.color} />
           <span className="mu-user-menu-who-words">
             <span className="mu-user-menu-name">{me.name}</span>
             {me.email && <span className="mu-user-menu-line">{me.email}</span>}

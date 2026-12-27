@@ -135,6 +135,10 @@
     line-height: var(--mu-leading-sm);
     color: var(--mu-ink-2);
   }
+  /* the open one is in ink, as the open row of any list is */
+  .mu-entity-row-thread[data-selected] {
+    color: var(--mu-ink);
+  }
   .mu-entity-row-thread-end {
     display: inline-flex;
     align-items: center;
@@ -167,6 +171,100 @@
     .mu-entity-row-tag {
       outline: 1px solid CanvasText;
       outline-offset: -1px;
+    }
+  }
+
+  /* the flat face (AgentFace.tsx): a head, a screen, two eyes, drawn at 36, 32, 28, 24 and 16 on whole pixels */
+  .mu-entity-row-face {
+    --entity-row-eye: #fff;
+    --entity-row-body: #817e89;
+    --mu-entity-row-face-size: 36px;
+    position: relative;
+    display: block;
+    flex: none;
+    inline-size: var(--mu-entity-row-face-size);
+    block-size: var(--mu-entity-row-face-size);
+  }
+  .mu-entity-row-face[data-size="32"] {
+    --mu-entity-row-face-size: 32px;
+  }
+  .mu-entity-row-face[data-size="28"] {
+    --mu-entity-row-face-size: 28px;
+  }
+  .mu-entity-row-face[data-size="24"] {
+    --mu-entity-row-face-size: 24px;
+  }
+  .mu-entity-row-face[data-size="16"] {
+    --mu-entity-row-face-size: 16px;
+  }
+  /* a picture, not a sign: in a key or a menu too, which set their own signs' size and line */
+  .mu-entity-row-face > svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: var(--entity-row-eye);
+    stroke: none;
+  }
+  /* the head: its colour with a little of the room's ink in it, so a step deeper by day and lighter by night */
+  .mu-entity-row-face rect:first-child {
+    fill: color-mix(in oklab, var(--mu-ink) 5.5%, var(--entity-row-body));
+  }
+  .mu-entity-row-face rect:nth-child(2) {
+    fill: var(--mu-id-ink);
+  }
+  .mu-entity-row-face[data-tint="navy"] {
+    --entity-row-body: #417ee6;
+  }
+  .mu-entity-row-face[data-tint="petrol"] {
+    --entity-row-body: #1da2a7;
+  }
+  .mu-entity-row-face[data-tint="sage"] {
+    --entity-row-body: #3ea97b;
+  }
+  .mu-entity-row-face[data-tint="sand"] {
+    --entity-row-body: #e3a940;
+  }
+  .mu-entity-row-face[data-tint="clay"] {
+    --entity-row-body: #df7b4f;
+  }
+  .mu-entity-row-face[data-tint="plum"] {
+    --entity-row-body: #876dde;
+  }
+  .mu-entity-row-face[data-tint="graphite"] {
+    --entity-row-body: #737d94;
+  }
+  .mu-entity-row-face[data-tint="silver"] {
+    --entity-row-body: #69b1df;
+  }
+  /* its dot: a quarter of the face, on its 45° diagonal, cut out by what is under it */
+  .mu-entity-row-face-mark {
+    --mu-entity-row-face-dot: calc(var(--mu-entity-row-face-size) / 4);
+    --mu-entity-row-face-at: round(0.79 * var(--mu-entity-row-face-size) - var(--mu-entity-row-face-dot) / 2, 1px);
+    position: absolute;
+    inset-block-start: var(--mu-entity-row-face-at);
+    inset-inline-start: var(--mu-entity-row-face-at);
+    inline-size: var(--mu-entity-row-face-dot);
+    block-size: var(--mu-entity-row-face-dot);
+    border-radius: 50%;
+    background: var(--mu-lilac);
+    box-shadow: 0 0 0 1.5px var(--mu-bot-cut, var(--mu-card));
+  }
+  .mu-entity-row-face-mark[data-mark="asking"] {
+    background: var(--mu-ask-mark);
+  }
+  .mu-entity-row-face-mark[data-mark="failed"] {
+    background: var(--mu-cherry);
+  }
+  /* forced colours: the head an edge, the eyes and the dot in the words' colour */
+  @media (forced-colors: active) {
+    .mu-entity-row-face rect:first-child {
+      stroke: CanvasText;
+    }
+    .mu-entity-row-face > svg {
+      fill: CanvasText;
+    }
+    .mu-entity-row-face-mark {
+      background: CanvasText;
     }
   }
 }

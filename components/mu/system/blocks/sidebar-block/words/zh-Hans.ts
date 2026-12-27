@@ -62,7 +62,7 @@ const zhHans = {
     orderUnread: "未读在前",
     copyLink: "复制链接",
     linkCopied: "链接已复制",
-    share: "分享",
+    share: "共享",
     moveTo: "移动到",
     moveUp: "上移",
     moveDown: "下移",

@@ -41,7 +41,7 @@ import { cn } from "@/lib/utils";
 import { minutesOf, parseTime, type Time, timeOf } from "../dates";
 import { Field, type FieldProps } from "../field/Field";
 import { useOpen, usePhone, useValue } from "../float";
-import { formatTime } from "../format";
+import { clockWords, formatTime } from "../format";
 import { Icon } from "../icon/Icon";
 import { Check, Clock, X } from "../icon/icons";
 import { composing, focusBy, useLetGo } from "../input";
@@ -111,7 +111,7 @@ export type TimeFieldProps = Omit<
   locale?: string;
 };
 
-const CLOCK = { hour: "numeric", minute: "2-digit" } as const;
+const CLOCK = { hour: "numeric", minute: "2-digit", hour12: true } as const;
 const at2000 = (time: Time) => new Date(2000, 0, 1, +time.slice(0, 2), +time.slice(3, 5));
 const TICK = <Icon icon={Check} size={16} />;
 
@@ -169,10 +169,10 @@ export const TimeField = forwardRef<HTMLInputElement, TimeFieldProps>(function T
   // the locale's clock: a time written in it, and the marks its 12-hour clock says (lowercase), read from what it
   // writes; a narrow space before a mark is written as a plain one, so the words read back as they were written
   const clock = useMemo(() => {
-    const write = (time: Time, as: Parameters<typeof formatTime>[1] = CLOCK) =>
-      formatTime(at2000(time), as, at).replace(/[  ]/g, " ");
+    const plain = (words: string) => words.replace(/[  ]/g, " ");
+    const write = (time: Time) => plain(clockWords(time, at));
     const mark = (time: Time) =>
-      write(time, { ...CLOCK, hour12: true })
+      plain(formatTime(at2000(time), CLOCK, at))
         .replace(/[\p{N}\s:.]/gu, "")
         .toLowerCase();
     return { write, am: mark("09:00"), pm: mark("21:00") };

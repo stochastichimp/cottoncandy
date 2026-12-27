@@ -1,0 +1,62 @@
+/* @mu-release 1.0.0 */
+/* ══ cottoncandy core: the card of a chart that answers ════
+   Installed once, at components/mu/system/core/answer-card/. The card's
+   room, the pill's mark in its tone, and the next heading step for the
+   answer in a card from 600 wide. Alone, the card is as tall as what it
+   holds; in a row that makes it taller, the room to spare stands over the
+   act, so the keys of a row of cards stand on one line. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-answer-card.mu-card {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100%; /* its figure's: a row of cards makes that taller */
+    padding: var(--mu-inset); /* every chart's card */
+    overflow-wrap: anywhere;
+  }
+  /* the pill is the head's height, so it sits one distance from both edges */
+  .mu-answer-card > .mu-chart-head {
+    min-block-size: 0;
+  }
+  .mu-answer-card > .mu-skeleton {
+    flex: 1;
+  }
+  .mu-answer-card > .mu-skeleton > :is(.mu-skeleton-shape, .mu-skeleton-content) {
+    display: flex;
+    flex-direction: column;
+  }
+  .mu-answer-card .mu-answer-act {
+    margin-block-start: auto;
+    padding-block-start: var(--mu-answer-card-air, var(--mu-space-5)); /* the least room over it */
+  }
+  .mu-answer-card-picture {
+    margin-block-start: var(--mu-space-4);
+  }
+  .mu-answer-card-mark[data-tone="ok"] {
+    color: var(--mu-ok-ink);
+  }
+  .mu-answer-card-mark[data-tone="fail"] {
+    color: var(--mu-fail-ink);
+  }
+  .mu-answer-card-mark[data-tone="ask"] {
+    --mu-mark-arc: var(--mu-amber);
+    color: var(--mu-ask-ink);
+  }
+  .mu-answer-card-mark[data-tone="calm"] {
+    --mu-mark-arc: var(--mu-chart-1);
+  }
+  /* the slider's thumb: the read cell's box, never seen */
+  .mu-answer-card-thumb {
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  @container (inline-size >= 37.5rem) {
+    .mu-answer-card .mu-answer-title {
+      font-size: var(--mu-text-heading-lg);
+      line-height: var(--mu-leading-heading-lg);
+    }
+  }
+}

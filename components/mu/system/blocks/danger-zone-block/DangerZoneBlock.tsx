@@ -73,6 +73,7 @@ export type DangerZoneBlockLabels = {
   transferring?: string;
   onlyOwner?: string;
   /** A refused transfer, in its dialog. */
+  deleteRefused?: string;
   transferRefused?: string;
 };
 
@@ -96,6 +97,7 @@ export const DANGER_ZONE_BLOCK_LABELS = {
   deleting: "Deleting",
   transferring: "Transferring",
   onlyOwner: "Only {owner}, the owner, can do this",
+  deleteRefused: "Couldn't delete it. Try again in a moment.",
   transferRefused: "Couldn't transfer it. Nothing changed; you still own the workspace.",
 } satisfies Required<DangerZoneBlockLabels>;
 
@@ -157,7 +159,11 @@ export function DangerZoneBlock({
   const [to, setTo] = useState("");
   const del = useAction(onDelete, { onError: onActionError, root });
   const move = useAction(onTransfer, { onError: onActionError, root });
-  // a refusal belongs to one opening of the transfer
+  // a refusal belongs to one opening of its dialog
+  const { reset: resetDelete } = del;
+  useLayoutEffect(() => {
+    if (deleting) resetDelete();
+  }, [deleting, resetDelete]);
   const { reset } = move;
   useLayoutEffect(() => {
     if (moving) reset();
@@ -240,7 +246,7 @@ export function DangerZoneBlock({
         intent="danger"
         title={fill(words.deleteQ, { workspace: data.workspace })}
         description={data.confirm}
-        error={deleteError}
+        error={deleteError ?? (del.failed ? words.deleteRefused : undefined)}
         verb={{
           label: words.deleteVerb,
           busy: del.busy,

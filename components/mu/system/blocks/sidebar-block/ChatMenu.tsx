@@ -9,7 +9,6 @@
 
 import { type ReactElement, useState } from "react";
 import { settle } from "../../core/action";
-import { Bot, type BotTint } from "../../core/bot/Bot";
 import { Icon } from "../../core/icon/Icon";
 import {
   Bot as Agent,
@@ -35,6 +34,7 @@ import { Key } from "../../core/key/Key";
 import { fill } from "../../core/language";
 import { Menu, MenuGroup, MenuItem, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuSub } from "../../core/menu/Menu";
 import { toast } from "../../core/toast/Toast";
+import { AgentFace, type AgentFaceSlot, type AgentTint } from "../../entity-row/AgentFace";
 import { NameDialog, type Naming, refusal } from "./FolderMenu";
 import type { SidebarBlockLabels } from "./SidebarBlock";
 
@@ -63,7 +63,7 @@ export type SidebarChatActs = {
   restore?: (id: string) => unknown;
 };
 /** An agent a new chat can start with. */
-export type SidebarAgent = { id: string; name: string; bot?: BotTint };
+export type SidebarAgent = { id: string; name: string; bot?: AgentTint };
 /** The chat a menu stands on. */
 export type MenuChat = {
   id: string;
@@ -254,12 +254,15 @@ export const MoreKey = ({ label }: { label: string }) => (
 export const AgentMenu = ({
   trigger,
   agents,
+  face = AgentFace,
   label,
   onPick,
   make,
 }: {
   trigger: ReactElement;
   agents: readonly SidebarAgent[];
+  /** Their faces drawn your way, at 16. Left out, the flat one. */
+  face?: AgentFaceSlot;
   label: string;
   onPick: (agent: string) => void;
   /** An agent not made yet: the row that stands at the foot, in sight however long the list. */
@@ -270,7 +273,7 @@ export const AgentMenu = ({
       {agents.map((a) => (
         <MenuItem
           key={a.id}
-          icon={<Bot size={16} tint={a.bot} initial={[...a.name][0]} />}
+          icon={face({ size: 16, tint: a.bot, initial: [...a.name][0] })}
           onClick={() => onPick(a.id)}
         >
           {a.name}

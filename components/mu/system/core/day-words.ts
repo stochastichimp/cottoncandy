@@ -13,8 +13,20 @@
    written here. */
 
 import { useSyncExternalStore } from "react";
-import { addDays, type Day, type DayOrder, dateOf, dayOf, monthName, parseDay, sameMonth, today } from "./dates";
-import { dayOrderOf, foldText, formatDate, formatNumber } from "./format";
+import {
+  addDays,
+  type Day,
+  type DayOrder,
+  dateOf,
+  dayOf,
+  monthName,
+  parseDay,
+  sameMonth,
+  today,
+  type Weekday,
+  weekOf,
+} from "./dates";
+import { dayOrderOf, foldText, formatDate, formatNumber, weekStartOf } from "./format";
 
 export type DateOptions = Parameters<typeof formatDate>[1];
 const MD: DateOptions = { month: "short", day: "numeric" };
@@ -63,30 +75,32 @@ export type ReadDayOptions = {
   at?: string;
   now?: Date | number;
   order?: DayOrder;
+  /** The day "next fri" counts a week from; left out, the locale's. */
+  weekStart?: Weekday;
   /** The words for a day near today, as a person types them in this language; `next` comes before a weekday's name. */
   words?: { today?: string; tomorrow?: string; yesterday?: string; next?: string };
 };
 
 /** A typed day, or null: all that the core's reader takes (figures in the locale's order, "today", "+3"); "next fri",
- *  the first such weekday after today, by the start of its name in the locale; and a day as a field writes it: a month
+ *  that weekday of next week, by the start of its name in the locale; and a day as a field writes it: a month
  *  by its name in the locale with a day and, if given, a year ("Dec 18, 2026", "18 déc. 2026"), or figures with the
  *  signs for year, month and day ("2026年12月18日"). */
 export function readDay(
   text: string,
-  { at, now, order = dayOrderOf(at), words = {} }: ReadDayOptions = {},
+  { at, now, order = dayOrderOf(at), weekStart = weekStartOf(at), words = {} }: ReadDayOptions = {},
 ): Day | null {
   const near = Object.fromEntries(Object.entries(words).map(([k, w]) => [k, foldText(w, at)]));
   const got = parseDay(foldText(text, at), { order, now, words: near });
   if (got) return got;
-  const bits = foldText(text.replace(/[年月日]/g, " "), at)
+  const bits = foldText(text.replace(/(?<=\p{N}\s?)[年月日]/gu, " "), at)
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean);
   const figures = bits.filter((b) => /^\d+$/.test(b));
   if (figures.length === bits.length) return bits.length > 1 ? parseDay(bits.join("-"), { order: "ymd", now }) : null;
   const [first = "", name] = bits;
   if (name && bits.length === 2 && first === (near.next ?? "next"))
-    for (let i = 1; i < 8; i++) {
-      const day = addDays(today(now), i);
+    for (let i = 7; i < 14; i++) {
+      const day = addDays(weekOf(today(now), weekStart), i);
       if (foldText(dayWords(day, at, { weekday: "long" }), at).startsWith(name)) return day;
     }
   // the month by its name: its short name, or three letters or more from the start of its long one

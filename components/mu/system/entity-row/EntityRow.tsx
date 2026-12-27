@@ -2,27 +2,31 @@
 // @mu-release 1.0.0
 
 /* ══ Entity row ══════════════════════════════════════════════
-   A row of the chat list: the agent's orb and its state, what it is doing
+   A row of the chat list: the agent's face and its state, what it is doing
    now or its last word, when, and what is unread.
 
    Calm (board "entity row" and the chat boards' parts,
-   7 Dec): the core row at 62, its lead the core orb at 36 (so it sits 13
+   7 Dec): the core row at 62, its lead the agent's face at 36 (so it sits 13
    in from every side), 12 to the words. The title is the name, 14/20 at
    500, with a tag after it when it needs you ("Question", amber) or failed
    ("Failed", cherry): caps 11/16 in a 20 box. Under it, 13/18: its last
    word in ink-3, or while it works what it is doing now in ink-2 with how
    far ("7 of 11") in tabular figures. At the end, when ("Thu", "14m") over
    the core badge of what is unread; unread also sets the name in 600 and
-   the line in ink-2. The orb's mark says the state: running lilac, asking
+   the line in ink-2. The face's mark says the state: running lilac, asking
    amber, failed cherry, cut out of the row by 2 of whatever is under it,
    its wash included. Hover, selected and focus are the core row's own.
 
-   Opt in (`unreadOnFace`) and the bot's face holds what is unread, in
+   The face is flat and its own (AgentFace); `face` puts another in its
+   place, handed the agent's colour, initial and state, and `tint` draws
+   the core orb.
+
+   Opt in (`unreadOnFace`) and a `face` of yours holds what is unread, in
    its one corner, by the face's own order: asking or failed, then at work
    (its pill), then the count. While it works the bold name carries the
    unread and nothing goes under the time; when it stops the count comes
-   to the face a beat after the pill leaves. An orb's face has no corner
-   for it, so beside an orb the badge stays under the time.
+   to the face a beat after the pill leaves. The flat face and an orb have
+   no corner for it, so beside them the badge stays under the time.
 
    Opt in (`threads`) and the agent's threads stand under its row:
    each a core row at 32, its 14 glyph on the row's words' edge, the
@@ -39,20 +43,20 @@ import "./entity-row.css";
 import { type ComponentProps, createElement, type ReactElement, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Badge } from "../core/badge/Badge";
-import { Bot, type BotTint } from "../core/bot/Bot";
 import { formatCount } from "../core/format";
 import { Icon } from "../core/icon/Icon";
 import { MessageSquareText } from "../core/icon/icons";
 import { useWords } from "../core/language";
 import { useLocale } from "../core/locale";
-import { Orb, type OrbMark, type OrbTint } from "../core/orb/Orb";
+import { Orb, type OrbTint } from "../core/orb/Orb";
 import { Row } from "../core/row/Row";
 import { UNSEEN } from "../core/unseen";
+import { AgentFace, type AgentFaceProps, type AgentFaceSlot, type AgentTint } from "./AgentFace";
 
 /** What the agent is at: running, asking you, or failed (the run words, core/states.md). Left out, it rests.
  *  `working` is the old word for running (deprecated; it still works). */
 export type EntityState = "running" | "asking" | "failed" | "working";
-const MARK: Record<EntityState, OrbMark> = {
+const MARK: Record<EntityState, NonNullable<AgentFaceProps["mark"]>> = {
   running: "running",
   working: "running",
   asking: "asking",
@@ -92,13 +96,15 @@ export type EntityThread = ({ href: string } | { render: ReactElement }) & {
 export type EntityRowProps = Omit<ComponentProps<"div">, "children" | "title"> & {
   /** The agent's name. */
   name: string;
-  /** The initial on its orb: the name's first letter by default. */
+  /** Its initial, on an orb and for a `face` of yours: the name's first letter by default. */
   initial?: string;
-  /** An identity tint, and no bot, draws the orb with its initial instead of the bot. */
+  /** An identity tint, and no `bot`, draws the orb with its initial instead of the flat face. */
   tint?: OrbTint;
-  /** Its bot's colour: the bot is its face by default. */
-  bot?: BotTint;
-  /** Working, asking you or failed: the orb's mark. */
+  /** Its face's colour, one of eight. */
+  bot?: AgentTint;
+  /** A face of yours in place of the flat one, handed its size, colour, initial and state: `(face) => <Bot {...face} />`. */
+  face?: AgentFaceSlot;
+  /** Working, asking you or failed: the face's mark. */
   state?: EntityState;
   /** A word after the name when it asks you or failed ("Question", "Failed"), in that state's tone. */
   tag?: string;
@@ -119,8 +125,9 @@ export type EntityRowProps = Omit<ComponentProps<"div">, "children" | "title"> &
   /** In place of the link: your router's link, or a list's option (the core row's `render`). */
   render?: ReactElement;
   labels?: Partial<EntityRowLabels>;
-  /** What is unread on the bot's face, in its one corner, and nothing under the time; while it works, the pill holds
-   *  the corner and the bold name carries the unread. Beside an orb, the badge stays under the time. */
+  /** With a `face` that holds it (a core bot): what is unread in its one corner, and nothing under the time; while it
+   *  works, its pill holds the corner and the bold name carries the unread. Beside the flat face or an orb, the badge
+   *  stays under the time. */
   unreadOnFace?: boolean;
   /** `"core"`: the face stands 8 from the words, the core row's own gap, as the system's blocks and screens set it.
    *  The default (`"own"`) keeps this row's 12. */
@@ -137,6 +144,7 @@ export function EntityRow({
   initial,
   tint,
   bot,
+  face: drawn,
   state,
   tag,
   last,
@@ -159,9 +167,19 @@ export function EntityRow({
   const loc = useLocale();
   const said = L.unread.replace("{n}", formatCount(unread, 99, loc));
   const face = bot || !tint;
-  // on the face: the bot takes the count, and at work its pill (the face's one corner picks between them)
-  const onFace = unreadOnFace && face;
+  // on the face: yours takes the count, and at work its pill (a bot's one corner picks between them); the flat one can't
+  const onFace = unreadOnFace && face && !!drawn;
   const run = state === "running" || state === "working";
+  const mark = state && MARK[state];
+  const letter = initial ?? [...name][0];
+  const told: AgentFaceProps = {
+    size: 36,
+    tint: bot,
+    initial: letter,
+    mark,
+    working: onFace ? run : undefined,
+    unread: onFace ? unread : undefined,
+  };
   // the link the row is drawn on (the core row's render fills it with the name and the line)
   return (
     <div
@@ -182,17 +200,10 @@ export function EntityRow({
         className="mu-entity-row-hit"
         lead={
           face ? (
-            <Bot
-              size={36}
-              tint={bot}
-              initial={initial ?? [...name][0]}
-              mark={state && MARK[state]}
-              working={onFace ? run : undefined}
-              unread={onFace ? unread : undefined}
-            />
+            (drawn ?? AgentFace)(told)
           ) : (
-            <Orb size={36} tint={tint} mark={state && MARK[state]}>
-              {initial ?? [...name][0]}
+            <Orb size={36} tint={tint} mark={mark}>
+              {letter}
             </Orb>
           )
         }
@@ -236,7 +247,7 @@ export function EntityRow({
         <fieldset aria-label={(L.threads || "{name}").replace("{name}", () => name)} className="mu-entity-row-threads">
           {threads.map((t) => {
             const n = t.unread ?? 0;
-            const told = L.unread.replace("{n}", formatCount(n, 99, loc));
+            const heard = L.unread.replace("{n}", formatCount(n, 99, loc));
             return (
               <div key={t.id} data-chat={t.id} className="mu-entity-row-thread-line">
                 <Row
@@ -248,7 +259,7 @@ export function EntityRow({
                   trail={
                     t.when != null || n > 0 ? (
                       <span className="mu-entity-row-thread-end">
-                        {n > 0 && <Badge count={n} label={told} />}
+                        {n > 0 && <Badge count={n} label={heard} />}
                         {t.when != null && <span>{t.when}</span>}
                       </span>
                     ) : undefined

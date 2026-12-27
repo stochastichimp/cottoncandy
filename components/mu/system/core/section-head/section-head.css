@@ -47,7 +47,11 @@
     margin-inline-start: calc(var(--mu-space-1) * -1);
   }
   /* closed, the chevron points the reading way */
-  :where(.mu-section-head-fold):dir(rtl) {
+  :where(.mu-section-head-fold):is(
+    :dir(rtl),
+    [dir="rtl"],
+    [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *))
+  ) {
     scale: -1 1;
   }
   :where(.mu-section-head-icon) {
@@ -68,5 +72,76 @@
     display: inline-flex;
     flex: none;
     align-items: center;
+  }
+  /* the head of a card or of a page: in ink, on that thing's own edge, its parts on one line of type */
+  :where(.mu-section-head[data-heads]) {
+    align-items: baseline;
+    gap: var(--mu-space-2);
+    min-block-size: 0;
+    padding: 0;
+    color: var(--mu-ink);
+  }
+  :where(.mu-section-head[data-heads] > .mu-section-head-h) {
+    flex: 0 1 auto;
+    align-items: baseline;
+    gap: var(--mu-space-2);
+    font-size: var(--mu-text-lg);
+    line-height: var(--mu-leading-lg);
+    font-weight: var(--mu-weight-semibold);
+    letter-spacing: var(--mu-tracking);
+  }
+  /* a sign has no letters to stand on: at the middle of the name's line */
+  :where(.mu-section-head[data-heads] .mu-section-head-icon) {
+    align-self: center;
+  }
+  :where(.mu-section-head[data-heads] .mu-section-head-count, .mu-section-head-note) {
+    color: var(--mu-ink-2);
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
+    font-weight: var(--mu-weight-regular);
+  }
+  :where(.mu-section-head-note) {
+    flex: 1 1 0; /* what the name and the end leave */
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :where(.mu-section-head[data-heads] > .mu-section-head-end) {
+    gap: var(--mu-space-2);
+    margin-inline-start: auto;
+    color: var(--mu-ink-2);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  :where(.mu-section-head[data-heads="page"]) {
+    gap: var(--mu-space-4);
+    min-block-size: var(--mu-leading-figure);
+  }
+  :where(.mu-section-head[data-heads="page"] > .mu-section-head-h) {
+    font-size: 1.875rem; /* 30: a page's title on the frame, a step over a screen's 24 */
+    line-height: var(--mu-leading-figure);
+    letter-spacing: var(--mu-tracking-title);
+  }
+  :where(.mu-section-head[data-heads="page"] > .mu-section-head-note) {
+    font-size: var(--mu-text-lg);
+    line-height: var(--mu-leading-lg);
+  }
+  /* its keys stand at the middle of the title's line, not on the foot of its letters */
+  :where(.mu-section-head[data-heads="page"] > .mu-section-head-end) {
+    align-self: center;
+  }
+  @container (width < 600px) {
+    :where(.mu-section-head[data-heads="page"]) {
+      gap: var(--mu-space-2-5);
+    }
+    :where(.mu-section-head[data-heads="page"] > .mu-section-head-h) {
+      font-size: var(--mu-text-xl);
+      line-height: var(--mu-leading-xl);
+    }
+    :where(.mu-section-head[data-heads="page"] > .mu-section-head-note) {
+      font-size: var(--mu-text-md);
+      line-height: var(--mu-leading-md);
+    }
   }
 }

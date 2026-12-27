@@ -153,7 +153,6 @@ const SIZE = {
     name: 0,
   },
 } as const;
-const PAD = 56; // the goo layer reaches this far above and below the root, so the reach, swell and droplet are never cut by the filter's box
 const SLOTS = 4; // at most this many beads hang off the pill; the rest wait their turn
 
 /* a size as people read it: KB under a megabyte, rounded up ("18 KB", never "0 KB"), MB to one place above ("4.2 MB"),
@@ -345,27 +344,26 @@ export function DropPill({
           : "idle";
 
   /* ── drag and drop: the whole root is the target ── */
-  const carries = (e: DragEvent) => !disabled && Array.from(e.dataTransfer?.types ?? []).includes("Files");
-  const allow = (e: DragEvent) => {
-    if (carries(e)) e.preventDefault(); // this is what lets the drop land here
+  const carries = (e: DragEvent) => {
+    if (disabled || !e.dataTransfer?.types.includes("Files")) return;
+    e.preventDefault(); // this is what lets the drop land here
+    return true;
   };
   const handlers = {
     onDragEnter: (e: DragEvent<HTMLDivElement>) => {
       if (!carries(e)) return;
-      e.preventDefault();
       depth.current++;
-      setOver(multiple ? Array.from(e.dataTransfer.items).filter((i) => i.kind === "file").length || 1 : 1);
+      setOver(multiple ? [...e.dataTransfer.items].filter((i) => i.kind === "file").length || 1 : 1);
     },
-    onDragOver: allow,
+    onDragOver: carries,
     onDragLeave: () => {
       if (depth.current && !--depth.current) setOver(0);
     },
     onDrop: (e: DragEvent<HTMLDivElement>) => {
       if (!carries(e)) return;
-      e.preventDefault();
       depth.current = 0;
       setOver(0);
-      take(Array.from(e.dataTransfer.files));
+      take([...e.dataTransfer.files]);
     },
   };
 
@@ -433,6 +431,10 @@ export function DropPill({
     input.current?.click();
   };
 
+  const droplet = landed && (
+    <span key={one?.id} className="dp-blob dp-drop" style={{ left: tightL + (W - tight) / 2 - 9 }} />
+  );
+
   return (
     // motion's features load after the first paint, in a chunk of their own (inline, named and short: this piece sits at its size cap)
     <LazyMotion features={() => import("./features").then((f) => f.domAnimation)} strict>
@@ -461,14 +463,10 @@ export function DropPill({
         </svg>
 
         {/* ── the goo: plain bodies, merged by the filter ── */}
-        <div
-          aria-hidden
-          className="dp-goo"
-          style={{ "--drop-pill-goo": `url(#${filter})`, inset: `${-PAD}px 0` } as CSSProperties}
-        >
+        <div aria-hidden className="dp-goo" style={{ "--drop-pill-goo": `url(#${filter})` } as CSSProperties}>
           <m.div
             className="dp-blob dp-pill"
-            style={{ left: 0, top: PAD, width: P, height: H }}
+            style={{ left: 0, width: P, height: H }}
             initial={false}
             animate={{ clipPath: `inset(0px ${tightR}px 0px ${tightL}px round ${H / 2}px)` }}
             transition={glide}
@@ -476,7 +474,7 @@ export function DropPill({
           {/* the reach: a bead that rises toward the file */}
           <m.div
             className="dp-blob dp-tint"
-            style={{ left: (P - g.reachW) / 2, top: PAD, width: g.reachW, height: H, borderRadius: g.reachW / 2 }}
+            style={{ left: (P - g.reachW) / 2, width: g.reachW, height: H }}
             initial={false}
             animate={{ y: state === "over" ? -g.reach : 0 }}
             transition={glide}
@@ -487,10 +485,8 @@ export function DropPill({
               className="dp-blob"
               style={{
                 left: -g.swellW / 2,
-                top: PAD + (H - g.swellH) / 2,
                 width: g.swellW,
                 height: g.swellH,
-                borderRadius: g.swellW / 2,
               }}
               initial={false}
               animate={{ x: swelling ? swellX : swellFrom, scale: swelling ? 1 : 0.6, opacity: swelling ? 1 : 0 }}
@@ -498,16 +494,14 @@ export function DropPill({
             />
           )}
           {/* the one sparkle: a droplet that leaps out as it lands and falls back in */}
-          {landed && (
-            <span key={one?.id} className="dp-blob dp-drop" style={{ left: tightL + (W - tight) / 2 - 9, top: PAD }} />
-          )}
+          {droplet}
           {multiple && (
             <AnimatePresence initial={false}>
               {shown.map((f, rank) => (
                 <m.div
                   key={f.id}
                   className="dp-blob"
-                  style={{ left: -g.bead / 2, top: PAD + (H - g.bead) / 2, width: g.bead, height: g.bead }}
+                  style={{ left: -g.bead / 2, width: g.bead, height: g.bead }}
                   initial={{ x: home, scale: 0.9 }}
                   animate={{ x: beadX(rank), scale: 1 }}
                   exit={{ x: home, scale: 0.9 }}
@@ -516,6 +510,12 @@ export function DropPill({
               ))}
             </AnimatePresence>
           )}
+        </div>
+
+        {/* in the air the droplet is too small for the goo, which thins it to nothing: it is drawn once more over it,
+            down to the pill's top edge */}
+        <div aria-hidden className="dp-air">
+          {droplet}
         </div>
 
         {/* ── the layer above: words, marks, rings ── */}
@@ -534,14 +534,7 @@ export function DropPill({
         {swelling ? (
           <>
             {size === "lg" && (
-              <m.span
-                className="dp-rider"
-                aria-hidden
-                style={{ left: -13, top: (H - 26) / 2 }}
-                initial={false}
-                animate={{ x: swellX }}
-                transition={glide}
-              >
+              <m.span className="dp-rider" aria-hidden initial={false} animate={{ x: swellX }} transition={glide}>
                 {one.preview ? (
                   <img src={one.preview} alt="" className="dp-thumb" />
                 ) : (
@@ -591,15 +584,7 @@ export function DropPill({
                 <>
                   <svg className="dp-ring" viewBox="0 0 10 10" aria-hidden>
                     <circle {...ring} className="dp-track" />
-                    {!bad && (
-                      <circle
-                        {...ring}
-                        pathLength={1}
-                        strokeDasharray={1}
-                        strokeDashoffset={1 - f.progress}
-                        className="dp-arc"
-                      />
-                    )}
+                    {!bad && <circle {...ring} pathLength={1} strokeDashoffset={1 - f.progress} className="dp-arc" />}
                   </svg>
                   {bad ? (
                     cross
@@ -615,7 +600,7 @@ export function DropPill({
                   key={f.id}
                   className="dp-bead"
                   data-state={f.state}
-                  style={{ left: -g.bead / 2, top: (H - g.bead) / 2, width: g.bead, height: g.bead }}
+                  style={{ left: -g.bead / 2, width: g.bead, height: g.bead }}
                   initial={{ x: home, opacity: 0 }}
                   animate={{ x: beadX(rank), opacity: 1 }}
                   exit={{ opacity: 0 }}
@@ -653,7 +638,7 @@ export function DropPill({
           multiple={multiple}
           disabled={disabled}
           onChange={(e) => {
-            take(Array.from(e.currentTarget.files ?? []));
+            take([...(e.currentTarget.files ?? [])]);
             e.currentTarget.value = "";
           }}
         />

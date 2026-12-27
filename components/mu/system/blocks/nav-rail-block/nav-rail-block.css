@@ -79,6 +79,62 @@
     inline-size: auto;
     margin-inline: var(--mu-space-3);
   }
+  /* what the host stands over the places and under them, in their column */
+  .mu-nav-rail-block-over,
+  .mu-nav-rail-block-under {
+    display: grid;
+    flex: none;
+    justify-items: center;
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding-inline: var(--mu-space-2);
+  }
+  .mu-nav-rail-block[data-wide] > :is(.mu-nav-rail-block-over, .mu-nav-rail-block-under) {
+    justify-items: stretch;
+    inline-size: var(--mu-nav-rail-open, calc(var(--mu-size-xl) * 6));
+  }
+  /* what stands under them gives way when the window is short, and scrolls by its own means: the foot stays whole. With
+     no room for its first rows left, the whole side scrolls */
+  .mu-nav-rail-block-under {
+    flex: 0 1 auto;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .mu-nav-rail-block-under:not(:empty) {
+    min-block-size: calc(var(--mu-size-xl) * 3);
+  }
+  /* 208 open: every row 32 and 2 apart, open and folded, each glyph on the folded rail's own line (28 from the edge) */
+  .mu-nav-rail-block[data-slim] {
+    --mu-nav-rail-open: calc(var(--mu-space-2) * 26);
+    --mu-nav-rail-in: calc(var(--mu-space-2) + var(--mu-space-0-5)); /* 10 */
+    position: relative;
+    padding-block: var(--mu-app-frame-air, var(--mu-nav-rail-in)) var(--mu-nav-rail-in);
+    .mu-nav-rail-block-places {
+      gap: var(--mu-space-0-5);
+    }
+    .mu-key[data-size="40"] {
+      --mu-key-h: var(--mu-step-md);
+    }
+  }
+  .mu-nav-rail-block[data-slim][data-wide] {
+    > :is(.mu-nav-rail-block-over, .mu-nav-rail-block-under, .mu-nav-rail-block-places) {
+      padding-inline: var(--mu-nav-rail-in);
+    }
+    :is(.mu-nav-rail-block-places, .mu-nav-rail-block-under) [data-slot="nav-item"] .mu-key,
+    .mu-nav-rail-block-places > li > .mu-key {
+      --mu-key-pad: var(--mu-space-3);
+      --mu-key-gap: var(--mu-nav-rail-in);
+      color: var(--mu-ink);
+    }
+    /* the fold key stands at the end of the first row over the places */
+    .mu-nav-rail-block-head:has(+ .mu-nav-rail-block-over) {
+      position: absolute;
+      z-index: var(--mu-layer-sticky);
+      inset-inline-start: calc(var(--mu-nav-rail-open) - var(--mu-size-md) - var(--mu-nav-rail-in));
+      inline-size: auto;
+      margin: 0;
+      padding: 0;
+    }
+  }
   /* a laptop's short window (the app frame's rail says its height): the keys keep their 40 and stand 2 apart, so the whole side is in sight */
   @container mu-rail (height < 600px) {
     .mu-nav-rail-block-head,

@@ -7,10 +7,12 @@ const all = JSON.parse(readFileSync(path.join(ROOT, "catalog.json"), "utf8"));
 const listed = all.filter((e) => e.group !== "Shared dependencies"), shared = all.filter((e) => e.group === "Shared dependencies");
 const groups = [...new Set(listed.map((e) => e.group))];
 export const slug = (s) => s.toLowerCase().replaceAll(" ", "-");
+/* a link to the website says it came from here (readme.mjs has the same rule) */
+const web = (url) => `${url}?utm_source=github&utm_medium=readme`;
 const esc = (s) => s.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
 
 /* a picture on the left, its words beside it; on a phone the words fall under it */
-const row = (e) => `<a href="${e.demo}"><picture><source media="(prefers-color-scheme: dark)" srcset="${e.previewDark}"><img src="${e.preview}" width="352" height="220" align="left" hspace="20" alt="${esc(`${e.name}, drawn in use`)}"></picture></a>
+const row = (e) => `<a href="${esc(web(e.demo))}"><picture><source media="(prefers-color-scheme: dark)" srcset="${e.previewDark}"><img src="${e.preview}" width="352" height="220" align="left" hspace="20" alt="${esc(`${e.name}, drawn in use`)}"></picture></a>
 
 ### ${e.name}
 
@@ -18,7 +20,7 @@ ${e.line}.
 
 \`${e.install}\`
 
-[Try it](${e.demo}) &ensp; [Read the source](${e.files.find((f) => f.endsWith(".tsx")) ?? e.files[0]}) &ensp; [Props and keyboard](https://cottoncandy.dev/md/${e.id}.md)
+[Try it](${web(e.demo)}) &ensp; [Read the source](${e.files.find((f) => f.endsWith(".tsx")) ?? e.files[0]}) &ensp; [Props and keyboard](https://cottoncandy.dev/md/${e.id}.md)
 
 <br clear="all">
 `;

@@ -114,7 +114,7 @@
       transparent 0 var(--mu-contents-list-step)
     );
   }
-  .mu-contents-list-ticks:dir(rtl) {
+  .mu-contents-list-ticks:is(:dir(rtl), [dir="rtl"], [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *))) {
     --mu-contents-list-way: to left;
   }
   /* behind you: quiet, and with nothing left to say */

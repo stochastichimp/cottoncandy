@@ -152,3 +152,10 @@
   border-radius: 0;
   box-shadow: none;
 }
+/* the agents scene fills whatever holds it, so a picture gives it a height */
+.pic > .agent-chats {
+  height: 640px;
+}
+.pic[data-form="phone"] > .agent-chats {
+  height: 644px;
+}

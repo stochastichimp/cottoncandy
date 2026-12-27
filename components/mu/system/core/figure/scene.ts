@@ -20,7 +20,7 @@ export const ISO: Cam = { az: 45, el: 35.264 };
 /** The plinth's height: every figure stands on it, and its parts stand on its top. */
 export const PLINTH = 4;
 
-export type Face = { pts: P3[]; n: P3; cap: boolean; ri?: number };
+export type Face = { pts: P3[]; n: P3; cap: boolean; ri?: number; cut?: boolean };
 export type Solid = { kind: "solid"; mat: Mat; faces: Face[]; back: Face[]; corners: P3[]; id?: string; part?: string };
 export type Line = {
   kind: "line";
@@ -214,15 +214,20 @@ export class Scene {
       area += u0 * v1 - u1 * v0;
     });
     const sign = Math.sign(area) * Math.sign(a1 - a0) * (axis === "y" ? -1 : 1) * Math.sign(det(m));
-    const put = (pts: P3[], n: P3, cap: boolean, ri?: number) =>
-      (dot(n, V) > 1e-6 ? faces : back).push({ pts, n, cap, ri });
+    const put = (pts: P3[], n: P3, cap: boolean, ri?: number, cut?: boolean) =>
+      (dot(n, V) > 1e-6 ? faces : back).push({ pts, n, cap, ri, cut });
+    // a ring with a hole is one outline, cut once to go in and out: the two walls of that cut are inside the solid
+    const near = (a?: P2, b?: P2) => !!a && !!b && Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) < 1e-9;
+    const next = (i: number) => ring[(i + 1) % ring.length];
+    const cut = (i: number) =>
+      !near(ring[i], next(i)) && ring.some((p, k) => near(p, next(i)) && near(next(k), ring[i]));
     lo.forEach((a, i) => {
       const j = (i + 1) % lo.length;
       const b = lo[j] ?? a;
       const a1 = hi[i] ?? a;
       const b1 = hi[j] ?? b;
       const c = norm(cross(sub(b, a), sub(a1, a)));
-      put([a, b, b1, a1], [c[0] * sign, c[1] * sign, c[2] * sign], false, i);
+      put([a, b, b1, a1], [c[0] * sign, c[1] * sign, c[2] * sign], false, i, cut(i));
     });
     const up = norm(sub(ap(m, to(0, 0, a1)), ap(m, to(0, 0, a0))));
     put([...lo].reverse(), [-up[0], -up[1], -up[2]], true);

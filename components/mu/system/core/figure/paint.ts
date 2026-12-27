@@ -90,8 +90,25 @@ export function paint(sc: Scene, v: View, uid: string, c: Colour): string {
       `<path${cls ? ` class="${cls}"` : ""} d="${d}" fill="none" stroke="${col}" stroke-width="${w}"${dash ? ` stroke-dasharray="${DASH}"` : ""} ${NS}/>`,
     );
   const facePath = (f: Face) => path(f.pts.map(o));
-  // a face seen edge-on or too small to see (under SPECK of the frame both ways) is left out: a speck, never a part
+  // a cap's rim: a ring is one outline, in to its hole and out again, so an edge it has there and back is no edge
+  const rim = (f: Face) => {
+    const q = f.pts.map((p) => path([o(p)], false).slice(1));
+    const to = (i: number) => q[(i + 1) % q.length];
+    const has = new Set(q.map((p, i) => `${p}L${to(i)}`));
+    const twice = q.map((p, i) => p !== to(i) && has.has(`${to(i)}L${p}`));
+    const from = twice.indexOf(true);
+    if (from < 0) return facePath(f);
+    let d = "";
+    for (let k = 1; k < q.length; k++) {
+      const i = (from + k) % q.length;
+      if (!twice[i]) d += `${twice[(i + q.length - 1) % q.length] ? `M${q[i]}` : ""}L${to(i)}`;
+    }
+    return d;
+  };
+  // a face seen edge-on or too small to see (under SPECK of the frame both ways) is left out: a speck, never a part;
+  // so is a cut's wall, inside the solid
   const seen = (f: Face) => {
+    if (f.cut) return false;
     const q = f.pts.map(o);
     const xs = q.map((p) => p[0]);
     const ys = q.map((p) => p[1]);
@@ -152,13 +169,13 @@ export function paint(sc: Scene, v: View, uid: string, c: Colour): string {
     const ring = sides.length + it.back.filter((f) => !f.cap).length;
     for (const a of sides) {
       const b = sides.find((f) => f.ri === ((a.ri ?? 0) + 1) % ring);
-      if (!b) continue;
+      if (!b || a.cut || b.cut) continue;
       const sharp = dot3(a.n, b.n) < 0.82;
       const flip = side(a.n) > 0.5 !== side(b.n) > 0.5;
       const [, p1, p2] = a.pts;
       if (p1 && p2 && (sharp || flip)) stroke(path([o(p1), o(p2)], false), inner, WEIGHT.hair);
     }
-    for (const f of caps) stroke(facePath(f), inner, WEIGHT.hair);
+    for (const f of caps) stroke(rim(f), inner, WEIGHT.hair);
   }
   return out.join("");
 }

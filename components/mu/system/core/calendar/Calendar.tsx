@@ -151,6 +151,9 @@ type Shared = Omit<ComponentPropsWithoutRef<"div">, "defaultValue" | "onChange">
   /** How full a day is, 0 to 1: a bar under its number, as long as the day is busy (a small month beside a calendar).
    *  Today is then the solid disc every calendar's own is, and a pick one in ink. */
   bars?: (day: Day) => number;
+  /** How full a day is, in three steps (0 has none): the day a round-cornered tile, darker the fuller it is, in today's
+   *  blue. A small month beside a day's page: only the weeks the month has, and today the solid tile. Not with `bars`. */
+  fills?: (day: Day) => CalendarFill;
   /** A stretch marked behind the days, the week a calendar beside it shows: it picks nothing. */
   marked?: DayRange | null;
   /** The week's first day, 0 Sunday … 6 Saturday; left out, the locale's. */
@@ -174,9 +177,12 @@ type Shared = Omit<ComponentPropsWithoutRef<"div">, "defaultValue" | "onChange">
   /** false: no title row, for a host whose own head names the month and steps it; the grid keeps its name. */
   head?: boolean;
 };
-/** One of a day's dots: a state's colour (done, needs you, failed, running, a note) or `plain`. */
-export type CalendarDot = "ok" | "ask" | "fail" | "work" | "info" | "plain";
-const DOT: Record<CalendarDot, string> = {
+/** One of a day's dots: a state's colour (done, needs you, failed, running, a note), `plain`, or a colour of yours. */
+export type CalendarDot = "ok" | "ask" | "fail" | "work" | "info" | "plain" | { color: string };
+const dotOf = (d: CalendarDot) => (typeof d === "object" ? d.color : DOT[d]);
+/** How full a day is: nothing, a little, a fair day, a full one. */
+export type CalendarFill = 0 | 1 | 2 | 3;
+const DOT: Record<Exclude<CalendarDot, object>, string> = {
   ok: "var(--mu-mint)",
   ask: "var(--mu-amber)",
   fail: "var(--mu-cherry)",
@@ -230,6 +236,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
     off,
     dots,
     bars,
+    fills,
     marked,
     weekStart,
     now,
@@ -495,6 +502,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
       data-select={select}
       data-phone={phone || undefined}
       data-bars={bars ? "" : undefined}
+      data-fills={fills ? "" : undefined}
       data-readonly={readOnly || undefined}
       aria-disabled={disabled || undefined}
       className={cn("mu-cal", className)}
@@ -515,7 +523,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
           const wd = short.every((n) => /^\p{Script=Latin}/u.test(n))
             ? short.map((n) => [...n].slice(0, 2).join(""))
             : weekdayNames(ws, "narrow", at);
-          const rows = monthRows(m, ws);
+          const rows = monthRows(m, ws, !fills);
           const inBand = (day?: Day) => !!day && !!lo && !!hi && sameMonth(day, m) && inSpan(day, lo, hi);
           const stepKey = (way: -1 | 1) => {
             const held = way < 0 ? noPrev : noNext;
@@ -647,7 +655,8 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
                           const marks = dots?.(day);
                           const few = typeof marks === "object" ? marks.slice(0, 3) : null;
                           const full = Math.min(1, bars?.(day) ?? 0);
-                          const dot = few ? few.length > 0 : !!marks || full > 0;
+                          const step = fills?.(day) || undefined;
+                          const dot = few ? few.length > 0 : !!marks || full > 0 || !!step;
                           const why = whyOff(day);
                           const banded = inBand(day);
                           const cap = cn(
@@ -673,14 +682,15 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
                                 data-off={why ? "" : undefined}
                                 data-dot={(!!marks && !few) || undefined}
                                 data-bar={full > 0 || undefined}
+                                data-fill={step}
                                 // the opt-in's dots are drawn under the figure, never in its words
                                 data-dots={few?.length || undefined}
                                 style={
                                   few?.length
                                     ? ({
-                                        "--mu-cal-da": DOT[few[0] as CalendarDot],
-                                        "--mu-cal-db": few[1] && DOT[few[1]],
-                                        "--mu-cal-dc": few[2] && DOT[few[2]],
+                                        "--mu-cal-da": few[0] && dotOf(few[0]),
+                                        "--mu-cal-db": few[1] && dotOf(few[1]),
+                                        "--mu-cal-dc": few[2] && dotOf(few[2]),
                                       } as CSSProperties)
                                     : full > 0
                                       ? ({ "--mu-cal-bar": full } as CSSProperties)

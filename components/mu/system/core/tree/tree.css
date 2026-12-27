@@ -37,11 +37,7 @@
     flex: none;
     gap: var(--mu-tree-gap);
     height: max(var(--mu-tree-h), 1lh);
-    padding-inline: calc(
-        (var(--mu-tree-h) - var(--mu-tree-twist)) /
-        2 +
-        min(var(--mu-tree-depth) * var(--mu-tree-in, calc(var(--mu-icon-md) + var(--mu-tree-gap))), 100% - 15em)
-      )
+    padding-inline: calc((var(--mu-tree-h) - var(--mu-tree-twist)) / 2 + var(--mu-tree-at))
       calc((var(--mu-tree-h) - var(--mu-icon-md)) / 2);
     border-radius: var(--mu-r-row);
     color: var(--mu-ink);
@@ -61,8 +57,7 @@
       color: var(--mu-ink-2);
     }
   }
-  /* the chevron: in its slot the row's height (so the first line is the row's), quiet, turned down when open (up
-     from the reading side, so right to left too) */
+  /* the chevron: in its slot the row's height (so the first line is the row's), quiet, turned down when open */
   :where(.mu-tree-twisty) {
     flex: none;
     display: grid;
@@ -72,13 +67,11 @@
     color: var(--mu-ink-3);
   }
   :where(.mu-tree-twisty > .mu-icon) {
-    transition: rotate var(--mu-grow) var(--mu-ease-travel);
+    transition: transform var(--mu-grow) var(--mu-ease-travel);
   }
+  /* on transform, inside the icon's own mirror (scale), so one turn is down both ways */
   :where([aria-expanded="true"] > .mu-tree-twisty > .mu-icon) {
-    rotate: 90deg;
-  }
-  :where([aria-expanded="true"]:dir(rtl) > .mu-tree-twisty > .mu-icon) {
-    rotate: -90deg;
+    transform: rotate(90deg);
   }
   /* the words fill the row from 6em and give way first, cut with an ellipsis; trimmed to the capitals so they sit
      on the row's centre. A 4 above and below, so a clip at the off row's 0.45 (a layer in Safari) never takes the
@@ -98,19 +91,15 @@
     font-weight: var(--mu-weight-regular);
     font-variant: tabular-nums;
   }
+  /* a row under 17em (a finger's chevron, the icon, the gaps, 6em of words and a short figure) has no room for its
+     figure (--mu-tree-room, set on the row): it steps out to no width at once (the width's sign times 99; under 0
+     reads as 0), still in the row's words, so a screen reader hears it. The 17em is the end's own (13, so about 221),
+     as the row's width reads from inside it. A note's Try again and an off row's reason stay; their words give way */
   :where(.mu-tree-end) {
-    max-width: 50%;
-    padding-inline-start: var(--mu-space-3);
+    max-width: min(var(--mu-tree-room, 50%), 50%);
+    padding-inline-start: min(var(--mu-tree-room, 50%), var(--mu-space-3));
     overflow-x: clip;
     text-overflow: ellipsis;
-  }
-  /* a row under 17em (a finger's chevron, the icon, the gaps, 6em of words and a short figure) has no room for its
-     figure: it steps out to no width at once (the width's sign times 99; under 0 reads as 0), still in the row's
-     words, so a screen reader hears it. The 17em is the end's own (13, so about 221), as the row's width reads from
-     inside it. A note's Try again and an off row's reason stay; their words give way */
-  :where(.mu-tree-row:not([data-note], [aria-disabled]) > .mu-tree-end) {
-    max-width: min((100cqi - 17em) * 99, 50%);
-    padding-inline-start: min((100cqi - 17em) * 99, var(--mu-space-3));
   }
   /* Try again: a note's end is only ever that (a busy note has none) */
   :where([data-note] > .mu-tree-end) {

@@ -1,0 +1,59 @@
+/* @mu-release 1.0.0 */
+/* ══ cottoncandy core: the answer and its act ══════════════
+   Installed once, at components/mu/system/core/answer.css. The answer in
+   the heading's size and its line in the second ink; the act a row, its
+   words at the start and its key at the end. In a narrow card (the item's
+   root is the container) the line keeps two lines, so what stands under
+   it doesn't move from one state to the next. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-answer {
+    display: grid;
+    gap: var(--mu-space-1);
+    overflow-wrap: anywhere;
+  }
+  .mu-answer-turn {
+    flex: 1 1 8rem; /* in the act, beside the key */
+    min-inline-size: 0;
+  }
+  .mu-answer-title {
+    font-size: var(--mu-text-heading);
+    line-height: var(--mu-leading-heading);
+    font-weight: var(--mu-weight-semibold);
+    letter-spacing: var(--mu-tracking);
+    text-wrap: balance;
+  }
+  .mu-answer-line {
+    min-block-size: 1lh;
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    color: var(--mu-ink-2);
+    text-wrap: balance;
+  }
+  .mu-answer-act {
+    display: flex;
+    flex-wrap: wrap; /* a long key goes under words it would squeeze */
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--mu-space-3) var(--mu-space-4);
+    min-block-size: 2lh;
+    margin-block-start: var(--mu-space-5);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+    overflow-wrap: anywhere;
+  }
+  .mu-answer-ask {
+    font-weight: var(--mu-weight-medium);
+  }
+  .mu-answer-hint {
+    color: var(--mu-ink-2);
+  }
+
+  @container (inline-size < 37.5rem) {
+    .mu-answer-line {
+      min-block-size: 2lh;
+    }
+  }
+}

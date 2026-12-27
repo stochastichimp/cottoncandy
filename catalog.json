@@ -1,5 +1,306 @@
 [
   {
+    "id": "agent-tasks-app",
+    "name": "Agent tasks",
+    "group": "Apps",
+    "line": "One list for you and your agents: what needs your yes, what is running, and a box to give the next job",
+    "description": "A small task app for you and your agents: what waits for your yes, what they are doing now, and a box to give the next job.",
+    "files": [
+      "components/mu/system/apps/agent-tasks-app/AgentTasksApp.tsx",
+      "components/mu/system/apps/agent-tasks-app/JobPane.tsx",
+      "components/mu/system/apps/agent-tasks-app/Moves.tsx",
+      "components/mu/system/apps/agent-tasks-app/sample-agents.ts",
+      "components/mu/system/apps/agent-tasks-app/language.ts",
+      "components/mu/system/apps/agent-tasks-app/links.ts",
+      "components/mu/system/apps/agent-tasks-app/agent-tasks-app.css",
+      "components/mu/system/apps/agent-tasks-app/words/ja.ts",
+      "components/mu/system/apps/agent-tasks-app/words/zh-Hans.ts",
+      "components/mu/system/apps/agent-tasks-app/words/with-ja.ts",
+      "components/mu/system/apps/agent-tasks-app/words/with-zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-action",
+      "core-avatar",
+      "core-badge",
+      "core-card",
+      "core-checkbox",
+      "core-day-words",
+      "core-format",
+      "core-icon",
+      "core-input",
+      "core-key",
+      "core-keycap",
+      "core-language",
+      "core-link",
+      "core-marks",
+      "core-menu",
+      "core-motion",
+      "core-screen",
+      "core-skeleton",
+      "core-tabs",
+      "core-toast",
+      "app-frame-block",
+      "approvals-block",
+      "tasks-block",
+      "entity-row",
+      "mu-approval-card",
+      "mu-plan-list",
+      "mu-prompt-composer",
+      "search-field",
+      "theme-switch",
+      "user-menu"
+    ],
+    "packages": [],
+    "preview": "previews/light/agent-tasks-app.webp",
+    "previewDark": "previews/dark/agent-tasks-app.webp",
+    "demo": "https://cottoncandy.dev/system/agent-tasks-app",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/agent-tasks-app.json"
+  },
+  {
+    "id": "mu-approval-card",
+    "name": "Approval card",
+    "group": "Working with agents",
+    "line": "An agent asks before it does something, with the facts to check and the keys to answer",
+    "description": "Asks before a step: who asks, what for and how much, the facts, and the keys.",
+    "files": [
+      "components/mu/system/mu-approval-card/ApprovalCard.tsx",
+      "components/mu/system/mu-approval-card/approval-card.css",
+      "components/mu/system/mu-approval-card/words/ja.ts",
+      "components/mu/system/mu-approval-card/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-announcer",
+      "core-states",
+      "core-tooltip",
+      "core-tokens",
+      "core-card",
+      "core-checkbox",
+      "core-chat-data",
+      "core-input",
+      "core-key",
+      "core-keycap",
+      "core-light",
+      "core-marks",
+      "core-plate",
+      "core-action",
+      "core-orb",
+      "core-scroll-area",
+      "core-disclosure",
+      "core-language",
+      "core-format",
+      "core-unseen",
+      "core-field",
+      "core-icon",
+      "entity-row"
+    ],
+    "packages": [],
+    "preview": "previews/light/mu-approval-card.webp",
+    "previewDark": "previews/dark/mu-approval-card.webp",
+    "demo": "https://cottoncandy.dev/system/approval-card",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/mu-approval-card.json"
+  },
+  {
+    "id": "approvals-block",
+    "name": "Approvals inbox",
+    "group": "Working with agents",
+    "line": "Everything that waits for your yes, answered from the list, one by one or several together",
+    "description": "What waits on you, acted on from the list: each ask with its agent's face, what it waits on and one key (Approve, Answer, Review), what you just did with Undo, and several approved together while deleting, paying and sending stay one at a time.",
+    "files": [
+      "components/mu/system/blocks/approvals-block/ApprovalsBlock.tsx",
+      "components/mu/system/blocks/approvals-block/approvals-block.css",
+      "components/mu/system/blocks/approvals-block/words/ja.ts",
+      "components/mu/system/blocks/approvals-block/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-announcer",
+      "core-format",
+      "core-unseen",
+      "core-section-head",
+      "core-row",
+      "core-key",
+      "core-checkbox",
+      "core-orb",
+      "core-marks",
+      "core-skeleton",
+      "core-icon",
+      "core-float",
+      "core-action",
+      "core-language",
+      "core-states",
+      "core-input",
+      "entity-row",
+      "empty-view",
+      "mu-approval-card"
+    ],
+    "packages": [],
+    "preview": "previews/light/approvals-block.webp",
+    "previewDark": "previews/dark/approvals-block.webp",
+    "demo": "https://cottoncandy.dev/system/approvals-block",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/approvals-block.json"
+  },
+  {
+    "id": "tasks-block",
+    "name": "Task list",
+    "group": "Working with agents",
+    "line": "What each agent is working on, what waits and what is finished",
+    "description": "See what each agent is working on, what waits, and what closed, and open a task.",
+    "files": [
+      "components/mu/system/blocks/tasks-block/TasksBlock.tsx",
+      "components/mu/system/blocks/tasks-block/tasks-block.css",
+      "components/mu/system/blocks/tasks-block/words/ja.ts",
+      "components/mu/system/blocks/tasks-block/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-unseen",
+      "core-action",
+      "core-chip",
+      "core-float",
+      "core-icon",
+      "core-language",
+      "core-list",
+      "core-section-head",
+      "core-skeleton",
+      "core-states",
+      "core-card",
+      "core-chip-row",
+      "core-copy-key",
+      "core-key",
+      "core-marks",
+      "core-toast",
+      "entity-row",
+      "empty-view",
+      "mu-plan-list",
+      "search-field",
+      "tick-bar"
+    ],
+    "packages": [],
+    "preview": "previews/light/tasks-block.webp",
+    "previewDark": "previews/dark/tasks-block.webp",
+    "demo": "https://cottoncandy.dev/system/tasks-block",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/tasks-block.json"
+  },
+  {
+    "id": "mu-plan-list",
+    "name": "Agent plan",
+    "group": "Working with agents",
+    "line": "An agent's plan as a checklist that ticks itself off, one line for each step",
+    "description": "An agent's plan as a checklist that keeps itself: done, running, needs you, failed and to do, one line each.",
+    "files": [
+      "components/mu/system/mu-plan-list/PlanList.tsx",
+      "components/mu/system/mu-plan-list/plan-list.css",
+      "components/mu/system/mu-plan-list/words/ja.ts",
+      "components/mu/system/mu-plan-list/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-card",
+      "core-chat-data",
+      "core-disclosure",
+      "core-format",
+      "core-icon",
+      "core-key",
+      "core-light",
+      "core-marks",
+      "core-progress",
+      "core-language"
+    ],
+    "packages": [],
+    "preview": "previews/light/mu-plan-list.webp",
+    "previewDark": "previews/dark/mu-plan-list.webp",
+    "demo": "https://cottoncandy.dev/system/plan-list",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/mu-plan-list.json"
+  },
+  {
+    "id": "mu-prompt-composer",
+    "name": "Prompt composer",
+    "group": "Working with agents",
+    "line": "A message box with files on top, actions under /, and one key that sends or stops",
+    "description": "The message box: files ride on top, / opens actions, and the one key sends, or stops while the agent works.",
+    "files": [
+      "components/mu/system/mu-prompt-composer/PromptComposer.tsx",
+      "components/mu/system/mu-prompt-composer/prompt-composer.css",
+      "components/mu/system/mu-prompt-composer/words/ja.ts",
+      "components/mu/system/mu-prompt-composer/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-states",
+      "core-tokens",
+      "core-light",
+      "core-input",
+      "core-format",
+      "core-chat-data",
+      "core-card",
+      "core-textarea",
+      "core-key",
+      "core-keycap",
+      "core-icon",
+      "core-popover",
+      "core-progress",
+      "attachment-chip",
+      "queue-switch",
+      "core-action",
+      "core-language"
+    ],
+    "packages": [],
+    "preview": "previews/light/mu-prompt-composer.webp",
+    "previewDark": "previews/dark/mu-prompt-composer.webp",
+    "demo": "https://cottoncandy.dev/system/prompt-composer",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/mu-prompt-composer.json"
+  },
+  {
+    "id": "attachment-chip",
+    "name": "Attachment chip",
+    "group": "Working with agents",
+    "line": "A file in a message: its name, its size, and a line while it goes up",
+    "description": "A file in the message box or a sent message: its name and size, a line while it goes up, its thumb if an image, and why if it can't go.",
+    "files": [
+      "components/mu/system/attachment-chip/AttachmentChip.tsx",
+      "components/mu/system/attachment-chip/attachment-chip.css",
+      "components/mu/system/attachment-chip/words/ja.ts",
+      "components/mu/system/attachment-chip/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-chip",
+      "core-cut",
+      "core-format",
+      "core-icon",
+      "core-language"
+    ],
+    "packages": [],
+    "preview": "previews/light/attachment-chip.webp",
+    "previewDark": "previews/dark/attachment-chip.webp",
+    "demo": "https://cottoncandy.dev/system/attachment-chip",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/attachment-chip.json"
+  },
+  {
+    "id": "queue-switch",
+    "name": "Message queue toggle",
+    "group": "Working with agents",
+    "line": "While an agent works: send your message now, or after this step",
+    "description": "While the agent works, when your words go: send now, or after this step.",
+    "files": [
+      "components/mu/system/queue-switch/QueueSwitch.tsx",
+      "components/mu/system/queue-switch/queue-switch.css",
+      "components/mu/system/queue-switch/words/ja.ts",
+      "components/mu/system/queue-switch/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-states",
+      "core-tokens",
+      "core-segmented",
+      "core-language"
+    ],
+    "packages": [],
+    "preview": "previews/light/queue-switch.webp",
+    "previewDark": "previews/dark/queue-switch.webp",
+    "demo": "https://cottoncandy.dev/system/queue-switch",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/queue-switch.json"
+  },
+  {
     "id": "settings-layout-block",
     "name": "Settings layout",
     "group": "Blocks",
@@ -233,7 +534,6 @@
       "core-icon",
       "core-chip",
       "core-skeleton",
-      "core-bot",
       "core-scroll-area",
       "core-section-head",
       "core-action",
@@ -284,6 +584,45 @@
     "previewDark": "previews/dark/nav-rail-block.webp",
     "demo": "https://cottoncandy.dev/system/nav-rail-block",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/nav-rail-block.json"
+  },
+  {
+    "id": "app-frame-block",
+    "name": "App frame",
+    "group": "Blocks",
+    "line": "The frame of an app: a top row, places down the side, the work on one card, and a tab bar on a phone",
+    "description": "The app's frame: a top row across the window, the rail of places under it, and the work on one card (the list, the page and a side panel), with a tab bar on a phone.",
+    "files": [
+      "components/mu/system/blocks/app-frame-block/AppFrameBlock.tsx",
+      "components/mu/system/blocks/app-frame-block/app-frame-block.css",
+      "components/mu/system/blocks/app-frame-block/words/ja.ts",
+      "components/mu/system/blocks/app-frame-block/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-fold",
+      "core-input",
+      "core-key",
+      "core-card",
+      "core-resizable-split",
+      "core-skeleton",
+      "core-icon",
+      "core-sheet",
+      "core-skip-link",
+      "core-action",
+      "core-float",
+      "core-language",
+      "core-states",
+      "empty-view",
+      "nav-item",
+      "tab-bar",
+      "user-menu",
+      "core-join"
+    ],
+    "packages": [],
+    "preview": "previews/light/app-frame-block.webp",
+    "previewDark": "previews/dark/app-frame-block.webp",
+    "demo": "https://cottoncandy.dev/system/app-frame-block",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/app-frame-block.json"
   },
   {
     "id": "core-key",
@@ -577,6 +916,40 @@
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-date-field.json"
   },
   {
+    "id": "core-date-range-field",
+    "name": "Date range picker",
+    "group": "Inputs",
+    "line": "A start and an end, typed in plain words or picked from a calendar",
+    "description": "A start and an end in one field, two halves with a dash between, what they share written once (Dec 12 – 18, 2026).",
+    "files": [
+      "components/mu/system/core/date-range-field/DateRangeField.tsx",
+      "components/mu/system/core/date-range-field/date-range-field.css",
+      "components/mu/system/core/date-range-field/words/ja.ts",
+      "components/mu/system/core/date-range-field/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-date-field",
+      "core-calendar",
+      "core-field",
+      "core-list",
+      "core-chip",
+      "core-key",
+      "core-icon",
+      "core-day-words",
+      "core-dates",
+      "core-format",
+      "core-float",
+      "core-input",
+      "core-language"
+    ],
+    "packages": [],
+    "preview": "previews/light/core-date-range-field.webp",
+    "previewDark": "previews/dark/core-date-range-field.webp",
+    "demo": "https://cottoncandy.dev/system/date-range-field",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-date-range-field.json"
+  },
+  {
     "id": "core-time-field",
     "name": "Time picker",
     "group": "Inputs",
@@ -662,7 +1035,7 @@
   },
   {
     "id": "core-otp-field",
-    "name": "One-time code input",
+    "name": "Code input",
     "group": "Inputs",
     "line": "A one-time sign-in code, typed or pasted",
     "description": "A one-time code in cells drawn over one real input, so paste, autofill and the phone's offered code work: two runs of 4, 40 cells (36 × 44 on a phone), the native caret in the cell to fill; digits rise in, a paste lands left to right (a whole one replaces the row), a wrong code shakes once, is said at once and stays for editing, and the next key starts a new one; busy while it is checked, a resend key with its countdown and the code's expiry.",
@@ -940,6 +1313,29 @@
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-radio-group.json"
   },
   {
+    "id": "core-radio-columns",
+    "name": "Radio columns",
+    "group": "Choosing",
+    "line": "One choice laid out in columns, such as the free times of a week, a column a day",
+    "description": "One choice laid out in columns of outlined keys, the times of a week a day a column; the arrows go by where the keys stand, a column with none says so, and on a phone the columns stand one under another.",
+    "files": [
+      "components/mu/system/core/radio-columns/RadioColumns.tsx",
+      "components/mu/system/core/radio-columns/radio-columns.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-input",
+      "core-field"
+    ],
+    "packages": [
+      "@base-ui/react@^1.9.0"
+    ],
+    "preview": "previews/light/core-radio-columns.webp",
+    "previewDark": "previews/dark/core-radio-columns.webp",
+    "demo": "https://cottoncandy.dev/system/radio-columns",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-radio-columns.json"
+  },
+  {
     "id": "core-calendar",
     "name": "Calendar",
     "group": "Choosing",
@@ -1067,6 +1463,27 @@
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-slider.json"
   },
   {
+    "id": "core-plane",
+    "name": "2D slider",
+    "group": "Choosing",
+    "line": "Two numbers set at once by dragging one point across a field, or with the arrow keys",
+    "description": "Two numbers at once on a field: a 16 ink thumb in a card ring that a hand drags and the keys move, across and up, one Tab stop that says both in words; what the field shows under it is the host's.",
+    "files": [
+      "components/mu/system/core/plane/Plane.tsx",
+      "components/mu/system/core/plane/plane.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-float",
+      "core-input"
+    ],
+    "packages": [],
+    "preview": "previews/light/core-plane.webp",
+    "previewDark": "previews/dark/core-plane.webp",
+    "demo": "https://cottoncandy.dev/system/plane",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-plane.json"
+  },
+  {
     "id": "core-tabs",
     "name": "Tabs",
     "group": "Getting around",
@@ -1125,7 +1542,7 @@
   },
   {
     "id": "contents-list",
-    "name": "Contents list",
+    "name": "Table of contents",
     "group": "Getting around",
     "line": "A long page's headings, each with how long is left to read",
     "description": "A long page's headings in order: where you are, and how long each has left to read.",
@@ -1581,7 +1998,7 @@
   },
   {
     "id": "core-table-parts",
-    "name": "Table parts",
+    "name": "Table",
     "group": "Tables and lists",
     "line": "The header, rows and cells to build a table from",
     "description": "The parts a table composes: a sticky 32 header over 36 rows (24 and 32 compact) on the card's inset, numeric columns right-aligned, a sortable header with one turning arrow and each column's natural first order, selected and hover washes, rows that glide to their places on a sort, and an empty row with one line, one hint and one key.",
@@ -1627,7 +2044,7 @@
   },
   {
     "id": "core-tree",
-    "name": "Tree",
+    "name": "Tree view",
     "group": "Tables and lists",
     "line": "Folders and files you open, pick and move through with the keyboard",
     "description": "Rows in folders a person moves through by keys: one tab stop, the arrows, Home, End and type-to-jump; right opens a folder or goes in, left closes it or goes out, * opens the folders beside; Space picks, Enter or a double press opens; many picked with a box before each row, Shift ranges and Cmd+A; the list's rows, 32 or 36, 44 to a finger; a busy folder while its rows come, a failed one with Try again, an off row that says why, and an empty tree that says so.",
@@ -1671,40 +2088,6 @@
     "previewDark": "previews/dark/core-row.webp",
     "demo": "https://cottoncandy.dev/system/row",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-row.json"
-  },
-  {
-    "id": "entity-row",
-    "name": "Chat list row",
-    "group": "Tables and lists",
-    "line": "One chat in the list, with its agent and state",
-    "description": "A row of the chat list: the agent's orb and its state, what it is doing now or its last word, when, and what is unread.",
-    "files": [
-      "components/mu/system/entity-row/EntityRow.tsx",
-      "components/mu/system/entity-row/carry.ts",
-      "components/mu/system/entity-row/entity-row.css",
-      "components/mu/system/entity-row/words/ja.ts",
-      "components/mu/system/entity-row/words/zh-Hans.ts"
-    ],
-    "requires": [
-      "core-tokens",
-      "core-row",
-      "core-bot",
-      "core-orb",
-      "core-badge",
-      "core-icon",
-      "core-format",
-      "core-unseen",
-      "core-language",
-      "core-lanes",
-      "core-motion",
-      "core-reorder",
-      "core-announcer"
-    ],
-    "packages": [],
-    "preview": "previews/light/entity-row.webp",
-    "previewDark": "previews/dark/entity-row.webp",
-    "demo": "https://cottoncandy.dev/system/entity-row",
-    "install": "npx shadcn@latest add https://cottoncandy.dev/r/entity-row.json"
   },
   {
     "id": "checklist",
@@ -1930,6 +2313,87 @@
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-row-window.json"
   },
   {
+    "id": "core-tab-menu",
+    "name": "Tab menu",
+    "group": "Tables and lists",
+    "line": "The menu of a saved view's tab, with a new name typed in place",
+    "description": "A saved view's own menu: a 24 ghost key after the tabs for the active tab, a right-click on a tab, and a rename typed in place over the tab (Enter keeps, Escape puts it back).",
+    "files": [
+      "components/mu/system/core/tab-menu/TabMenu.tsx",
+      "components/mu/system/core/tab-menu/tab-menu.css",
+      "components/mu/system/core/tab-menu/words/ja.ts",
+      "components/mu/system/core/tab-menu/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-input",
+      "core-key",
+      "core-language"
+    ],
+    "packages": [],
+    "preview": "previews/light/core-tab-menu.webp",
+    "previewDark": "previews/dark/core-tab-menu.webp",
+    "demo": "https://cottoncandy.dev/system/tab-menu",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-tab-menu.json"
+  },
+  {
+    "id": "core-column-head",
+    "name": "Board column header",
+    "group": "Tables and lists",
+    "line": "The keys at the top of a board's column: its menu, a grip to carry it by, and one that folds it",
+    "description": "The keys a board column carries in its head and the column closed: a key that closes it, a 40 wide strip (its tone, its name on its side, its count) that opens it again, a menu of the column's own actions (its rows also given alone, for a menu of your own), and a grip the column is carried by, with useColumnMove to carry a row of columns (the core reorder, by the grip, the head or Alt and ← →).",
+    "files": [
+      "components/mu/system/core/column-head/ColumnHead.tsx",
+      "components/mu/system/core/column-head/column-head.css",
+      "components/mu/system/core/column-head/words/ja.ts",
+      "components/mu/system/core/column-head/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-format",
+      "core-icon",
+      "core-key",
+      "core-menu",
+      "core-states",
+      "core-reorder",
+      "core-motion",
+      "core-unseen",
+      "core-language"
+    ],
+    "packages": [],
+    "preview": "previews/light/core-column-head.webp",
+    "previewDark": "previews/dark/core-column-head.webp",
+    "demo": "https://cottoncandy.dev/system/column-head",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-column-head.json"
+  },
+  {
+    "id": "core-cells",
+    "name": "Cell navigation",
+    "group": "Tables and lists",
+    "line": "Turns a table into a sheet: arrow keys, typing, copy and paste, and undo",
+    "description": "The engine of a sheet on the core table parts: useCells gives the table one Tab stop and its grid of cells a person moves through with the arrows, picks as a range, types into (its own input, safe while composing, or your editor by cell), copies, cuts and pastes as tab-separated text, fills down and clears; each change is one call to the host, and a throw, a rejected promise or false puts every cell back and says so.",
+    "files": [
+      "components/mu/system/core/cells/Cells.tsx",
+      "components/mu/system/core/cells/cells.css",
+      "components/mu/system/core/cells/words/ja.ts",
+      "components/mu/system/core/cells/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-input",
+      "core-announcer",
+      "core-row-window",
+      "core-cell-plan",
+      "core-cell-clip",
+      "core-language"
+    ],
+    "packages": [],
+    "preview": "previews/light/core-cells.webp",
+    "previewDark": "previews/dark/core-cells.webp",
+    "demo": "https://cottoncandy.dev/system/cells",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-cells.json"
+  },
+  {
     "id": "mu-line-chart",
     "name": "Line chart",
     "group": "Charts and progress",
@@ -1943,6 +2407,7 @@
     ],
     "requires": [
       "core-tokens",
+      "core-answer-card",
       "core-card",
       "core-chart",
       "core-format",
@@ -2087,7 +2552,7 @@
   },
   {
     "id": "core-progress",
-    "name": "Progress",
+    "name": "Progress bar",
     "group": "Charts and progress",
     "line": "Shows how far a task has come",
     "description": "A 4 bar in a pill with its figures and a 16 or 20 ring, as progressbar or meter with words for a screen reader: determinate, indeterminate, paused and failed (only the break turns cherry); the value lands exactly, and at the expressive level a lilac front rides it only while it moves.",
@@ -2136,12 +2601,13 @@
   },
   {
     "id": "paper-page",
-    "name": "Printable page",
+    "name": "Printable document",
     "group": "Money and time",
     "line": "An invoice, statement, receipt or contract, as it prints, and written on the page",
     "description": "A document as it prints: an invoice, a statement, a receipt or a contract, read or written on the page itself.",
     "files": [
       "components/mu/system/paper-page/PaperPage.tsx",
+      "components/mu/system/paper-page/PaperCurrency.tsx",
       "components/mu/system/paper-page/PaperThumb.tsx",
       "components/mu/system/paper-page/paper-page.css",
       "components/mu/system/paper-page/words/ja.ts",
@@ -2151,6 +2617,7 @@
       "core-tokens",
       "core-action",
       "core-float",
+      "core-format",
       "core-icon",
       "core-input",
       "core-key",
@@ -2172,8 +2639,33 @@
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/paper-page.json"
   },
   {
-    "id": "timer-control",
+    "id": "core-timer",
     "name": "Timer",
+    "group": "Money and time",
+    "line": "A clock you start, pause and stop, right even after the computer has slept",
+    "description": "A clock you start, pause, resume and stop, and a readout whose figures never shift: worked out from the clock, so sleep, a frozen tab and a closed page lose nothing, a clock set back takes nothing away, one tick serves every readout on the page, and a reload finds it still running.",
+    "files": [
+      "components/mu/system/core/timer/Timer.tsx",
+      "components/mu/system/core/timer/clock.ts",
+      "components/mu/system/core/timer/timer.css",
+      "components/mu/system/core/timer/words/ja.ts",
+      "components/mu/system/core/timer/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-format",
+      "core-language",
+      "core-motion"
+    ],
+    "packages": [],
+    "preview": "previews/light/core-timer.webp",
+    "previewDark": "previews/dark/core-timer.webp",
+    "demo": "https://cottoncandy.dev/system/timer",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-timer.json"
+  },
+  {
+    "id": "timer-control",
+    "name": "Time tracker",
     "group": "Money and time",
     "line": "Start, pause and stop the time on a project",
     "description": "The running timer at full size: pick a project, start, pause, stop, and say what happened while the page was closed.",
@@ -2207,7 +2699,7 @@
   },
   {
     "id": "time-entry-row",
-    "name": "Time entry",
+    "name": "Time entry row",
     "group": "Money and time",
     "line": "One stretch of logged work: what, when and how long, changed in place",
     "description": "One stretch of logged work: what it was, when and how long, changed in place.",
@@ -2235,6 +2727,29 @@
     "previewDark": "previews/dark/time-entry-row.webp",
     "demo": "https://cottoncandy.dev/system/time-entry-row",
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/time-entry-row.json"
+  },
+  {
+    "id": "core-span-bar",
+    "name": "Segmented timeline",
+    "group": "Money and time",
+    "line": "A thin line cut into named parts, each as long as its share",
+    "description": "A thin line cut into named parts, each as long as its size and in a calendar colour: read alone, or with a marker and filled up to it, or moved along as one slider with the arrows, Page keys and a finger.",
+    "files": [
+      "components/mu/system/core/span-bar/SpanBar.tsx",
+      "components/mu/system/core/span-bar/span-bar.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-input",
+      "core-shade",
+      "core-slider",
+      "core-unseen"
+    ],
+    "packages": [],
+    "preview": "previews/light/core-span-bar.webp",
+    "previewDark": "previews/dark/core-span-bar.webp",
+    "demo": "https://cottoncandy.dev/system/span-bar",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-span-bar.json"
   },
   {
     "id": "banner",
@@ -2283,6 +2798,7 @@
       "components/mu/system/empty-view/words/zh-Hans.ts"
     ],
     "requires": [
+      "core-icon",
       "core-states",
       "core-tooltip",
       "core-tokens",
@@ -2476,6 +2992,7 @@
       "core-badge",
       "core-announcer",
       "core-popover",
+      "core-shade",
       "core-tooltip",
       "core-unseen",
       "core-language"
@@ -2487,195 +3004,39 @@
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-avatar.json"
   },
   {
-    "id": "core-bot",
-    "name": "Bot avatar",
+    "id": "entity-row",
+    "name": "Chat list item",
     "group": "People and agents",
-    "line": "A robot face for each agent, in its own colour",
-    "description": "An agent's face, the orb's sibling: a small satin robot head in one of eight lively tints, a state mark at 45°, and live eyes that move with the agent's state.",
+    "line": "One chat in the list, with its agent and state",
+    "description": "A row of the chat list: the agent's face and its state, what it is doing now or its last word, when, and what is unread.",
     "files": [
-      "components/mu/system/core/bot/Bot.tsx",
-      "components/mu/system/core/bot/bot.css",
-      "public/mu/bot/2/bot-grey-16.svg",
-      "public/mu/bot/2/bot-grey-24.svg",
-      "public/mu/bot/2/bot-grey-28.svg",
-      "public/mu/bot/2/bot-grey-32.svg",
-      "public/mu/bot/2/bot-grey-36.svg",
-      "public/mu/bot/2/bot-grey-46.svg",
-      "public/mu/bot/2/bot-grey-64.svg",
-      "public/mu/bot/2/bot-screen-16.svg",
-      "public/mu/bot/2/bot-screen-24.svg",
-      "public/mu/bot/2/bot-screen-28.svg",
-      "public/mu/bot/2/bot-screen-32.svg",
-      "public/mu/bot/2/bot-screen-36.svg",
-      "public/mu/bot/2/bot-screen-46.svg",
-      "public/mu/bot/2/bot-screen-64.svg",
-      "public/mu/bot/2/bot-navy-16.svg",
-      "public/mu/bot/2/bot-navy-24.svg",
-      "public/mu/bot/2/bot-navy-28.svg",
-      "public/mu/bot/2/bot-navy-32.svg",
-      "public/mu/bot/2/bot-navy-36.svg",
-      "public/mu/bot/2/bot-navy-46.svg",
-      "public/mu/bot/2/bot-navy-64.svg",
-      "public/mu/bot/2/bot-petrol-16.svg",
-      "public/mu/bot/2/bot-petrol-24.svg",
-      "public/mu/bot/2/bot-petrol-28.svg",
-      "public/mu/bot/2/bot-petrol-32.svg",
-      "public/mu/bot/2/bot-petrol-36.svg",
-      "public/mu/bot/2/bot-petrol-46.svg",
-      "public/mu/bot/2/bot-petrol-64.svg",
-      "public/mu/bot/2/bot-sage-16.svg",
-      "public/mu/bot/2/bot-sage-24.svg",
-      "public/mu/bot/2/bot-sage-28.svg",
-      "public/mu/bot/2/bot-sage-32.svg",
-      "public/mu/bot/2/bot-sage-36.svg",
-      "public/mu/bot/2/bot-sage-46.svg",
-      "public/mu/bot/2/bot-sage-64.svg",
-      "public/mu/bot/2/bot-sand-16.svg",
-      "public/mu/bot/2/bot-sand-24.svg",
-      "public/mu/bot/2/bot-sand-28.svg",
-      "public/mu/bot/2/bot-sand-32.svg",
-      "public/mu/bot/2/bot-sand-36.svg",
-      "public/mu/bot/2/bot-sand-46.svg",
-      "public/mu/bot/2/bot-sand-64.svg",
-      "public/mu/bot/2/bot-clay-16.svg",
-      "public/mu/bot/2/bot-clay-24.svg",
-      "public/mu/bot/2/bot-clay-28.svg",
-      "public/mu/bot/2/bot-clay-32.svg",
-      "public/mu/bot/2/bot-clay-36.svg",
-      "public/mu/bot/2/bot-clay-46.svg",
-      "public/mu/bot/2/bot-clay-64.svg",
-      "public/mu/bot/2/bot-plum-16.svg",
-      "public/mu/bot/2/bot-plum-24.svg",
-      "public/mu/bot/2/bot-plum-28.svg",
-      "public/mu/bot/2/bot-plum-32.svg",
-      "public/mu/bot/2/bot-plum-36.svg",
-      "public/mu/bot/2/bot-plum-46.svg",
-      "public/mu/bot/2/bot-plum-64.svg",
-      "public/mu/bot/2/bot-graphite-16.svg",
-      "public/mu/bot/2/bot-graphite-24.svg",
-      "public/mu/bot/2/bot-graphite-28.svg",
-      "public/mu/bot/2/bot-graphite-32.svg",
-      "public/mu/bot/2/bot-graphite-36.svg",
-      "public/mu/bot/2/bot-graphite-46.svg",
-      "public/mu/bot/2/bot-graphite-64.svg",
-      "public/mu/bot/2/bot-silver-16.svg",
-      "public/mu/bot/2/bot-silver-24.svg",
-      "public/mu/bot/2/bot-silver-28.svg",
-      "public/mu/bot/2/bot-silver-32.svg",
-      "public/mu/bot/2/bot-silver-36.svg",
-      "public/mu/bot/2/bot-silver-46.svg",
-      "public/mu/bot/2/bot-silver-64.svg",
-      "public/mu/bot/1/bot-grey-16.svg",
-      "public/mu/bot/1/bot-grey-24.svg",
-      "public/mu/bot/1/bot-grey-28.svg",
-      "public/mu/bot/1/bot-grey-32.svg",
-      "public/mu/bot/1/bot-grey-36.svg",
-      "public/mu/bot/1/bot-grey-46.svg",
-      "public/mu/bot/1/bot-grey-64.svg",
-      "public/mu/bot/1/bot-screen-16.svg",
-      "public/mu/bot/1/bot-screen-24.svg",
-      "public/mu/bot/1/bot-screen-28.svg",
-      "public/mu/bot/1/bot-screen-32.svg",
-      "public/mu/bot/1/bot-screen-36.svg",
-      "public/mu/bot/1/bot-screen-46.svg",
-      "public/mu/bot/1/bot-screen-64.svg",
-      "public/mu/bot/1/bot-navy-16.svg",
-      "public/mu/bot/1/bot-navy-24.svg",
-      "public/mu/bot/1/bot-navy-28.svg",
-      "public/mu/bot/1/bot-navy-32.svg",
-      "public/mu/bot/1/bot-navy-36.svg",
-      "public/mu/bot/1/bot-navy-46.svg",
-      "public/mu/bot/1/bot-navy-64.svg",
-      "public/mu/bot/1/bot-petrol-16.svg",
-      "public/mu/bot/1/bot-petrol-24.svg",
-      "public/mu/bot/1/bot-petrol-28.svg",
-      "public/mu/bot/1/bot-petrol-32.svg",
-      "public/mu/bot/1/bot-petrol-36.svg",
-      "public/mu/bot/1/bot-petrol-46.svg",
-      "public/mu/bot/1/bot-petrol-64.svg",
-      "public/mu/bot/1/bot-sage-16.svg",
-      "public/mu/bot/1/bot-sage-24.svg",
-      "public/mu/bot/1/bot-sage-28.svg",
-      "public/mu/bot/1/bot-sage-32.svg",
-      "public/mu/bot/1/bot-sage-36.svg",
-      "public/mu/bot/1/bot-sage-46.svg",
-      "public/mu/bot/1/bot-sage-64.svg",
-      "public/mu/bot/1/bot-sand-16.svg",
-      "public/mu/bot/1/bot-sand-24.svg",
-      "public/mu/bot/1/bot-sand-28.svg",
-      "public/mu/bot/1/bot-sand-32.svg",
-      "public/mu/bot/1/bot-sand-36.svg",
-      "public/mu/bot/1/bot-sand-46.svg",
-      "public/mu/bot/1/bot-sand-64.svg",
-      "public/mu/bot/1/bot-clay-16.svg",
-      "public/mu/bot/1/bot-clay-24.svg",
-      "public/mu/bot/1/bot-clay-28.svg",
-      "public/mu/bot/1/bot-clay-32.svg",
-      "public/mu/bot/1/bot-clay-36.svg",
-      "public/mu/bot/1/bot-clay-46.svg",
-      "public/mu/bot/1/bot-clay-64.svg",
-      "public/mu/bot/1/bot-plum-16.svg",
-      "public/mu/bot/1/bot-plum-24.svg",
-      "public/mu/bot/1/bot-plum-28.svg",
-      "public/mu/bot/1/bot-plum-32.svg",
-      "public/mu/bot/1/bot-plum-36.svg",
-      "public/mu/bot/1/bot-plum-46.svg",
-      "public/mu/bot/1/bot-plum-64.svg",
-      "public/mu/bot/1/bot-graphite-16.svg",
-      "public/mu/bot/1/bot-graphite-24.svg",
-      "public/mu/bot/1/bot-graphite-28.svg",
-      "public/mu/bot/1/bot-graphite-32.svg",
-      "public/mu/bot/1/bot-graphite-36.svg",
-      "public/mu/bot/1/bot-graphite-46.svg",
-      "public/mu/bot/1/bot-graphite-64.svg",
-      "public/mu/bot/1/bot-silver-16.svg",
-      "public/mu/bot/1/bot-silver-24.svg",
-      "public/mu/bot/1/bot-silver-28.svg",
-      "public/mu/bot/1/bot-silver-32.svg",
-      "public/mu/bot/1/bot-silver-36.svg",
-      "public/mu/bot/1/bot-silver-46.svg",
-      "public/mu/bot/1/bot-silver-64.svg",
-      "components/mu/system/core/bot/words/ja.ts",
-      "components/mu/system/core/bot/words/zh-Hans.ts"
+      "components/mu/system/entity-row/EntityRow.tsx",
+      "components/mu/system/entity-row/AgentFace.tsx",
+      "components/mu/system/entity-row/carry.ts",
+      "components/mu/system/entity-row/entity-row.css",
+      "components/mu/system/entity-row/words/ja.ts",
+      "components/mu/system/entity-row/words/zh-Hans.ts"
     ],
     "requires": [
       "core-tokens",
-      "core-announcer",
-      "core-working-dots",
-      "core-badge",
-      "core-format",
-      "core-bot-follow",
-      "core-language"
-    ],
-    "packages": [],
-    "preview": "previews/light/core-bot.webp",
-    "previewDark": "previews/dark/core-bot.webp",
-    "demo": "https://cottoncandy.dev/system/bot",
-    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-bot.json"
-  },
-  {
-    "id": "core-orb",
-    "name": "Agent orb",
-    "group": "People and agents",
-    "line": "A glass ball that stands for an agent, with its state",
-    "description": "An agent's face: a glass ball with its initial, clear or in the agent's identity tint, with a state mark at 45°.",
-    "files": [
-      "components/mu/system/core/orb/Orb.tsx",
-      "components/mu/system/core/orb/orb.css",
-      "components/mu/system/core/orb/words/ja.ts",
-      "components/mu/system/core/orb/words/zh-Hans.ts"
-    ],
-    "requires": [
-      "core-tokens",
+      "core-row",
+      "core-orb",
       "core-key",
-      "core-announcer",
-      "core-language"
+      "core-badge",
+      "core-icon",
+      "core-format",
+      "core-unseen",
+      "core-language",
+      "core-lanes",
+      "core-motion",
+      "core-reorder",
+      "core-announcer"
     ],
     "packages": [],
-    "preview": "previews/light/core-orb.webp",
-    "previewDark": "previews/dark/core-orb.webp",
-    "demo": "https://cottoncandy.dev/system/orb",
-    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-orb.json"
+    "preview": "previews/light/entity-row.webp",
+    "previewDark": "previews/dark/entity-row.webp",
+    "demo": "https://cottoncandy.dev/system/entity-row",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/entity-row.json"
   },
   {
     "id": "core-card",
@@ -2740,7 +3101,7 @@
   },
   {
     "id": "link-card",
-    "name": "Link card",
+    "name": "Link preview",
     "group": "Layout",
     "line": "A pasted link with its title and picture, in a line, a row or a card",
     "description": "A pasted link as what it is: its title in the line, a row, or a card with its picture.",
@@ -2832,7 +3193,7 @@
   },
   {
     "id": "core-disclosure",
-    "name": "Collapsible section",
+    "name": "Accordion",
     "group": "Layout",
     "line": "A section that folds shut and opens in place",
     "description": "A fold: finished work is one 28 line (a state's mark, a past-tense title, a mono subject, the time and a chevron), its body growing open with no height measured; asking and failed start open in their colour; and an accordion of 40 sections on hairlines with one tab stop.",
@@ -2961,27 +3322,6 @@
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-swap-slot.json"
   },
   {
-    "id": "core-screen",
-    "name": "Page wrapper",
-    "group": "Layout",
-    "line": "The wrapper every page starts with: theme, density and messages",
-    "description": "The root a screen, a flow or an app wraps itself in, once: it marks the system root, holds the light at calm, sets whose palette it wears (your theme or ours) and the density, paints the canvas, and mounts the page’s one toast region and its one polite voice.",
-    "files": [
-      "components/mu/system/core/screen/Screen.tsx",
-      "components/mu/system/core/screen/screen.css"
-    ],
-    "requires": [
-      "core-tokens",
-      "core-format",
-      "core-toast"
-    ],
-    "packages": [],
-    "preview": "previews/light/core-screen.webp",
-    "previewDark": "previews/dark/core-screen.webp",
-    "demo": "https://cottoncandy.dev/system/screen",
-    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-screen.json"
-  },
-  {
     "id": "core-skip-link",
     "name": "Skip link",
     "group": "Layout",
@@ -3007,7 +3347,7 @@
   },
   {
     "id": "core-announcer",
-    "name": "Screen reader announcer",
+    "name": "Live announcer",
     "group": "Layout",
     "line": "Reads changes out to people using a screen reader",
     "description": "The one polite voice a block speaks through: a visually hidden status region inside the block, made on first use; never on mount, the same words twice still read, a burst inside 500ms joins into one sentence.",
@@ -3027,7 +3367,7 @@
   },
   {
     "id": "daylight-switch",
-    "name": "Daylight switch",
+    "name": "Day and night switch",
     "group": "Playful",
     "line": "A light and dark switch: slide the moon away and the day comes up",
     "description": "Slide the moon across and the day comes up with it: one lit sphere in a glass well, its terminator sweeping from moon to sun, with stars and a rare shooting star by night and sunlit clouds by day.",
@@ -3048,7 +3388,7 @@
   },
   {
     "id": "hold-button",
-    "name": "Hold button",
+    "name": "Animated hold to confirm",
     "group": "Playful",
     "line": "Press and hold to confirm; let go early and nothing happens",
     "description": "Hold to confirm: liquid light fills the button, and lets go with a slosh if you stop early.",
@@ -3130,7 +3470,7 @@
   },
   {
     "id": "court-button",
-    "name": "Court button",
+    "name": "Animated submit button",
     "group": "Playful",
     "line": "A send button that shoots a hoop while it waits",
     "description": "Press to send: the ball rolls down a little court while it waits, drops through the net when it lands, and rims out when it fails.",
@@ -3151,7 +3491,7 @@
   },
   {
     "id": "code-input",
-    "name": "Code beads",
+    "name": "Animated code input",
     "group": "Playful",
     "line": "A one-time code in beads that merge when it is right and shake when it is wrong",
     "description": "One-time code beads fill as you type; a full code merges into one pill to check it, splits with a shake if it's wrong, and turns mint if it's right.",
@@ -3212,7 +3552,7 @@
   },
   {
     "id": "drop-pill",
-    "name": "Drop pill",
+    "name": "File drop button",
     "group": "Playful",
     "line": "A small drop zone that swallows a file and shows it uploading",
     "description": "Drop a file on the pill: it reaches up for it, swallows it, and a swell carries it along as it uploads; drop several and each buds off as its own bead.",
@@ -3234,7 +3574,7 @@
   },
   {
     "id": "composer-attach",
-    "name": "Composer attach",
+    "name": "Drag to attach",
     "group": "Playful",
     "line": "Drag a photo onto a message box and watch it dock",
     "description": "Drag a photo to the composer and its edge swells to meet it; it docks with a ring of progress, and sending pinches it off as a message.",
@@ -3275,7 +3615,7 @@
   },
   {
     "id": "record-button",
-    "name": "Record button",
+    "name": "Voice message recorder",
     "group": "Playful",
     "line": "Press the mic and it opens into a recorder that follows your voice",
     "description": "Press the mic and it opens into a pill-shaped recorder: a light inside a lamp of neutral smoky glass, with one window reflection, follows your real voice from the microphone (gated, so silence rests it; nothing leaves the browser) while the seconds roll.",
@@ -3298,7 +3638,7 @@
   },
   {
     "id": "react-bubble",
-    "name": "Reactions",
+    "name": "Message reactions",
     "group": "Playful",
     "line": "Press and hold a message to react to it",
     "description": "Press and hold a message: reaction beads bud out in an arc, and the one you pick drips into a count.",
@@ -3341,7 +3681,7 @@
   },
   {
     "id": "swipe-reply",
-    "name": "Swipe reply",
+    "name": "Swipe to reply",
     "group": "Playful",
     "line": "Drag a message aside to reply to it",
     "description": "Drag a message aside: a reply arrow buds from its tail, and letting go carries a quote of it down into your composer.",
@@ -3362,7 +3702,7 @@
   },
   {
     "id": "flap-counter",
-    "name": "Flap counter",
+    "name": "Split-flap counter",
     "group": "Playful",
     "line": "A split-flap counter for a number worth celebrating",
     "description": "A split-flap counter for a milestone: it riffles words, then counts up, and the carry flips right to left.",
@@ -3383,7 +3723,7 @@
   },
   {
     "id": "flap-picker",
-    "name": "Flap picker",
+    "name": "Random name picker",
     "group": "Playful",
     "line": "Photo flaps that spin through a team and land on someone",
     "description": "Who's buying coffee? Photo flaps spin through the team and land on someone.",
@@ -3426,7 +3766,7 @@
   },
   {
     "id": "join-pile",
-    "name": "Join pile",
+    "name": "New member counter",
     "group": "Playful",
     "line": "New members land on a pile of instant photos",
     "description": "New members land on a pile of instant photos, each with its own tilt, and the count rolls.",
@@ -3447,7 +3787,7 @@
   },
   {
     "id": "discovery-field",
-    "name": "Discovery field",
+    "name": "Nearby devices loader",
     "group": "Playful",
     "line": "A field of dots that gathers into the people and devices nearby",
     "description": "A field of dots: waves roll out from you, and the dots gather into the people and devices found.",
@@ -3466,7 +3806,7 @@
   },
   {
     "id": "segment-meter",
-    "name": "Segment meter",
+    "name": "Usage meter",
     "group": "Playful",
     "line": "Units counted out as small lamps that warm up one by one",
     "description": "Counted units as a row of lamps that warm up one by one; point at one for its detail.",
@@ -3487,7 +3827,7 @@
   },
   {
     "id": "ripple-grid",
-    "name": "Ripple grid",
+    "name": "Dot grid loader",
     "group": "Playful",
     "line": "A loader: a field of small marks that breathes outward",
     "description": "A field of fine plus marks breathes outward from its centre while something loads; after dark its crest gives off a faint light.",
@@ -3594,7 +3934,7 @@
   },
   {
     "id": "drop-files-figure",
-    "name": "Drop files",
+    "name": "Drop files here",
     "group": "Illustrations",
     "line": "A drop pad with two sheets above it, for an empty upload",
     "description": "A drop pad with an arrow pointing down at it and two sheets above: a line figure for an empty or a status view, that answers the pointer and settles home.",
@@ -3616,7 +3956,7 @@
   },
   {
     "id": "uploading-figure",
-    "name": "Uploading",
+    "name": "Uploading files",
     "group": "Illustrations",
     "line": "A lift panel with its up button lit, for an upload under way",
     "description": "A lift call panel, its up button lit: a line figure for an empty or a status view, that answers the pointer and settles home.",
@@ -3638,7 +3978,7 @@
   },
   {
     "id": "upload-done-figure",
-    "name": "Upload done",
+    "name": "Upload complete",
     "group": "Illustrations",
     "line": "A cloud with a tick, for a finished upload",
     "description": "A cloud with a tick in front of it: a line figure for an empty or a status view, that answers the pointer and settles home.",
@@ -3660,7 +4000,7 @@
   },
   {
     "id": "check-email-figure",
-    "name": "Check email",
+    "name": "Check your inbox",
     "group": "Illustrations",
     "line": "An open envelope with a code inside, for a sign-in step",
     "description": "An open envelope with a code slip half out of it: a line figure for an empty or a status view, that answers the pointer and settles home.",
@@ -3682,7 +4022,7 @@
   },
   {
     "id": "setup-workspace-figure",
-    "name": "Setup workspace",
+    "name": "Set up your workspace",
     "group": "Illustrations",
     "line": "Three steps, the first one done, for setting up",
     "description": "A stepper of three keys, the first done and the second next: a line figure for an empty or a status view, that answers the pointer and settles home.",
@@ -3704,7 +4044,7 @@
   },
   {
     "id": "thinking-figure",
-    "name": "Thinking",
+    "name": "AI thinking",
     "group": "Illustrations",
     "line": "A light bulb on its stand, for work in progress",
     "description": "A light bulb standing in its socket on a small round stand: a line figure for an empty or a status view, that answers the pointer and settles home.",
@@ -3726,7 +4066,7 @@
   },
   {
     "id": "offline-figure",
-    "name": "Offline",
+    "name": "No connection",
     "group": "Illustrations",
     "line": "An aerial with its signal gone, for no connection",
     "description": "An antenna with its signal arcs dashed: a line figure for an empty or a status view, that answers the pointer and settles home.",
@@ -3748,7 +4088,7 @@
   },
   {
     "id": "not-found-figure",
-    "name": "Not found",
+    "name": "Page not found",
     "group": "Illustrations",
     "line": "A chain with a broken link, for a missing page",
     "description": "A chain of two links, broken apart: a line figure for an empty or a status view, that answers the pointer and settles home.",
@@ -3769,37 +4109,6 @@
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/not-found-figure.json"
   },
   {
-    "id": "core-figure",
-    "name": "Illustration engine",
-    "group": "Illustrations",
-    "line": "Draws the line illustrations and lets you export them",
-    "description": "The line figures' engine: an isometric scene of rounded solids drawn as soft-matter faces and crisp lines in the ink, the ground and one accent, springing to the pointer, with a static SVG and React export that match it.",
-    "files": [
-      "components/mu/system/core/figure/Figure.tsx",
-      "components/mu/system/core/figure/figure.css",
-      "components/mu/system/core/figure/def.ts",
-      "components/mu/system/core/figure/scene.ts",
-      "components/mu/system/core/figure/paint.ts",
-      "components/mu/system/core/figure/tones.ts",
-      "components/mu/system/core/figure/svg.ts",
-      "components/mu/system/core/figure/GEOMETRY.md",
-      "components/mu/system/core/figure/words/ja.ts",
-      "components/mu/system/core/figure/words/zh-Hans.ts"
-    ],
-    "requires": [
-      "core-input",
-      "core-key",
-      "core-motion",
-      "core-tokens",
-      "core-language"
-    ],
-    "packages": [],
-    "preview": "previews/light/core-figure.webp",
-    "previewDark": "previews/dark/core-figure.webp",
-    "demo": "https://cottoncandy.dev/system/figure",
-    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-figure.json"
-  },
-  {
     "id": "core-action",
     "name": "Action",
     "group": "Shared dependencies",
@@ -3818,6 +4127,49 @@
     "packages": []
   },
   {
+    "id": "core-answer",
+    "name": "Answer and act",
+    "group": "Shared dependencies",
+    "description": "The two ends of a card that answers one question: the answer in a sentence and a line over the picture, and the one act under it, what it does, a quiet line and one key, whose Undo never takes the second click of a double click and whose focus goes on to the key that follows it.",
+    "files": [
+      "components/mu/system/core/answer.tsx",
+      "components/mu/system/core/answer.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-action",
+      "core-chart",
+      "core-input",
+      "core-key",
+      "core-skeleton",
+      "core-swap-slot"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-answer-card",
+    "name": "Answer card",
+    "group": "Shared dependencies",
+    "description": "What every chart that answers one question shares round its picture: the card with its small name and pill, the shape while it loads, the act of the one change it offers and its Undo, the reading over a picture made of cells, and the table only a screen reader reads.",
+    "files": [
+      "components/mu/system/core/answer-card/AnswerCard.tsx",
+      "components/mu/system/core/answer-card/answer-card.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-announcer",
+      "core-answer",
+      "core-badge",
+      "core-card",
+      "core-card-header",
+      "core-chart",
+      "core-marks",
+      "core-skeleton",
+      "core-unseen"
+    ],
+    "packages": []
+  },
+  {
     "id": "core-area-menu",
     "name": "Area menu",
     "group": "Shared dependencies",
@@ -3832,16 +4184,30 @@
     "packages": []
   },
   {
-    "id": "core-bot-follow",
-    "name": "Bot follow",
+    "id": "core-cell-clip",
+    "name": "Cell clip",
     "group": "Shared dependencies",
-    "description": "The hero bot's eyes on you: follow(bot) turns a 64 bot's eyes a few pixels toward the pointer, or the caret while someone types, eases them home after about 2 s of rest and widens them once on the way in (rate-limited).",
+    "description": "A sheet's clipboard, with no look: cellsText and cellsFrom write and read the tab-separated text a spreadsheet copies (quoted where a cell holds a tab, a line break or a quote); clipEvents hands a sheet the page's copy, cut and paste events, taken only on a cell; clipBy runs a menu's Copy, Cut or Paste through the system clipboard (a cut clears once its words are written), and clipCan says whether the page may reach it.",
     "files": [
-      "components/mu/system/core/bot-follow.ts"
+      "components/mu/system/core/cell-clip.ts"
+    ],
+    "requires": [
+      "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-cell-plan",
+    "name": "Cell plan",
+    "group": "Shared dependencies",
+    "description": "Where a sheet's keys, pastes and fills land, with no look: cellKey reads a key as a move, a range, an edit, a clear, a fill, an undo or a redo; pasteAt lands tab-separated text from a range's corner (one value fills it); fillDown copies a range's first row down; cellsEngine runs a sheet's changes, one host call each, a refusal putting every cell back, and keeps its own to undo and redo.",
+    "files": [
+      "components/mu/system/core/cell-plan.ts"
     ],
     "requires": [
       "core-tokens",
-      "core-motion"
+      "core-action",
+      "core-cell-clip"
     ],
     "packages": []
   },
@@ -3863,6 +4229,20 @@
       "core-chip",
       "core-segmented",
       "core-swap-slot"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-chat-data",
+    "name": "Chat data",
+    "group": "Shared dependencies",
+    "description": "The one set of shapes a conversation is made of: a thread, its messages, and each message part (words, reasoning, a tool call with its state, input and output, an approval request, a file, a source, an error, a plan), with where a turn stands; types and a few pure helpers (textOf, callStateOf, runStateOf), shaped as a chat hook streams them.",
+    "files": [
+      "components/mu/system/core/chat-data.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-states"
     ],
     "packages": []
   },
@@ -3939,7 +4319,7 @@
     "id": "core-day-words",
     "name": "A day in words",
     "group": "Shared dependencies",
-    "description": "What the month grid, the date field and the date range field share, with no look: a day written in the page's locale, a range with what its two days share said once, a typed day read back (figures in the locale's order, a month by its name, next fri, the signs for year, month and day), why typed words are no day, why a day can't be picked, and today as the reader's own clock has it.",
+    "description": "What the month grid, the date field and the date range field share, with no look: a day written in the page's locale, a range with what its two days share said once, a typed day read back (figures in the locale's order, a month by its name, next fri as next week's, the signs for year, month and day), why typed words are no day, why a day can't be picked, and today as the reader's own clock has it.",
     "files": [
       "components/mu/system/core/day-words.ts"
     ],
@@ -3947,6 +4327,32 @@
       "core-tokens",
       "core-format",
       "core-dates"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-figure",
+    "name": "Figure",
+    "group": "Shared dependencies",
+    "description": "The line figures' engine: an isometric scene of rounded solids drawn as soft-matter faces and crisp lines in the ink, the ground and one accent, springing to the pointer, with a static SVG and React export that match it.",
+    "files": [
+      "components/mu/system/core/figure/Figure.tsx",
+      "components/mu/system/core/figure/figure.css",
+      "components/mu/system/core/figure/def.ts",
+      "components/mu/system/core/figure/scene.ts",
+      "components/mu/system/core/figure/paint.ts",
+      "components/mu/system/core/figure/tones.ts",
+      "components/mu/system/core/figure/svg.ts",
+      "components/mu/system/core/figure/GEOMETRY.md",
+      "components/mu/system/core/figure/words/ja.ts",
+      "components/mu/system/core/figure/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-input",
+      "core-key",
+      "core-motion",
+      "core-tokens",
+      "core-language"
     ],
     "packages": []
   },
@@ -4024,6 +4430,23 @@
     "packages": []
   },
   {
+    "id": "core-join",
+    "name": "Join",
+    "group": "Shared dependencies",
+    "description": "A tab grown out of a page as one shape: outer corners of 16, a hollow curve of 12 where it meets the page, and no line, gap or shadow at the join.",
+    "files": [
+      "components/mu/system/core/join/Join.tsx",
+      "components/mu/system/core/join/JoinDown.tsx",
+      "components/mu/system/core/join/outline.ts",
+      "components/mu/system/core/join/join.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-motion"
+    ],
+    "packages": []
+  },
+  {
     "id": "core-lanes",
     "name": "Lanes",
     "group": "Shared dependencies",
@@ -4048,6 +4471,20 @@
     "requires": [
       "core-tokens",
       "core-format"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-light",
+    "name": "Light engine",
+    "group": "Shared dependencies",
+    "description": "The drawn light of the agent kit as one engine: a canvas at the device pixel ratio, its colours read from the --mu-* tokens on mount and on a theme or light change (one shared watch for the page), its frame loop running only while something works and only on screen, blooms scaled by the light level, and one front per [data-mu-light] view.",
+    "files": [
+      "components/mu/system/core/light.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-motion"
     ],
     "packages": []
   },
@@ -4084,6 +4521,25 @@
     "packages": []
   },
   {
+    "id": "core-orb",
+    "name": "Agent orb",
+    "group": "Shared dependencies",
+    "description": "An agent's face: a glass ball with its initial, clear or in the agent's identity tint, with a state mark at 45°.",
+    "files": [
+      "components/mu/system/core/orb/Orb.tsx",
+      "components/mu/system/core/orb/orb.css",
+      "components/mu/system/core/orb/words/ja.ts",
+      "components/mu/system/core/orb/words/zh-Hans.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-key",
+      "core-announcer",
+      "core-language"
+    ],
+    "packages": []
+  },
+  {
     "id": "core-reorder",
     "name": "Reorder",
     "group": "Shared dependencies",
@@ -4099,6 +4555,35 @@
       "core-motion",
       "core-announcer",
       "core-language"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-screen",
+    "name": "Screen",
+    "group": "Shared dependencies",
+    "description": "The root a screen, a flow or an app wraps itself in, once: it marks the system root, holds the light at calm, sets whose palette it wears (your theme or ours) and the density, paints the canvas, and mounts the page’s one toast region and its one polite voice.",
+    "files": [
+      "components/mu/system/core/screen/Screen.tsx",
+      "components/mu/system/core/screen/screen.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-format",
+      "core-toast"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-shade",
+    "name": "Shade",
+    "group": "Shared dependencies",
+    "description": "One of a colour's six shades, as a CSS colour: shadeOf(color, shade) takes a calendar colour by its number (1 to 8) or any colour of your own, and gives its paper, name, detail, mark, past or past-name, day and night.",
+    "files": [
+      "components/mu/system/core/shade.ts"
+    ],
+    "requires": [
+      "core-tokens"
     ],
     "packages": []
   },
@@ -4154,26 +4639,6 @@
       "core-key",
       "core-unseen",
       "core-language"
-    ],
-    "packages": []
-  },
-  {
-    "id": "core-timer",
-    "name": "Timer",
-    "group": "Shared dependencies",
-    "description": "A clock you start, pause, resume and stop, and a readout whose figures never shift: worked out from the clock, so sleep, a frozen tab and a closed page lose nothing, a clock set back takes nothing away, one tick serves every readout on the page, and a reload finds it still running.",
-    "files": [
-      "components/mu/system/core/timer/Timer.tsx",
-      "components/mu/system/core/timer/clock.ts",
-      "components/mu/system/core/timer/timer.css",
-      "components/mu/system/core/timer/words/ja.ts",
-      "components/mu/system/core/timer/words/zh-Hans.ts"
-    ],
-    "requires": [
-      "core-tokens",
-      "core-format",
-      "core-language",
-      "core-motion"
     ],
     "packages": []
   },

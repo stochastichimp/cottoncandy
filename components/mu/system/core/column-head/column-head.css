@@ -1,0 +1,124 @@
+/* @mu-release 1.0.0 */
+/* ══ Column head ═══ a board column closed to a 40 strip: its tone's dot, its name on its side, its count. Zero
+   specificity (:where); every number is a token. */
+
+@layer theme, base, components, utilities;
+
+@layer base {
+  :where(.mu-column-head) {
+    cursor: default;
+  }
+}
+
+@layer components {
+  :where(.mu-column-strip) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--mu-space-2);
+    box-sizing: border-box;
+    inline-size: var(--mu-space-10);
+    min-block-size: 100%;
+    margin: 0;
+    padding-block: var(--mu-space-3);
+    padding-inline: 0;
+    border: 0;
+    border-radius: var(--mu-r-card);
+    background: color-mix(in oklab, var(--mu-ink) 4%, transparent);
+    color: var(--mu-ink-2);
+    font: inherit;
+    font-size: var(--mu-text-sm);
+    font-weight: var(--mu-weight-medium);
+    cursor: pointer;
+    outline: none;
+  }
+  :where(.mu-column-strip:focus-visible) {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(.mu-column-strip:hover) {
+      background: color-mix(in oklab, var(--mu-ink) 6%, transparent);
+      color: var(--mu-ink);
+    }
+  }
+  /* the stage's tone, the 8 dot before its name: on the strip, and on an open column's head (a mu-column's own child
+     with data-tone) */
+  :where(.mu-column-strip[data-tone], .mu-column > [data-tone])::before {
+    content: "";
+    flex: none;
+    width: var(--mu-space-2);
+    height: var(--mu-space-2);
+    border-radius: var(--mu-r-pill);
+    background: var(--mu-ink-3);
+  }
+  :where(.mu-column-strip[data-tone="ok"], .mu-column > [data-tone="ok"])::before {
+    background: var(--mu-mint);
+  }
+  :where(.mu-column-strip[data-tone="fail"], .mu-column > [data-tone="fail"])::before {
+    background: var(--mu-cherry);
+  }
+  :where(.mu-column-strip[data-tone="ask"], .mu-column > [data-tone="ask"])::before {
+    background: var(--mu-ask-mark);
+  }
+  :where(.mu-column-strip[data-tone="work"], .mu-column > [data-tone="work"])::before {
+    background: var(--mu-lilac);
+  }
+  :where(.mu-column-strip[data-tone="info"], .mu-column > [data-tone="info"])::before {
+    background: var(--mu-sky);
+  }
+  /* an open head whose words stand on their baseline (the dot's foot rides it): lifted so its middle is their
+     capitals' middle, by a whole pixel. The steps' ring is centred on its own */
+  :where(.mu-column:not([data-step]) > [data-slot="card-header"][data-tone])::before {
+    translate: 0 round(var(--mu-space-1) - 0.5cap, 1px);
+  }
+  /* a column's count against its cap: the ask ink at the cap, the fail ink past it. Its words take their own
+     direction from their first letter, so English words in a right-to-left line still read "3 of 5" */
+  :where(.mu-column-cap) {
+    unicode-bidi: plaintext;
+  }
+  :where(.mu-column-cap[data-cap="at"]) {
+    color: var(--mu-ask-ink);
+  }
+  :where(.mu-column-cap[data-cap="over"]) {
+    color: var(--mu-fail-ink);
+  }
+  /* a rolling count: its digits side by side (a number's own order in either direction of writing), each clipped to
+     the line as it rolls in */
+  :where(.mu-column-roll) {
+    display: inline-flex;
+    overflow: clip;
+    direction: ltr;
+  }
+  /* the name on its side, read top to bottom in either direction of writing */
+  :where(.mu-column-strip-name) {
+    writing-mode: vertical-rl;
+    white-space: nowrap;
+    overflow: clip;
+    text-overflow: ellipsis;
+    max-block-size: var(--mu-width-sm);
+  }
+  :where(.mu-column-strip-count) {
+    color: var(--mu-ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  /* the strip's chevron shows only where a board asks (its own rule, more specific); this one outweighs the icon's
+     zero-weight display, whichever sheet loads first */
+  .mu-column-strip > svg {
+    display: none;
+  }
+  /* a column useColumnMove carries (class mu-column, lifted by the core reorder): it stands over the lift's shadow
+     (sticky + 2) on the raised ground, its neighbours under it; the hand holds it */
+  :where(.mu-column[data-lifted]) {
+    z-index: calc(var(--mu-layer-sticky) + 3);
+    background: var(--mu-raised);
+  }
+  :where([data-reordering] > .mu-column) {
+    cursor: grabbing;
+  }
+  /* how many keys a column's head holds where a part lays them over its end (--mu-column-keys, read with the part's
+     own count as the fallback): its grip with two keys after it makes three */
+  :where(.mu-column:has([data-slot="column-move"] ~ * ~ *)) {
+    --mu-column-keys: 3;
+  }
+}

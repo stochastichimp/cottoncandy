@@ -20,10 +20,12 @@
       text-decoration-color var(--mu-hover) var(--mu-ease-out);
   }
   /* the arrow's step and the glyphs face the reading direction */
-  :where(.mu-link:dir(rtl)) {
+  :where(.mu-link:is(:dir(rtl), [dir="rtl"], [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *)))) {
     --mu-link-x: calc(-1 * var(--mu-space-0-5));
   }
-  :where(.mu-link:dir(rtl) > .mu-icon) {
+  :where(
+    .mu-link:is(:dir(rtl), [dir="rtl"], [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *))) > .mu-icon
+  ) {
     scale: -1 1;
   }
   :where(.mu-link[data-variant="standalone"]) {

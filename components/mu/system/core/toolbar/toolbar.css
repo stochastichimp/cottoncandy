@@ -24,6 +24,21 @@
     background: none;
     box-shadow: none;
   }
+  /* over a page, at its foot: a pill of its own on the float's paper, its keys 32 in 48 */
+  :where(.mu-toolbar[data-variant="standalone"]) {
+    gap: var(--mu-space-1);
+    height: calc(var(--mu-size-md) + 2 * var(--mu-space-2));
+    padding: var(--mu-space-2);
+    border-radius: var(--mu-r-pill);
+    background: var(--mu-float);
+    box-shadow:
+      inset 0 0 0 1px var(--mu-float-rim),
+      var(--mu-shadow-float);
+  }
+  :where(.mu-toolbar[data-variant="standalone"]) :where(.mu-key) {
+    --mu-key-h: var(--mu-size-md);
+    border-radius: var(--mu-r-pill);
+  }
   :where(.mu-toolbar) :where(.mu-key[data-intent="ghost"]) {
     flex: none;
     color: var(--mu-ink-2);
@@ -87,6 +102,10 @@
     }
     :where(.mu-toolbar[aria-orientation="vertical"]) {
       width: auto;
+    }
+    :where(.mu-toolbar[data-variant="standalone"]) {
+      gap: 0;
+      padding: var(--mu-space-1);
     }
   }
 }

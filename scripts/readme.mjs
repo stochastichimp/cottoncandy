@@ -7,12 +7,14 @@ import { SCENES } from "./pictures/scenes.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const BASE = "https://cottoncandy.dev";
+/* a link to the website says it came from here; never on /r/, /md/ or llms.txt, which tools read */
+const web = (url) => { const [page, hash] = url.split("#"); return `${page}?utm_source=github&utm_medium=readme${hash ? `#${hash}` : ""}`; };
 const at = (p) => path.join(ROOT, p);
 const catalog = JSON.parse(readFileSync(at("catalog.json"), "utf8"));
 const by = new Map(catalog.map((e) => [e.id, e]));
 const listed = catalog.filter((e) => e.group !== "Shared dependencies");
 
-/* ── "Every piece in this picture is free" is checked, never only said ── */
+/* ── "The numbered pieces are free" is checked, never only said ── */
 const owned = new Set(catalog.flatMap((e) => e.files));
 const brings = new Map();
 for (const e of catalog) for (const f of e.files) brings.set(f, e.id);
@@ -79,24 +81,28 @@ const folder = (e) => path.dirname(e.files[0]);
 const one = (id, n) => `${ROUND[n]}&nbsp;[${by.get(id).name.replaceAll(" ", "&nbsp;")}](${folder(by.get(id))})`;
 const key = (name) => SCENES[name].marks.filter((m) => m.on !== "phone").map((m) => one(m.id, m.n)).join(" &ensp; ");
 
-const link = (id) => `[${by.get(id).name}](${by.get(id).demo})`;
+const link = (id) => `[${by.get(id).name}](${web(by.get(id).demo)})`;
 const slug = (s) => s.toLowerCase().replaceAll(" ", "-");
 const groups = [...new Set(listed.map((e) => e.group))];
 const needs = (name) => SCENES[name].needs ?? SCENES[name].marks.map((m) => m.id);
 const command = (name) => `npx shadcn@latest add ${needs(name).map((id) => `${BASE}/r/${id}.json`).join(" ")}`;
 const set = (name) => `\`\`\`bash\n${command(name)}\n\`\`\`\n\nBrings ${SCENES[name].needs.map(link).join(", ")}. The screen is [${path.basename(SCENES[name].file)}](${SCENES[name].file}), with its [stylesheet](examples/screens.css).`;
 
+/* how many files one command brings, with everything it stands on; `after` is what the project already has */
+const filesOf = (ids, seen = new Set()) => { const walk = (id) => seen.has(id) || (seen.add(id), by.get(id).requires.forEach(walk)); ids.forEach(walk); return new Set([...seen].flatMap((id) => by.get(id).files)); };
+const count = (id, after = []) => { const had = after.length ? filesOf(after) : new Set(); return [...filesOf([id])].filter((f) => !had.has(f)).length; };
+
 /* the packages the pieces bring, and how many pieces carry their own words */
 const PACKAGES = [...new Set(catalog.flatMap((e) => e.packages.map((p) => p.replace(/(?<=.)@.*$/, ""))))].map((p) => `\`${p}\``).join(", ").replace(/, ([^,]*)$/, " and $1");
 const WORDED = listed.filter((e) => e.files.some((f) => f.endsWith("/words/ja.ts"))).length;
 
 const LOOPS = [
-  ["daylight-switch", "The daylight switch: a pointer presses it, the moon rolls away and the day comes up, then night returns"],
+  ["daylight-switch", "The day and night switch: a pointer presses it, the moon rolls away and the day comes up, then night returns"],
   ["hold-button", "The hold button: a pointer holds it, light rises inside it, and it says Sent"],
   ["plasma-slider", "The plasma slider: a pointer drags it from 80 percent down and back, and its light cools and warms"],
   ["undo-toast", "The undo toast: a pointer presses Packed, an order folds away and a message drops out of the button. Undo brings the order back"],
 ];
-const loop = ([id, alt]) => `<a href="${by.get(id).demo}"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/loops/${id}-night.webp"><img src="previews/loops/${id}-day.webp" width="412" height="300" alt="${alt}"></picture></a>`;
+const loop = ([id, alt]) => `<a href="${web(by.get(id).demo).replace("&", "&amp;")}"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/loops/${id}-night.webp"><img src="previews/loops/${id}-day.webp" width="412" height="300" alt="${alt}"></picture></a>`;
 
 const JOBS = [
   ["Run an action", ["core-key", "hold-button", "core-toolbar"]],
@@ -110,7 +116,10 @@ const JOBS = [
   ["Show how far along something is", ["core-progress", "mu-progress-ring", "progress-button"]],
   ["Fill an empty page", ["empty-view", "no-results-figure", "new-chat-figure"]],
   ["Move people round the app", ["sidebar-block", "top-bar-block", "tab-bar", "core-tabs"]],
-  ["Show who, or which agent", ["core-avatar", "core-bot", "entity-row"]],
+  ["Show who, or which agent", ["core-avatar", "entity-row"]],
+  ["Let an agent ask first", ["mu-approval-card", "approvals-block"]],
+  ["Show what an agent is doing", ["tasks-block", "mu-plan-list"]],
+  ["Give an agent a job", ["mu-prompt-composer", "voice-composer"]],
 ];
 
 const fence = (lang, code) => `\`\`\`${lang}\n${code}\n\`\`\``;
@@ -128,20 +137,24 @@ const PROBLEMS = [
   ["Can I use it with React 18, or the Next.js Pages Router?", `Not with React 18: pieces need React ${major("react")}. The Pages Router isn't something we check. A plain button did build there in Next.js 16 when we tried, but the App Router and Vite are what we test and fix.`],
 ];
 
-const CONTENTS = ["Add a piece", "Start from what you're building", "Press these", "Why use it", "Set up", "Use one", "Make it yours", "What we hold every piece to", "Every piece", "With your coding agent", "When something doesn't work", "Updates", "Pro", "Join in"]
+const CONTENTS = ["Add a piece", "With your coding agent", "Start from what you're building", "Why use it", "Press these", "Set up", "Use one", "Make it yours", "What we hold every piece to", "Every piece", "When something doesn't work", "Updates", "Pro", "Join in"]
   .map((h) => `[${h}](#${slug(h).replaceAll("'", "")})`).join(" &ensp; ");
 
 const top = `<h1><picture><source media="(prefers-color-scheme: dark)" srcset="previews/brand/logo-night.svg"><img src="previews/brand/logo-day.svg" width="220" height="48" alt="CottonCandy"></picture></h1>
 
 **Free React components for apps that people and AI agents use together.** Add a piece with one command and its TypeScript is yours to change. MIT licensed, no account needed.
 
-[Website](${BASE}) &ensp; [Components](${BASE}/system/components) &ensp; [Docs](${BASE}/docs) &ensp; [Install](#add-a-piece) &ensp; [Pro](#pro)
+[Website](${web(BASE)}) &ensp; [Components](${web(`${BASE}/system/components`)}) &ensp; [Docs](${web(`${BASE}/docs`)}) &ensp; [Install](#add-a-piece) &ensp; [Pro](#pro)
 
 ${BADGES.map(badge).join(" ")}
 
-${scenePic("orders", "An orders screen for a small shop. On the left: a workspace switcher, five places, three agents and the signed-in person. On the right: a chart of boxes sold by three shops, a ring showing 71 percent packed, a filter that keeps orders over 60 pounds, and a table of five orders with their status and amounts. Each piece carries a number that matches the key below.")}
+${fence("bash", `npx shadcn@latest add ${BASE}/r/data-table.json`)}
 
-**Every piece in this picture is free, and its source is in this repository.** The whole screen is yours to copy too: [OrdersScreen.tsx](examples/OrdersScreen.tsx) and its [stylesheet](examples/orders-screen.css).
+That puts in the table at number 5: rows you sort, tick and act on, and a list on a phone. It needs a React app with Tailwind CSS 4 and shadcn set up. No app yet? [Start here](#set-up).
+
+${scenePic("orders", "An orders screen for a small shop. On the left: a workspace switcher, five places, three agents with robot faces and the signed-in person. On the right: a chart of boxes sold by three shops, a ring showing 71 percent packed, a filter that keeps orders over 60 pounds, and a table of five orders with their status and amounts. Each piece carries a number that matches the key below.")}
+
+**The numbered pieces are free, and their source is in this repository.** The whole screen is yours to copy too: [OrdersScreen.tsx](examples/OrdersScreen.tsx) and its [stylesheet](examples/orders-screen.css).
 
 ${key("orders")} &ensp; and, on a phone, ${one("tab-bar", 9)}
 
@@ -152,6 +165,8 @@ ${fence("bash", command("orders"))}
 
 </details>
 
+**Building something like this later?** Star the page and it stays in your list of stars. It also helps other people who build with agents find a free set.
+
 ${CONTENTS}
 
 ## Add a piece
@@ -159,20 +174,63 @@ ${CONTENTS}
 In a React app with Tailwind CSS 4 and shadcn set up ([start here](#set-up) if yours isn't yet):
 
 \`\`\`bash
-npx shadcn@latest add ${BASE}/r/data-table.json
+npx shadcn@latest add ${BASE}/r/sidebar-block.json
 \`\`\`
 
-The data table lands in \`components/mu/system/data-table\`, with the parts it stands on in \`components/mu/system/core\`. Import it from there:
+Then paste this into a page, such as \`app/page.tsx\`, and you have a chat to look at:
 
 \`\`\`tsx
-import { DataTable } from "@/components/mu/system/data-table/DataTable";
+${readFileSync(at("examples/FirstChat.tsx"), "utf8").trimEnd()}
 \`\`\`
 
-Every piece below comes the same way. Only its name changes.
+The sidebar lands in \`components/mu/system/blocks/sidebar-block\`, with the parts it stands on in \`components/mu/system/core\`. The first piece brings the parts they all share, so this one is ${count("sidebar-block")} files. After that a piece adds only what is new: the data table is ${count("data-table", ["sidebar-block"])} more. Every piece below comes the same way. Only its name changes.
+
+For a whole chat screen, with a page beside the sidebar and a box to type or speak in, copy [AgentChats.tsx](examples/AgentChats.tsx) and its [stylesheet](examples/agent-chats.css). Your own agent answers in \`onSend\`.
+
+<details>
+<summary>Add everything it uses</summary>
+
+${fence("bash", command("agents"))}
+
+</details>
+
+## With your coding agent
+
+Cursor, VS Code, Codex and other coding agents can look through the pieces and add them for you, using shadcn's own MCP server. Two lines, once per project:
+
+\`\`\`bash
+npx shadcn@latest registry add @cottoncandy=${BASE}/r/{name}.json
+npx shadcn@latest mcp init --client cursor    # or vscode, codex
+\`\`\`
+
+For Codex the second line prints what to paste into its settings. The others are set up at once; restart your agent so it sees them. Then ask in plain words:
+
+> Show me what @cottoncandy has for an app with agents. Add the sidebar, and list our own agents and their chats in it.
+
+- **Rules.** [cottoncandy.dev/md/rules.md](${BASE}/md/rules.md) tells an agent how to use and restyle the pieces without breaking them. Add the address to your project's \`AGENTS.md\`.
+- **An index.** [cottoncandy.dev/llms.txt](${BASE}/llms.txt) lists every piece in one short file, each with a link to its own page.
 
 ## Start from what you're building
 
-Three screens people build in almost every app. Each picture is made only of free pieces. One command brings the pieces; the screen that puts them together is in [examples](examples), yours to copy.
+A small app that runs as it is, and four screens people build in almost every app. Each picture here is made only of free pieces. One command brings the pieces; the screen that puts them together is in [examples](examples), yours to copy.
+
+### A task app for you and your agents
+
+One list, whoever does the job. An agent stops and asks, you say yes or answer, and it goes on. It works at once, with four sample agents.
+
+\`\`\`bash
+npx shadcn@latest add ${BASE}/r/agent-tasks-app.json
+\`\`\`
+
+\`\`\`tsx
+${readFileSync(at("examples/FirstTasks.tsx"), "utf8").trimEnd()}
+\`\`\`
+
+Your own agents come in through \`agents\`, in the shape \`sample-agents.ts\` shows. Three links at its side go to pages of Pro; \`links={false}\` takes them out. [Try it](${web(by.get("agent-tasks-app").demo)}), or take its parts one at a time: ${["app-frame-block", "tasks-block", "approvals-block", "mu-approval-card", "mu-prompt-composer"].map(link).join(", ")}.
+
+### A dashboard
+
+The screen at the top of this page: two charts, a filter and a table, beside the places and agents of the app. It is [OrdersScreen.tsx](examples/OrdersScreen.tsx), with its [stylesheet](examples/orders-screen.css).
 
 ### A settings area
 
@@ -198,6 +256,21 @@ ${scenePic("first-days", "Three cards. Check your email: a drawing of an open en
 
 ${set("first-days")}
 
+Need the next step, with whole conversations, runs you can follow and finished screens? Those, and larger apps, are in [Pro](#pro).
+
+## Why use it
+
+- **The awkward moments are built in.** The data table already has its empty, no match, loading and failed states. A button already knows how to look busy, done or refused.
+- **It wears your theme.** Pieces read the colours and corners your shadcn theme already has, by day and by night.
+- **It is ready for agents.** There are approvals, plans and task lists, and faces that show their state, for software that works beside people, not only for people.
+- **There is nothing of ours to depend on.** The code sits in your repository. The only packages it adds are ${PACKAGES}, and only where a piece needs one.
+
+### Which piece for which job
+
+| When you need to… | Use |
+| --- | --- |
+${JOBS.map(([job, ids]) => `| ${job} | ${ids.map(link).join(", ")} |`).join("\n")}
+
 ## Press these
 
 A few pieces are made to be enjoyed. Each of these is the real one, filmed while a hand uses it.
@@ -207,19 +280,6 @@ ${LOOPS.map(loop).join("\n")}
 </p>
 
 They respect a person's reduced motion setting, and any sound is off until you turn it on.
-
-## Why use it
-
-- **The awkward moments are built in.** The data table already has its empty, no match, loading and failed states. A button already knows how to look busy, done or refused.
-- **It wears your theme.** Pieces read the colours and corners your shadcn theme already has, by day and by night.
-- **It is ready for agents.** There are faces, state marks and a typing indicator for software that works beside people, not only for people.
-- **There is nothing of ours to depend on.** The code sits in your repository. The only packages it adds are ${PACKAGES}, and only where a piece needs one.
-
-### Which piece for which job
-
-| When you need to… | Use |
-| --- | --- |
-${JOBS.map(([job, ids]) => `| ${job} | ${ids.map(link).join(", ")} |`).join("\n")}
 
 ## Set up
 
@@ -319,7 +379,7 @@ There is no second theme to learn. The app pieces read the names your shadcn the
 | Your \`--chart-1\` to \`--chart-5\` in the charts | \`data-mu-charts="host"\` |
 | Tighter rows | \`data-mu-density="compact"\` |
 
-**Dark mode.** Put \`class="dark"\` on \`<html>\`, as next-themes does, and every piece follows. The [theme switch](${by.get("theme-switch").demo}) is a ready control for it.
+**Dark mode.** Put \`class="dark"\` on \`<html>\`, as next-themes does, and every piece follows. The [theme switch](${web(by.get("theme-switch").demo)}) is a ready control for it.
 
 **Motion.** Pieces go still for anyone whose device asks for less motion. If your app has a setting of its own, put \`data-mu-motion="reduce"\` on \`<html>\` and the app pieces follow that too.
 
@@ -343,22 +403,7 @@ ${listed.length} pieces, last updated ${UPDATED}. Select a name to try it. Prefe
 
 ${groups.map((g) => `[${g}](#${slug(g)})`).join(" &ensp; ")}
 
-${groups.map((g) => `### ${g}\n\n${listed.filter((e) => e.group === g).map((e) => `- **[${e.name}](${e.demo})** &ensp;${e.line}<br>\`${e.install}\``).join("\n")}`).join("\n\n")}
-
-## With your coding agent
-
-Your agent can look through the pieces and add them for you, using shadcn's own MCP server. Set up [short names](#short-names) first, then run the line for your editor:
-
-\`\`\`bash
-npx shadcn@latest mcp init --client cursor    # or vscode, or codex
-\`\`\`
-
-Cursor and VS Code are set up at once. For Codex it prints the lines to paste into its settings. Then ask in plain words:
-
-> Show me what @cottoncandy has for tables. Add the data table, and use it on the customers page with our own columns.
-
-- **Rules.** [cottoncandy.dev/md/rules.md](${BASE}/md/rules.md) tells an agent how to use and restyle the pieces without breaking them. Add the address to your project's \`AGENTS.md\`.
-- **An index.** [cottoncandy.dev/llms.txt](${BASE}/llms.txt) lists every piece in one short file, each with a link to its own page.
+${groups.map((g) => `### ${g}\n\n${listed.filter((e) => e.group === g).map((e) => `- **[${e.name}](${web(e.demo)})** &ensp;${e.line}<br>\`${e.install}\``).join("\n")}`).join("\n\n")}
 
 ## When something doesn't work
 
@@ -381,13 +426,13 @@ The app pieces share the parts in \`components/mu/system/core\` and carry one ve
 | --- | --- |
 | [components/mu/system](components/mu/system) | The calm pieces for app screens. \`core\` holds the parts they share, and \`blocks\` the larger ones. |
 | [components/mu](components/mu) | The playful pieces, one folder each. |
-| [examples](examples) | The screens in the pictures on this page. |
+| [examples](examples) | The screens and the code on this page. |
 | [previews](previews) | Every picture, by day and by night. |
 | [scripts](scripts) | What builds this page and its pictures. |
 
 ## Pro
 
-Everything listed above is free, under the MIT licence. [Pro](${BASE}/pricing) is the rest of CottonCandy, and it is not in this repository: whole apps you can run, finished screens and step-by-step flows, the parts for working with agents, such as approvals, runs and conversations, and many more charts and playful pieces. It costs $59 for one person or $149 for a team of up to 10, both paid once. [See what is in it](${BASE}/pricing).
+Everything listed above is free, under the MIT licence. [Pro](${web(`${BASE}/pricing`)}) is the rest of CottonCandy, and it is not in this repository: larger apps you can run, finished screens and step-by-step flows, more parts for working with agents, such as runs and whole conversations, and many more charts and playful pieces. It costs $59 for one person or $149 for a team of up to 10, both paid once. [See what is in it](${web(`${BASE}/pricing`)}).
 
 ${scenePic("pro", "Marked Pro: the agent workspace, a whole app. A list of agents, a conversation in which Atlas asks before placing an order, and a panel with the steps of the run.")}
 
@@ -400,8 +445,6 @@ ${scenePic("pro", "Marked Pro: the agent workspace, a whole app. A list of agent
 ## Licence
 
 [MIT](LICENSE). Use the pieces in your own work and your clients', free or paid. The shop, the people and the customers in the pictures are made up. If a sample shows a real company's name or logo, it belongs to that company, and it doesn't mean they use or endorse this.
-
-If a piece here saved you an afternoon, a star helps the next person find it.
 `;
 
 writeFileSync(at("README.md"), top);

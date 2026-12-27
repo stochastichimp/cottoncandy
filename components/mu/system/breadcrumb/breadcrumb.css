@@ -88,8 +88,10 @@
     }
   }
   /* an off parent: the core key's link form drawn as a crumb (no well, no padding, the trail's own words) at the
-     core's off step; its reason is its tip */
-  :where(.mu-breadcrumb-link.mu-key) {
+     core's off step; its reason is its tip. It has weight over the key's, whatever order the sheets load in */
+  .mu-breadcrumb-link.mu-key {
+    max-inline-size: min(calc(var(--mu-width-sm) * 0.6), round(down, 25cqi, 1px));
+    border-radius: var(--mu-r-check);
     height: auto;
     padding: 0;
     background: none;
@@ -100,6 +102,9 @@
     letter-spacing: inherit;
     color: var(--mu-ink-3);
     cursor: default;
+  }
+  .mu-breadcrumb-link.mu-key::after {
+    inset: min(0px, calc(50% - var(--mu-hit-min) / 2)) calc(-1 * var(--mu-space-0-5));
   }
   :where(.mu-breadcrumb-link:focus-visible) {
     outline: var(--mu-focus-width) solid var(--mu-ring);
@@ -117,10 +122,13 @@
   :where(.mu-breadcrumb-sep path) {
     stroke-width: calc(var(--mu-icon-stroke) * 2 / 3);
   }
-  :where(.mu-breadcrumb:dir(rtl)) {
+  :where(.mu-breadcrumb:is(:dir(rtl), [dir="rtl"], [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *)))) {
     --mu-breadcrumb-from: 1;
   }
-  :where(.mu-breadcrumb:dir(rtl) .mu-breadcrumb-sep) {
+  :where(
+    .mu-breadcrumb:is(:dir(rtl), [dir="rtl"], [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *)))
+      .mu-breadcrumb-sep
+  ) {
     scale: -1 1;
   }
   /* the page you are on: plain ink, cut last (the one step that gives way, so its cut width is the row's whole
@@ -171,7 +179,9 @@
     max-inline-size: round(down, 50cqi, 1px);
     margin-inline-start: calc(-1 * var(--mu-space-2));
   }
-  :where(.mu-breadcrumb-back:dir(rtl) svg) {
+  :where(
+    .mu-breadcrumb-back:is(:dir(rtl), [dir="rtl"], [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *))) svg
+  ) {
     scale: -1 1;
   }
   @container (width < 600px) {

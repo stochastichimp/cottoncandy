@@ -1,13 +1,13 @@
 // Makes every piece's catalogue picture: previews/<light|dark>/<id>.webp, all one size. A piece the website displays is
 // photographed from there, at rest; any other is its own demo from the library.
-//   LIB=<library> BASE=http://localhost:5471 node scripts/pictures/cards.mjs [id,…]      OUT=<dir> to look first
+//   LIB=<library> BASE=http://localhost:5471 node scripts/pictures/cards.mjs [id,…]      OUT=<dir> to look first      FROM=<address> another copy of the website
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
-const BASE = process.env.BASE ?? "http://localhost:5471", SITE = "https://cottoncandy.dev";
+const BASE = process.env.BASE ?? "http://localhost:5471", SITE = process.env.FROM ?? "https://cottoncandy.dev";
 const OUT = process.env.OUT ?? path.join(ROOT, "previews");
 const W = 560, H = 350, PAD = 28;
 mkdirSync(OUT, { recursive: true });
@@ -24,7 +24,7 @@ const USE = {
   "core-skip-link": async (p) => { await p.keyboard.press("Tab"); },
 };
 /* drawn here (card-demo.tsx), because the website shows it across a whole page */
-const HERE = new Set(["insight-card"]);
+const HERE = new Set(["insight-card", "agent-tasks-app"]);
 /* taller than the window: the whole sheet is photographed, then made to fit */
 const TALL = { "paper-page": 1240 };
 const browser = await chromium.launch();

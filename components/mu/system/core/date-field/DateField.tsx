@@ -317,7 +317,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(function D
 
   const held = !!(rest.disabled && rest.reason);
   const still = !!rest.disabled || !!rest.readOnly;
-  const reading = { at, now, order, words: L };
+  const reading = { at, now, order, weekStart, words: L };
   const whyOff = (d: Day) => whyDayOff(d, { min, max, off }, L, at);
   const got = typed?.trim() ? readDay(typed, reading) : null;
   // Enter, or leaving: the typed words become the day, or stay as typed and say what is wrong

@@ -34,9 +34,11 @@
     justify-items: start;
     text-align: start;
   }
-  /* bare: nothing of its own drawn, so what it holds lays itself out; held over, the host draws the change */
+  /* bare: nothing of its own drawn, so what it holds lays itself out, on its own edge and as wide as it likes (a block
+     holds the well's centring too); held over, the host draws the change */
   :where(.mu-file-pick[data-face="bare"]) {
     display: block;
+    justify-items: normal;
     text-align: start;
   }
   :where(.mu-file-pick[data-over]:not([data-face="bare"])) {

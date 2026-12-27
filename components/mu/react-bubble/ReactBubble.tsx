@@ -408,6 +408,8 @@ export function ReactBubble({
   };
 
   const mine = list.find((r) => r.mine);
+  // yours are left out of the others, however many you gave
+  const yours = list.filter((r) => r.mine).length;
   const total = list.reduce((a, r) => a + r.count, 0);
   const status = error
     ? words.failed
@@ -416,8 +418,8 @@ export function ReactBubble({
         ? words.keys
         : words.hint
       : mine
-        ? total > 1
-          ? fill(words.youAnd, total - 1)
+        ? total > yours
+          ? fill(words.youAnd, total - yours)
           : words.you
         : total
           ? fill(words.others, total)

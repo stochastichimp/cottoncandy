@@ -74,6 +74,11 @@ export type TagFieldProps = Omit<
   onValueChange?: (tags: string[]) => void;
   /** A word it won't take: why, in words. The word stays in the field as text. */
   refuse?: (tag: string, tags: string[]) => string | undefined;
+  /** Leaving the field adds the word that stands in it, as Enter does: for a list that is sent, so nothing typed is
+   *  left out. */
+  addOnLeave?: boolean;
+  /** Told the words that stand in the field and are no tag yet. */
+  onTypedChange?: (typed: string) => void;
   /** The most it holds. */
   max?: number;
   /** Stop at two lines of chips; the rest wait behind "+N more", with "Clear all". */
@@ -93,6 +98,8 @@ export const TagField = forwardRef<HTMLInputElement, TagFieldProps>(function Tag
     defaultValue,
     onValueChange,
     refuse,
+    addOnLeave,
+    onTypedChange,
     max,
     fold,
     labels,
@@ -115,7 +122,7 @@ export const TagField = forwardRef<HTMLInputElement, TagFieldProps>(function Tag
   const own = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => own.current as HTMLInputElement);
   const [tags, setTags] = useValue<string[]>(value, defaultValue ?? [], onValueChange);
-  const [typed, setTyped] = useState("");
+  const [typed, setTyped] = useValue<string>(undefined, "", onTypedChange);
   // what the line says about the words that stayed, and the chip they repeat
   const [wrong, setWrong] = useState("");
   const [lit, setLit] = useState<string | null>(null);
@@ -232,6 +239,7 @@ export const TagField = forwardRef<HTMLInputElement, TagFieldProps>(function Tag
         onBlur={(e: FocusEvent<HTMLInputElement>) => {
           onBlur?.(e);
           setMarked(false);
+          if (addOnLeave && !still && typed.trim()) add([typed]);
         }}
       />
       <ChipRow

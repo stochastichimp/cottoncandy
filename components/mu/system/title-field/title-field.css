@@ -148,7 +148,12 @@
     pointer-events: none;
     animation: mu-title-field-out var(--mu-title-field-draw) calc(1.25 * var(--mu-wait)) var(--mu-ease-out) backwards;
   }
-  .mu-title-field[data-busy]:dir(rtl) .mu-title-field-box::after {
+  .mu-title-field[data-busy]:is(
+      :dir(rtl),
+      [dir="rtl"],
+      [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *))
+    )
+    .mu-title-field-box::after {
     transform-origin: 100% 50%;
   }
   /* still: it waits the same half second, then stands there */
