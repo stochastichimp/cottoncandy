@@ -2,6 +2,13 @@
 
 What changed in the free pieces, newest first. Dates are the day it reached this repository. The app pieces share one version, 1.0.0 today.
 
+## 30 December 2026
+
+Many pieces are improved; install them again to get the latest.
+
+**New**
+- `Grip`: a handle that moves a figure by hand, such as the line between two shares.
+
 ## 28 December 2026
 
 An app that runs, and the pieces an agent needs to ask first.

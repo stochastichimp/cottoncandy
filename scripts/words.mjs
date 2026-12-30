@@ -4,6 +4,7 @@
 export const WORDS = {
   "core-plane": "Two numbers set at once by dragging one point across a field, or with the arrow keys",
   "core-radio-columns": "One choice laid out in columns, such as the free times of a week, a column a day",
+  "core-grip": "A handle that moves a figure by hand: the line between two shares, or a limit across a chart",
   "core-span-bar": "A thin line cut into named parts, each as long as its share",
   "core-timer": "A clock you start, pause and stop, right even after the computer has slept",
   "core-tab-menu": "The menu of a saved view's tab, with a new name typed in place",
@@ -164,7 +165,7 @@ export const FAMILIES = [
   { name: "Blocks", ids: ["settings-layout-block", "profile-block", "appearance-block", "workspace-general-block", "danger-zone-block", "top-bar-block", "sidebar-block", "nav-rail-block", "app-frame-block"] },
   { name: "Buttons and actions", ids: ["core-key", "core-copy-key", "core-link", "core-toolbar", "core-save-bar", "theme-switch", "core-keycap"] },
   { name: "Inputs", ids: ["core-field", "core-textarea", "core-number-field", "core-date-field", "core-date-range-field", "core-time-field", "core-secret-field", "password-strength", "core-otp-field", "core-tag-field", "search-field", "title-field", "core-file-pick", "avatar-upload"] },
-  { name: "Choosing", ids: ["core-select", "core-combobox", "core-checkbox", "core-radio-group", "core-radio-columns", "core-calendar", "choice-row", "core-switch", "core-segmented", "core-slider", "core-plane"] },
+  { name: "Choosing", ids: ["core-select", "core-combobox", "core-checkbox", "core-radio-group", "core-radio-columns", "core-calendar", "choice-row", "core-switch", "core-segmented", "core-slider", "core-plane", "core-grip"] },
   { name: "Getting around", ids: ["core-tabs", "breadcrumb", "contents-list", "nav-item", "tab-bar", "user-menu", "workspace-switcher"] },
   { name: "Menus and overlays", ids: ["core-menu", "core-context-menu", "core-dialog", "core-sheet", "core-popover", "core-tooltip", "core-toast", "shortcut-sheet"] },
   { name: "Tables and lists", ids: ["data-table", "filter-bar", "core-table-parts", "core-list", "core-tree", "core-row", "checklist", "settings-row", "core-rule-row", "core-column-tools", "core-column-grip", "core-list-grip", "core-section-head", "core-row-window", "core-tab-menu", "core-column-head", "core-cells"] },
