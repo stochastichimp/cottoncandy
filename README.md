@@ -293,11 +293,15 @@ export function RefundCard({ onRefund }: RefundCardProps) {
   const [part, setPart] = useState<Refund["part"]>("all");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const [refused, setRefused] = useState(false);
 
   async function send() {
     setBusy(true);
+    setRefused(false);
     try {
       await onRefund({ part, note });
+    } catch {
+      setRefused(true);
     } finally {
       setBusy(false);
     }
@@ -320,6 +324,7 @@ export function RefundCard({ onRefund }: RefundCardProps) {
         label="Note to Levin Books"
         placeholder="Sorry about the bent corner"
         value={note}
+        readOnly={busy}
         onChange={(e) => setNote(e.target.value)}
       />
       <Key
@@ -332,6 +337,11 @@ export function RefundCard({ onRefund }: RefundCardProps) {
       >
         Refund £86.50
       </Key>
+      {refused && (
+        <p role="alert" className="text-sm text-destructive">
+          The refund didn't go through. Try again when you're ready.
+        </p>
+      )}
     </Card>
   );
 }

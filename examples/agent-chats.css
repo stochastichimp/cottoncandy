@@ -82,6 +82,10 @@
   margin: 16px 0 0;
   color: var(--mu-ink-2);
 }
+.agent-chats-unsent {
+  margin: 0 0 8px;
+  color: var(--mu-cherry);
+}
 .agent-chats[data-form="phone"] {
   grid-template: "top" auto "page" minmax(0, 1fr) / minmax(0, 1fr);
 }

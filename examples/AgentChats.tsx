@@ -40,25 +40,49 @@ export type AgentChatsProps = { form?: "desk" | "phone"; onSend?: (text: string)
 export function AgentChats({ form = "desk", onSend }: AgentChatsProps) {
   const phone = form === "phone";
   const [draft, setDraft] = useState("");
-  const [sent, setSent] = useState<string>();
+  /* what was said last, and whether your agent has it */
+  const [sent, setSent] = useState<{ text: string; taken: boolean }>();
+  const [refused, setRefused] = useState(false);
+
+  async function send(text: string) {
+    const before = sent;
+    const now = { text, taken: false };
+    setRefused(false);
+    setSent(now);
+    try {
+      await onSend?.(text);
+      setSent((s) => (s === now ? { text, taken: true } : s));
+    } catch {
+      setSent((s) => (s === now ? before : s));
+      setRefused(true);
+      return false; // the box says it wasn't sent, and has the words again
+    }
+  }
 
   return (
     <div className="agent-chats" data-form={form} data-mu-system="core" data-mu-surface="ours" data-mu-light="calm">
       <TopBarBlock form={form} windowKeys={!phone} title="New chat" phone={{ name: "New chat", line: "With Atlas" }} />
       {!phone && (
         <aside className="agent-chats-side" data-mu-system="core" data-mu-chrome="">
-          <SidebarBlock pinned={PINNED} folders={FOLDERS} onNew={() => setSent(undefined)} />
+          <SidebarBlock pinned={PINNED} folders={FOLDERS} onNew={() => {
+              setSent(undefined);
+              setRefused(false);
+            }} />
         </aside>
       )}
       <main className="agent-chats-page">
         <div className="agent-chats-middle" data-talking={sent ? "" : undefined} aria-live="polite">
           {sent ? (
             <>
-              <p className="agent-chats-said">{sent}</p>
-              <p className="agent-chats-doing">
-                <AgentFace size={32} tint="navy" mark="running" />
-                Atlas is on it <WorkingDots />
-              </p>
+              <p className="agent-chats-said">{sent.text}</p>
+              {sent.taken ? (
+                <p className="agent-chats-doing">
+                  <AgentFace size={32} tint="navy" mark="running" />
+                  Atlas is on it <WorkingDots />
+                </p>
+              ) : (
+                <p className="agent-chats-doing">Sending to Atlas</p>
+              )}
             </>
           ) : (
             <>
@@ -77,15 +101,13 @@ export function AgentChats({ form = "desk", onSend }: AgentChatsProps) {
             </>
           )}
         </div>
+        {refused && <p className="agent-chats-unsent">That didn't reach Atlas. Send it again when you're ready.</p>}
         <VoiceComposer
           value={draft}
           onValueChange={setDraft}
           placeholder="Ask Atlas for anything"
           onAttach={() => {}}
-          onSend={(text) => {
-            setSent(text);
-            return onSend?.(text);
-          }}
+          onSend={send}
         />
       </main>
     </div>
