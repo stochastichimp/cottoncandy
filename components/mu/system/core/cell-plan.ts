@@ -62,6 +62,9 @@ export const inBox = ([r, c]: Pt, [[r0, c0], [r1, c1]]: Box) => r >= r0 && r <= 
 export const samePt = (a: Pt | null | undefined, b: Pt | null | undefined) =>
   !!a && !!b && a[0] === b[0] && a[1] === b[1];
 
+// a place past the sheet's edge, held at it
+const within = (p: Pt, last: Pt) => p.map((v, i) => Math.min(last[i] as number, Math.max(0, v))) as Pt;
+
 /** A key as the sheet reads it. */
 export type CellKeyLike = { key: string; shiftKey?: boolean; metaKey?: boolean; ctrlKey?: boolean; altKey?: boolean };
 
@@ -87,7 +90,6 @@ export function cellKey(e: CellKeyLike, a: Pt, b: Pt, last: Pt, page = 1, rtl = 
   if (e.altKey) return null;
   const from = shift ? b : a;
   const go = (to: Pt) => ({ from: shift ? a : to, to });
-  const clamp = (v: number, i: 0 | 1) => Math.min(last[i], Math.max(0, v));
   const d = STEPS[k];
   if (d) {
     const n = k[0] === "P" ? page : 1;
@@ -95,7 +97,7 @@ export function cellKey(e: CellKeyLike, a: Pt, b: Pt, last: Pt, page = 1, rtl = 
     return go(
       mod && k[0] === "A"
         ? [d[0] ? (d[0] < 0 ? 0 : last[0]) : from[0], side ? (side < 0 ? 0 : last[1]) : from[1]]
-        : [clamp(from[0] + d[0] * n, 0), clamp(from[1] + side, 1)],
+        : within([from[0] + d[0] * n, from[1] + side], last),
     );
   }
   if (k === "Home" || k === "End")
@@ -118,10 +120,7 @@ export function pasteAt(text: string[][], box: Box, last: Pt): { box: Box; cells
   const [r0, c0] = box[0];
   const to: Pt = one
     ? box[1]
-    : [
-        Math.min(last[0], r0 + text.length - 1),
-        Math.min(last[1], c0 + text.reduce((n, r) => Math.max(n, r.length), 0) - 1),
-      ];
+    : within([r0 + text.length - 1, c0 + text.reduce((n, r) => Math.max(n, r.length), 0) - 1], last);
   const cells: [Pt, string][] = [];
   for (const p of cellsIn([box[0], to])) {
     const t = one ? text[0]?.[0] : text[p[0] - r0]?.[p[1] - c0];
@@ -137,8 +136,7 @@ export function fillDown(box: Box, end?: number): { box: Box; cells: [Pt, Pt][] 
   const tall = end === undefined ? 1 : r1 - r0 + 1;
   const to: Pt = [end ?? r1, c1];
   const cells: [Pt, Pt][] = [];
-  if (to[0] >= r0 + tall)
-    for (const p of cellsIn([[r0 + tall, c0], to])) cells.push([p, [r0 + ((p[0] - r0) % tall), p[1]]]);
+  for (const p of cellsIn([[r0 + tall, c0], to])) cells.push([p, [r0 + ((p[0] - r0) % tall), p[1]]]);
   return { box: [box[0], to], cells };
 }
 
@@ -196,8 +194,15 @@ export type CellsCore = CellsSheet & {
   held: Record<string, unknown>;
   /** Kept between draws and written only by the actions: its own changes it can undo and redo (newest last), whether
    *  the editor is open (its blur after a close does nothing), the cell to focus after the next draw with the cell
-   *  to bring into view, and whether an undo or a redo is out with the host. */
-  kept: { past: CellChange[][]; next: CellChange[][]; open: boolean; want: Pt[] | null; out?: boolean };
+   *  to bring into view, and the undo or redo that is out with the host, with what of it stays in its list. */
+  kept: {
+    past: CellChange[][];
+    next: CellChange[][];
+    open: boolean;
+    want: Pt[] | null;
+    out?: CellChange[] | false;
+    rest?: CellChange[];
+  };
   L: CellsLabels;
   /** Picks a range (the actions set where focus goes after the next draw). */
   pick: (range: CellRange) => void;
@@ -206,12 +211,20 @@ export type CellsCore = CellsSheet & {
   setHeld: (held: (was: Record<string, unknown>) => Record<string, unknown>) => void;
   /** Says words politely. */
   tell: (words: string) => void;
+  /** Cells refused one by one (core/cell-again hands both): what a cell shows, which a fill copies, and whether its
+   *  host refused it, so its old value typed back is a change too. */
+  shown?: (p: Pt) => unknown;
+  no?: (p: Pt) => unknown;
 };
 
 const said = (v: unknown) => (v == null ? "" : String(v));
 // a change: plain values by their words (12 and "12", none and ""), an object (a person, a tag list) by itself
 const plain = (v: unknown) => v == null || typeof v !== "object";
-const same = (x: unknown, y: unknown) => Object.is(x, y) || (plain(x) && plain(y) && said(x) === said(y));
+/** Whether two values stand for the same in a cell. */
+export const sameValue = (x: unknown, y: unknown) => Object.is(x, y) || (plain(x) && plain(y) && said(x) === said(y));
+
+/** The sheet's actions, as cellsEngine gives them. */
+export type CellsEngine = ReturnType<typeof cellsEngine>;
 
 /** The sheet's actions over what it is handed: each change is one call to the host, said once it lands. */
 export function cellsEngine(c: CellsCore) {
@@ -272,7 +285,7 @@ export function cellsEngine(c: CellsCore) {
     for (const [p, to] of list) {
       const reason = bars(p, to);
       if (reason) no ??= { ...at(p), reason };
-      else if (!same(value(p), to)) go.push({ ...at(p), from: value(p), to });
+      else if (!sameValue(value(p), to) || c.no?.(p)) go.push({ ...at(p), from: value(p), to });
     }
     c.setWhy(no);
     if (no) tell(no.reason);
@@ -284,7 +297,7 @@ export function cellsEngine(c: CellsCore) {
       c.onActionError?.(error);
     };
     hold(go, true);
-    if (back) kept.out = true;
+    if (back) kept.out = go;
     settle(
       () => c.onCellsChange?.(go),
       (answer) => {
@@ -314,8 +327,7 @@ export function cellsEngine(c: CellsCore) {
     if (!change([[edit.p, to]], "") && move) return;
     kept.open = false;
     c.setEdit(null);
-    const [r, col] = edit.p;
-    if (move) pick([Math.min(last[0], Math.max(0, r + move[0])), Math.min(last[1], Math.max(0, col + move[1]))]);
+    if (move) pick(within([edit.p[0] + move[0], edit.p[1] + move[1]], last));
   };
   /** Closes where the focus is, moving it nowhere (a press on another cell): with a value it takes it, else puts the
    *  cell back. True when an open editor closed; an editor already closed (committed, or left) puts nothing back. */
@@ -343,7 +355,7 @@ export function cellsEngine(c: CellsCore) {
     if (!box) return;
     const f = fillDown(box, end);
     change(
-      f.cells.map(([p, from]) => [p, value(from)]),
+      f.cells.map(([p, from]) => [p, (c.shown ?? value)(from)]),
       L.filled,
     );
     if (end !== undefined) pick(f.box[0], f.box[1]);
@@ -355,12 +367,13 @@ export function cellsEngine(c: CellsCore) {
     if (kept.out) return;
     const can = (x: CellChange) => {
       const p = pt(x);
-      return !!p && !same(value(p), x.from) && !bars(p, x.from);
+      return !!p && !sameValue(value(p), x.from) && !bars(p, x.from);
     };
     const newest = [...from].reverse();
     const step = newest.find((s) => s.some(can)) ?? newest.find((s) => s.some(pt));
     if (!step) return;
     const rest = step.filter((x) => !can(x));
+    kept.rest = rest;
     change(
       step.flatMap((x) => {
         const p = pt(x);
@@ -398,16 +411,12 @@ export function cellsEngine(c: CellsCore) {
     /** A cell's state: in a picked range of more than one cell (or under a fill dragged to row `fillTo`); the
      *  range's end corner (the fill handle's); waiting on the host; refused, with why. */
     mark(p: Pt, fillTo: number) {
-      const range = !!box && !samePt(box[0], box[1]);
       return {
         picked:
           !!box &&
-          ((range && inBox(p, box)) ||
-            (fillTo > box[1][0] &&
-              inBox(p, [
-                [box[1][0] + 1, box[0][1]],
-                [fillTo, box[1][1]],
-              ]))),
+          // a fill from one cell marks the cells under it, not the cell
+          (!samePt(...box) || p[0] > box[1][0]) &&
+          inBox(p, [box[0], [Math.max(box[1][0], fillTo), box[1][1]]]),
         corner: samePt(box?.[1], p) && !ro(p),
         busy: id(p) in held,
         refused: samePt(why?.p, p) ? why?.reason : undefined,
@@ -430,6 +439,8 @@ export function cellsEngine(c: CellsCore) {
     undo,
     redo,
     clear,
+    /** Values into cells, as one change; `done` is said once they are saved. */
+    send: change,
     /** A key: true when the sheet took it. `mine` is true when it was pressed in the sheet's own editor. */
     key(e: CellKeyLike & { defaultPrevented?: boolean }, mine: boolean, page: number, rtl: boolean) {
       // the sheet's handler has already let a composing key by (composing, core/input)
@@ -449,10 +460,7 @@ export function cellsEngine(c: CellsCore) {
       if (plan === "edit") {
         if (e.shiftKey && k === "Enter" && c.onRowOpen) c.onRowOpen(at(on).row);
         else start(on);
-      } else if (plan === "clear") clear();
-      else if (plan === "undo") undo();
-      else if (plan === "redo") redo();
-      else if (plan === "fill") fill();
+      } else if (typeof plan === "string") ({ clear, undo, redo, fill })[plan]();
       else if ("typed" in plan) start(on, plan.typed);
       else {
         pick(plan.from, plan.to);

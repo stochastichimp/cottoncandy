@@ -73,6 +73,11 @@ export function useTableTree<R>(
     rows: subRows ? flat : rows,
     /** A row's depth from 1 (a list item's aria-level); undefined with no subRows. */
     level: (r: R) => at.get(rowKey(r))?.level,
+    /** Opens a row that is shut, or shuts one that is open, for a press of the table's own. */
+    turn: (r: R) => {
+      const id = rowKey(r);
+      fold(id, !on.has(id));
+    },
     mark: (r: R) => {
       const id = rowKey(r);
       const t = at.get(id);

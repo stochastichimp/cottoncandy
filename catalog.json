@@ -1984,7 +1984,8 @@
       "core-col-filter",
       "core-table-more",
       "core-table-tree",
-      "core-table-lines"
+      "core-table-lines",
+      "core-table-picks"
     ],
     "packages": [],
     "preview": "previews/light/data-table.webp",
@@ -2334,7 +2335,9 @@
       "components/mu/system/core/row-window/RowWindow.tsx"
     ],
     "requires": [
-      "core-tokens"
+      "core-tokens",
+      "core-input",
+      "core-motion"
     ],
     "packages": [],
     "preview": "previews/light/core-row-window.webp",
@@ -4737,6 +4740,7 @@
       "core-tokens",
       "core-float",
       "core-icon",
+      "core-input",
       "core-key",
       "core-keys",
       "core-table-parts"
@@ -4761,6 +4765,21 @@
       "core-input",
       "core-key",
       "core-language"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-table-picks",
+    "name": "Table picks",
+    "group": "Shared dependencies",
+    "description": "What is picked in a table and what it stands for, with no look: one row, the run from the last box pressed, a group's records with one tick, folded away or not, every record in the table, or every one that matches past it, which ends when a pick is cleared or the rows were asked for in another way.",
+    "files": [
+      "components/mu/system/core/table-picks.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-action",
+      "core-float"
     ],
     "packages": []
   },

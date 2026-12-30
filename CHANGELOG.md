@@ -9,6 +9,9 @@ Many pieces are improved; install them again to get the latest.
 **New**
 - `Grip`: a handle that moves a figure by hand, such as the line between two shares.
 
+**Changed**
+- `Data table`: it stays quick with thousands of rows picked.
+
 ## 28 December 2026
 
 An app that runs, and the pieces an agent needs to ask first.

@@ -54,6 +54,10 @@
     font-weight: var(--mu-weight-medium);
     white-space: nowrap;
   }
+  /* a pinned column's name over the others: said here, so it holds whichever sheet a page loads last */
+  :where(.mu-table th[data-stuck]) {
+    z-index: calc(var(--mu-layer-sticky) + 1);
+  }
   :where(:is([data-mu-density="compact"], [data-density="compact"]) .mu-table th) {
     height: var(--mu-row-xs);
   }

@@ -36,6 +36,11 @@
     --mu-data-table-row: calc(var(--mu-row-md) + var(--mu-space-1-5)); /* 42: the 36 row and 6 */
     --mu-data-table-head: var(--mu-size-xl); /* 40 */
     --mu-data-table-key-in: calc((var(--mu-size-sm) - var(--mu-icon-sm)) / 2); /* a 28 ghost key's glyph inset */
+    /* the side its line ends at, for a fade */
+    --mu-data-table-end: right;
+  }
+  :where(.mu-data-table:is(:dir(rtl), [dir="rtl"], [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *)))) {
+    --mu-data-table-end: left;
   }
   /* compact: 34 rows (the compact 32 and 2), a 32 header */
   :where(
@@ -121,18 +126,11 @@
   }
   /* the end fades 24 while more lies past it sideways */
   .mu-data-table :where(.mu-scroll[data-overflow-x-end] > [data-slot="scroll-area-view"]) {
-    mask-image: linear-gradient(to left, transparent, var(--mu-ink) var(--mu-data-table-gutter));
-  }
-  .mu-data-table
-    :where(
-      .mu-scroll[data-overflow-x-end]:is(
-          :dir(rtl),
-          [dir="rtl"],
-          [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *))
-        )
-        > [data-slot="scroll-area-view"]
-    ) {
-    mask-image: linear-gradient(to right, transparent, var(--mu-ink) var(--mu-data-table-gutter));
+    mask-image: linear-gradient(
+      to var(--mu-data-table-end),
+      var(--mu-ink) calc(100% - var(--mu-data-table-gutter)),
+      transparent
+    );
   }
 
   /* ── cells: 14 each side, the first and last on the 24 gutter; ink-2 words on 42 rows ── */
@@ -301,16 +299,13 @@
   .mu-data-table :where(.mu-table [data-stuck="last"])::after {
     inset-inline-end: calc(-1 * var(--mu-space-3));
     width: var(--mu-space-3);
-    background: linear-gradient(to right, color-mix(in oklab, var(--mu-ink) 8%, transparent), transparent);
+    background: linear-gradient(
+      to var(--mu-data-table-end),
+      color-mix(in oklab, var(--mu-ink) 8%, transparent),
+      transparent
+    );
     opacity: 0;
     transition: opacity var(--mu-fast) var(--mu-ease-out);
-  }
-  .mu-data-table
-    :where(
-      .mu-table
-        [data-stuck="last"]:is(:dir(rtl), [dir="rtl"], [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *)))
-    )::after {
-    background: linear-gradient(to left, color-mix(in oklab, var(--mu-ink) 8%, transparent), transparent);
   }
   .mu-data-table :where(.mu-scroll[data-overflow-x-start] .mu-table [data-stuck="last"])::after {
     opacity: 1;
@@ -490,12 +485,17 @@
       min-height: var(--mu-size-touch);
       padding-block: var(--mu-space-2);
     }
+    /* with Select all {total} after the count, the keys under it stand 16 off, so each has its own 44 */
+    :where(.mu-data-table-bar:has(> .mu-key)) {
+      row-gap: var(--mu-space-4);
+    }
     /* the count's row (a 20 box on a 20 line) is a key's 28 too, so the box's 44 target meets the bar's top when the
        keys go under it */
     :where(.mu-data-table-bar > .mu-check-row) {
       padding-block: var(--mu-space-1);
     }
     .mu-data-table-sort.mu-key,
+    .mu-data-table-bar > .mu-key,
     .mu-data-table-item > .mu-data-table-more.mu-key {
       --mu-key-r: max(0px, calc(var(--mu-r-card) - var(--mu-space-2)));
     }
@@ -703,6 +703,10 @@
     font-size: var(--mu-text-sm);
     line-height: var(--mu-leading-sm);
   }
+  /* centred on whole pixels */
+  .mu-data-table [data-slot="table-more"] > .mu-key {
+    width: calc-size(fit-content, round(up, size, 2px));
+  }
   /* rows that hold rows (subRows): the fold key's 24 before the first cell's words, a leaf keeping the room, so the
      words of one depth start on one line */
   :where(.mu-data-table [data-slot="table-tree"]) {
@@ -711,6 +715,12 @@
     min-inline-size: var(--mu-space-6);
     margin-block: calc((1lh - var(--mu-space-6)) / 2);
     margin-inline-end: var(--mu-space-1);
+  }
+  /* before a mark and its words (`lead`) it floats, so they have what is left of the line */
+  :where(.mu-data-table [data-slot="table-tree"]:has(+ .mu-data-table-led)) {
+    float: inline-start;
+    height: var(--mu-space-6);
+    margin-block: 0;
   }
   /* in the list too: centred on the title's 20 line, 4 before it (the row's 12 gap given back) */
   :where(.mu-data-table-item > [data-slot="table-tree"]) {

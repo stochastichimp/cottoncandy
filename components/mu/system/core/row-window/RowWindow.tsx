@@ -13,6 +13,9 @@
    With `measure`, rows may differ in height (a wrapped cell): each drawn
    row is measured as it draws, `row` stands for the rest until they are,
    and the gaps take the heights in px (beforeHeight, afterHeight).
+   useTableRows is all of it for a table in the core scroll area: the view
+   and a row's height are found, and a panel open under a row (a
+   data-slot="table-panel") counts with its row.
 
    const w = useRowWindow(scroller, { count: runs.length, row: 36 });
    <Table aria-rowcount={runs.length + 1}><TableBody><TableGap rows={w.before} row={36} cols={5} />
@@ -21,6 +24,8 @@
 
 import "../tokens.css";
 import { forwardRef, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { focusBy } from "../input";
+import { stillAt } from "../motion";
 
 const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -35,6 +40,8 @@ export type RowWindowOptions = {
   from?: number;
   /** Rows differ in height: each drawn row is measured, and `row` is the guess for those not drawn yet. */
   measure?: boolean;
+  /** What stands under a row, in px, by the row's place (a panel open in place). */
+  under?: ReadonlyMap<number, number>;
 };
 
 export type RowWindow = {
@@ -54,7 +61,7 @@ export type RowWindow = {
 /** The rows of a long table in view. `scroller` is the box that scrolls round it (a card's scroll area, a pane). */
 export function useRowWindow(
   scroller: RefObject<HTMLElement | null>,
-  { count, row, over = 8, from = 200, measure }: RowWindowOptions,
+  { count, row, over = 8, from = 200, measure, under }: RowWindowOptions,
 ): RowWindow {
   const [view, setView] = useState({ top: 0, tall: 0 });
   const on = count >= from;
@@ -62,9 +69,10 @@ export function useRowWindow(
   const tall = useRef(new Map<number, number>());
   const [, remeasured] = useState(0);
   const first = useRef(0);
-  const h = (i: number) => (measure && tall.current.get(i)) || row;
+  const even = !measure && !under?.size;
+  const h = (i: number) => ((measure && tall.current.get(i)) || row) + (under?.get(i) ?? 0);
   const at = (i: number) => {
-    if (!measure) return i * row;
+    if (even) return i * row;
     let y = 0;
     for (let k = 0; k < i; k++) y += h(k);
     return y;
@@ -107,7 +115,7 @@ export function useRowWindow(
   let start = 0;
   let end = count;
   if (!on || !view.tall) end = on ? Math.min(count, Math.ceil(800 / row) + over) : count;
-  else if (!measure) {
+  else if (even) {
     start = Math.max(0, Math.floor(view.top / row) - over);
     end = Math.min(count, Math.ceil((view.top + view.tall) / row) + over);
   } else {
@@ -155,3 +163,88 @@ export const TableGap = forwardRef<HTMLTableRowElement, TableGapProps>(function 
     </tr>
   );
 });
+
+/** A table's rows in view, for a table in the core scroll area: the ones to draw, and the gaps round them. Until it is
+ *  `on` it gives every row and no gap. `rowKey` steady. */
+export function useTableRows<R>(
+  table: RefObject<HTMLTableElement | null>,
+  rows: readonly R[],
+  { rowKey, cols, on }: { rowKey: (row: R) => string; cols: number; on: boolean },
+) {
+  const [view] = useState(() => ({
+    get current() {
+      return table.current?.closest<HTMLElement>("[data-slot=scroll-area-view]") ?? null;
+    },
+  }));
+  // a row's height, read from the first drawn, and what is open under a row, by its key, so a sort carries it along
+  const [row, setRow] = useState(36);
+  const [open, setOpen] = useState<ReadonlyMap<string, number>>(new Map());
+  const under = new Map<number, number>();
+  if (on && open.size)
+    rows.forEach((r, i) => {
+      const px = open.get(rowKey(r));
+      if (px) under.set(i, px);
+    });
+  const w = useRowWindow(view, { count: on ? rows.length : 0, row, under });
+  useIso(() => {
+    if (!on) return;
+    const drawn = table.current?.querySelectorAll<HTMLElement>("tbody > .mu-table-row") ?? [];
+    const px = Math.round(drawn[0]?.getBoundingClientRect().height ?? 0);
+    if (px && px !== row) setRow(px);
+    const now = new Map(open);
+    drawn.forEach((tr, i) => {
+      const id = rowKey(rows[w.start + i] as R);
+      const next = tr.nextElementSibling as HTMLElement | null;
+      if (next?.dataset.slot === "table-panel") now.set(id, next.getBoundingClientRect().height);
+      else now.delete(id);
+    });
+    if (now.size !== open.size || [...now].some(([id, px]) => open.get(id) !== px)) setOpen(now);
+  });
+  const gap = (rows: number, height: number) => <TableGap rows={rows} row={row} height={height} cols={cols} />;
+  return {
+    rows: on ? rows.slice(w.start, w.end) : rows,
+    before: on && gap(w.before, w.beforeHeight),
+    after: on && gap(w.after, w.afterHeight),
+    /** The aria-rowindex of the i-th drawn row; none while it isn't on. */
+    rowIndex: (i: number) => (on ? w.rowIndex(i) : undefined),
+  };
+}
+
+/** Goes to a row of a table in the core scroll area, by its data-row-key: near it by its line first (`line` of `lines`),
+ *  while the window hasn't drawn it. With `land` it goes there softly and the row takes the focus (on a phone's list
+ *  the first of its keys); `land` is called once it is there. The function it gives stops it. */
+export function reachTableRow(
+  box: HTMLElement | null | undefined,
+  key: string,
+  { line, lines, land }: { line: number; lines: number; land?: () => void },
+) {
+  let frame = 0;
+  let tries = 0;
+  const reach = () => {
+    const row = box?.querySelector<HTMLElement>(`[data-row-key="${CSS.escape(key)}"]`);
+    const view = box?.querySelector("[data-slot=scroll-area-view]");
+    if (!row) {
+      if (view && tries++ < 12) {
+        view.scrollTop = (view.scrollHeight * line) / Math.max(1, lines);
+        frame = requestAnimationFrame(reach);
+      }
+      return;
+    }
+    const behavior = land && !stillAt(row) ? "smooth" : "auto";
+    if (land) focusBy(row.matches("li") ? row.querySelector<HTMLElement>("button, a[href]") : row);
+    if (!view) row.scrollIntoView({ block: land ? "center" : "nearest", behavior });
+    else {
+      const r = row.getBoundingClientRect();
+      const v = view.getBoundingClientRect();
+      // clear of the head and the foot, which stay
+      if (r.top < v.top + 48 || r.bottom > v.bottom - 48) {
+        if (land && behavior === "smooth") view.addEventListener("scrollend", land, { once: true });
+        view.scrollTo({ top: view.scrollTop + r.top - v.top - v.height / 3, behavior });
+        if (behavior === "smooth") return;
+      }
+    }
+    land?.();
+  };
+  reach();
+  return () => cancelAnimationFrame(frame);
+}

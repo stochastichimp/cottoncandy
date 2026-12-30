@@ -37,6 +37,8 @@ import {
   type CellChange,
   type CellEdit,
   type CellRange,
+  type CellsCore,
+  type CellsEngine,
   type CellsLabels,
   type CellsSheet,
   type CellWhy,
@@ -49,6 +51,13 @@ import { type SomeOf, useWords } from "../language";
 import { useRowWindow } from "../row-window/RowWindow";
 
 export type { CellAt, CellChange, CellRange, CellsLabels };
+
+/** What core/cell-again's useCellAgain hands you: the engine that keeps the cells a host refused one by one, and
+ *  their line ("1 of 4 not saved", with its two keys), drawn over the sheet's `engine`. */
+export type CellsAgain = {
+  engine: (core: CellsCore) => CellsEngine;
+  note: (engine: CellsEngine) => ReactNode;
+};
 
 /** Its words, each said politely after it happens. */
 export const CELLS_LABELS: CellsLabels = {
@@ -91,6 +100,9 @@ export type CellsOptions = CellsSheet & {
   /** A key with Alt, which the engine leaves alone: yours (a core reorder handle's keys, moving a cell's row or
    *  column; its target is the cell, or the editor in it). */
   onAltKey?: (key: KeyboardEvent<HTMLElement>) => void;
+  /** Answers by cell (core/cell-again's useCellAgain): onCellsChange may answer `{ refused: [{ row, column, reason }] }`;
+   *  the rest is saved, and those keep what was typed. Left out, a sheet carries none of it. */
+  again?: CellsAgain;
   labels?: SomeOf<CellsLabels>;
 };
 
@@ -134,7 +146,7 @@ export function useCells(o: CellsOptions) {
     o.onSelectionChange?.(next);
     setWhy(null);
   };
-  const E = cellsEngine({
+  const E = (o.again?.engine ?? cellsEngine)({
     ...o,
     range,
     edit: editAt,
@@ -167,7 +179,7 @@ export function useCells(o: CellsOptions) {
     if (!p || !show) return;
     const seen = cellEl(show);
     if (!seen) {
-      if (scroller && wr) scroller.scrollTo({ top: show[0] * wr.row - scroller.clientHeight / 2 });
+      if (wr) scroller?.scrollTo({ top: show[0] * wr.row - scroller.clientHeight / 2 });
       else done.current = kept.want;
       return;
     }
@@ -187,8 +199,8 @@ export function useCells(o: CellsOptions) {
   const act = E.a ?? [0, 0];
   const stop: Pt = act[0] < win.start || act[0] >= win.end ? [win.start, act[1]] : act;
   // a fill drag ended, or taken by the browser (a scroll, a lost pointer): only a release fills
-  const unpress = (fill: boolean) => {
-    if (fill && drag.current === "fill" && fillTo >= 0) E.fill(fillTo);
+  const unpress = (e: PointerEvent) => {
+    if (e.type === "pointerup" && drag.current === "fill" && fillTo >= 0) E.fill(fillTo);
     drag.current = "";
     setFillTo(-1);
   };
@@ -210,17 +222,16 @@ export function useCells(o: CellsOptions) {
       "data-active": samePt(E.a, p) ? "" : undefined,
       children: (
         <>
-          {(ed
-            ? o.editor?.({
-                row,
-                column,
-                value: E.value(p),
-                text: edit.text,
-                commit: (v) => E.close(v, [0, 0]),
-                cancel: E.cancel,
-                leave: E.leave,
-              })
-            : undefined) ?? (
+          {(ed &&
+            o.editor?.({
+              row,
+              column,
+              value: E.value(p),
+              text: edit.text,
+              commit: (v) => E.close(v, [0, 0]),
+              cancel: E.cancel,
+              leave: E.leave,
+            })) || (
             <>
               {/* the words stay under its own editor, unseen, so the column keeps its width */}
               <span className="mu-cells-words">{shown ?? E.words(p)}</span>
@@ -304,8 +315,8 @@ export function useCells(o: CellsOptions) {
         const p = drag.current && e.buttons ? ptOf(document.elementFromPoint(e.clientX, e.clientY)) : null;
         if (p) setFillTo(E.over(p, drag.current === "fill"));
       },
-      onPointerUp: () => unpress(true),
-      onPointerCancel: () => unpress(false),
+      onPointerUp: unpress,
+      onPointerCancel: unpress,
       onDoubleClick: (e: { target: EventTarget | null }) => {
         const p = ptOf(e.target);
         if (p && !edit) E.start(p);

@@ -16,11 +16,12 @@
 
 import "./tokens.css";
 import "./table-lines.css";
-import { type MouseEvent, type ReactNode, useCallback } from "react";
+import { type HTMLAttributes, type ReactNode, useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { useValue } from "./float";
 import { Icon } from "./icon/Icon";
 import { ChevronDown, ChevronRight } from "./icon/icons";
+import { composing } from "./input";
 import { Key } from "./key/Key";
 import { Keys } from "./keys";
 import { TableCell } from "./table-parts/TableParts";
@@ -41,15 +42,15 @@ export type TableGroup<R> = {
 const NONE: readonly string[] = [];
 
 // what a press on a row leaves to its own controls
-const OWN = "button, a, input, label, [role=checkbox], [role=menuitem]";
+const OWN = "button, a, input, label, [role=checkbox], [role=menuitem], [data-slot=row-details]";
 
 export type TableLinesOptions<R> = {
   /** The rows under lines of their own, in this order; the table's sort orders the rows of each. A group with no rows
    * has no line, and rows no group takes come last. Keep the list steady, or the rows are laid again on every render. */
   groups?: readonly TableGroup<R>[];
   /** A row opens in place: what stands under it, across the table. A press on the row or the key at its end opens and
-   * closes it; where the table has `onOpen`, the key alone. */
-  panel?: (row: R) => ReactNode;
+   * closes it, and Enter where the row takes focus; where the table has `onOpen`, the key alone. */
+  panel?: (row: R, id: string) => ReactNode;
   /** The rows open in place, by key (controlled); left out, it keeps them. */
   open?: readonly string[];
   defaultOpen?: readonly string[];
@@ -73,11 +74,17 @@ export type TableLines<R> = {
   over: (group: TableGroup<R>, columns?: number) => ReactNode;
   opens: boolean;
   row: (id: string, row: R) => { className?: string; "data-shows"?: true; "data-place"?: string };
-  press: (id: string) => { "data-opens": ""; onClick: (e: MouseEvent<HTMLElement>) => void };
+  press: (id: string) => Pick<HTMLAttributes<HTMLElement>, "onClick" | "onKeyDown"> & { "data-opens": "" };
   key: (id: string, name: string, words: { open: string; close: string }) => ReactNode;
   under: (id: string, row: R, columns: number) => ReactNode;
   shows: (id: string, row: R) => ReactNode;
   foot?: (f: Foot) => ReactNode;
+};
+/** What a table draws its cells with where they are typed into: the core table cells make it. */
+export type TableSheet<R> = {
+  grid: HTMLAttributes<HTMLTableElement>;
+  /** A cell's props. `draw` is what it shows of a row, handed the row as typed. */
+  cell: (row: R, column: string, draw: (row: R) => ReactNode) => object;
 };
 /** The rows by group, and by a group's first row, its group. */
 export type TableLaid<R> = { rows: readonly R[]; lines?: ReadonlyMap<string, TableGroup<R>> };
@@ -127,6 +134,10 @@ export function useTableLines<R>({
         const t = e.target as Element;
         if (e.currentTarget.contains(t) && !t.closest(OWN)) turn(id);
       },
+      onKeyDown: (e) => {
+        if (composing(e)) return;
+        if (e.key === "Enter" && e.target === e.currentTarget) turn(id);
+      },
     }),
     key: (id, name, words) => (
       <Key
@@ -141,10 +152,10 @@ export function useTableLines<R>({
     under: (id, row, columns) =>
       on(id) && (
         <tr key={`panel-${id}`} data-slot="table-panel" className="mu-table-panel">
-          <TableCell colSpan={columns}>{panel?.(row)}</TableCell>
+          <TableCell colSpan={columns}>{panel?.(row, id)}</TableCell>
         </tr>
       ),
-    shows: (id, row) => on(id) && panel?.(row),
+    shows: (id, row) => on(id) && panel?.(row, id),
     foot: foot ? (f) => <Foot {...f} /> : undefined,
   };
 }

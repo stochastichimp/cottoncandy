@@ -68,7 +68,7 @@ export default function Page() {
 }
 ```
 
-The sidebar lands in `components/mu/system/blocks/sidebar-block`, with the parts it stands on in `components/mu/system/core`. The first piece brings the parts they all share, so this one is 105 files. After that a piece adds only what is new: the data table is 57 more. Every piece below comes the same way. Only its name changes.
+The sidebar lands in `components/mu/system/blocks/sidebar-block`, with the parts it stands on in `components/mu/system/core`. The first piece brings the parts they all share, so this one is 105 files. After that a piece adds only what is new: the data table is 58 more. Every piece below comes the same way. Only its name changes.
 
 For a whole chat screen, with a page beside the sidebar and a box to type or speak in, copy [AgentChats.tsx](examples/AgentChats.tsx) and its [stylesheet](examples/agent-chats.css). Your own agent answers in `onSend`.
 

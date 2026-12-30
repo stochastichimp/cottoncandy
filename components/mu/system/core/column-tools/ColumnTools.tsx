@@ -221,22 +221,28 @@ export const ColumnPicker = forwardRef<HTMLButtonElement, ColumnPickerProps>(fun
 
 const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-/** Keeps a table's first `count` columns in view while it scrolls sideways (0: none). Each pinned cell, header and
- *  body, gets data-stuck ("last" on the last, which draws the edge) and --mu-stick-at, its start: the widths of the
- *  header cells before it. Read after every draw and on every resize, so rows a window draws later are pinned too. */
+/** How many of a table's last columns hold at its end: what it stands in says so (data-stick-end). */
+const endsOf = (t: HTMLElement) => Number(t.closest<HTMLElement>("[data-stick-end]")?.dataset.stickEnd ?? 0);
+
+/** Keeps a table's first `count` columns in view while it scrolls sideways (0: none), and its last ones where an
+ *  element round it says how many (data-stick-end). Each pinned cell, header and body, gets data-stuck ("last" or
+ *  "end-last" on the innermost, which draws the edge) and --mu-stick-at, the widths of the header cells between it and
+ *  its side. Read after every draw and on every resize, so rows a window draws later are pinned too. */
 function stick(t: HTMLTableElement | null, count: number) {
   if (!t) return;
-  const at: number[] = [];
-  let x = 0;
-  for (const h of [...(t.tHead?.rows[0]?.cells ?? [])].slice(0, count)) {
-    at.push(x);
-    x += h.getBoundingClientRect().width;
-  }
+  const widths = [...(t.tHead?.rows[0]?.cells ?? [])].map((h) => h.getBoundingClientRect().width);
+  const n = widths.length;
+  const ends = n - endsOf(t);
+  const at = widths.map((_, i) =>
+    (i < count ? widths.slice(0, i) : i < ends ? [] : widths.slice(i + 1)).reduce((x, w) => x + w, 0),
+  );
+  const edge = (i: number) =>
+    i < count ? (i === count - 1 ? "last" : "") : i < ends ? undefined : i === ends ? "end-last" : "end";
   for (const row of t.rows)
     for (const [i, c] of [...row.cells].entries()) {
-      if (i < at.length && c.colSpan === 1) {
-        const edge = i === at.length - 1 ? "last" : "";
-        if (c.dataset.stuck !== edge) c.dataset.stuck = edge;
+      const to = c.colSpan === 1 ? edge(i) : undefined;
+      if (to !== undefined) {
+        if (c.dataset.stuck !== to) c.dataset.stuck = to;
         c.style.setProperty("--mu-stick-at", `${at[i]}px`);
       } else if (c.dataset.stuck !== undefined) {
         delete c.dataset.stuck;
@@ -244,13 +250,35 @@ function stick(t: HTMLTableElement | null, count: number) {
       }
     }
 }
+/** What takes the focus under the pinned columns is brought out beside them, with 4 for its ring: the browser scrolls
+ *  only to what its box hides, and a pinned cell over it is no edge of that. */
+function clear(e: FocusEvent) {
+  const el = e.target as HTMLElement;
+  const cell = el.closest<HTMLElement>("th, td");
+  const view = el.closest<HTMLElement>('[data-slot="scroll-area-view"]') ?? el.closest("table")?.parentElement;
+  if (!cell || !view || cell.dataset.stuck !== undefined) return;
+  const box = (edge: string) => cell.parentElement?.querySelector(`[data-stuck="${edge}"]`)?.getBoundingClientRect();
+  const sides = [box("last"), box("end-last")];
+  // read right to left, the columns held at the start stand on the right
+  if (getComputedStyle(view).direction === "rtl") sides.reverse();
+  const [left, right] = sides;
+  const at = el.getBoundingClientRect();
+  const past = right ? at.right + 4 - right.left : 0;
+  if (past > 0) view.scrollLeft += past;
+  const under = left ? left.right + 4 - (at.left - Math.max(past, 0)) : 0;
+  if (under > 0) view.scrollLeft -= under;
+}
 export function useStuckColumns(table: RefObject<HTMLTableElement | null>, count: number) {
   useIso(() => stick(table.current, count));
   useEffect(() => {
     const t = table.current;
-    if (!t || count === 0) return;
+    if (!t || (!count && !endsOf(t))) return;
     const ro = new ResizeObserver(() => stick(t, count));
     ro.observe(t);
-    return () => ro.disconnect();
+    t.addEventListener("focusin", clear);
+    return () => {
+      ro.disconnect();
+      t.removeEventListener("focusin", clear);
+    };
   }, [table, count]);
 }

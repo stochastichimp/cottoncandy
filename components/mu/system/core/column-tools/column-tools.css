@@ -107,14 +107,18 @@
     line-height: var(--mu-leading-caps); /* as tall as the words: centred, it lands on whole pixels */
     width: calc-size(fit-content, round(up, size, 1px)); /* and whole pixels wide, so the arrow beside it does too */
   }
-  /* a pinned cell holds at its start (the cells before it), over the cells that scroll under it */
+  /* a pinned cell holds at its start (the cells before it), over the cells that scroll under it; one that cuts its
+     words lets a shadow 12 past its edge */
   :where(.mu-table [data-stuck]) {
     position: sticky;
-    inset-inline-start: var(--mu-stick-at, 0);
-    z-index: var(--mu-stick-z);
+    overflow-clip-margin: var(--mu-space-3);
+    inset-inline: var(--mu-stick-at) auto;
   }
-  :where(.mu-table th[data-stuck]) {
-    z-index: var(--mu-stick-head-z);
+  :where(.mu-table [data-stuck^="end"]) {
+    inset-inline: auto var(--mu-stick-at);
+  }
+  :where(.mu-table td[data-stuck]) {
+    z-index: var(--mu-stick-z);
   }
   /* a body cell's own wash is see-through: under its words lies the table's face, then the row's wash over it */
   :where(.mu-table td[data-stuck])::before {
