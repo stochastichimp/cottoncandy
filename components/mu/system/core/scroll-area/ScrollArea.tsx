@@ -30,6 +30,18 @@ import {
 import { cn } from "@/lib/utils";
 import { useLatest } from "../motion";
 
+/* The base gives its own properties a type as the first scroll area comes onto a page, and then the whole page is styled
+   again: a page that comes in would stop in that frame. They are given it here, before anything is drawn; not in Safari,
+   as in the base, where a child would keep an old value. */
+if (typeof CSS !== "undefined" && "registerProperty" in CSS && !CSS.supports("-webkit-backdrop-filter:none"))
+  for (const edge of ["x-start", "x-end", "y-start", "y-end"])
+    try {
+      const name = `--scroll-area-overflow-${edge}`;
+      CSS.registerProperty({ name, syntax: "<length>", inherits: false, initialValue: "0px" });
+    } catch {
+      // it has its type already
+    }
+
 export type ScrollAreaProps = Omit<ComponentPropsWithoutRef<"div">, "dir"> & {
   children?: ReactNode;
   /** The axis it scrolls on. */

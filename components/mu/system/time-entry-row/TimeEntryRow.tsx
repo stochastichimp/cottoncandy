@@ -10,8 +10,9 @@
 
    A press anywhere opens it where it stands: what you did, and from, to
    and how long, three figures of which any one settles the others (a
-   new length moves the end). An overlap is said on the row, with how
-   much of it counts twice, and put right in the same place. Hours on an
+   new length moves the end, and a pause in it stays). An overlap is said
+   on the row, with how much of it counts twice, and put right in the
+   same place. A figure left alone is saved as it was. Hours on an
    invoice that went out say which one and stay as they are.
 
    A timer that still runs is the same row with its live time in green:
@@ -35,7 +36,7 @@ import { Field } from "../core/field/Field";
 import { formatDuration, formatTime } from "../core/format";
 import { Icon } from "../core/icon/Icon";
 import { Trash2 } from "../core/icon/icons";
-import { focusBy } from "../core/input";
+import { focusBy, refusedIn } from "../core/input";
 import { Key } from "../core/key/Key";
 import { fill, useWords } from "../core/language";
 import { useLocale } from "../core/locale";
@@ -259,14 +260,17 @@ function Edit({
   const id = useId();
   const [note, setNote] = useState(was.note);
   const [times, setTimes] = useState<Stretch>({ start: was.start, end: was.end, minutes: was.minutes });
-  // the length keeps what is typed until it is left
-  const said = (n: number) => formatDuration(n * 60, "narrow", at);
-  const [typed, setTyped] = useState(() => said(was.minutes));
-  const read = parseLength(typed, at);
-  const wrong = !read || read > 24 * 60;
+  // the length keeps what is typed until it is left; left alone it is the minutes, never its own words read back
+  const [typed, setTyped] = useState<string>();
+  const read = typed === undefined ? times.minutes : parseLength(typed, at);
+  const wrong = read === null || ((!read || read > 24 * 60) && read !== was.minutes);
+  // the three figures as they stand, with a length that is still in its field
+  const now = read === null || wrong ? times : stretch(times, { minutes: read });
   const settle = (next: Stretch) => {
+    // what is changed while its save is out would go as the form shuts
+    if (busy) return;
     setTimes(next);
-    setTyped(said(next.minutes));
+    setTyped(undefined);
   };
   const say = { onError: onActionError, root, words: { failed: w.failed } };
   const save = useAction(onSave, say);
@@ -280,25 +284,22 @@ function Edit({
       noValidate
       onSubmit={async (e) => {
         e.preventDefault();
-        if (wrong || busy) return;
-        if (await save.run({ ...stretch(times, { minutes: read }), note: note.trim() })) onClose();
+        if (wrong || busy || refusedIn(e.currentTarget)) return;
+        if (await save.run({ ...now, note: note.trim() })) onClose();
       }}
     >
-      <Field ref={first} label={w.note} value={note} onChange={(e) => setNote(e.target.value)} />
+      <Field ref={first} label={w.note} value={note} readOnly={busy} onChange={(e) => setNote(e.target.value)} />
       <div className="mu-time-entry-row-times">
-        <TimeField
-          label={w.from}
-          value={times.start}
-          onValueChange={(t) => t && settle(stretch(times, { start: t }))}
-        />
-        <TimeField label={w.to} value={times.end} onValueChange={(t) => t && settle(stretch(times, { end: t }))} />
+        <TimeField label={w.from} value={times.start} onValueChange={(t) => t && settle(stretch(now, { start: t }))} />
+        <TimeField label={w.to} value={times.end} onValueChange={(t) => t && settle(stretch(now, { end: t }))} />
         <Field
           label={w.length}
-          value={typed}
+          value={typed ?? formatDuration(times.minutes * 60, "narrow", at)}
+          readOnly={busy}
           aria-describedby={wrong ? `${id}w` : undefined}
           aria-invalid={wrong || undefined}
           onChange={(e) => setTyped(e.target.value)}
-          onBlur={() => !wrong && settle(stretch(times, { minutes: read }))}
+          onBlur={() => !wrong && settle(now)}
         />
       </div>
       {(wrong || save.failed) && (
@@ -324,7 +325,7 @@ function Edit({
             intent="ghost"
             aria-label={w.moreName}
             disabled={busy || wrong}
-            onClick={() => read && onMore({ ...stretch(times, { minutes: read }), note: note.trim() })}
+            onClick={() => onMore({ ...now, note: note.trim() })}
           >
             {w.more}
           </Key>

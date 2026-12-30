@@ -36,9 +36,10 @@ import {
   type FilterSpan,
   opsFor,
 } from "../filter";
-import { formatNumber, parseNumber } from "../format";
+import { dayOrderOf, formatNumber, parseNumber } from "../format";
 import type { Step } from "../key/Key";
 import { type SomeOf, useWords } from "../language";
+import { useLocale } from "../locale";
 import { Select, SelectItem } from "../select/Select";
 
 /** What a value is, so it finds its editor: `text`, `number`, `numbers` (a number range, `{ from, to }`), `date` (a
@@ -114,58 +115,67 @@ export const RULE_ROW_LABELS: RuleRowLabels = {
 export const ruleType = (field: FilterField, op: FilterOp): RuleType =>
   op === "empty" || op === "filled"
     ? "none"
-    : field.kind === "number"
-      ? op === "inRange"
-        ? "numbers"
-        : "number"
-      : field.kind === "date"
-        ? op === "inRange"
-          ? "range"
-          : op === "inLast" || op === "inNext"
-            ? "span"
-            : "date"
+    : op === "inRange"
+      ? field.kind === "date"
+        ? "range"
+        : "numbers"
+      : op === "inLast" || op === "inNext"
+        ? "span"
         : field.kind === "choices"
           ? "choice"
           : field.kind;
 
-// typed words for the types the core field stands in for: how a value is written, and read back (undefined: can't).
-// A number is read in the page's locale (core/format), as the rest of the system reads one
-const num = (t: string) => {
-  const n = parseNumber(t);
-  return Number.isNaN(n) ? undefined : n;
-};
-const written = (v: unknown) =>
-  typeof v === "number" ? formatNumber(v, { useGrouping: false, maximumFractionDigits: 20 }) : `${v ?? ""}`;
-// a range as core/filter holds it, { from, to }, for numbers and days alike: either end may be open, never both
-const ends = <T,>(read: (x: string) => T | undefined): [(v: unknown) => string, (t: string) => unknown] => [
-  (v) => (v ? `${written((v as FilterRange).from)}..${written((v as FilterRange).to)}` : ""),
-  (t) => {
-    const [a = "", b = "", more] = t.split("..");
-    // an end left blank is open (null); one it can't read is undefined
-    const from = a.trim() ? read(a) : null;
-    const to = b.trim() ? read(b) : null;
-    return more === undefined && t.includes("..") && (from ?? to) != null && from !== undefined && to !== undefined
-      ? { from: from ?? undefined, to: to ?? undefined }
-      : undefined;
-  },
-];
-const day = (t: string) => parseDay(t) ?? undefined;
 const UNITS: Record<string, FilterSpan["unit"]> = { d: "day", w: "week", m: "month" };
-const TYPED: Record<string, [(v: unknown) => string, (t: string) => unknown]> = {
-  number: [written, num],
-  numbers: ends(num),
-  date: [written, day],
-  range: ends(day),
-  span: [
-    (v) => (v ? `${(v as FilterSpan).n}${(v as FilterSpan).unit[0]}` : ""),
+type Typing = [write: (v: unknown) => string, read: (t: string) => unknown];
+// typed words for the types the core field stands in for: how a value is written, and read back (undefined: can't).
+// A figure and a day are read in the row's locale, as the number and date fields beside it read one
+const typedIn = (type: RuleType, at: string): Typing => {
+  const written = (v: unknown) =>
+    typeof v === "number" ? formatNumber(v, { useGrouping: false, maximumFractionDigits: 20 }, at) : `${v ?? ""}`;
+  const num = (t: string) => {
+    const n = parseNumber(t, at);
+    return Number.isNaN(n) ? undefined : n;
+  };
+  const day = (t: string) => parseDay(t, { order: dayOrderOf(at) }) ?? undefined;
+  // a range as core/filter holds it, { from, to }, for numbers and days alike: either end may be open, never both
+  const ends = (read: Typing[1]): Typing => [
+    (v) => (v ? `${written((v as FilterRange).from)}..${written((v as FilterRange).to)}` : ""),
     (t) => {
-      // a span of none is no span
-      const m = /^\s*([1-9]\d*)\s*([dwm])\s*$/i.exec(t);
-      return m && { n: +(m[1] ?? 0), unit: UNITS[m[2]?.toLowerCase() ?? ""] };
+      // an end left blank is open (null); one it can't read is undefined
+      const both = t.split("..").map((x) => (x.trim() ? read(x) : null));
+      const [from, to] = both;
+      return both.length === 2 && !both.includes(undefined) && (from ?? to) != null
+        ? { from: from ?? undefined, to: to ?? undefined }
+        : undefined;
     },
-  ],
+  ];
+  const all: Record<string, Typing> = {
+    number: [written, num],
+    numbers: ends(num),
+    date: [written, day],
+    range: ends(day),
+    span: [
+      (v) => (v ? `${(v as FilterSpan).n}${(v as FilterSpan).unit[0]}` : ""),
+      (t) => {
+        // a span of none is no span
+        const [, n, unit = ""] = /^\s*([1-9]\d*)\s*([dwm])\s*$/i.exec(t) ?? [];
+        return n && { n: +n, unit: UNITS[unit.toLowerCase()] };
+      },
+    ],
+  };
+  return all[type] ?? [written, (t) => t || undefined];
 };
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+// a select's words and its rows, from pairs of a value and its words
+const listOf = (pairs: readonly (readonly [string, string])[]) => ({
+  items: Object.fromEntries(pairs),
+  children: pairs.map(([value, words]) => (
+    <SelectItem key={value} value={value}>
+      {words}
+    </SelectItem>
+  )),
+});
 
 /** The core field as a value's editor: typed words, read by the type; words it can't read keep the value unset (a
  *  rule not yet whole picks every row) and say how to write it once the field is left. */
@@ -181,7 +191,7 @@ function Typed({
   wrong,
   ...rest
 }: RuleEditorProps & { type: RuleType; example?: string; wrong: string }) {
-  const [show, read] = TYPED[type] ?? [written, (t: string) => t || undefined];
+  const [show, read] = typedIn(type, useLocale());
   const [text, setText] = useState(() => show(value));
   const [was, setWas] = useState(value);
   // the words it was left with: said once it is left, never while a figure is half typed
@@ -276,7 +286,7 @@ export const RuleRow = forwardRef<HTMLFieldSetElement, RuleRowProps>(function Ru
   const opWords = (o: FilterOp) => L.ops[o] ?? FILTER_WORDS[o];
   // a select's name carries its words too, so a cut one (a narrow row) still says them all
   const said = (name: string, words: unknown) => (words ? `${name}, ${words}` : name);
-  const options = Object.fromEntries((field.options ?? []).map((o) => [o.value, o.label]));
+  const options = listOf((field.options ?? []).map((o) => [o.value, o.label]));
   const picks = Array.isArray(rule.value) ? rule.value.map(String) : [];
   const shared: RuleEditorProps = {
     ...held,
@@ -287,40 +297,33 @@ export const RuleRow = forwardRef<HTMLFieldSetElement, RuleRowProps>(function Ru
     error,
     onValueChange: (v) => set({ field: field.id, op, value: v }),
   };
-  const mine = editors?.[type];
   const shown =
-    type === "none" ? null : mine ? (
-      mine(shared)
+    type === "none" ? null : editors?.[type] ? (
+      editors[type]?.(shared)
     ) : type === "choice" ? (
       <Select
         {...held}
         multiple
-        aria-label={said(L.value, picks.map((v) => options[v] ?? v).join(", "))}
+        aria-label={said(L.value, picks.map((v) => options.items[v] ?? v).join(", "))}
         error={error}
-        items={options}
+        {...options}
         placeholder={L.pick}
         value={picks}
         onValueChange={(v) => shared.onValueChange(v)}
-      >
-        {field.options?.map((o) => (
-          <SelectItem key={o.value} value={o.value}>
-            {o.label}
-          </SelectItem>
-        ))}
-      </Select>
+      />
     ) : type === "flag" ? (
       <Select
         {...held}
         aria-label={L.value}
         error={error}
-        items={{ true: L.yes, false: L.no }}
+        {...listOf([
+          ["true", L.yes],
+          ["false", L.no],
+        ])}
         placeholder={L.pick}
         value={typeof rule.value === "boolean" ? String(rule.value) : null}
         onValueChange={(v) => shared.onValueChange(v == null ? undefined : v === "true")}
-      >
-        <SelectItem value="true">{L.yes}</SelectItem>
-        <SelectItem value="false">{L.no}</SelectItem>
-      </Select>
+      />
     ) : (
       // a type with no editor of yours: the core field, as typed words (keyed so a new field or type starts afresh)
       <Typed key={`${field.id}:${type}`} {...shared} type={type} example={L.example[type]} wrong={L.wrong} />
@@ -341,23 +344,18 @@ export const RuleRow = forwardRef<HTMLFieldSetElement, RuleRowProps>(function Ru
           fit="items"
           readOnly={lockField}
           aria-label={said(L.field, field.label)}
-          items={Object.fromEntries(fields.map((f) => [f.id, f.label]))}
+          {...listOf(fields.map((f) => [f.id, f.label]))}
           value={field.id}
           onValueChange={(id) => {
             const f = fields.find((x) => x.id === id);
             if (f && f.id !== field.id) set({ field: f.id, op: opsFor(f.kind)[0] as FilterOp });
           }}
-        >
-          {fields.map((f) => (
-            <SelectItem key={f.id} value={f.id}>
-              {f.label}
-            </SelectItem>
-          ))}
-        </Select>
+        />
         <Select
           {...held}
           fit="items"
           aria-label={said(L.op, opWords(op))}
+          {...listOf(ops.map((o) => [o, opWords(o)]))}
           // every kind's words, so the operator is as wide in every row of one list and the values line up
           items={Object.fromEntries(fields.flatMap((f) => opsFor(f.kind)).map((o) => [o, opWords(o)]))}
           value={op}
@@ -366,13 +364,7 @@ export const RuleRow = forwardRef<HTMLFieldSetElement, RuleRowProps>(function Ru
             // the value stays while its type does (has → is keeps the words); otherwise it starts again
             set({ field: field.id, op: next, value: typeOf(field, next) === type ? rule.value : undefined });
           }}
-        >
-          {ops.map((o) => (
-            <SelectItem key={o} value={o}>
-              {opWords(o)}
-            </SelectItem>
-          ))}
-        </Select>
+        />
         {shown != null && <div className="mu-rule-row-value">{shown}</div>}
       </div>
       {disabled && reason && (

@@ -1,0 +1,22 @@
+/* @mu-release 1.0.0 */
+/* ══ Changing keys ═══ */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* at rest the wrapper is not there; one that goes stands where it stood, under those that glide */
+  :where(.mu-keys) {
+    display: contents;
+  }
+  /* the words that leave a key do so from its middle, however long the new ones are */
+  .mu-keys .mu-turn > .mu-turn-out {
+    inset-inline-start: 50%;
+    translate: -50%;
+  }
+  .mu-keys > .mu-keys-out.mu-keys-out {
+    position: absolute;
+    box-sizing: border-box;
+    margin: 0;
+    pointer-events: none;
+  }
+}

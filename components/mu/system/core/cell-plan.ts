@@ -195,9 +195,9 @@ export type CellsCore = CellsSheet & {
   /** New values shown while the host's answer is out, by a cell's id. */
   held: Record<string, unknown>;
   /** Kept between draws and written only by the actions: its own changes it can undo and redo (newest last), whether
-   *  the editor is open (its blur after a close does nothing), and the cell to focus after the next draw with the cell
-   *  to bring into view. */
-  kept: { past: CellChange[][]; next: CellChange[][]; open: boolean; want: Pt[] | null };
+   *  the editor is open (its blur after a close does nothing), the cell to focus after the next draw with the cell
+   *  to bring into view, and whether an undo or a redo is out with the host. */
+  kept: { past: CellChange[][]; next: CellChange[][]; open: boolean; want: Pt[] | null; out?: boolean };
   L: CellsLabels;
   /** Picks a range (the actions set where focus goes after the next draw). */
   pick: (range: CellRange) => void;
@@ -258,13 +258,19 @@ export function cellsEngine(c: CellsCore) {
       }
       return next;
     });
+  // why the sheet itself refuses a value for a cell
+  const bars = (p: Pt, to: unknown) => (ro(p) ? (c.reason ?? L.readOnly) : c.check?.(to, at(p).row, at(p).column));
+  const keep = (to: CellChange[][], go: CellChange[]) => {
+    const deep = c.history ?? 20;
+    if (deep > 0 && to.push(go) > deep) to.shift();
+  };
   // one call for the lot; a refused value keeps its cell and says why, the first reason shown
-  // a new change empties the redo list; an undo lands on it, a redo back on the undo list
-  const change = (list: [Pt, unknown][], done: string, back?: CellChange[][]) => {
+  // a new change empties the redo list; an undo or a redo (`back`) hears its answer: what landed, or nothing
+  const change = (list: [Pt, unknown][], done: string, back?: (went?: CellChange[]) => void) => {
     let no: Why = null;
     const go: CellChange[] = [];
     for (const [p, to] of list) {
-      const reason = ro(p) ? (c.reason ?? L.readOnly) : c.check?.(to, at(p).row, at(p).column);
+      const reason = bars(p, to);
       if (reason) no ??= { ...at(p), reason };
       else if (!same(value(p), to)) go.push({ ...at(p), from: value(p), to });
     }
@@ -272,20 +278,23 @@ export function cellsEngine(c: CellsCore) {
     if (no) tell(no.reason);
     if (!go.length || !c.onCellsChange) return !no;
     const refused = (error: unknown) => {
+      back?.();
       hold(go, false);
       tell(`${L.failed} ${reasonOf(error)}`.trim());
       c.onActionError?.(error);
     };
     hold(go, true);
+    if (back) kept.out = true;
     settle(
       () => c.onCellsChange?.(go),
       (answer) => {
         if (answer === false) return refused(answer);
         hold(go, false);
-        const deep = c.history ?? 20;
-        const to = back ?? kept.past;
-        if (!back) kept.next.length = 0;
-        if (deep > 0 && to.push(go) > deep) to.shift();
+        if (back) back(go);
+        else {
+          kept.next.length = 0;
+          keep(kept.past, go);
+        }
         if (done) tell(done, go.length);
       },
       refused,
@@ -339,15 +348,33 @@ export function cellsEngine(c: CellsCore) {
     );
     if (end !== undefined) pick(f.box[0], f.box[1]);
   };
-  // a change put back: its cells to what they were, the reverse landing on `to`
+  // a change put back: its cells to what they were, the reverse landing on `to`. One at a time, and it leaves its list
+  // only once the host has said yes. What can't go back now (its row is not in the sheet, the sheet refuses the value)
+  // stays in the list, and the newest change that can goes first; with none, the newest one here says why
   const replay = (from: CellChange[][], done: string, to: CellChange[][]) => {
-    const go = from.pop();
-    if (go)
-      change(
-        go.flatMap((x) => (pt(x) ? [[pt(x) as Pt, x.from]] : [])),
-        done,
-        to,
-      );
+    if (kept.out) return;
+    const can = (x: CellChange) => {
+      const p = pt(x);
+      return !!p && !same(value(p), x.from) && !bars(p, x.from);
+    };
+    const newest = [...from].reverse();
+    const step = newest.find((s) => s.some(can)) ?? newest.find((s) => s.some(pt));
+    if (!step) return;
+    const rest = step.filter((x) => !can(x));
+    change(
+      step.flatMap((x) => {
+        const p = pt(x);
+        return p ? [[p, x.from]] : [];
+      }),
+      done,
+      (went) => {
+        kept.out = false;
+        if (!went) return;
+        const i = from.indexOf(step);
+        if (i >= 0) from.splice(i, 1, ...(rest.length ? [rest] : []));
+        keep(to, went);
+      },
+    );
   };
   const undo = () => replay(kept.past, L.undone, kept.next);
   const redo = () => replay(kept.next, L.redone, kept.past);

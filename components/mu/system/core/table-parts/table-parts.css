@@ -62,7 +62,7 @@
   :where(.mu-table td) {
     white-space: nowrap;
     height: var(--mu-row-md);
-    box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--mu-ink) 6%, transparent);
+    box-shadow: inset 0 -1px 0 var(--mu-table-line, color-mix(in oklab, var(--mu-ink) 6%, transparent));
   }
   :where(.mu-table td:not(:has(button, input, a, [tabindex]))) {
     max-inline-size: var(--mu-table-cut, var(--mu-width-sm));

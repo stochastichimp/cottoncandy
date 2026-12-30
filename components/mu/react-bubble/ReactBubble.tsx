@@ -93,6 +93,7 @@ export type ReactBubbleProps = Omit<ComponentProps<"div">, "children"> & {
   sound?: boolean | number;
 };
 
+const NONE: ReactBubbleReaction[] = []; // one list for every draw: a new one each time would start the counts again
 const OPTIONS = ["❤️", "😂", "🔥", "👏", "😮", "🚀"];
 const LABELS: ReactBubbleLabels = {
   react: "React to this message",
@@ -114,11 +115,18 @@ const DRIP = { ...spring.glide, visualDuration: 0.45 };
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const fill = (s: string, n: number) => s.replace("{n}", String(n));
+/* the counts with yours on one of them, or off it (`at`: where one that had gone stood) */
+const withMine = (list: ReactBubbleReaction[], emoji: string, mine: boolean, at = -1): ReactBubbleReaction[] => {
+  const had = list.find((r) => r.emoji === emoji);
+  if (!!had?.mine === mine) return list;
+  if (!had) return list.toSpliced(at < 0 ? list.length : at, 0, { emoji, count: 1, mine });
+  return list.map((r) => (r === had ? { ...r, count: r.count + (mine ? 1 : -1), mine } : r)).filter((r) => r.count > 0);
+};
 
 export function ReactBubble({
   children,
   options = OPTIONS,
-  reactions = [],
+  reactions = NONE,
   onReact,
   open,
   defaultOpen = false,
@@ -147,6 +155,7 @@ export function ReactBubble({
     setGiven(reactions);
     setList(reactions);
   }
+  const turns = useRef(new Map<string, number>()); // the presses of each, for an answer that comes late
   const [fresh, setFresh] = useState("");
   const [error, setError] = useState(false);
 
@@ -287,12 +296,9 @@ export function ReactBubble({
     if (emoji === undefined) return;
     const had = list.find((r) => r.emoji === emoji);
     const on = !had?.mine;
-    const before = list;
-    const next = had
-      ? list
-          .map((r) => (r.emoji === emoji ? { ...r, count: r.count + (on ? 1 : -1), mine: on } : r))
-          .filter((r) => r.count > 0)
-      : [...list, { emoji, count: 1, mine: true }];
+    const next = withMine(list, emoji, on);
+    const turn = (turns.current.get(emoji) ?? 0) + 1;
+    turns.current.set(emoji, turn);
     const from = geo.current.at[i] ?? { x: 0, y: 0 };
     over.current = -1;
     setList(next);
@@ -323,7 +329,8 @@ export function ReactBubble({
       });
     });
     Promise.resolve(onReact?.(emoji, on)).catch(() => {
-      setList(before);
+      // only this one goes back, and only if it wasn't pressed again: the others are as they are by now
+      if (turns.current.get(emoji) === turn) setList((now) => withMine(now, emoji, !on, had ? list.indexOf(had) : -1));
       setFresh("");
       setError(true);
     });

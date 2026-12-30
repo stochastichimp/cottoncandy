@@ -68,6 +68,8 @@ export function useTableTree<R>(
   const fold = (id: string, to: boolean) => setNow(to ? [...now, id] : now.filter((x) => x !== id));
   const L = useWords("core-table-tree", TABLE_TREE_LABELS, labels);
   return {
+    /** The fold key's words, for a key of the table's own (core/table-lines). */
+    words: L,
     rows: subRows ? flat : rows,
     /** A row's depth from 1 (a list item's aria-level); undefined with no subRows. */
     level: (r: R) => at.get(rowKey(r))?.level,

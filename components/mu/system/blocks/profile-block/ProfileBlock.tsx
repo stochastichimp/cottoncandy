@@ -32,7 +32,7 @@ import { Banner } from "../../banner/Banner";
 import type { AvatarTint } from "../../core/avatar/Avatar";
 import { Card } from "../../core/card/Card";
 import { Field } from "../../core/field/Field";
-import { useValue } from "../../core/float";
+import { useDraft } from "../../core/held-draft";
 import { Icon } from "../../core/icon/Icon";
 import { CloudOff } from "../../core/icon/icons";
 import { fill, useWords } from "../../core/language";
@@ -215,7 +215,8 @@ export function ProfileBlock({
   const words = useWords("profile-block", PROFILE_BLOCK_LABELS, labels);
   const root = useRef<HTMLElement>(null);
   useImperativeHandle(ref, () => root.current as HTMLElement, []);
-  const [held, setHeld] = useValue(draft, defaultDraft, onDraftChange);
+  // a field that is saved is no longer a change: what is changed elsewhere from then on shows
+  const [held, setHeld, send] = useDraft<ProfileBlockFields>({ saved: person, draft, defaultDraft, onDraftChange });
 
   // what each field shows (the draft, else as saved), and the fields changed: a new email that is already waiting
   // for its link is no change
@@ -330,7 +331,7 @@ export function ProfileBlock({
         {!readOnly && (
           <SaveBar
             count={count}
-            onSave={onSave && (() => onSave(changes))}
+            onSave={onSave && (() => send(changes, () => onSave(changes)))}
             onDiscard={() => setHeld(NO_DRAFT)}
             onActionError={onActionError}
             labels={{

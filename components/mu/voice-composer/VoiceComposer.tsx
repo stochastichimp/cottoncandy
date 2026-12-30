@@ -305,7 +305,8 @@ export function VoiceComposer({
         setSending((n) => n - 1);
         if (ok) return;
         setMic("unsent");
-        if (!was.current.text) setText(back);
+        // back in the field, before anything typed since
+        if (back) setText([back, was.current.text].filter((t) => t.trim()).join(" "));
       });
   };
 

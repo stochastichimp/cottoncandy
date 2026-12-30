@@ -29,6 +29,7 @@ export const load = () =>
     () => import("../../../core/tabs/words/ja"),
     () => import("../../../core/toast/words/ja"),
     () => import("../../../empty-view/words/ja"),
+    () => import("../../../entity-row/words/ja"),
     () => import("../../../mu-approval-card/words/ja"),
     () => import("../../../mu-plan-list/words/ja"),
     () => import("../../../mu-prompt-composer/words/ja"),

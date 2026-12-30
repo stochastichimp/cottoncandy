@@ -31,6 +31,7 @@
 import "./tokens.css";
 import "./chart.css";
 import {
+  type ComponentPropsWithoutRef,
   type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
@@ -47,7 +48,7 @@ import { Chip } from "./chip/Chip";
 import { formatNumber } from "./format";
 import { composing } from "./input";
 import { useLocale } from "./locale";
-import { durationOf, useLatest, useStill } from "./motion";
+import { durationOf, stillAt, useLatest, useStill } from "./motion";
 import { Segmented } from "./segmented/Segmented";
 import { SwapSlot } from "./swap-slot/SwapSlot";
 
@@ -308,9 +309,11 @@ const resample = (from: number[], n: number) =>
         return mix(a, b, f - Math.floor(f));
       });
 /** where a change starts: each row as it was drawn, at the new row's length (a row with no past lands) */
-const begin = (drawn: number[][], to: number[][], stretch: boolean) =>
+type Stretch = boolean | ((was: number[] | undefined, row: number[], i: number) => number[]);
+const begin = (drawn: number[][], to: number[][], stretch: Stretch) =>
   to.map((r, i) => {
     const a = drawn[i];
+    if (typeof stretch === "function") return stretch(a, r, i);
     const s = a && stretch ? resample(a, r.length) : a;
     return s && s.length === r.length ? s : r;
   });
@@ -324,12 +327,21 @@ const sameRows = (a: number[][], b: number[][]) =>
 /** quiet as a change reads it: true, or a count (a live chart's pushes) that moved since the last change it saw */
 export type Quiet = boolean | number;
 const hushed = (quiet: Quiet, seen: Quiet) => quiet === true || (quiet !== false && quiet !== seen);
+const NO_SPEED: number[][] = [];
+const LEAVE = 0.4; // of a change's time: what goes leaves, then what is new comes
 /** The marks' geometry as it travels: rows of numbers (a line's heights, a part's top and foot, a ring's share) go
     from where they were drawn to where the data puts them, on --mu-grow and --mu-ease-travel as `el` reads them. Never
     on first paint, never on a `quiet` change (a resize, or a live reading: the pushes' count), and at once under reduced
-    motion. A row with no past (a new series) lands; one of another length is read along the old one (`stretch`), or
-    lands at once */
-export function useTravel(rows: number[][], el: RefObject<Element | null>, quiet: Quiet = false, stretch = true) {
+    motion. With `keeps` a change midway goes on from there with the speed it has, and what sinks to
+    nothing is gone before what is new comes. A row with no past (a new series) lands; one of another length is read along the old one (`stretch`), or
+    lands at once; or `stretch` says where each row starts, from what was drawn */
+export function useTravel(
+  rows: number[][],
+  el: RefObject<Element | null>,
+  quiet: Quiet = false,
+  stretch: Stretch = true,
+  keeps = false,
+) {
   const still = useStill(el);
   // the target's key: a count that moves when the rows differ from the last target (state adjusted while rendering; a
   // caller's new arrays of the same numbers keep it)
@@ -339,6 +351,8 @@ export function useTravel(rows: number[][], el: RefObject<Element | null>, quiet
   const target = useLatest(rows);
   // what is drawn: the rows at the last frame (state, for the render; the ref, for the effect)
   const drawn = useRef(rows);
+  // and how fast each number went there, a ms: nothing at rest
+  const speed = useRef<number[][]>(NO_SPEED);
   const [frame, setFrame] = useState<{ key: number; rows: number[][]; q: Quiet }>({ key, rows, q: quiet });
   const hush = hushed(quiet, frame.q);
   // a new key is a new target; the rows themselves are read as they are (target)
@@ -353,11 +367,31 @@ export function useTravel(rows: number[][], el: RefObject<Element | null>, quiet
     }
     const ease = easeOf(el.current);
     const t0 = performance.now();
-    let raf = 0;
+    const v0 = speed.current;
+    speed.current = NO_SPEED;
+    // with `keeps`, what goes to nothing is gone before what comes from nothing starts
+    const at = (k: number, from: number, v: number) =>
+      !keeps || from === v
+        ? k
+        : v === 0
+          ? Math.min(1, k / LEAVE)
+          : from === 0
+            ? Math.max(0, (k - LEAVE) / (1 - LEAVE))
+            : k;
+    let [raf, last] = [0, 0];
     const tick = (now: number) => {
       const k = Math.min(1, (now - t0) / ms);
-      const e = ease(k);
-      const cur = k < 1 ? to.map((r, i) => r.map((v, j) => mix(a[i]?.[j] ?? v, v, e))) : to;
+      const all = ease(k);
+      const step = (from: number, v: number, speed: number) => {
+        const its = at(k, from, v);
+        // how far the speed it had still takes it
+        return mix(from, v, its === k ? all : ease(its)) + speed * ms * k * (1 - its) ** 3;
+      };
+      const cur = k < 1 ? to.map((r, i) => r.map((v, j) => step(a[i]?.[j] ?? v, v, v0[i]?.[j] ?? 0))) : to;
+      const [was, dt] = [drawn.current, now - t0 - last];
+      last = now - t0;
+      speed.current =
+        keeps && k < 1 && dt > 0 ? cur.map((r, i) => r.map((v, j) => (v - (was[i]?.[j] ?? v)) / dt)) : NO_SPEED;
       drawn.current = cur;
       setFrame({ key, rows: cur, q: quiet });
       if (k < 1) raf = requestAnimationFrame(tick);
@@ -365,7 +399,7 @@ export function useTravel(rows: number[][], el: RefObject<Element | null>, quiet
     setFrame({ key, rows: a, q: quiet });
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [key, still, hush, quiet, el, target, stretch]);
+  }, [key, still, hush, quiet, el, target, stretch, keeps]);
   // a running change at its frame (or landed); one not yet begun where it starts (its effect runs before the paint)
   if (frame.key === key) return frame.rows;
   if (still || hush) return rows;
@@ -738,7 +772,7 @@ export function ChartHead({
   label,
   name,
 }: {
-  title: string;
+  title: ReactNode;
   meta?: ReactNode;
   ranges?: string[];
   range?: string;
@@ -751,11 +785,11 @@ export function ChartHead({
   useEffect(() => {
     if (!past) return;
     try {
-      if (process.env.NODE_ENV !== "production") console.warn(`Chart "${title}": five ranges at most`);
+      if (process.env.NODE_ENV !== "production") console.warn(`Chart "${label}": five ranges at most`);
     } catch {
       // no bundler wrote the flag in (no process): nothing is said
     }
-  }, [past, title]);
+  }, [past, label]);
   return (
     <CardHeader status={title} meta={many ? undefined : meta} className="mu-chart-head">
       {many && (
@@ -1045,6 +1079,26 @@ export function Rows({
   );
 }
 
+/** The surface a reading moves on, for a chart that has nothing of its own in it: hand it what useReading gives. */
+export function ReadingHand({
+  at,
+  label,
+  words = label,
+  ...hand
+}: ComponentPropsWithoutRef<"div"> & { at: number | null; label: string; words?: string }) {
+  return (
+    <div
+      className="mu-chart-hit"
+      role="slider"
+      tabIndex={0}
+      aria-label={label}
+      aria-valuenow={at ?? 0}
+      aria-valuetext={words}
+      {...hand}
+    />
+  );
+}
+
 /** the reading's pill: the core chip on the float surface, over a hairline at its part (`rule`), placed in the card.
     A tooltip hidden from a screen reader, which hears the same words once, as the slider's value */
 export function Reading({ anchor, rule, children }: { anchor: Anchor | null; rule?: boolean; children: ReactNode }) {
@@ -1066,6 +1120,43 @@ export function Reading({ anchor, rule, children }: { anchor: Anchor | null; rul
   );
 }
 
+/** a word's box where it comes to rest, read while it is still on its way there */
+const restOf = (w: Element) => {
+  const b = boxOf(w);
+  const { e, f } = new DOMMatrixReadOnly(getComputedStyle(w).transform);
+  return b && { left: b.left - e, right: b.right - e, top: b.top - f, bottom: b.bottom - f };
+};
+
+/** the words in both of an axis's places go from where they stood to where they stand, on the marks' own clock; the
+    others leave first, then the new ones come */
+function wordsGo(axis: HTMLElement | null) {
+  const ms = durationOf(axis, "--mu-grow");
+  const on = axis?.querySelector<HTMLElement>(":scope > [data-on]");
+  const off = axis?.querySelector<HTMLElement>(":scope > :not([data-on])");
+  const say = (row: Element) => [...row.children].map((w) => w.textContent).join("|");
+  // the same words in the same order: a new width laid them out again, and nothing travels for that
+  if (!axis || !on || !off || !ms || say(on) === say(off) || stillAt(axis)) return;
+  const easing = getComputedStyle(axis).getPropertyValue("--mu-ease-travel") || "ease";
+  const were = [...off.children] as HTMLElement[];
+  const go = [...on.children].map((w) => {
+    const old = were.find((o) => !o.hidden && o.textContent === w.textContent);
+    return { w: w as HTMLElement, old, a: old?.getBoundingClientRect(), b: w.getBoundingClientRect() };
+  });
+  if (!go.some(({ old }) => old)) return;
+  const seen = { opacity: 1, visibility: "visible" };
+  on.animate([seen, seen], ms);
+  for (const { w, old, a, b } of go) {
+    if (old && a) {
+      const x = a.left + a.width / 2 - b.left - b.width / 2;
+      w.animate([{ transform: `translate(${x}px, ${a.top - b.top}px)` }, { transform: "none" }], {
+        duration: ms,
+        easing,
+      });
+      old.animate([{ opacity: 0 }, { opacity: 0 }], ms);
+    } else w.animate([{ opacity: 0 }, { opacity: 0, offset: LEAVE }, { opacity: 1 }], ms);
+  }
+}
+
 /** the x axis's words, each at its part's x (its share of the plot's width, f), centred on it; with `ends`, a word at
     an end held to it. They swap on a data change; a quiet one (a live reading) replaces them in place. Read with all of
     them laid out (a word's place never hangs on another's) before the paint, and again when the fonts land, they are
@@ -1085,6 +1176,7 @@ export function AxisX({
   ends,
   steps,
   quiet,
+  follow,
 }: {
   words: [word: string, f: number, short?: string][];
   width: number;
@@ -1093,11 +1185,14 @@ export function AxisX({
    *  "all": things side by side, so every one is named, cut only on a wide slot, on two lines in turn on a narrow one. */
   steps?: boolean | "all";
   quiet?: Quiet;
+  /** A word that stays goes to its new place with its part (`useTravel`'s `follow`), and doesn't swap for itself. */
+  follow?: boolean;
 }) {
   const s = useFlip(words, JSON.stringify(words), quiet);
   const ref = useRef<HTMLDivElement>(null);
   // which steps' short words stand in for their words ("1" at each), read before the paint from each word's least
   const [short, setShort] = useState("");
+  const turn = useRef(s.on);
   useIso(() => {
     const el = ref.current;
     const sets = [s.a, s.b];
@@ -1191,7 +1286,7 @@ export function AxisX({
             const half = w.offsetWidth / 2;
             w.style.insetInlineStart = `${Math.round(Math.min(Math.max((at[i]?.[1] ?? 0) * width, half), width - half))}px`;
           });
-          const r = e.map(boxOf);
+          const r = e.map(restOf);
           // counted back from the last, so the newest keeps its word
           const off = (i: number, k: number) => (e.length - 1 - i) % k > 0;
           const clear = (k: number) =>
@@ -1206,7 +1301,7 @@ export function AxisX({
         // hidden. Steps are placed 4 apart by construction, so their net allows a px for rounding and a transform
         const line = (n: number) =>
           apart(
-            e.map((w, i) => (w.hidden || (on.two && i % 2 !== n) ? null : boxOf(w))),
+            e.map((w, i) => (w.hidden || (on.two && i % 2 !== n) ? null : restOf(w))),
             steps ? APART - 1 : APART,
           );
         const lines = [line(0), on.two ? line(1) : []];
@@ -1219,6 +1314,8 @@ export function AxisX({
       return fading;
     };
     thin();
+    if (follow && s.on !== turn.current) wordsGo(el);
+    turn.current = s.on;
     document.fonts?.ready.then(thin);
     // read again once the fade is through; on a busy page its visibility can turn later than its timing says, so
     // again until it has (a few times at most)
@@ -1228,7 +1325,7 @@ export function AxisX({
     };
     if (wait) timer = window.setTimeout(after, wait + 50);
     return () => clearTimeout(timer);
-  }, [s, width, steps, short]);
+  }, [s, width, steps, short, follow]);
   // keyed by the words (a repeated word counted), never by its place, which is the same for all before a width
   const row = (ws: [string, number, string?][], on: boolean, ks = keysOf(ws.map((p) => p[0]))) => (
     <div className="mu-chart-xs" data-on={on || undefined}>

@@ -2,7 +2,8 @@
 /* ══ Breadcrumb: this item's own layout ═══════════════════════
    The core key, menu and icon draw themselves; this sheet sets the trail:
    14/20 at 500, parents in ink-3 (ink under a pointer), a 4 × 12 chevron
-   with 6 clear either side, the current page in ink. Its own rules are
+   with 6 clear either side (--mu-breadcrumb-gap; --mu-breadcrumb-ink
+   for the parents), the current page in ink. Its own rules are
    zero specificity (:where); the few that dress a core key name it with
    the key's root class. The root is its own width's container: under 600
    (the core's first container threshold) the links give way to one Back
@@ -38,7 +39,7 @@
     display: flex;
     flex: 0 1 auto;
     align-items: center;
-    gap: var(--mu-space-1-5);
+    gap: var(--mu-breadcrumb-gap, var(--mu-space-1-5));
     min-inline-size: 0;
     margin: 0;
     padding: 0;
@@ -50,7 +51,7 @@
     display: flex;
     flex: none;
     align-items: center;
-    gap: var(--mu-space-1-5);
+    gap: var(--mu-breadcrumb-gap, var(--mu-space-1-5));
     min-inline-size: 0;
   }
   /* a parent: quiet words, a 24 target to a pointer (44 to a finger), cut at a reading length */
@@ -66,7 +67,7 @@
     /* a reading length, and a quarter of the bar at most, so two parents leave the page its room */
     max-inline-size: min(calc(var(--mu-width-sm) * 0.6), round(down, 25cqi, 1px));
     border-radius: var(--mu-r-check);
-    color: var(--mu-ink-3);
+    color: var(--mu-breadcrumb-ink, var(--mu-ink-3));
     text-decoration: none;
     outline: 0;
     transition: color var(--mu-hover) var(--mu-ease-out);

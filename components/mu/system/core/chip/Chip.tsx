@@ -73,6 +73,8 @@ export type ChipProps = Omit<ComponentPropsWithoutRef<"button">, "children"> & {
   count?: ReactNode;
   /** Makes it removable: a × at its end. */
   onRemove?: () => void;
+  /** It goes at once, for one that something else takes the place of; left out, it folds away first. */
+  removeNow?: boolean;
   /** The ×'s name; left out, Remove "<the words>". */
   removeLabel?: string;
   /** A filter's field ("Status"), quiet before its `value`. */
@@ -124,6 +126,7 @@ export const Chip = forwardRef<HTMLElement, ChipProps>(function Chip(props, ref)
     tick = true,
     count,
     onRemove,
+    removeNow,
     removeLabel,
     label,
     value,
@@ -182,7 +185,7 @@ export const Chip = forwardRef<HTMLElement, ChipProps>(function Chip(props, ref)
     const el = at.current;
     if (!onRemove || going.current) return;
     const t = durationOf(el, "--mu-row");
-    if (!el || !t || typeof el.animate !== "function") return onRemove();
+    if (removeNow || !el || !t || typeof el.animate !== "function") return onRemove();
     going.current = true;
     el.setAttribute("data-leaving", "");
     const gap = parseFloat(getComputedStyle(el.parentElement ?? el).columnGap) || 0;
@@ -211,7 +214,7 @@ export const Chip = forwardRef<HTMLElement, ChipProps>(function Chip(props, ref)
   const body = (
     <>
       {pick && !quiet && tick && (
-        <span className="mu-chip-tick">
+        <span data-slot="chip-tick" className="mu-chip-tick">
           <span>{TICK}</span>
         </span>
       )}

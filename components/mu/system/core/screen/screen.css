@@ -19,9 +19,29 @@
     background: var(--mu-canvas);
     color: var(--mu-ink);
   }
+  /* paper: a hair off white by day, so a white card stands on it; by night it falls from a step lighter to a step darker,
+     and a card on it is one flat paint a step up, its hairline all that draws it; a key on it lies flat too,
+     one paint and one line, and its glyphs are drawn a finer 1.26 */
+  :where(.mu-screen[data-mu-paper]) {
+    --mu-ours-canvas: color-mix(in srgb, #141217 calc(100% * var(--mu-night)), #fbfafc);
+    --mu-screen-foot: color-mix(in srgb, black calc(7% * var(--mu-night)), var(--mu-canvas));
+    background: linear-gradient(
+      color-mix(in srgb, var(--mu-ink) calc(2.7% * var(--mu-night)), var(--mu-canvas)),
+      var(--mu-screen-foot)
+    );
+  }
+  :where(.mu-screen[data-mu-paper], .mu-screen[data-mu-paper] [data-mu-system]) {
+    --mu-card-paint: linear-gradient(var(--mu-card), var(--mu-card));
+    --mu-card-lit: transparent;
+    --mu-key-drop: transparent;
+    --mu-icon-stroke: 1.26;
+    --mu-key-paint: var(--mu-card);
+    --mu-key-rim: var(--mu-h-rim, color-mix(in oklab, var(--mu-ink) calc(14% + 7% * var(--mu-night)), transparent));
+    --mu-seg-thumb: color-mix(in oklab, var(--mu-ink) calc(15% * var(--mu-night)), var(--mu-card));
+  }
   /* a Screen inside a Screen (a page in an app's shell) stands on what the outer one laid under it; one that sets its
      own night or day, palette or light keeps its canvas, since its ink is made for it */
-  :where(.mu-screen .mu-screen:not([data-mu-theme], [data-mu-surface], [data-mu-light="still"])) {
+  :where(.mu-screen .mu-screen:not([data-mu-theme], [data-mu-surface], [data-mu-light="still"], [data-mu-paper])) {
     background: none;
   }
 }

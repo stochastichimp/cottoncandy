@@ -56,8 +56,12 @@ export type ScreenProps = ComponentPropsWithoutRef<"div"> & {
   /** Left out, the night or day the page above wears; `dark` or `light` sets it for everything inside, for an app
    * whose own switch is not `.dark` (`data-mu-theme`). Our values only: a theme of yours switches its own roles. */
   theme?: ScreenTheme;
-  /** `reduce`: everything inside moves as under reduced motion, for an app's own setting (`data-mu-motion`). */
-  motion?: "reduce";
+  /** `reduce`: everything inside moves as under reduced motion, for an app's own setting (`data-mu-motion`); `calm`:
+   * what a person presses or changes still moves, and nothing moves by itself (core glide). */
+  motion?: "reduce" | "calm";
+  /** On paper, not on the canvas: a hair off white by day, a step up from the frame by night, its cards one flat paint
+   *  on it. A page whose cards are drawn by their hairlines alone. Inside another Screen it lays its own. */
+  paper?: boolean;
   /** Whose toasts its one region shows: the page's (`toast`) when left out, a stack of your own (`createToaster()`),
    * or `false` when your app's root already mounts a `<Toaster />`. Inside a Screen showing the same stack it mounts
    * none. */
@@ -76,6 +80,7 @@ export const Screen = forwardRef<HTMLDivElement, ScreenProps>(function Screen(
     density = "comfortable",
     theme,
     motion,
+    paper,
     toaster,
     toasts,
     locale,
@@ -106,6 +111,7 @@ export const Screen = forwardRef<HTMLDivElement, ScreenProps>(function Screen(
       data-density={density === "compact" ? "compact" : undefined}
       data-mu-theme={theme}
       data-mu-motion={motion}
+      data-mu-paper={paper || undefined}
       className={cn("mu-screen", className)}
     >
       {/* always the provider, so asking for a locale later never remounts what is inside; left out, the one above

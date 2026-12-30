@@ -68,7 +68,7 @@ import {
   useState,
 } from "react";
 import { cn } from "@/lib/utils";
-import { useAction } from "../../core/action";
+import { settle, thenable, useAction } from "../../core/action";
 import { announce } from "../../core/announcer/Announcer";
 import { Checkbox } from "../../core/checkbox/Checkbox";
 import { useValue } from "../../core/float";
@@ -80,6 +80,7 @@ import { Key } from "../../core/key/Key";
 import { fill, useWords } from "../../core/language";
 import { useLocale } from "../../core/locale";
 import { Mark } from "../../core/marks/Marks";
+import { useLatest } from "../../core/motion";
 import { Orb, type OrbTint } from "../../core/orb/Orb";
 import { Row } from "../../core/row/Row";
 import { SectionHead } from "../../core/section-head/SectionHead";
@@ -88,7 +89,12 @@ import type { Region } from "../../core/states";
 import { Unseen } from "../../core/unseen";
 import { EmptyView } from "../../empty-view/EmptyView";
 import { AgentFace, type AgentFaceProps, type AgentFaceSlot, type AgentTint } from "../../entity-row/AgentFace";
-import { ApprovalCard, type ApprovalCardProps, approvalOpens } from "../../mu-approval-card/ApprovalCard";
+import {
+  ApprovalCard,
+  type ApprovalCardProps,
+  approvalOnlyOpen,
+  approvalOpens,
+} from "../../mu-approval-card/ApprovalCard";
 
 /** Where the list is: the six words every block shares (core/states.ts Region). */
 export type ApprovalsBlockRegion = Region;
@@ -283,30 +289,44 @@ export type ApprovalsBlockProps = Omit<ComponentProps<"section">, "children"> & 
   onActionError?: (error: unknown) => unknown;
 };
 
-/* a yes given to several at once: never one that pays, sends or deletes, nor one that wants an answer or a look */
-const goesWithOthers = (a: ApprovalsAsk) => !a.weighty && (a.act ?? "approve") === "approve";
+/* its yes is given only where it can be read: it pays, sends or deletes, or its card holds the yes */
+const onlyOpen = (a: ApprovalsAsk) => !!a.weighty || (!!a.card && approvalOnlyOpen(a.card));
+/* a yes given to several at once: never one of those, nor one that wants an answer or a look */
+const goesWithOthers = (a: ApprovalsAsk) => !onlyOpen(a) && (a.act ?? "approve") === "approve";
 const NONE: readonly never[] = [];
 /* what an ask's key does */
-const actOf = (a: ApprovalsAsk) => (a.weighty ? "review" : (a.act ?? (a.card ? "review" : "approve")));
+const actOf = (a: ApprovalsAsk): ApprovalsAct => {
+  const act = a.act ?? (a.card ? "review" : "approve");
+  return a.weighty || (act === "approve" && onlyOpen(a)) ? "review" : act;
+};
 
 /* the clock: the scale is the first of these that holds every ask, in seconds (1, 4 and 8 hours, 1 and 3 days, a week) */
 const SCALES = [1, 4, 8, 24, 72, 168].map((h) => h * 3600);
 const SOON = 30 * 60; // the last half hour is the urgent one
 const SAY = [10 * 60, 2 * 60]; // and it is said again at 10 and at 2 minutes
 
-/** The time now, ms: the host's, or the page's own, read each half minute. None until the page is up, so what the
- *  server drew is what the page draws first. */
-function useClock(clock?: boolean | Date | number) {
+/** The time now, ms: the host's, or the page's own, read each half minute and as the next ask's time runs out. None
+ *  until the page is up, so what the server drew is what the page draws first. `look` reads it again: a press goes by
+ *  the time it is made at, never by the last reading. */
+function useClock(clock: boolean | Date | number | undefined, asks: readonly ApprovalsAsk[]) {
   const own = clock === true;
   const [now, setNow] = useState<number | null>(null);
+  const next = Math.min(...asks.flatMap((a) => (a.until === undefined || +a.until <= (now ?? 0) ? [] : +a.until)));
   useEffect(() => {
     if (!own) return;
     const read = () => setNow(Date.now());
-    read();
-    const every = setInterval(read, 30_000);
-    return () => clearInterval(every);
-  }, [own]);
-  return own ? now : clock === undefined || clock === false ? null : +clock;
+    if (now === null) read();
+    const at = setTimeout(read, Math.min(30_000, Math.max(0, next - Date.now()) + 4));
+    return () => clearTimeout(at);
+  }, [own, now, next]);
+  const at = own ? now : clock === undefined || clock === false ? null : +clock;
+  const look = () => {
+    if (!own) return at;
+    const time = Date.now();
+    setNow(time);
+    return time;
+  };
+  return [at, look] as const;
 }
 
 /* how wide a time's words are, near enough to find the widest: a letter past Latin is as wide as two */
@@ -359,11 +379,13 @@ function Face({ agent, size, over, face }: FaceProps) {
 
 function AskKey({
   ask,
+  busy,
   words,
   onAct,
   onActionError,
 }: {
   ask: ApprovalsAsk;
+  busy: boolean;
   words: Words;
   onAct?: (ask: ApprovalsAsk) => unknown;
   onActionError?: (error: unknown) => unknown;
@@ -375,7 +397,7 @@ function AskKey({
       intent="raised"
       size={28}
       className="mu-approvals-block-act"
-      busy={a.busy || !!ask.busy}
+      busy={a.busy || busy}
       busyLabel={act === "approve" ? words.approving : undefined}
       onClick={() => a.run()}
     >
@@ -446,9 +468,10 @@ export function ApprovalsBlock({
   const words = useWords("approvals-block", APPROVALS_BLOCK_LABELS, labels);
   const loc = useLocale();
   // on the clock: how long each ask has, in seconds, and the soonest first
-  const now = useClock(clock);
-  const has = (a: ApprovalsAsk) => (now === null || a.until === undefined ? null : (+a.until - now) / 1000);
-  const ended = (a: ApprovalsAsk) => a.ifNoAnswer !== undefined && a.ifNoAnswer !== "waits" && (has(a) ?? 1) <= 0;
+  const [now, look] = useClock(clock, given);
+  const has = (a: ApprovalsAsk, at = now) => (at === null || a.until === undefined ? null : (+a.until - at) / 1000);
+  const ended = (a: ApprovalsAsk, at = now) =>
+    a.ifNoAnswer !== undefined && a.ifNoAnswer !== "waits" && (has(a, at) ?? 1) <= 0;
   const asks = clock ? [...given].sort((a, b) => +(a.until ?? Infinity) - +(b.until ?? Infinity)) : given;
   const timed = asks.filter((a) => has(a) !== null);
   const first = timed.find((a) => !ended(a));
@@ -471,12 +494,17 @@ export function ApprovalsBlock({
         ? fill(words.noAnswer[first.ifNoAnswer ?? "due"], { time: time(least, "long") })
         : words.noAnswer.past);
   const [held, setHeld] = useValue<readonly string[]>(picked, defaultPicked, onPickedChange);
-  const can: readonly ApprovalsAsk[] = onApprove ? asks.filter((a) => goesWithOthers(a) && !ended(a)) : NONE;
+  // on their way from here: each alone (its key, its card), and the ones that went together
+  const [alone, setAlone] = useState<readonly string[]>(NONE);
+  const [sent, setSent] = useState<readonly string[]>(NONE);
+  // the ones with a box, and of them the ones a yes to several takes: one that is on its way already keeps its box, off
+  const boxed: readonly ApprovalsAsk[] = onApprove ? asks.filter((a) => goesWithOthers(a) && !ended(a)) : NONE;
+  const can = boxed.filter((a) => sent.includes(a.id) || !(a.busy || alone.includes(a.id)));
   const chosen = held.filter((id) => can.some((a) => a.id === id));
   const n = chosen.length;
   // one box for them all stands over the list only where it takes them all, two or more; asks that come in later
   // never bring it, so an open list doesn't jump
-  const all = can.length > 1 && can.length === asks.length && !also?.count;
+  const all = boxed.length > 1 && boxed.length === asks.length && !also?.count;
   const [atFirst, setAtFirst] = useState<boolean | null>(asks.length ? all : null);
   if (asks.length ? atFirst === null : atFirst !== null) setAtFirst(asks.length ? all : null);
   const every = all && atFirst;
@@ -484,7 +512,7 @@ export function ApprovalsBlock({
   const list = useRef<HTMLUListElement>(null);
   // a narrow list keeps its boxes away until Pick is pressed (a wide one always has room for them)
   const [picks, setPicks] = useState(false);
-  if (picks && !can.length) setPicks(false); // nothing left to pick: no Cancel either
+  if (picks && !boxed.length) setPicks(false); // nothing left to pick: no Cancel either
   const picking = picks || n > 0;
   const root = useRef<HTMLElement>(null);
   useImperativeHandle(ref, () => root.current as HTMLElement, []);
@@ -512,7 +540,27 @@ export function ApprovalsBlock({
       focusBy(at?.querySelector(to === null ? ".mu-approvals-block-act" : "[role=group]"));
     });
   };
-  const together = useAction(() => onApprove?.(chosen), { onError: onActionError });
+  const heldNow = useLatest(held);
+  const together = useAction(
+    () => {
+      setSent(chosen);
+      return onApprove?.(chosen);
+    },
+    { onError: onActionError },
+  );
+  // one ask's own answer: nothing goes once its time is up (the row says how it ended instead), and while it is out it
+  // doesn't go with the picked ones too
+  const one =
+    <A extends unknown[]>(ask: ApprovalsAsk, run: ((...args: A) => unknown) | undefined) =>
+    (...args: A) => {
+      if (ended(ask, look())) return "stale";
+      const out = run?.(...args);
+      if (!thenable(out)) return out;
+      setAlone((ids) => [...ids, ask.id]);
+      const back = () => setAlone((ids) => ids.filter((id) => id !== ask.id));
+      settle(() => out, back, back);
+      return out;
+    };
 
   const faceSize = even ? 28 : 36;
   // the bones while it loads: one Skeleton stays mounted, so its wait, its hold and its "loaded" word all run
@@ -570,17 +618,22 @@ export function ApprovalsBlock({
                   size={28}
                   busy={together.busy}
                   busyLabel={words.approving}
-                  onClick={() =>
+                  onClick={() => {
+                    // what goes is what stands picked: where one has just run out, the key says the rest first
+                    const at = look();
+                    if (can.some((a) => chosen.includes(a.id) && ended(a, at))) return;
                     together.run().then((ok) => {
-                      if (ok) setHeld([]);
-                    })
-                  }
+                      setSent(NONE);
+                      // one picked meanwhile stays picked
+                      if (ok) setHeld(heldNow.current.filter((id) => !chosen.includes(id)));
+                    });
+                  }}
                 >
                   {words.approveN.replace("{n}", String(n))}
                 </Key>
               </span>
             ) : (
-              (picks || can.length > 1) && (
+              (picks || boxed.length > 1) && (
                 <Key intent="ghost" size={24} className="mu-approvals-block-pick" onClick={() => showPicks(!picks)}>
                   {picks ? words.cancel : words.pick}
                 </Key>
@@ -591,7 +644,8 @@ export function ApprovalsBlock({
         {every && (
           <div className="mu-approvals-block-bar">
             <Checkbox
-              checked={n === can.length}
+              checked={n > 0 && n === can.length}
+              disabled={!can.length}
               indeterminate={n > 0 && n < can.length}
               aria-label={words.pickAllName}
               onCheckedChange={(on) => setHeld(on ? can.map((a) => a.id) : [])}
@@ -648,6 +702,10 @@ export function ApprovalsBlock({
                     description={detail}
                     onActionError={onActionError}
                     {...ask.card}
+                    busy={ask.card.busy || ask.busy || sent.includes(ask.id)}
+                    onApprove={ask.card.onApprove && one(ask, ask.card.onApprove)}
+                    onSaveAndApprove={ask.card.onSaveAndApprove && one(ask, ask.card.onSaveAndApprove)}
+                    onSendBack={ask.card.onSendBack && one(ask, ask.card.onSendBack)}
                     // the row's face stays, whatever sign the card has in a chat
                     icon={undefined}
                     className={cn("mu-approvals-block-open", ask.card.className)}
@@ -665,12 +723,13 @@ export function ApprovalsBlock({
                     lead={
                       <span className="mu-approvals-block-lead">
                         {onApprove &&
-                          (!can.includes(ask) ? (
+                          (!boxed.includes(ask) ? (
                             <span className="mu-approvals-block-gap" aria-hidden="true" />
                           ) : (
                             <Checkbox
                               className="mu-approvals-block-tick"
                               checked={chosen.includes(ask.id)}
+                              disabled={!can.includes(ask)}
                               aria-label={words.pickOne.replace("{title}", () => ask.title)}
                               onCheckedChange={(on) =>
                                 setHeld(on ? [...chosen, ask.id] : chosen.filter((id) => id !== ask.id))
@@ -725,11 +784,15 @@ export function ApprovalsBlock({
                           )}
                           <AskKey
                             ask={ask}
+                            busy={!!ask.busy || sent.includes(ask.id)}
                             words={words}
                             onAct={
-                              (beside ? actOf(ask) !== "approve" : ask.card && ask.act !== "approve")
+                              (beside || ask.card) && actOf(ask) !== "approve"
                                 ? () => move(ask.id, ask.id)
-                                : onAct
+                                : // handed on with what its key said, where that isn't what the ask did
+                                  one(ask, () =>
+                                    onAct?.(actOf(ask) === (ask.act ?? "approve") ? ask : { ...ask, act: actOf(ask) }),
+                                  )
                             }
                             onActionError={onActionError}
                           />
@@ -771,7 +834,7 @@ export function ApprovalsBlock({
       data-ticks={picking || undefined}
       data-region={region}
       data-load-failed={loadFailed || undefined}
-      data-picking={can.length > 0 || undefined}
+      data-picking={boxed.length > 0 || undefined}
       data-boxes={!!onApprove || undefined}
       data-clock={timed.length > 0 || undefined}
       className={cn("mu-approvals-block", className)}

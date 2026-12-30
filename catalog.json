@@ -27,6 +27,7 @@
       "core-checkbox",
       "core-day-words",
       "core-format",
+      "core-held",
       "core-icon",
       "core-input",
       "core-key",
@@ -130,6 +131,7 @@
       "core-language",
       "core-states",
       "core-input",
+      "core-motion",
       "entity-row",
       "empty-view",
       "mu-approval-card"
@@ -154,6 +156,7 @@
     ],
     "requires": [
       "core-tokens",
+      "core-held",
       "core-unseen",
       "core-action",
       "core-chip",
@@ -356,7 +359,7 @@
       "core-avatar",
       "core-card",
       "core-field",
-      "core-float",
+      "core-held",
       "core-icon",
       "core-language",
       "core-save-bar",
@@ -425,7 +428,7 @@
       "core-tokens",
       "core-card",
       "core-field",
-      "core-float",
+      "core-held",
       "core-icon",
       "core-language",
       "core-save-bar",
@@ -996,6 +999,7 @@
     ],
     "requires": [
       "core-tokens",
+      "core-input",
       "core-field",
       "core-key",
       "core-icon",
@@ -1484,6 +1488,27 @@
     "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-plane.json"
   },
   {
+    "id": "core-grip",
+    "name": "Grip",
+    "group": "Choosing",
+    "line": "A handle that moves a figure by hand: the line between two shares, or a limit across a chart",
+    "description": "A handle that moves a figure by hand, along a line of your own: a share, a limit, the end of a block.",
+    "files": [
+      "components/mu/system/core/grip/Grip.tsx",
+      "components/mu/system/core/grip/grip.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-input",
+      "core-motion"
+    ],
+    "packages": [],
+    "preview": "previews/light/core-grip.webp",
+    "previewDark": "previews/dark/core-grip.webp",
+    "demo": "https://cottoncandy.dev/system/grip",
+    "install": "npx shadcn@latest add https://cottoncandy.dev/r/core-grip.json"
+  },
+  {
     "id": "core-tabs",
     "name": "Tabs",
     "group": "Getting around",
@@ -1641,6 +1666,7 @@
       "core-tokens",
       "core-announcer",
       "core-avatar",
+      "core-glide",
       "core-float",
       "core-icon",
       "core-input",
@@ -1765,7 +1791,8 @@
       "core-plate",
       "core-field",
       "core-sheet",
-      "core-language"
+      "core-language",
+      "core-motion"
     ],
     "packages": [
       "@base-ui/react@^1.9.0"
@@ -1928,6 +1955,7 @@
     ],
     "requires": [
       "core-tokens",
+      "core-action",
       "core-announcer",
       "core-card",
       "core-card-header",
@@ -1955,7 +1983,8 @@
       "core-col-tally",
       "core-col-filter",
       "core-table-more",
-      "core-table-tree"
+      "core-table-tree",
+      "core-table-lines"
     ],
     "packages": [],
     "preview": "previews/light/data-table.webp",
@@ -2156,7 +2185,8 @@
       "core-copy-key",
       "core-unseen",
       "core-language",
-      "core-action"
+      "core-action",
+      "core-motion"
     ],
     "packages": [],
     "preview": "previews/light/settings-row.webp",
@@ -2401,6 +2431,7 @@
     "description": "How something moves over time, one line a series: hover or step along it to read a day.",
     "files": [
       "components/mu/system/mu-line-chart/MuLineChart.tsx",
+      "components/mu/system/mu-line-chart/LineFigures.tsx",
       "components/mu/system/mu-line-chart/mu-line-chart.css",
       "components/mu/system/mu-line-chart/words/ja.ts",
       "components/mu/system/mu-line-chart/words/zh-Hans.ts"
@@ -2410,9 +2441,13 @@
       "core-answer-card",
       "core-card",
       "core-chart",
+      "core-data-hue",
       "core-format",
+      "core-glide",
+      "core-input",
       "core-motion",
-      "core-language"
+      "core-language",
+      "core-tints"
     ],
     "packages": [],
     "preview": "previews/light/mu-line-chart.webp",
@@ -2462,7 +2497,8 @@
       "core-card",
       "core-chart",
       "core-format",
-      "core-language"
+      "core-language",
+      "core-settle"
     ],
     "packages": [],
     "preview": "previews/light/mu-grouped-bars.webp",
@@ -2618,6 +2654,7 @@
       "core-action",
       "core-float",
       "core-format",
+      "core-held",
       "core-icon",
       "core-input",
       "core-key",
@@ -4302,6 +4339,21 @@
     "packages": []
   },
   {
+    "id": "core-data-hue",
+    "name": "Data hue",
+    "group": "Shared dependencies",
+    "description": "The colour a thing keeps wherever it is drawn (a model, a shop, a team): six hues with a value by day and one by night, as a CSS colour, as the core Plate's tile and as a plain colour for a canvas.",
+    "files": [
+      "components/mu/system/core/data-hue.ts",
+      "components/mu/system/core/data-hue.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-light"
+    ],
+    "packages": []
+  },
+  {
     "id": "core-dates",
     "name": "Dates",
     "group": "Shared dependencies",
@@ -4417,6 +4469,44 @@
     "packages": []
   },
   {
+    "id": "core-glide",
+    "name": "Glide",
+    "group": "Shared dependencies",
+    "description": "How a drawn picture follows its figures: each place, length and shade goes to its new value on one spring that never passes it and turns round midway.",
+    "files": [
+      "components/mu/system/core/glide.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-motion"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-held",
+    "name": "Unsaved words",
+    "group": "Shared dependencies",
+    "description": "Words a person wrote, safe until your records have them: a drawer keeps one latest copy of each on this device, from before it is sent until it is taken; useHeld says what was refused after its page had gone, by the page's name, with the way back, Try again or Delete; useLine writes one field of words over what it said when it was begun, and useOver sends a page over the revision it was begun on, so nobody's newer words are written over unasked.",
+    "files": [
+      "components/mu/system/core/held.ts",
+      "components/mu/system/core/held-said.tsx",
+      "components/mu/system/core/held-line.ts",
+      "components/mu/system/core/held-over.ts",
+      "components/mu/system/core/held-draft.ts",
+      "components/mu/system/core/held-once.ts",
+      "components/mu/system/core/held-each.ts"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-action",
+      "core-key",
+      "core-language",
+      "core-motion",
+      "core-toast"
+    ],
+    "packages": []
+  },
+  {
     "id": "core-input",
     "name": "Input",
     "group": "Shared dependencies",
@@ -4443,6 +4533,24 @@
     "requires": [
       "core-tokens",
       "core-motion"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-keys",
+    "name": "Changing keys",
+    "group": "Shared dependencies",
+    "description": "The keys of a heading, when they change with what it says: the one that goes leaves whole, with its words, the one that comes rises in its place, and the others glide to theirs.",
+    "files": [
+      "components/mu/system/core/keys.tsx",
+      "components/mu/system/core/keys.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-glide",
+      "core-input",
+      "core-motion",
+      "core-settle"
     ],
     "packages": []
   },
@@ -4575,6 +4683,22 @@
     "packages": []
   },
   {
+    "id": "core-settle",
+    "name": "Settle",
+    "group": "Shared dependencies",
+    "description": "How the parts of a page move when a person changes something: rows and cards slide to their new places, words change where they stand, and several go one after another down the page.",
+    "files": [
+      "components/mu/system/core/settle.tsx",
+      "components/mu/system/core/settle.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-glide",
+      "core-motion"
+    ],
+    "packages": []
+  },
+  {
     "id": "core-shade",
     "name": "Shade",
     "group": "Shared dependencies",
@@ -4597,6 +4721,25 @@
     ],
     "requires": [
       "core-tokens"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-table-lines",
+    "name": "Table lines",
+    "group": "Shared dependencies",
+    "description": "What a table puts between its rows and under them: a line of 34 that names a group, today's on a sky band; the key at a row's end that opens it in place, and the panel under it; and the foot, where the picked rows' count and keys stand under the card and hold to the window's foot.",
+    "files": [
+      "components/mu/system/core/table-lines.tsx",
+      "components/mu/system/core/table-lines.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-float",
+      "core-icon",
+      "core-key",
+      "core-keys",
+      "core-table-parts"
     ],
     "packages": []
   },
@@ -4639,6 +4782,21 @@
       "core-key",
       "core-unseen",
       "core-language"
+    ],
+    "packages": []
+  },
+  {
+    "id": "core-tints",
+    "name": "Tints",
+    "group": "Shared dependencies",
+    "description": "Eight pale grounds, each with the ink that reads on it, by day and by night: a person's first letter on theirs, at 20, 24, 28 or 36, and the small mark that says how a word came in.",
+    "files": [
+      "components/mu/system/core/tints.tsx",
+      "components/mu/system/core/tints.css"
+    ],
+    "requires": [
+      "core-tokens",
+      "core-avatar"
     ],
     "packages": []
   },

@@ -5,6 +5,7 @@ import type { WordPack } from "../../language";
    never bundled with English. Every key of its English, each {blank} kept. */
 const zhHans = {
   "core-secret-field": {
+    paste: "粘贴",
     show: "显示密钥",
     hide: "隐藏密钥",
     copy: "复制密钥",

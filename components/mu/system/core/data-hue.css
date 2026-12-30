@@ -1,0 +1,40 @@
+/* @mu-release 1.0.0 */
+/* ══ The hue of a series ═══ eight colours a thing keeps wherever it is drawn, each by day and by night, and three for
+   what has none: grey, red (turned away) and pale (a place kept for what isn't there yet). `wrong` is for words beside
+   them: a figure or an answer somebody marked wrong.
+   Pink is for a thing in a drawing or a chart only, never for a key, a ground, a heading or navigation; 3.5 to 1 on the
+   card by day, over 7 by night.
+   Amber is made for a thin line and the words beside it; over a disk or a bar it goes brown, and gold is its colour
+   there. A piece that draws them
+   wears .mu-data on its root. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-data) {
+    --mu-data-mint-day: #2fb07a;
+    --mu-data-mint-night: #86ddb0;
+    --mu-data-coral-day: #f0714f;
+    --mu-data-coral-night: #f58b6e;
+    --mu-data-blue-day: #4f8cf5;
+    --mu-data-blue-night: #6c9ff5;
+    --mu-data-violet-day: #8b6ff2;
+    --mu-data-violet-night: #a68ffa;
+    --mu-data-pink-day: #e0569b;
+    --mu-data-pink-night: #f08dbf;
+    --mu-data-sky-day: #2fa9d8;
+    --mu-data-sky-night: #6cc6e8;
+    --mu-data-amber-day: #c27400;
+    --mu-data-amber-night: #ffbe5c;
+    --mu-data-gold-day: #e39a2d;
+    --mu-data-gold-night: #f5a33b;
+    --mu-data-grey-day: #a9a6ae;
+    --mu-data-grey-night: #6b6774;
+    --mu-data-red-day: #e0352b;
+    --mu-data-red-night: #ff5a4d;
+    --mu-data-wrong-day: #b83a1c;
+    --mu-data-wrong-night: #ff7b70;
+    --mu-data-pale-day: #e6e4ea;
+    --mu-data-pale-night: #35323b;
+  }
+}

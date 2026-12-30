@@ -170,7 +170,7 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Ch
         </span>
       )}
       {note != null && (
-        <span id={`${fid}-hint`} className="mu-check-hint">
+        <span id={`${fid}-hint`} data-slot="checkbox-hint" className="mu-check-hint">
           {note}
         </span>
       )}

@@ -143,7 +143,9 @@ function RadioGroupInner<V extends string>(
     value,
     defaultValue,
     onValueChange,
-    label,
+    "aria-label": said,
+    "aria-labelledby": by,
+    label = said,
     legend,
     hint,
     error,
@@ -213,6 +215,7 @@ function RadioGroupInner<V extends string>(
   const body = (
     <DirectionProvider direction={dir}>
       <Base
+        data-slot="radio-options"
         className="mu-radio-options"
         value={value}
         defaultValue={defaultValue}
@@ -222,7 +225,7 @@ function RadioGroupInner<V extends string>(
         aria-disabled={disabled || undefined}
         required={required}
         aria-label={legend != null ? undefined : label}
-        aria-labelledby={legend != null ? `${uid}-q` : undefined}
+        aria-labelledby={legend != null ? `${uid}-q` : by}
         aria-describedby={cn(hint != null && `${uid}-hint`, error && `${uid}-error`) || undefined}
         aria-invalid={error ? true : undefined}
         onKeyDownCapture={own}
@@ -288,11 +291,11 @@ function RadioGroupInner<V extends string>(
                 aria-describedby={note != null ? `${id}-h` : undefined}
               >
                 {o.lead != null && !panel && (
-                  <span aria-hidden="true" className="mu-radio-lead">
+                  <span aria-hidden="true" data-slot="radio-lead" className="mu-radio-lead">
                     {o.lead}
                   </span>
                 )}
-                <span id={`${id}-l`} className="mu-radio-label">
+                <span id={`${id}-l`} data-slot="radio-label" className="mu-radio-label">
                   {o.label}
                 </span>
                 {panel ? (
@@ -300,12 +303,12 @@ function RadioGroupInner<V extends string>(
                     {TICK}
                   </Radio.Indicator>
                 ) : (
-                  <span aria-hidden="true" className="mu-radio-box" data-size={size}>
+                  <span aria-hidden="true" data-slot="radio-box" className="mu-radio-box" data-size={size}>
                     {dot}
                   </span>
                 )}
                 {note != null && (
-                  <span id={`${id}-h`} className="mu-radio-hint">
+                  <span id={`${id}-h`} data-slot="radio-hint" className="mu-radio-hint">
                     {note}
                   </span>
                 )}
@@ -316,6 +319,7 @@ function RadioGroupInner<V extends string>(
             <label
               key={key}
               htmlFor={id}
+              data-slot="radio-row"
               className={cn("mu-radio-row mu-hit", o.className)}
               data-disabled={off || undefined}
             >
@@ -328,6 +332,7 @@ function RadioGroupInner<V extends string>(
                 nativeButton
                 render={<button type="button" />}
                 inputRef={pinInput()}
+                data-slot="radio-box"
                 className="mu-radio mu-radio-box mu-hit"
                 data-size={size}
                 aria-labelledby={`${id}-l`}
@@ -335,11 +340,11 @@ function RadioGroupInner<V extends string>(
               >
                 {dot}
               </Radio.Root>
-              <span id={`${id}-l`} className="mu-radio-label">
+              <span id={`${id}-l`} data-slot="radio-label" className="mu-radio-label">
                 {o.label}
               </span>
               {note != null && (
-                <span id={`${id}-h`} className="mu-radio-hint">
+                <span id={`${id}-h`} data-slot="radio-hint" className="mu-radio-hint">
                   {note}
                 </span>
               )}

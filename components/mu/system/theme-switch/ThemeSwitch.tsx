@@ -100,6 +100,9 @@ export type ThemeSwitchProps = ThemeSwitchRoot & {
   size?: Exclude<Step, 24>;
   /** Segmented: the words beside the glyphs (the default); false draws the glyphs alone, the words their names. */
   words?: boolean;
+  /** Key: the glyph it shows. `now` (the default), the theme in use; `next`, where a press goes, as its name says (a
+   *  moon by day, a sun by night). */
+  shows?: "now" | "next";
   /** Its words, over the English ones. */
   labels?: Partial<ThemeSwitchLabels>;
 };
@@ -221,6 +224,7 @@ export const ThemeSwitch = forwardRef<HTMLSpanElement, ThemeSwitchProps>(functio
     system = false,
     size = 32,
     words = true,
+    shows = "now",
     labels,
     disabled,
     reason,
@@ -304,7 +308,9 @@ export const ThemeSwitch = forwardRef<HTMLSpanElement, ThemeSwitchProps>(functio
       ? "light"
       : "dark";
   const name = L[TO[next]];
-  const glyph: ReactNode = <Glyphs show={shown} forms={three ? THEME_CHOICES : PAIR} size={size >= 36 ? 16 : 14} />;
+  const glyph: ReactNode = (
+    <Glyphs show={shows === "next" ? next : shown} forms={three ? THEME_CHOICES : PAIR} size={size >= 36 ? 16 : 14} />
+  );
   return (
     <span {...rest} {...root} className={cn("mu-theme-switch", className)}>
       <Tooltip content={disabled && reason ? reason : name}>

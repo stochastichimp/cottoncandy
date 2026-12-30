@@ -346,6 +346,17 @@ export const approvalMisfits = (
     const kind = kinds?.[k];
     return kind != null && !fits(args?.[k], kind);
   });
+/** Whether an ask's yes is only its card's to give: nobody here may give it, it can't be undone (so it is held), a value
+ *  doesn't fit, it moved on since it was read, or it has its answer. A list that approves without opening it offers
+ *  Review instead, and never puts it with others. */
+export const approvalOnlyOpen = (
+  ask: Pick<ApprovalCardProps, "disabled" | "undoable" | "stale" | "state" | "part" | "args" | "kinds">,
+) =>
+  !!ask.disabled ||
+  ask.undoable === false ||
+  !!ask.stale ||
+  (ask.state ?? (ask.part ? approvalOf(ask.part) : "waiting")) !== "waiting" ||
+  approvalMisfits(ask.args, ask.kinds).length > 0;
 /** Whether an ask has more than its row says: facts, a change, what is sent, a check, a box to tick, a key of its own.
  *  One that hasn't never opens: its words are no press, and its quiet key is the no. */
 export const approvalOpens = (
@@ -569,6 +580,8 @@ export type ApprovalCardProps = ApprovalCardRoot & {
   /** An AI SDK tool part: its name and its approval state. Props given beside it win. */
   part?: ApprovalCardPart;
   state?: ApprovalCardState;
+  /** Already on its way from somewhere else (the list, the chat): both keys wait as if pressed here. */
+  busy?: boolean;
   defaultState?: ApprovalCardState;
   onStateChange?: (state: ApprovalCardState) => void;
   /** Approved (pressed, or held to the end), with the `remember` box's state when there is one. A promise keeps the key busy: approved when it resolves; when it
@@ -629,6 +642,17 @@ export function approvalStaleWords(revision: number, labels: Partial<ApprovalCar
   return `${words.staleTitle}${cjk ? "。" : ". "}${fill(words.staleAgain, { n: revision })}`;
 }
 
+const TWICE = 500;
+let last: { el: Element | null; at: number } | undefined;
+/** The next ask often comes where the last one stood (a dock, a page of one): a second press this soon after the last
+ *  one's answer, its card gone, was the last one's, and never answers the next unread. */
+const freshPress = (el: Element | null) => {
+  const at = performance.now();
+  if (last && last.el !== el && !last.el?.isConnected && at - last.at < TWICE) return false;
+  last = { el, at };
+  return true;
+};
+
 export function ApprovalCard({ approvalId, ...props }: ApprovalCardProps) {
   return <Decision key={approvalId ?? props.id} {...props} />;
 }
@@ -653,6 +677,7 @@ function Decision({
   actions,
   part,
   state,
+  busy: away = false,
   defaultState,
   onStateChange,
   onApprove,
@@ -717,7 +742,7 @@ function Decision({
       }),
     { onError: onActionError, words: labels, root },
   );
-  const busy = answer.busy;
+  const busy = answer.busy || away;
   const takeBack = useAction(onUndo, { onError: onActionError, words: labels, root });
   // the key pressed leaves with the parts it stood among: focus that was on the card goes on to Undo (or, with no Undo,
   // to the line that says what was answered), and Undo's goes back to the ask, unless the host has moved it (to the
@@ -752,11 +777,12 @@ function Decision({
   };
   const question = title ?? (part ? spoken(toolName(part)) : null);
   const approve = async () => {
-    if (disabled) return;
+    if (disabled || busy || !freshPress(root.current)) return;
     hold();
     if ((await answer.run("approved")) && said.current !== "stale") set("approved");
   };
   const sendBack = async () => {
+    if (busy || !freshPress(root.current)) return;
     hold();
     if ((await answer.run("declined")) && said.current !== "stale") {
       setEdit(null);
@@ -885,8 +911,9 @@ function Decision({
   }, [blocked]);
   // a stale answer keeps the draft: it stays open on the latest revision, with the words you typed
   const saveAndApprove = async () => {
-    if (disabled || stops !== undefined) return;
+    if (disabled || busy || stops !== undefined) return;
     if (!changed.length) return approve();
+    if (!freshPress(root.current)) return;
     hold();
     if (!(await answer.run("saved", next))) return;
     if (said.current === "stale") return;
@@ -974,6 +1001,7 @@ function Decision({
               aria-labelledby={`${titleId}-${k}`}
               dir="auto"
               value={draft?.text[k] ?? textOf(args?.[k], labels)}
+              readOnly={busy}
               onChange={(e) => {
                 // the words now, read before the update runs (a later key may have moved them)
                 const typed = e.target.value;

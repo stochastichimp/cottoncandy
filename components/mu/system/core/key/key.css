@@ -148,6 +148,12 @@
       inset 0 calc(2px - var(--mu-night) * 1px) 0 var(--mu-key-lit),
       0 1px 2px var(--mu-key-drop);
   }
+  /* on a page of paper it lies flat as the others do, its glyph a step quieter */
+  :where(.mu-screen[data-mu-paper] .mu-key[data-square][data-intent="raised"]) {
+    --mu-key-rim: var(--mu-h-rim, color-mix(in oklab, var(--mu-ink) calc(14% + 7% * var(--mu-night)), transparent));
+    box-shadow: inset 0 0 0 1px var(--mu-key-rim);
+    color: var(--mu-ink-2);
+  }
   :where(.mu-key[data-square]:is([data-size="36"], [data-size="40"])) {
     --mu-key-glyph: var(--mu-icon-lg);
   }
@@ -324,6 +330,18 @@
     transition:
       opacity var(--mu-enter) var(--mu-ease-out) calc(var(--mu-swap-arrive) + var(--mu-key-wait)),
       visibility var(--mu-now) linear;
+  }
+  /* on paper, in its drawers too, one face takes over from the other: down to .35, the next one on from there, so it is never two words on
+     one another and never an empty key */
+  :where(:is(.mu-screen[data-mu-paper], .mu-sheet[data-paper]) .mu-key-face) {
+    --mu-key-go: linear(0, 0.65 33%, 1 33%, 1);
+    --mu-key-come: linear(0, 0 33%, 0.35 33%, 1);
+    transition-duration: calc(var(--mu-enter) * 0.9), var(--mu-now);
+    transition-timing-function: var(--mu-key-go);
+  }
+  :where(:is(.mu-screen[data-mu-paper], .mu-sheet[data-paper]) .mu-key-face[data-on]) {
+    transition-delay: var(--mu-key-wait), var(--mu-now);
+    transition-timing-function: var(--mu-key-come);
   }
   /* fill (opt in): the words take the room between the glyphs, at the start, so the key's whole-pixel width leaves
      its part of a pixel after the words and the glyphs sit on whole pixels at the key's padding (after the faces, so

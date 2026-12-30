@@ -47,7 +47,8 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 import { useAction } from "../core/action";
-import { usePhone } from "../core/float";
+import { useLast, usePhone } from "../core/float";
+import { useEach } from "../core/held-each";
 import { Icon, type IconGlyph } from "../core/icon/Icon";
 import { GripVertical, Plus, X } from "../core/icon/icons";
 import { focusBy } from "../core/input";
@@ -220,7 +221,8 @@ export function PaperPage({
     focusBy(places(lines[Math.min(i, lines.length - 1)])[0]);
   });
   const add = useAction(edit?.onAddLine, { onError: onActionError });
-  const drop = useAction(edit?.onRemoveLine, { onError: onActionError });
+  // each line's own, and the last order put is the one that stands
+  const drop = useEach(edit?.onRemoveLine, { onError: onActionError });
   const addLine = () => {
     wants.current = { among: ids };
     void add.run();
@@ -234,7 +236,7 @@ export function PaperPage({
     const i = ids.indexOf(id);
     return rows[i]?.cells[table?.columns[0]?.id ?? ""] || fill(words.line, { n: i + 1 });
   };
-  const moving = useAction(edit?.onMoveLine, { onError: onActionError });
+  const moving = useLast(useAction(edit?.onMoveLine, { onError: onActionError }), (ids) => ids.join());
   const says = useWords("core-list-grip", LIST_GRIP_LABELS);
   const linesBox = useRef<HTMLDivElement>(null);
   const playing = useRef(false);

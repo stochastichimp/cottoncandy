@@ -98,6 +98,12 @@
     border-radius: max(0px, var(--mu-r-row) - var(--mu-user-menu-seg-in));
   }
 
+  /* the movement row's word, at its end */
+  :where(.mu-user-menu-now) {
+    margin-inline-start: auto;
+    color: var(--mu-ink-3);
+  }
+
   /* the sheet: Theme over its full-width segmented, then the rows */
   :where(.mu-user-menu-theme-block) {
     display: grid;

@@ -33,10 +33,13 @@ import { CopyKey } from "../copy-key/CopyKey";
 import { Field, type FieldProps } from "../field/Field";
 import { useOpen, useValue } from "../float";
 import { Eye, EyeOff } from "../icon/icons";
+import { focusBy } from "../input";
 import { Key } from "../key/Key";
 import { useWords } from "../language";
 
 export type SecretFieldLabels = {
+  /** The key that pastes into an empty field (`paste`). */
+  paste?: string;
   /** The eye key's name while the secret is masked. */
   show?: string;
   /** The eye key's name while it is shown. */
@@ -56,6 +59,7 @@ export type SecretFieldLabels = {
 };
 
 const WORDS: Required<SecretFieldLabels> = {
+  paste: "Paste",
   show: "Show the key",
   hide: "Hide the key",
   copy: "Copy the key",
@@ -88,6 +92,8 @@ export type SecretFieldProps = Omit<
   onFetch?: () => string | PromiseLike<string>;
   /** `false`: no copy key. */
   copy?: boolean;
+  /** While it is empty, a key at its end that pastes what the clipboard holds, in place of the eye. */
+  paste?: boolean;
   /** Its words. */
   labels?: SecretFieldLabels;
 };
@@ -105,6 +111,7 @@ export const SecretField = forwardRef<HTMLInputElement, SecretFieldProps>(functi
     saved,
     onFetch,
     copy = true,
+    paste,
     labels,
     hint,
     error,
@@ -230,10 +237,29 @@ export const SecretField = forwardRef<HTMLInputElement, SecretFieldProps>(functi
         if (saved && !e.target.value && shown) setShown(false);
       }}
       end={
-        <>
-          {eye}
-          {copyKey}
-        </>
+        paste && !kept && text === "" && !off ? (
+          <Key
+            size={24}
+            intent="ghost"
+            className="mu-secret-field-paste"
+            onClick={() => {
+              focusBy(own.current);
+              // a browser that keeps the clipboard to itself: the field has the focus, and the person's own paste does it
+              settle(
+                () => navigator.clipboard.readText(),
+                (t) => setText(t.trim()),
+                () => {},
+              );
+            }}
+          >
+            {L.paste}
+          </Key>
+        ) : (
+          <>
+            {eye}
+            {copyKey}
+          </>
+        )
       }
     />
   );

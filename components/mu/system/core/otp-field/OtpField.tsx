@@ -60,7 +60,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useAction } from "../action";
 import { FieldError, RequiredMark } from "../field/Field";
-import { formatDuration } from "../format";
+import { formatDuration, plainDigits } from "../format";
 import { clearOfKeyboard, composing } from "../input";
 import { Key } from "../key/Key";
 import { fill, useWords } from "../language";
@@ -193,7 +193,10 @@ export const OtpField = forwardRef<HTMLInputElement, OtpFieldProps>(function Otp
   const root = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => input.current as HTMLInputElement);
   const keep = (raw: string) =>
-    (inputMode === "numeric" ? raw.replace(/\D/g, "") : raw.replace(/[^0-9a-z]/gi, "").toUpperCase()).slice(0, length);
+    (inputMode === "numeric"
+      ? plainDigits(raw).replace(/\D/g, "")
+      : raw.replace(/[^0-9a-z]/gi, "").toUpperCase()
+    ).slice(0, length);
   const [valueOwn, setValueOwn] = useState(() => keep(defaultValue));
   const value = keep(valueProp ?? valueOwn);
   const [focused, setFocused] = useState(false);

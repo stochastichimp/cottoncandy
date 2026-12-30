@@ -4,8 +4,9 @@
 /* Two settings rows that hold their own save: a switch and a choice. The new value shows at once and the control says it
    is saving; refused, it is back where it was and the row says so (`failed`) with Try again. One change at a time a row. */
 
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { settle } from "../core/action";
+import { useLatest } from "../core/motion";
 import { Select, SelectItem } from "../core/select/Select";
 import { Switch } from "../core/switch/Switch";
 import { SettingsRow } from "./SettingsRow";
@@ -46,6 +47,39 @@ function useAsked<V>(value: V, save: (value: V) => unknown, onActionError?: (err
     again: () => refused && ask(refused.value),
   };
 }
+
+/** Rows that keep parts of one field of a record (a table's boxes, two switches): `turn(to, send)` sends one after
+ *  another. `to` makes the fields to send of the record with what was kept here before it, also while the record hasn't
+ *  been read again, so a second one never writes a field as it was before the first. */
+export function useInTurn<T extends object>(record: T) {
+  const read = useLatest(record);
+  const last = useRef<Promise<unknown>>(Promise.resolve());
+  // kept, and not yet in the record as it is read
+  const kept = useRef<((record: T) => Partial<T>)[]>([]);
+  const made = () => {
+    const now = kept.current.reduce((was, to) => ({ ...was, ...to(was) }), read.current);
+    if (JSON.stringify(now) === JSON.stringify(read.current)) kept.current = [];
+    return now;
+  };
+  useEffect(() => void (kept.current.length && made()));
+  return <P extends Partial<T>>(to: (record: T) => P, send: (fields: P) => unknown) => {
+    const sent = last.current.then(async () => {
+      if ((await send(to(made()))) === false) throw new Error();
+      kept.current.push(to);
+    });
+    last.current = sent.catch(() => undefined);
+    return sent;
+  };
+}
+
+/** What a person did to a list (`was`, then `now`), to be done to the list as it is by the time it is sent: for
+ *  `useInTurn`, so two names added quickly are both in it. */
+export const listChange =
+  <V,>(was: readonly V[], now: readonly V[]) =>
+  (list: readonly V[]) => [
+    ...list.filter((v) => now.includes(v) || !was.includes(v)),
+    ...now.filter((v) => !was.includes(v)),
+  ];
 
 export type SettingsSwitchRowProps = Common & {
   on: boolean;

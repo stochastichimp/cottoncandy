@@ -44,6 +44,9 @@ function lay(base: Labels | undefined, ...over: (Labels | undefined)[]): Labels 
 
 const Pack = createContext<WordPack | undefined>(undefined);
 
+/** The words of the language on screen, every item's; undefined in English. A part reads its own with useWords. */
+export const usePack = () => useContext(Pack);
+
 /** The app's language for everything below it: `locale` for the figures (a BCP 47 id, "ja", "zh-Hans"), `words` for
  *  the parts. Inside another provider each item's words merge key by key, the inner one winning; left out, the one
  *  above passes through. */

@@ -164,7 +164,12 @@ export const Row = forwardRef<HTMLDivElement, RowProps>(function Row(
         title
       )}
       {description != null && (
-        <span id={(why && !named) || cover ? did : undefined} aria-hidden={named || undefined} className="mu-row-desc">
+        <span
+          id={(why && !named) || cover ? did : undefined}
+          aria-hidden={named || undefined}
+          data-slot="row-desc"
+          className="mu-row-desc"
+        >
           {description}
         </span>
       )}

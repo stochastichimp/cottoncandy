@@ -10,7 +10,7 @@ const ja = {
     transferVerb: "移す",
     transferTitle: "所有権を移す",
     transferLine:
-      "新しいオーナーが請求の支払いを行い、ワークスペースを削除できるようになります。あなたは管理者として残ります。",
+      "新しいオーナーが請求の支払いを行い、ワークスペースを削除できるようになります。自分は管理者として残ります。",
     newOwner: "新しいオーナー",
     ownerPlaceholder: "メンバーを選択",
     transferTo: "{name}に移す",

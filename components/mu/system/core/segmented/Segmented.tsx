@@ -226,7 +226,14 @@ function SegmentedInner<V extends string>(
   const [ready, setReady] = useState(false);
   // under dir="rtl" the arrows mirror: Base UI takes the side from its DirectionProvider, so it is told the page's
   const [dir, setDir] = useState<"ltr" | "rtl">("ltr");
-  useIso(() => setDir(box.current && getComputedStyle(box.current).direction === "rtl" ? "rtl" : "ltr"));
+  // said only when it is another one: beside a picture that moves, a word every frame never lets the page rest
+  const turnTo = () => {
+    const now = box.current && getComputedStyle(box.current).direction === "rtl" ? "rtl" : "ltr";
+    if (now !== dir) setDir(now);
+  };
+  useIso(turnTo, []);
+  // later ones are read when the page has been laid out: never in the middle of a change
+  useEffect(turnTo);
   // the thumb's edges: the chosen option's box, measured within the track (whole, once a finger's shares snap), again
   // on a resize and at once on a restyle
   useIso(() => {
@@ -235,7 +242,11 @@ function SegmentedInner<V extends string>(
     const place = () => {
       snapShares([...el.querySelectorAll<HTMLElement>(":scope > .mu-seg-opt")]);
       const on = el.querySelector<HTMLElement>("[data-checked]");
-      if (!on) return;
+      // nothing chosen (a host that clears it): no thumb is left under the last one
+      if (!on) {
+        for (const p of ["--mu-seg-l", "--mu-seg-r"]) el.style.removeProperty(p);
+        return;
+      }
       const k = drawnAt(el);
       const b = el.getBoundingClientRect();
       const o = on.getBoundingClientRect();
@@ -288,6 +299,7 @@ function SegmentedInner<V extends string>(
               nativeButton
               render={<button type="button" />}
               inputRef={pinInput()}
+              data-slot="segmented-option"
               className="mu-seg-opt mu-hit mu-press"
               data-icon={(o.label != null && o.icon == null) || undefined}
               aria-label={o.label}

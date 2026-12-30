@@ -17,7 +17,8 @@
 
    Its forms: `words` draws the word after the glyph ("Copy", "Copied",
    "Couldn't copy"), the three faces in one cell as wide as the widest, so
-   the key never changes width as it answers; `size` 28 and `intent`
+   the key never changes width as it answers (`still`: only the glyph
+   answers, the word stays Copy and the key is as wide as it); `size` 28 and `intent`
    raised for a key that stands in a row of keys; `tip` names an icon key
    in the core tooltip; `label` is its name at rest when the text is too
    long to say (a message). CopyCode's `wrap` (off by default) wraps a
@@ -79,13 +80,17 @@ export type CopyKeyProps = Omit<ComponentPropsWithoutRef<"button">, "children" |
   source?: RefObject<HTMLElement | null>;
   /** A refused copy, handed back once; never rethrown. */
   onCopyError?: (error: unknown) => void;
-  /** Draws the word after the glyph (Copy, Copied, Couldn't copy), the three in one cell as wide as the widest. */
-  words?: boolean;
+  /** Draws the word after the glyph (Copy, Copied, Couldn't copy), the three in one cell as wide as the widest.
+      `still`: the word stays Copy and only its sign turns into the tick (or the cross), so the key is as wide as that
+      word; its name says Copied. */
+  words?: boolean | "still";
   /** 24 (the default) or 28, a key in a row of 28 keys. */
   size?: Exclude<Exclude<Exclude<Step, 32>, 36>, 40>;
   /** ghost (the default, quiet), raised (a key that stands among raised keys) or solid (the one action of its card, as
    * a key shown once in a well). */
   intent?: "ghost" | "raised" | "solid";
+  /** Its glyph at rest; two sheets by default. */
+  sign?: IconGlyph;
   /** Its name in the core tooltip (an icon key in a row of icon keys). */
   tip?: boolean;
   /** With `disabled`: why it can't copy now ("Wait for the code to finish"), in the key's tip and description. */
@@ -129,6 +134,7 @@ export const CopyKey = forwardRef<HTMLButtonElement, CopyKeyProps>(function Copy
     words,
     size = 24,
     intent = "ghost",
+    sign = Copy,
     tip,
     className,
     onClick,
@@ -174,9 +180,9 @@ export const CopyKey = forwardRef<HTMLButtonElement, CopyKeyProps>(function Copy
   );
   const faces = (
     <span className="mu-copy-key-faces" aria-hidden={words ? undefined : true}>
-      {face("", Copy, words ? idle : undefined)}
-      {face("ok", Check, words ? copied : undefined)}
-      {face("fail", X, words ? failed : undefined)}
+      {face("", sign, words ? idle : undefined)}
+      {face("ok", Check, words === "still" ? idle : words ? copied : undefined)}
+      {face("fail", X, words === "still" ? idle : words ? failed : undefined)}
     </span>
   );
   const shared = {
@@ -193,7 +199,13 @@ export const CopyKey = forwardRef<HTMLButtonElement, CopyKeyProps>(function Copy
       press();
     },
   };
-  const key = words ? <Key {...shared}>{faces}</Key> : <Key {...shared} icon={faces} label={name} />;
+  const key = words ? (
+    <Key {...shared} aria-label={words === "still" && said.is ? name : rest["aria-label"]}>
+      {faces}
+    </Key>
+  ) : (
+    <Key {...shared} icon={faces} label={name} />
+  );
   return (
     <span data-slot="copy-key" data-mu-system="core" className={cn("mu-copy-key", className)} ref={at}>
       {tip && !words ? <Tooltip content={name}>{key}</Tooltip> : key}

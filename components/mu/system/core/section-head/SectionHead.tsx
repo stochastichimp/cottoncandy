@@ -20,7 +20,8 @@
    `heads` makes it the head of something larger, in ink and on that thing's own
    edge: `card` (16/22 at 600, a card of its own beside a page) and `page`
    (30/36, a page's title on the frame above it, 24/28 under 600), with one
-   line of quiet words after it (`note`: a date). */
+   line of quiet words after it (`note`: a date). `news` is what a page has to say, a sentence at 24/28 with a line
+   under it (`line`), an amber dot where it waits for a person (`ask`) and its keys at the end. */
 
 import "../tokens.css";
 import "./section-head.css";
@@ -62,11 +63,18 @@ export type SectionHeadProps = Omit<ComponentPropsWithoutRef<"div">, "children" 
   controls?: string;
   /** After the count: a 24 key (New folder) or a short word. */
   end?: ReactNode;
-  /** What it heads: `group`, rows in a list (the default); `card`, a card beside a page; `page`, a page, on the frame
-   *  above it. The last two have no inset of their own. */
-  heads?: "group" | "card" | "page";
-  /** With `card` or `page`: quiet words after the name ("Thursday 28 January"). They cut before the name does. */
+  /** What it heads: `group`, rows in a list (the default); `card`, a card beside a page; `part`, one part of a card or a
+   *  drawer, a step smaller, its note at the end; `page`, a page, on the frame
+   *  above it; `news`, a page's own sentence, which may take two lines. All but `group` have no inset of their own. */
+  heads?: "group" | "card" | "part" | "page" | "news";
+  /** With `card`, `part` or `page`: quiet words after the name ("Thursday 28 January"). They cut before the name does. */
   note?: ReactNode;
+  /** With `news`: the line under it. */
+  line?: ReactNode;
+  /** With `news`: it waits for a person, an amber dot before it. */
+  ask?: boolean;
+  /** The name drawn your own way (a figure in it that rolls); `name` still says it. */
+  drawn?: ReactNode;
   /** Its heading's level: 3 by default. */
   level?: 1 | 2 | 3 | 4;
   labels?: SectionHeadLabels;
@@ -85,6 +93,9 @@ export const SectionHead = forwardRef<HTMLDivElement, SectionHeadProps>(function
     end,
     heads = "group",
     note,
+    line,
+    ask,
+    drawn,
     level = 3,
     labels,
     className,
@@ -108,6 +119,7 @@ export const SectionHead = forwardRef<HTMLDivElement, SectionHeadProps>(function
       data-mu-system="core"
       data-open={folds ? String(isOpen) : undefined}
       data-heads={heads === "group" ? undefined : heads}
+      data-ask={(ask && heads === "news") || undefined}
       className={cn("mu-section-head", className)}
     >
       <H className="mu-section-head-h">
@@ -130,7 +142,7 @@ export const SectionHead = forwardRef<HTMLDivElement, SectionHeadProps>(function
           </span>
         )}
         <span className="mu-section-head-name" dir="auto">
-          {name}
+          {drawn ?? name}
         </span>
         {count != null && (
           <span className="mu-section-head-count">
@@ -139,12 +151,17 @@ export const SectionHead = forwardRef<HTMLDivElement, SectionHeadProps>(function
           </span>
         )}
       </H>
-      {note != null && heads !== "group" && (
+      {line != null && heads === "news" && <div className="mu-section-head-line">{line}</div>}
+      {note != null && heads !== "group" && heads !== "news" && (
         <span className="mu-section-head-note">
           <bdi>{note}</bdi>
         </span>
       )}
-      {end != null && <span className="mu-section-head-end">{typeof end === "string" ? <bdi>{end}</bdi> : end}</span>}
+      {end != null && (
+        <span data-slot="section-head-end" className="mu-section-head-end">
+          {typeof end === "string" ? <bdi>{end}</bdi> : end}
+        </span>
+      )}
     </div>
   );
 });

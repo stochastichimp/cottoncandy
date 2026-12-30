@@ -41,12 +41,13 @@ import "../../core/tokens.css";
 import "./tasks-block.css";
 import { type ComponentProps, Fragment, type ReactNode, useId, useImperativeHandle, useRef } from "react";
 import { cn } from "@/lib/utils";
-import { useAction } from "../../core/action";
+import { type ActionOptions, useAction } from "../../core/action";
 import { Card } from "../../core/card/Card";
 import { Chip } from "../../core/chip/Chip";
 import { ChipRow, type ChipRowItem } from "../../core/chip-row/ChipRow";
 import { CopyKey } from "../../core/copy-key/CopyKey";
-import { useValue } from "../../core/float";
+import { useLast, useValue } from "../../core/float";
+import { useEach } from "../../core/held-each";
 import { Icon } from "../../core/icon/Icon";
 import { Archive, CloudOff, ListTodo, MessageSquare, RotateCcw } from "../../core/icon/icons";
 import { Key } from "../../core/key/Key";
@@ -230,6 +231,18 @@ const NONE: readonly TasksBlockTask[] = [];
 const NO_CHIPS: readonly ChipRowItem[] = [];
 const glyph = (g: typeof Archive) => <Icon icon={g} size={14} />;
 
+type RowKeyProps = Pick<ComponentProps<typeof Key>, "intent" | "size" | "icon" | "label" | "aria-label" | "className"> &
+  Pick<ActionOptions, "onError" | "root"> & { children?: string; onRun: () => unknown; onDone?: () => void };
+/** One row's own key: it waits for its own answer, and no other row's key waits with it. */
+function RowKey({ onRun, onDone, onError, root, children, ...look }: RowKeyProps) {
+  const act = useAction(onRun, { onError, root });
+  return (
+    <Key {...(look as object)} busy={act.busy} onClick={() => void act.run().then((ok) => ok && onDone?.())}>
+      {children}
+    </Key>
+  );
+}
+
 export function TasksBlock({
   working = NONE,
   waiting = NONE,
@@ -273,10 +286,9 @@ export function TasksBlock({
   const words = useWords("tasks-block", TASKS_BLOCK_LABELS, labels);
   const root = useRef<HTMLElement>(null);
   useImperativeHandle(ref, () => root.current as HTMLElement, []);
-  const open = useAction(onOpen, { onError: onActionError, root });
-  const retry = useAction(onRetryTask, { onError: onActionError, root });
-  const toChat = useAction(onOpenInChat, { onError: onActionError, root });
-  const archive = useAction(onArchive, { onError: onActionError, root });
+  const open = useLast(useAction(onOpen, { onError: onActionError, root }), (t) => t.id);
+  const chat = useLast(useAction(onOpenInChat, { onError: onActionError, root }), (t) => t.id);
+  const row = { onError: onActionError, root };
   const [shown, setShown] = useValue<TasksBlockFilter>(filter, defaultFilter, onFilterChange);
   const [folded, setFolded] = useValue<boolean>(closedOpen, defaultClosedOpen, onClosedOpenChange);
   const [words_, setWords] = useValue<string>(query, defaultQuery, onQueryChange);
@@ -289,15 +301,12 @@ export function TasksBlock({
   const shows = (s: TasksBlockOnly) => !only || only === s;
 
   // archived: the toast says so with Undo (⌘Z), under the page's one region
-  const archiveTask = (t: TasksBlockTask) =>
-    void archive.run(t).then((ok) => {
-      if (ok)
-        toast.add({
-          tone: "ok",
-          title: words.archived,
-          detail: t.title,
-          action: onUnarchive ? { label: words.undo, undo: true, onClick: () => onUnarchive(t) } : undefined,
-        });
+  const archived = (t: TasksBlockTask) =>
+    void toast.add({
+      tone: "ok",
+      title: words.archived,
+      detail: t.title,
+      action: onUnarchive ? { label: words.undo, undo: true, onClick: () => onUnarchive(t) } : undefined,
     });
 
   // a face is 24; a running row with its step line takes 28, a run that failed an ask's 36
@@ -314,7 +323,7 @@ export function TasksBlock({
     current: current === t.id || undefined,
     "aria-expanded": under ? current === t.id : undefined,
     // a failed run with nowhere of its own to open goes to its chat
-    onClick: t.href ? undefined : () => void (t.failure && !onOpen ? toChat : open).run(t),
+    onClick: t.href ? undefined : () => void (t.failure && !onOpen ? chat : open).run(t),
   });
 
   // a working row: A2's 36 row, or with its live step a second line, and how far as a tick bar
@@ -365,15 +374,15 @@ export function TasksBlock({
           onRetryTask &&
           // in one flat list the open task's stands on the page it is open on
           !(even && current === t.id) && (
-            <Key
+            <RowKey
+              {...row}
               size={28}
-              busy={retry.busy}
-              onClick={() => void retry.run(t)}
+              onRun={() => onRetryTask(t)}
               aria-label={`${words.retry}: ${t.title}`}
               className="mu-tasks-block-again"
             >
               {words.retry}
-            </Key>
+            </RowKey>
           )
         }
         {...press(t)}
@@ -424,12 +433,14 @@ export function TasksBlock({
         after={
           onArchive &&
           !searching && (
-            <Key
+            <RowKey
+              {...row}
               intent="ghost"
               size={28}
               icon={glyph(Archive)}
               label={`${words.archive}: ${t.title}`}
-              onClick={() => archiveTask(t)}
+              onRun={() => onArchive(t)}
+              onDone={() => archived(t)}
             />
           )
         }
@@ -657,9 +668,11 @@ export function TasksBlockDetail({
 }: TasksBlockDetailProps) {
   const words = useWords("tasks-block", TASKS_BLOCK_LABELS, labels);
   const root = useRef<HTMLDivElement>(null);
-  const toChat = useAction(onOpenInChat, { onError: onActionError, root });
-  const cancel = useAction(onCancel, { onError: onActionError, root });
-  const retry = useAction(onRetry, { onError: onActionError, root });
+  // each task's own: another one shown while an answer is out has keys that work
+  const says = { onError: onActionError, root };
+  const toChat = useEach(onOpenInChat, says);
+  const cancel = useEach(onCancel, says);
+  const retry = useEach(onRetry, says);
   const again = task.failure && onRetry;
   const H = `h${level}` as "h3";
   return (
@@ -696,19 +709,24 @@ export function TasksBlockDetail({
               size={32}
               intent="solid"
               icon={glyph(RotateCcw)}
-              busy={retry.busy}
+              busy={retry.busyOn(task.id)}
               onClick={() => void retry.run(task)}
             >
               {words.retry}
             </Key>
           )}
           {onOpenInChat && (
-            <Key size={32} icon={glyph(MessageSquare)} busy={toChat.busy} onClick={() => void toChat.run(task)}>
+            <Key
+              size={32}
+              icon={glyph(MessageSquare)}
+              busy={toChat.busyOn(task.id)}
+              onClick={() => void toChat.run(task)}
+            >
               {words.openInChat}
             </Key>
           )}
           {onCancel && !task.failure && (
-            <Key size={32} intent="ghost" busy={cancel.busy} onClick={() => void cancel.run(task)}>
+            <Key size={32} intent="ghost" busy={cancel.busyOn(task.id)} onClick={() => void cancel.run(task)}>
               {words.cancel}
             </Key>
           )}

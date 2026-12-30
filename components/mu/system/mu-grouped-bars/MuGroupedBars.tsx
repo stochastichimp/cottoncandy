@@ -24,7 +24,7 @@
 
 import "../core/tokens.css";
 import "./mu-grouped-bars.css";
-import { type ComponentProps, type CSSProperties, useId, useMemo, useRef } from "react";
+import { type ComponentProps, type CSSProperties, useId, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Card } from "../core/card/Card";
 import {
@@ -54,6 +54,7 @@ import {
 } from "../core/chart";
 import { useWords } from "../core/language";
 import { useLocale } from "../core/locale";
+import { useOpening } from "../core/settle";
 
 export type { ChartTone, Direction, Format, Kpi, Series } from "../core/chart";
 export type MuGroupedBarsLabels = {
@@ -106,6 +107,11 @@ export type MuGroupedBarsProps = Omit<ComponentProps<"figure">, "children" | "ti
   defaultHidden?: number[];
   onHiddenChange?: (hidden: number[]) => void;
   format?: Format;
+  /** A group is the thing its word names: when the data changes it goes to its new place by itself, one that is new
+      grows from the floor and one that is gone sinks into it. Left out, the first group turns into the new first. */
+  follow?: boolean;
+  /** The bars grow from the floor the first time this name is on screen in a visit; left out, they stand. */
+  arrive?: string;
   /** The axis' unit, a template round each tick: "£{v}k" for a chart in thousands of pounds. */
   axis?: string;
   /** The plot's height in px, its axis words not counted (`168`): less, for a chart on a page that has to end in a laptop's window. */
@@ -125,6 +131,10 @@ const NO_SERIES: Series[] = []; // the default: one array, so a chart given none
 const NO_WORDS: string[] = [];
 const NO_KPIS: Kpi[] = [];
 const NO_HIDDEN: number[] = [];
+const NOBODY: Seen[] = [];
+type Seen = { key: string; at: number; hue?: string };
+/* following: a place read before keeps its past; a bar that is new comes from the floor */
+const grown = (old: number[] | undefined, row: number[], i: number) => row.map((v, j) => old?.[j] ?? (i > 1 ? 0 : v));
 const size = (v: number | null | undefined) => (v != null && Number.isFinite(v) ? Math.max(0, v) : 0);
 
 // a bar's body, from its colour to the same taken toward the ink
@@ -157,6 +167,8 @@ export function MuGroupedBars({
   onHiddenChange,
   format,
   axis,
+  follow,
+  arrive,
   height: H = PLOT,
   labels,
   className,
@@ -199,26 +211,36 @@ export function MuGroupedBars({
   // each bar's place in its group: the shown series in order, centred on the group's x; a switched one keeps its last
   // place and closes to nothing
   const place = series.map((_, j) => shown.slice(0, j).filter(Boolean).length);
-  // a bar's width and left from a count of shown series and a place, so both can travel unitless (a new width only
-  // redraws them; it never starts a travel)
-  const wide = (c: number) => Math.max(1, Math.min(BW, (slot * GROUP - GAP * (c - 1)) / c));
-  const left = (i: number, c: number, at: number) => {
-    const b = wide(c);
-    return x(i) - (c * b + (c - 1) * GAP) / 2 + at * (b + GAP);
-  };
-  // each bar's top, and each series' place in its group with the count shown: they travel on a data change
+  // followed, every group ever drawn keeps its own row, with where it stands (or last stood) along the plot, 0 to 1
+  const [seen, setSeen] = useState(NOBODY);
+  const now = ck.map((key, i): Seen => ({ key, at: (i + 0.5) / n, hue: colors?.[i] }));
+  const groups = follow
+    ? [...seen.map((g) => now[ck.indexOf(g.key)] ?? g), ...now.filter(({ key }) => !seen.some((g) => g.key === key))]
+    : now;
+  if (follow && groups.some((g, i) => g.key !== seen[i]?.key || g.at !== seen[i]?.at || g.hue !== seen[i]?.hue))
+    setSeen(groups);
+  // each bar's height, and each series' place in its group with the count shown and a group's share of the plot: they
+  // travel on a data change, unitless, so a new width only redraws them and never starts a travel
   const drawn = useTravel(
     [
-      [k],
+      [k, 1 / Math.max(1, n)],
+      follow ? groups.map((g) => g.at) : NO_HIDDEN,
       ...series.flatMap((s, j) => [
-        Array.from({ length: n }, (_, i) => (shown[j] ? y(size(s.values[i])) : y0)),
+        groups.map(({ key }) => (shown[j] ? y0 - y(size(s.values[ck.indexOf(key)])) : 0)),
         [place[j] ?? 0],
       ]),
     ],
     plot,
+    false,
+    follow ? grown : true,
+    follow,
   );
-  const kd = drawn[0]?.[0] ?? k;
-  const bd = wide(kd);
+  useOpening(plot, arrive, "[data-mark]", w > 0);
+  const [kd = k, share = 0] = drawn[0] ?? [];
+  const bd = Math.max(1, Math.min(BW, ((follow ? pw * share : slot) * GROUP - GAP * (kd - 1)) / kd));
+  // a bar's left, from its group's middle and its series' place
+  const left = (i: number, at: number) =>
+    (follow ? pw * (drawn[1]?.[i] ?? 0) : x(i)) - (kd * bd + (kd - 1) * GAP) / 2 + at * (bd + GAP);
   const reading = act != null && act >= 0 && act < n ? act : null;
   const read = useReading(n, nearX(n, x), reading, setAct);
   const [said, words] =
@@ -273,8 +295,8 @@ export function MuGroupedBars({
                 <>
                   <AxisY ticks={sc.ticks} y={y} width={w} plot={pw} word={axisUnit(axis, loc)} />
                   {series.map((s, j) => {
-                    const tops = drawn[2 * j + 1] ?? [];
-                    const at = drawn[2 * j + 2]?.[0] ?? place[j] ?? 0;
+                    const tall = drawn[2 * j + 2] ?? [];
+                    const at = drawn[2 * j + 3]?.[0] ?? place[j] ?? 0;
                     return (
                       <g
                         key={sk[j]}
@@ -282,13 +304,14 @@ export function MuGroupedBars({
                         style={{ "--mu-c": toneOf(s, j) } as CSSProperties}
                       >
                         <Fill id={`${uid}g${j}`} />
-                        {tops.map((t, i) => {
-                          if (y0 - t < 0.5) return null;
-                          const bx = left(i, kd, at);
+                        {tall.map((h, i) => {
+                          if (h < 0.5) return null;
+                          const t = y0 - h;
+                          const bx = left(i, at);
                           const id = `${uid}c${j}x${i}`;
-                          const own = s.tone === "was" ? undefined : colors?.[i];
+                          const own = s.tone === "was" ? undefined : groups[i]?.hue;
                           return (
-                            <g key={ck[i]} style={own ? ({ "--mu-c": own } as CSSProperties) : undefined}>
+                            <g key={groups[i]?.key} style={own ? ({ "--mu-c": own } as CSSProperties) : undefined}>
                               {own && <Fill id={`${uid}g${j}x${i}`} />}
                               <clipPath id={id}>
                                 {/* the bar's top corners rounded (rx reads the mark corner); it runs past the base
@@ -302,7 +325,7 @@ export function MuGroupedBars({
                                 x={bx}
                                 y={t}
                                 width={bd}
-                                height={y0 - t}
+                                height={h}
                               />
                             </g>
                           );
@@ -318,6 +341,7 @@ export function MuGroupedBars({
             <>
               <AxisX
                 steps={things && "all"}
+                follow={follow}
                 words={xw.map((i) => [categories[i] ?? "", pw ? x(i) / pw : 0.5] as [string, number])}
                 width={pw}
               />

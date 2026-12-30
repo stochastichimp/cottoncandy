@@ -11,7 +11,7 @@
    and accents set aside; a rule not yet filled in picks every row. */
 
 import { addDays, addMonths, addWeeks, type Day, dateOf, dayOf, inSpan, isDay, parseDay, today } from "./dates";
-import { foldText, formatDate, formatNumber, type Plural, plural } from "./format";
+import { foldText, formatDate, formatNumber, type Plural, plural, wordKey } from "./format";
 
 export type FilterKind = "text" | "number" | "date" | "choice" | "choices" | "flag";
 export type FilterOp =
@@ -91,7 +91,6 @@ const endsOf = (v: unknown) => {
   const r = (v ?? {}) as FilterRange<unknown>;
   return [r.from, r.to] as const;
 };
-const gap = (x: unknown) => x === undefined || x === null || x === "" || Number.isNaN(x);
 // a value fit for its field: a day for a date, a number for a number
 const fits = (f: FilterField, x: unknown) =>
   f.kind === "date" ? dayIn(x) !== null : f.kind === "number" ? !Number.isNaN(num(x)) : true;
@@ -104,7 +103,7 @@ export function ruleReady(rule: FilterRule, fields: readonly FilterField[]) {
   const v = rule.value;
   if (rule.op === "inRange") {
     if (!v || typeof v !== "object" || Array.isArray(v)) return false;
-    const ends = endsOf(v).filter((x) => !gap(x));
+    const ends = endsOf(v).filter((x) => !blank(x));
     return ends.length > 0 && ends.every((x) => fits(f, x));
   }
   if (rule.op === "inLast" || rule.op === "inNext") {
@@ -112,7 +111,7 @@ export function ruleReady(rule: FilterRule, fields: readonly FilterField[]) {
     return Number.isInteger(n) && (n as number) > 0;
   }
   if (f.kind === "flag") return typeof v === "boolean";
-  return !blank(v) && (f.kind === "date" || f.kind === "number" ? fits(f, v) : true);
+  return !blank(v) && fits(f, v);
 }
 
 function test<R>(row: R, rule: FilterRule, f: FilterField<R>, now: Day): boolean {
@@ -122,29 +121,24 @@ function test<R>(row: R, rule: FilterRule, f: FilterField<R>, now: Day): boolean
   if (op === "filled") return !blank(got);
   switch (f.kind) {
     case "text": {
+      if (op === "is" || op === "isNot") return (wordKey(got) === wordKey(value)) === (op === "is");
       const a = fold(got);
       const b = fold(value);
       return op === "has"
         ? a.includes(b)
         : op === "hasNot"
           ? !a.includes(b)
-          : op === "is"
-            ? a === b
-            : op === "isNot"
-              ? a !== b
-              : op === "starts"
-                ? a.startsWith(b)
-                : a.endsWith(b);
+          : op === "starts"
+            ? a.startsWith(b)
+            : a.endsWith(b);
     }
     case "number": {
       const a = num(got);
       if (op === "isNot") return a !== num(value);
       if (Number.isNaN(a)) return false;
       if (op === "inRange") {
-        const [lo, hi] = endsOf(value).map((x) => (gap(x) ? Number.NaN : num(x)));
-        return (
-          (Number.isNaN(lo as number) || a >= (lo as number)) && (Number.isNaN(hi as number) || a <= (hi as number))
-        );
+        const [lo = -Infinity, hi = Infinity] = endsOf(value).map((x) => (blank(x) ? undefined : num(x)));
+        return a >= lo && a <= hi;
       }
       const b = num(value);
       return op === "is" ? a === b : op === "under" ? a < b : op === "over" ? a > b : op === "atMost" ? a <= b : a >= b;
@@ -153,7 +147,7 @@ function test<R>(row: R, rule: FilterRule, f: FilterField<R>, now: Day): boolean
       const a = dayIn(got);
       if (!a) return false;
       if (op === "inRange") {
-        const [from, to] = endsOf(value).map((x) => (gap(x) ? undefined : (dayIn(x) ?? undefined)));
+        const [from, to] = endsOf(value).map((x) => (blank(x) ? undefined : (dayIn(x) ?? undefined)));
         return inSpan(a, from, to);
       }
       if (op === "inLast") return inSpan(a, lastSpan(now, value as FilterSpan), now);
@@ -314,7 +308,7 @@ export function rulesToWords(
           : (f.options?.find((o) => o.value === x)?.label ?? String(x));
     if (r.op === "inRange") {
       const [lo, hi] = endsOf(v);
-      return gap(lo) ? one(hi) : gap(hi) ? one(lo) : beside(one(lo), W.to, one(hi));
+      return blank(lo) ? one(hi) : blank(hi) ? one(lo) : beside(one(lo), W.to, one(hi));
     }
     return list(v)
       .map(one)
@@ -329,7 +323,7 @@ export function rulesToWords(
       if (r.op === "inRange") {
         const [lo, hi] = endsOf(r.value);
         const date = f.kind === "date";
-        op = gap(lo) ? (date ? W.onOrBefore : W.atMost) : gap(hi) ? (date ? W.onOrAfter : W.atLeast) : op;
+        op = blank(lo) ? (date ? W.onOrBefore : W.atMost) : blank(hi) ? (date ? W.onOrAfter : W.atLeast) : op;
       }
       return [`${f.label} ${opWithValue(op, valueWords(f, r))}`];
     });
@@ -376,30 +370,34 @@ const lex = (text: string) => {
     out.push({ text: m[1], at: m.index + m[0].length - m[1].length });
   return out;
 };
-const unquote = (v: string) => v.replace(/"/g, "");
+// what quotes hold is the words themselves, a quote among them written twice ("Monitor 27""")
+const unquote = (v: string) => v.replace(/"((?:[^"]|"")*)"?/g, (_, held: string) => held.replace(/""/g, '"'));
+// values with a mark between them; one inside quotes is a value's own
+const splitAt = (v: string, mark: string) => v.split(new RegExp(`[${mark}](?=(?:[^"]*"[^"]*")*[^"]*$)`)).map(unquote);
 const span = (v: string): FilterSpan | null => {
   const m = /^(\d+)([dwm])$/.exec(v);
   return m ? { n: Number(m[1]), unit: m[2] === "d" ? "day" : m[2] === "w" ? "week" : "month" } : null;
 };
-const FLIP: Partial<Record<FilterOp, FilterOp>> = {
-  has: "hasNot",
-  hasNot: "has",
-  is: "isNot",
-  isNot: "is",
-  empty: "filled",
-  filled: "empty",
-  under: "atLeast",
-  atLeast: "under",
-  over: "atMost",
-  atMost: "over",
-  anyOf: "noneOf",
-  noneOf: "anyOf",
-};
-
+// each operator beside the one that says the other thing
+const PAIRS = [
+  "has",
+  "hasNot",
+  "is",
+  "isNot",
+  "empty",
+  "filled",
+  "under",
+  "atLeast",
+  "over",
+  "atMost",
+  "anyOf",
+  "noneOf",
+];
 /** Typed words to a group, and where they go wrong: `status:open,blocked due:-7d -owner:* points:>3 (a or b)`.
  *  A space is "and", `or` is "or", brackets group, `-` before a term turns it round; `name:*` is filled, `-name:*` empty.
- *  Text: `word` has it, `=word` is it, `word*` starts with it, `*word` ends with it; quotes keep spaces. Numbers and
- *  days: `5`, `>5`, `>=5`, `<5`, `<=5`, `3..8`; a day also `-7d` (the last 7 days), `+2w` (the next 2 weeks), `1m`.
+ *  Text: `word` has it, `=word` is it, `word*` starts with it, `*word` ends with it; quotes keep spaces and marks, and a
+ *  quote inside them is typed twice (`="Monitor 27"""`). Numbers and days: `5`, `>5`, `>=5`, `<5`, `<=5`, `3..8`; a day
+ *  also `-7d` (the last 7 days), `+2w` (the next 2 weeks), `1m`.
  *  Choices: `a,b` (any of them), `a+b` (all of them, on a field that holds many). Flags: `yes` or `no`. */
 export function parseQuery(text: string, fields: readonly FilterField[], options: QueryOptions = {}) {
   const W = { ...QUERY_WORDS, ...options.words };
@@ -411,8 +409,9 @@ export function parseQuery(text: string, fields: readonly FilterField[], options
     return null;
   };
   const byName = (name: string) => {
-    const n = fold(name).replace(/[\s_-]/g, "");
-    return fields.find((f) => fold(f.id).replace(/[\s_-]/g, "") === n || fold(f.label).replace(/[\s_-]/g, "") === n);
+    const key = (words: string) => fold(words).replace(/[\s_-]/g, "");
+    const n = key(name);
+    return fields.find((f) => f.id === name) ?? fields.find((f) => key(f.id) === n || key(f.label) === n);
   };
   const term = (t: Token): FilterRule | FilterGroup | null => {
     let raw = t.text;
@@ -430,36 +429,31 @@ export function parseQuery(text: string, fields: readonly FilterField[], options
     if (!f) return fail(t, W.noField.replace("{name}", raw.slice(0, colon)));
     const v = raw.slice(colon + 1);
     const bad = () => fail(t, W.badValue.replace("{field}", f.label).replace("{value}", unquote(v)));
+    const put = (op: FilterOp, value?: unknown): FilterRule => ({ field: f.id, op, value });
     let rule: FilterRule | null = null;
     if (v === "*") rule = { field: f.id, op: "filled" };
     else if (f.kind === "text") {
       // the marks count only outside quotes, so a quoted "=x" or "x*" is the words themselves
       const op: FilterOp =
-        v[0] === "="
-          ? "is"
-          : v.length > 1 && v.endsWith("*") && v[0] !== "*"
-            ? "starts"
-            : v.length > 1 && v[0] === "*" && !v.endsWith("*")
-              ? "ends"
-              : "has";
-      rule = { field: f.id, op, value: unquote(op === "has" ? v : op === "starts" ? v.slice(0, -1) : v.slice(1)) };
+        v[0] === "=" ? "is" : v.startsWith("*") === v.endsWith("*") ? "has" : v[0] === "*" ? "ends" : "starts";
+      rule = put(op, unquote(op === "has" ? v : op === "starts" ? v.slice(0, -1) : v.slice(1)));
     } else if (f.kind === "flag") {
       const w = fold(v);
-      rule = /^(yes|true|1)$/.test(w)
-        ? { field: f.id, op: "is", value: true }
-        : /^(no|false|0)$/.test(w)
-          ? { field: f.id, op: "is", value: false }
-          : null;
-      if (rule && not) return { ...rule, value: !rule.value };
+      const yes = truth(w);
+      if (yes || /^(no|false|0)$/.test(w)) return put("is", yes !== not);
     } else if (f.kind === "choice" || f.kind === "choices") {
-      const all = f.kind === "choices" && v.includes("+");
-      const picked = unquote(v)
-        .split(all ? "+" : ",")
-        .map((w) => {
-          const o = f.options?.find((x) => fold(x.value) === fold(w) || fold(x.label) === fold(w));
-          return o ? o.value : f.options ? null : w;
-        });
-      rule = picked.every((p) => p !== null) ? { field: f.id, op: all ? "allOf" : "anyOf", value: picked } : null;
+      const several = f.kind === "choices" ? splitAt(v, "+") : [];
+      const all = several.length > 1;
+      const picked = (all ? several : splitAt(v, ",")).map((w) => {
+        // the value itself first, then its words, then either with its marks set aside
+        const by = (key: "value" | "label", as: (x: string) => string) => f.options?.find((x) => as(x[key]) === as(w));
+        const o = [String, wordKey, fold].reduce<ReturnType<typeof by>>(
+          (got, as) => got ?? by("value", as) ?? by("label", as),
+          undefined,
+        );
+        return o ? o.value : f.options ? null : w;
+      });
+      rule = picked.every((p) => p !== null) ? put(all ? "allOf" : "anyOf", picked) : null;
     } else {
       const one = (w: string) => {
         if (f.kind === "number") return Number.isFinite(Number(w)) && w !== "" ? Number(w) : null;
@@ -469,31 +463,21 @@ export function parseQuery(text: string, fields: readonly FilterField[], options
       const body = m[2] ?? "";
       const range = body.split("..");
       const rel = f.kind === "date" && !m[1] && /^[+-]/.test(body) ? span(body.slice(1)) : null;
-      if (rel) rule = { field: f.id, op: body.startsWith("-") ? "inLast" : "inNext", value: rel };
+      if (rel) rule = put(body[0] === "-" ? "inLast" : "inNext", rel);
       else if (range.length === 2 && !m[1]) {
-        const [lo, hi] = range.map((w) => (w ? one(w) : undefined));
-        if (lo !== null && hi !== null)
-          rule =
-            lo === undefined && hi === undefined ? null : { field: f.id, op: "inRange", value: { from: lo, to: hi } };
+        const [from, to] = range.map((w) => (w ? one(w) : undefined));
+        if (from !== null && to !== null && range.some(Boolean)) rule = put("inRange", { from, to });
       } else {
         const x = one(body);
+        const op = OPS[f.kind].find((o) => !m[1] || SIGN[o] === m[1]);
         // a day on or after (or before) is a range open at one end, so the day itself is in it
-        if (x !== null && f.kind === "date" && (m[1] === ">=" || m[1] === "<="))
-          rule = { field: f.id, op: "inRange", value: m[1] === ">=" ? { from: x } : { to: x } };
-        else {
-          const ops =
-            f.kind === "number"
-              ? { "": "is", ">": "over", ">=": "atLeast", "<": "under", "<=": "atMost" }
-              : { "": "on", ">": "after", "<": "before" };
-          const op = ops[(m[1] ?? "") as keyof typeof ops] as FilterOp | undefined;
-          if (x !== null && op) rule = { field: f.id, op, value: x };
-        }
+        if (x !== null) rule = op ? put(op, x) : put("inRange", m[1] === ">=" ? { from: x } : { to: x });
       }
     }
     if (!rule) return bad();
     if (!not) return rule;
-    const flipped = FLIP[rule.op];
-    return flipped ? { ...rule, op: flipped } : bad();
+    const flipped = PAIRS[PAIRS.indexOf(rule.op) ^ 1];
+    return flipped ? { ...rule, op: flipped as FilterOp } : bad();
   };
   const isOr = (t?: Token) => !!t && (fold(t.text) === fold(W.or) || t.text === "|");
   const group = (match: "all" | "any", rules: (FilterRule | FilterGroup)[]): FilterRule | FilterGroup =>
@@ -529,60 +513,51 @@ export function parseQuery(text: string, fields: readonly FilterField[], options
   return { group: "field" in top ? { match: "all" as const, rules: [] } : top, errors };
 }
 
+// what stands before a typed value
+const SIGN: Partial<Record<FilterOp, string>> = {
+  is: "=",
+  isNot: "=",
+  ends: "*",
+  under: "<",
+  before: "<",
+  over: ">",
+  after: ">",
+  atMost: "<=",
+  atLeast: ">=",
+};
 /** A group as typed words, the way parseQuery reads them back (with the same `words`, its "or" among them). */
 export function queryOf(group: FilterGroup, fields: readonly FilterField[], words: QueryWords = {}): string {
   const or = words.or ?? QUERY_WORDS.or;
-  // quoted when it holds a space, a bracket or a quote, or would read as a mark (=, a * at either end)
-  const q = (w: unknown) => (/[\s()"]|^[=*]|\*$/.test(String(w)) ? `"${String(w).replace(/"/g, "")}"` : String(w));
+  // quoted when it holds a space, a bracket, a quote or a mark that stands between choices, or would read as a mark (=,
+  // a * at either end); a quote of its own is written twice
+  const q = (w: unknown) => (/[\s()",+]|^[=*]|\*$/.test(String(w)) ? `"${String(w).replace(/"/g, '""')}"` : String(w));
   const one = (r: FilterRule): string => {
     const f = fields.find((x) => x.id === r.field);
     if (!f || !ruleReady(r, fields)) return "";
-    const v = r.value;
-    const at = (val: string, not = false) => `${not ? "-" : ""}${f.id}:${val}`;
-    switch (r.op) {
-      case "filled":
-        return at("*");
-      case "empty":
-        return at("*", true);
-      case "has":
-      case "hasNot":
-        return at(q(v), r.op === "hasNot");
-      case "is":
-      case "isNot":
-        return f.kind === "flag" ? at(v ? "yes" : "no") : at(f.kind === "text" ? `=${q(v)}` : q(v), r.op === "isNot");
-      case "starts":
-        return at(`${q(v)}*`);
-      case "ends":
-        return at(`*${q(v)}`);
-      case "under":
-      case "over":
-      case "atMost":
-      case "atLeast":
-      case "before":
-      case "after": {
-        const sign = { under: "<", over: ">", atMost: "<=", atLeast: ">=", before: "<", after: ">" }[r.op];
-        return at(`${sign}${q(v)}`);
-      }
-      case "inRange": {
-        const [lo, hi] = endsOf(v);
-        const end = (x: unknown) => (gap(x) ? "" : String(x));
-        return at(`${end(lo)}..${end(hi)}`);
-      }
-      case "inLast":
-      case "inNext": {
-        const s = v as FilterSpan;
-        return at(`${r.op === "inLast" ? "-" : "+"}${s.n}${s.unit[0]}`);
-      }
-      case "on":
-        return at(q(v));
-      default:
-        return at(
-          list(v)
-            .map(q)
-            .join(r.op === "allOf" ? "+" : ","),
-          r.op === "noneOf",
-        );
-    }
+    const { op } = r;
+    // a day is written as one, however the host holds it
+    const plain = (x: unknown) => (f.kind === "date" ? (dayIn(x) ?? x) : x);
+    const v = plain(r.value);
+    const { n, unit } = (v ?? {}) as FilterSpan;
+    const value =
+      op === "filled" || op === "empty"
+        ? "*"
+        : op === "inRange"
+          ? endsOf(v)
+              .map((x) => (blank(x) ? "" : plain(x)))
+              .join("..")
+          : op === "inLast" || op === "inNext"
+            ? `${op === "inLast" ? "-" : "+"}${n}${unit[0]}`
+            : f.kind === "flag"
+              ? v
+                ? "yes"
+                : "no"
+              : (SIGN[f.kind === "text" || !/^is/.test(op) ? op : "on"] ?? "") +
+                list(v)
+                  .map(q)
+                  .join(op === "allOf" ? "+" : ",") +
+                (op === "starts" ? "*" : "");
+    return `${/^(empty|hasNot|isNot|noneOf)$/.test(op) ? "-" : ""}${f.id.replace(/\s/g, "_")}:${value}`;
   };
   const say = (g: FilterGroup, inner: boolean): string => {
     const parts = g.rules.map((r) => (isGroup(r) ? say(r, true) : one(r))).filter(Boolean);

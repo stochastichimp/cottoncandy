@@ -35,7 +35,7 @@ import { AvatarUpload, type AvatarUploadLabels, type AvatarUploadPicture } from 
 import { Banner } from "../../banner/Banner";
 import { Card } from "../../core/card/Card";
 import { Field } from "../../core/field/Field";
-import { useValue } from "../../core/float";
+import { useDraft } from "../../core/held-draft";
 import { Icon } from "../../core/icon/Icon";
 import { CloudOff } from "../../core/icon/icons";
 import { fill, useWords } from "../../core/language";
@@ -241,7 +241,14 @@ export function WorkspaceGeneralBlock({
   const words = useWords("workspace-general-block", WORKSPACE_GENERAL_BLOCK_LABELS, labels);
   const root = useRef<HTMLElement>(null);
   useImperativeHandle(ref, () => root.current as HTMLElement, []);
-  const [held, setHeld] = useValue(draft, defaultDraft, onDraftChange);
+  // what was typed stays with its own workspace, and a field that is saved is no longer a change
+  const [held, setHeld, send] = useDraft<WorkspaceGeneralBlockFields>({
+    of: workspace.id,
+    saved: workspace,
+    draft,
+    defaultDraft,
+    onDraftChange,
+  });
 
   // what each field shows (the draft, else as saved), and the fields changed
   const shown: WorkspaceGeneralBlockFields = {
@@ -375,7 +382,7 @@ export function WorkspaceGeneralBlock({
         {!readOnly && (
           <SaveBar
             count={count}
-            onSave={onSave && (() => onSave(changes))}
+            onSave={onSave && (() => send(changes, () => onSave(changes)))}
             onDiscard={() => setHeld(NO_DRAFT)}
             disabled={!!addressError}
             reason={addressError ? words.takenReason : undefined}

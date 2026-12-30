@@ -25,7 +25,7 @@ const ja = {
     more: "残りを開いて、確認、変更、差し戻しができます",
     fold: "1行にたたむ",
     yesTo: "{title}を{verb}",
-    cameAs: "{value}は{got}で届きました",
+    cameAs: "{value}は{got}です",
     andMore: "ほか{n}件",
     saveAndApprove: "保存して承認",
     approveRevision: "バージョン{n}を承認",

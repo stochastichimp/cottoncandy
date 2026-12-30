@@ -24,6 +24,9 @@
   :where(.mu-plate[data-size="32"]) {
     --mu-plate-size: var(--mu-size-md);
   }
+  :where(.mu-plate[data-size="36"]) {
+    --mu-plate-size: var(--mu-size-lg);
+  }
   :where(.mu-plate[data-tone="ok"]) {
     color: var(--mu-mint);
   }
@@ -54,7 +57,7 @@
     font-weight: var(--mu-weight-semibold);
     animation: none;
   }
-  :where(.mu-plate[data-hue][data-size="32"]) {
+  :where(.mu-plate[data-hue]:is([data-size="32"], [data-size="36"])) {
     border-radius: var(--mu-r-cap-md);
     font-size: var(--mu-text-md);
   }
@@ -68,7 +71,7 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  :where(.mu-plate[data-hue][data-size="32"]) :where(svg) {
+  :where(.mu-plate[data-hue]:is([data-size="32"], [data-size="36"])) :where(svg) {
     width: var(--mu-icon-md);
     height: var(--mu-icon-md);
   }

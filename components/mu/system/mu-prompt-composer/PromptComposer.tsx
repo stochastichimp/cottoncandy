@@ -24,7 +24,8 @@
    reached), the keys hold and say why, and so does a quiet line under the
    card. While the link isn't online (`connection`), the words stay where
    they are: a send is held, not lost, the line under the card says where
-   the link is, and a held send goes by itself once the link is back.
+   the link is, and a held send goes by itself once the link is back, as
+   it was sent: what is written meanwhile stays for the next one.
 
    Opt-in, each left out by default: an item at the line's start (`start`,
    an agent picker say), the context meter (the core ring at 20 in a ghost
@@ -213,6 +214,13 @@ export type PromptComposerProps = ComposerRoot & {
 
 let seq = 0;
 const nextId = () => `file-${++seq}`;
+/** A file that can go: one with no state is ready, as its chip shows it. */
+const isReady = (a: ComposerAttachment) => (a.state ?? "ready") === "ready";
+/** What is left in the field once `gone` has left it: what was typed on after it, or other words altogether. */
+const leftOf = (now: string, gone: string) => {
+  const on = now.startsWith(gone) ? now.slice(gone.length) : now;
+  return /^\S/.test(on) ? now : on.trimStart();
+};
 const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 /** Bytes in words: "2 kB", "1.4 MB" (in `at`, a locale of its own; left out, the page's): the core's formatBytes. */
 export const fileSize = (bytes: number, at?: string) => formatBytes(bytes, at);
@@ -308,6 +316,7 @@ export function PromptComposer({
   const [ownText, setOwnText] = useState(defaultValue);
   const text = value ?? ownText;
   const setText = (t: string) => {
+    said.current = t;
     if (value === undefined) setOwnText(t);
     onValueChange?.(t);
   };
@@ -316,7 +325,7 @@ export function PromptComposer({
   const atts: ComposerAttachment[] = attachments ? [...attachments] : ownAtts;
   // the latest list, for uploads that finish after a render
   const live = useRef(atts);
-  // and the latest words, for a send that fails after more was typed
+  // and the latest words, for a send that fails at once or after more was typed
   const said = useRef(text);
   useIso(() => {
     live.current = atts;
@@ -403,31 +412,35 @@ export function PromptComposer({
 
   const words = text.trim();
   const going = atts.some((a) => a.state === "uploading");
-  const ready = !disabled && !going && (words.length > 0 || atts.some((a) => a.state === "ready"));
-  // something to send, now or once its uploads land: a held send waits for these, and is let go only with nothing left
-  const pending = words.length > 0 || atts.some((a) => a.state === "ready" || a.state === "uploading");
+  const ready = !disabled && !going && (words.length > 0 || atts.some(isReady));
+  // something to send: a held send is let go only with nothing left
+  const pending = words.length > 0 || atts.some((a) => isReady(a) || a.state === "uploading");
   const stopping = busy && words.length === 0 && atts.length === 0;
   // the link: anything but online holds a send (the words stay), and a held send goes once it is back
   const link = connection === undefined || connection === "online" ? null : connection;
-  const [held, setHeld] = useState(false);
+  const [held, setHeld] = useState<{ text: string; atts: ComposerAttachment[] } | null>(null);
   const why = disabled ? reason : link ? (held && link !== "blocked" ? labels.held : labels[link]) : undefined;
 
   // a refused send: the line under the card says so until the next send or keystroke
   const [failed, setFailed] = useState(false);
   const send = () => {
-    if (!ready) return;
-    if (link) {
-      setHeld(true);
-      return;
-    }
-    setHeld(false);
+    if (!ready || held) return;
+    const now = { text, atts: live.current };
+    if (link) setHeld(now);
+    else go(now);
+  };
+  // it leaves the box as it was sent; what was written or attached since is the next one's
+  const go = (sent: { text: string; atts: ComposerAttachment[] }) => {
+    setHeld(null);
     setFailed(false);
-    const was = { text, atts: live.current };
-    const ok = was.atts.filter((a) => a.state === "ready");
-    setText("");
-    setAtts([]);
+    const its = (a: ComposerAttachment) => sent.atts.some((x) => x.id === a.id);
+    const was = { text: sent.text, atts: live.current.filter(its) };
+    const ok = was.atts.filter(isReady);
+    if (!was.text.trim() && !ok.length) return;
+    setText(leftOf(said.current, was.text));
+    setAtts(live.current.filter((a) => !its(a)));
     settle(
-      () => onSend?.(words, ok, { when: busy ? queue : "now" }),
+      () => onSend?.(was.text.trim(), ok, { when: busy ? queue : "now" }),
       () => {
         // sent: its uploads are done with; a sent image's thumb stays good (the message may show it) until the box goes
         for (const a of was.atts) aborts.current.delete(a.id);
@@ -443,19 +456,18 @@ export function PromptComposer({
     );
   };
 
-  // the link is back: a held send goes, as it was when it was held (words typed since go with it)
-  const sendRef = useRef(send);
-  // the newest send, kept after each draw (never during it); it runs before the effect below
+  // the link is back: a held send goes, as it was when it was held
+  const goRef = useRef(go);
+  // the newest one, kept after each draw (never during it); it runs before the effect below
   useEffect(() => {
-    sendRef.current = send;
+    goRef.current = go;
   });
-  // it waits for everything a send needs: the link, the box unlocked (a lock while held keeps the hold, and it goes
-  // once unlocked) and its uploads landed (a file attached while held joins it)
+  // it waits for the link, and for the box unlocked (a lock while held keeps the hold, and it goes once unlocked)
   useEffect(() => {
-    if (!link && held && ready) sendRef.current();
-  }, [link, held, ready]);
+    if (!link && held && !disabled) goRef.current(held);
+  }, [link, held, disabled]);
   // nothing left to send (it was cleared or taken back): nothing is held
-  if (held && !pending && !disabled) setHeld(false);
+  if (held && !pending && !disabled) setHeld(null);
 
   const keys = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     // a key a list over the box took (composer-menu) is not the box's
@@ -516,7 +528,7 @@ export function PromptComposer({
       data-drop={over || undefined}
       data-disabled={disabled || undefined}
       data-connection={connection}
-      data-held={held || undefined}
+      data-held={!!held || undefined}
       data-layout={layout === "stacked" ? "stacked" : undefined}
       data-width={width}
       {...rest}
@@ -688,7 +700,7 @@ export function PromptComposer({
               label={labels.send}
               // off with its reason while locked, or once a send is held for the link (the line under the card says
               // it too, so a tap on touch reads it there); until there are words, plainly off
-              disabled={disabled || held}
+              disabled={disabled || !!held}
               reason={why}
               aria-disabled={!ready || undefined}
               onClick={send}

@@ -80,6 +80,8 @@ export type SliderProps = Omit<ComponentPropsWithoutRef<"div">, "defaultValue" |
   max?: number;
   /** One arrow's move; Shift+arrow moves ten of them. */
   step?: number;
+  /** A smaller step while the hand holds it; let go, it lands on a whole `step`. */
+  fine?: number;
   /** The words on the left, 13 at 500; left out, an `aria-label` names it. */
   label?: ReactNode;
   /** A quieter line under it (an off slider's `reason` takes its place). */
@@ -114,6 +116,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
     min = 0,
     max = 100,
     step = 1,
+    fine = step,
     label,
     hint,
     labels,
@@ -145,12 +148,14 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
   const words = two ? `${format(from)}${L.between}${format(to)}` : format(to);
   const frac = (v: number) => (Math.min(max, Math.max(min, v)) - min) / (max - min || 1);
   // the nearest step, as Base UI rounds a key's move (and never a float's tail: 0.7000000001)
-  const snap = (v: number) => Math.min(max, Math.max(min, +(min + Math.round((v - min) / step) * step).toFixed(10)));
+  const snap = (v: number, by = step) =>
+    Math.min(max, Math.max(min, +(min + Math.round((v - min) / by) * by).toFixed(10)));
   const why = disabled && reason ? reason : undefined;
   // the line under it: an off slider's reason, or its hint
   const note = why ?? hint;
   // with no label shown, the name the caller gave is the thumb's (Base UI names a thumb from the visible label only)
   const named = label == null ? (rest as { "aria-label"?: string })["aria-label"] : undefined;
+  const by = label == null ? rest["aria-labelledby"] : `${id}-l`;
   // off or read-only, a key or a press moves nothing (Base UI's slider has no read-only of its own)
   const still = disabled || readOnly;
   const box = useRef<HTMLDivElement>(null);
@@ -221,7 +226,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
       const q = Math.min(hi, Math.max(lo, along(x) - off));
       th.style.setProperty("--mu-sl-hand", String(q));
       fill.style.setProperty(edge, `${q * 100}%`);
-      const v = snap(min + q * (max - min));
+      const v = snap(min + q * (max - min), fine);
       if (v !== last) {
         last = v;
         list = put(i, v);
@@ -264,6 +269,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
         begin(); // a tap
         place(e.clientX);
       } else if (taken && last !== was) put(i, was);
+      else if (fine !== step && snap(last) !== last) list = put(i, snap(last));
       // let go: the glide comes back and the thumb and the fill land on the step, in one style change
       root.removeAttribute("data-held");
       th.removeAttribute("data-held");
@@ -295,7 +301,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
         data-readonly={readOnly ? "" : undefined}
         onKeyDownCapture={quiet}
         name={disabled ? undefined : name}
-        aria-labelledby={label != null ? `${id}-l` : undefined}
+        aria-labelledby={by}
         onValueChange={(v: number | readonly number[], d) => {
           if (still) return;
           // the hand is `press`'s alone: Base UI follows a finger by its own touch events too, a scrolling one with it
@@ -340,6 +346,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(function Slider(
                 // its place is its own variable, moved by translate (Base UI's own place is a layout inset)
                 style={{ insetInlineStart: 0, translate: "var(--mu-sl-move)", "--mu-sl-p": frac(v) } as CSSProperties}
                 aria-label={two ? (i ? L.to : L.from) : named}
+                aria-labelledby={two ? undefined : by}
                 // Base UI forwards no aria-disabled or aria-readonly to the range input, the part that takes focus: set
                 // there; and the input keeps to the start edge, so right to left it never holds the page past it
                 inputRef={pinInput((n: HTMLInputElement | null) => {

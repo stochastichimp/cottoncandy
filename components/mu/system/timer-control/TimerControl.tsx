@@ -147,6 +147,8 @@ export function TimerControl({
   const [picked, setPicked] = useState(project ?? "");
   const [doing, setDoing] = useState(note);
   const [began, setBegan] = useState(since ?? null);
+  // what the form opened with: only what was changed in it goes, over what may have changed elsewhere since
+  const [from, setFrom] = useState({ project, note, since });
   const [editing, setEditing] = useState(false);
   const say = { onError: onActionError, root, words: { failed: w.failed } };
   const start = useAction(onStart, say);
@@ -176,6 +178,7 @@ export function TimerControl({
       setPicked(project ?? "");
       setDoing(note);
       setBegan(since ?? null);
+      setFrom({ project, note, since });
     }
     flushSync(() => setEditing(to));
     focusBy(root.current?.querySelector<HTMLElement>(to ? "form button" : ".mu-timer-control-edit"));
@@ -186,9 +189,9 @@ export function TimerControl({
     const send = async () => {
       if (!timer) return start.run({ project: on, note: doing.trim() });
       const change: TimerControlChange = {
-        ...(on !== project && { project: on }),
-        ...(doing.trim() !== note && { note: doing.trim() }),
-        ...(began && began !== since && { since: began }),
+        ...(on !== from.project && { project: on }),
+        ...(doing.trim() !== from.note && { note: doing.trim() }),
+        ...(began && began !== from.since && { since: began }),
       };
       if (!Object.keys(change).length || (await edit.run(change))) swap(false);
     };
@@ -221,7 +224,13 @@ export function TimerControl({
               </SelectItem>
             ))}
           </Select>
-          <Field label={w.note} value={doing} onChange={(e) => setDoing(e.target.value)} disabled={disabled} />
+          <Field
+            label={w.note}
+            value={doing}
+            onChange={(e) => setDoing(e.target.value)}
+            disabled={disabled}
+            readOnly={busy}
+          />
           {timer && since && (
             <TimeField
               label={w.began}

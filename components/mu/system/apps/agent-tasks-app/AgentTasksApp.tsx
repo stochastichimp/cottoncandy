@@ -43,11 +43,12 @@ import { cn } from "@/lib/utils";
 import { AppFrameBlock, type AppFramePlace } from "../../blocks/app-frame-block/AppFrameBlock";
 import { type ApprovalsAnswered, type ApprovalsAsk, ApprovalsBlock } from "../../blocks/approvals-block/ApprovalsBlock";
 import { TasksBlock, type TasksBlockAgent, type TasksBlockTask } from "../../blocks/tasks-block/TasksBlock";
-import { ACTION_WORDS, settle, thenable, useAction } from "../../core/action";
+import { ACTION_WORDS, useAction } from "../../core/action";
 import { Avatar } from "../../core/avatar/Avatar";
 import { Checkbox } from "../../core/checkbox/Checkbox";
 import { dayWords, useToday } from "../../core/day-words";
 import { type Plural, plural } from "../../core/format";
+import { useOnce } from "../../core/held-once";
 import { Icon } from "../../core/icon/Icon";
 import { ChevronDown, ChevronLeft, ListTodo } from "../../core/icon/icons";
 import { focusBy, keyTaken } from "../../core/input";
@@ -62,6 +63,7 @@ import { Screen, type ScreenProps } from "../../core/screen/Screen";
 import { Tab, TabList, Tabs } from "../../core/tabs/Tabs";
 import { toast } from "../../core/toast/Toast";
 import { AgentFace, type AgentFaceProps, type AgentFaceSlot } from "../../entity-row/AgentFace";
+import { approvalOnlyOpen } from "../../mu-approval-card/ApprovalCard";
 import { PromptComposer } from "../../mu-prompt-composer/PromptComposer";
 import { SearchField } from "../../search-field/SearchField";
 import { ThemeSwitch } from "../../theme-switch/ThemeSwitch";
@@ -373,21 +375,11 @@ function Tasks({
   };
   // an ask can be answered in its row and on its page, a task of yours ticked in both: while one is out, the other waits
   // with it, and nothing goes twice
-  const out = useRef(new Map<string, unknown>());
-  const joined = (ids: readonly string[], run: (ids: string[]) => unknown) => {
-    const left = ids.filter((id) => !out.current.has(id));
-    if (!left.length) return ids[0] && out.current.get(ids[0]);
-    const sent = run(left);
-    if (!thenable(sent)) return sent;
-    for (const id of left) out.current.set(id, sent);
-    const back = () => {
-      for (const id of left) out.current.delete(id);
-    };
-    settle(() => sent, back, back);
-    return sent;
-  };
-  const approve = (ids: readonly string[]) => joined(ids, (left) => agents.onApprove(left));
-  const tick = (id: string) => joined([id], () => agents.onTick(id));
+  // (an ask, a tick and a run tried again may carry one id: each is held as its own)
+  const joined = useOnce();
+  const approve = (ids: readonly string[]) => joined("ask", ids, (left) => agents.onApprove(left));
+  const tick = (id: string) => joined("tick", [id], () => agents.onTick(id));
+  const retry = agents.onRetryTask && ((id: string) => joined("retry", [id], () => agents.onRetryTask?.(id)));
   const once = (run: () => unknown) => (twice.current ? undefined : run());
 
   // Find: a job by its name, who does it, or what it is at
@@ -407,10 +399,14 @@ function Tasks({
     waiting: of("waiting", waiting),
     finished: of("finished", agents.finished),
   };
-  // an ask's row is its job's: the job's name, and under it what it asks
+  // an ask's row is its job's: the job's name, and under it what it asks. Its card is on the job's page, so one whose yes
+  // is only the card's to give says Review here
   const rows = turn.flatMap((t): ApprovalsAsk[] => {
     const a = askOf(t.id);
-    return a ? [{ ...a, title: t.title, detail: a.title, card: undefined }] : [];
+    if (!a) return [];
+    const { act = "approve" } = a;
+    const read = act === "approve" && !!a.card && approvalOnlyOpen(a.card);
+    return [{ ...a, title: t.title, detail: a.title, card: undefined, act: read ? "review" : act }];
   });
   const failed = lists.finished.filter((t) => t.tone === "fail").length;
   const others = lists.broke.length + lists.running.length + lists.waiting.length + lists.finished.length;
@@ -651,7 +647,7 @@ function Tasks({
           even
           current={current}
           onOpen={(t) => go(t.id)}
-          onRetryTask={agents.onRetryTask && ((t) => agents.onRetryTask?.(t.id))}
+          onRetryTask={retry && ((t) => retry(t.id))}
           onActionError={refused}
           after={(t) =>
             t.agent.id === me.id && (
@@ -699,12 +695,13 @@ function Tasks({
       lead: drawn({ size: 36, tint: open.agent.bot, initial: open.agent.id }),
       face,
       onApprove: (id) => answered(id, () => approve([id])),
-      onAnswer: (id, text) => answered(id, () => joined([id], () => agents.onAnswer(id, text))),
+      onAnswer: (id, text) => answered(id, () => joined("ask", [id], () => agents.onAnswer(id, text))),
       onSendBack:
-        agents.onSendBack && ((id, text) => answered(id, () => joined([id], () => agents.onSendBack?.(id, text)))),
+        agents.onSendBack &&
+        ((id, text) => answered(id, () => joined("ask", [id], () => agents.onSendBack?.(id, text)))),
       onUndo: agents.onUndo && ((id) => once(() => answered(id, () => agents.onUndo?.(id)))),
       onTick: tick,
-      onRetry: agents.onRetryTask,
+      onRetry: retry,
       onRefused: refused,
     },
   );

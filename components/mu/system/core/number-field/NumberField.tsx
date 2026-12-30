@@ -39,7 +39,7 @@ import { cn } from "@/lib/utils";
 import { announce } from "../announcer/Announcer";
 import { Field, type FieldProps } from "../field/Field";
 import { useValue } from "../float";
-import { formatNumber, parseNumber } from "../format";
+import { formatNumber, numberFormat, parseNumber } from "../format";
 import { Minus, Plus } from "../icon/icons";
 import { composing, longPress } from "../input";
 import { Key } from "../key/Key";
@@ -168,9 +168,15 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
   const off = !!rest.disabled;
   const locked = off || !!rest.readOnly;
   const write = (n: number | null) => (n == null ? "" : formatNumber(n, format, at));
-  // full-width figures and marks (an input method's) read as their plain twins
-  const read = (text: string) => (text.trim() ? parseNumber(text.normalize("NFKC"), at) : null);
-  const fit = (n: number) => Math.min(max ?? n, Math.max(min ?? n, n));
+  // full-width figures and marks (an input method's) read as their plain twins, and a currency's mark as the field
+  // writes it is set aside: what it shows always reads back
+  const mark = numberFormat(format, at)
+    .formatToParts(0)
+    .find((p) => p.type === "currency")?.value;
+  const read = (text: string) =>
+    text.trim() ? parseNumber((mark ? text.replace(mark, "") : text).normalize("NFKC"), at) : null;
+  // each limit holds alone: a least with no most, a most with no least
+  const fit = (n: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, n));
   const give = (n: number | null) => {
     sent.current = n;
     set(n);

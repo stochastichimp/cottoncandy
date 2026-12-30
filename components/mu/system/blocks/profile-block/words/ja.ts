@@ -9,7 +9,7 @@ const ja = {
     about: "基本情報",
     name: "名前",
     namePlaceholder: "名前",
-    nameHint: "チームのメンバーにあなただと分かるよう、名前を入力してください。",
+    nameHint: "チームのメンバーに誰か分かるよう、名前を入力してください。",
     email: "メール",
     time: "時刻と言語",
     zone: "タイムゾーン",

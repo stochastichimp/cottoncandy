@@ -13,7 +13,7 @@
    that is missing or can't be read (null, "", "soon") never throws:
    core/format.ts writes it as no words, and a day counted from it is "". */
 
-import { dayOrderOf, formatDate, weekStartOf } from "./format";
+import { dayOrderOf, formatDate, plainDigits, weekStartOf } from "./format";
 
 /** A calendar day: "2026-12-11". */
 export type Day = string;
@@ -140,7 +140,7 @@ export function parseDay(text: string, { order = dayOrderOf(), now, words = {} }
   const step = /^([+-])\s*(\d{1,4})$/.exec(t);
   if (step) return addDays(base, (step[1] === "-" ? -1 : 1) * Number(step[2]));
   const bits = t.split(/[\s./-]+/).filter(Boolean);
-  if (bits.length < 2 || bits.length > 3 || bits.some((b) => !/^\d+$/.test(b))) return null;
+  if (bits.length < 2 || bits.length > 3 || bits.some((b) => !/^(\d\d?|\d{4})$/.test(b))) return null;
   const first = bits[0]?.length === 4 ? "ymd" : order;
   const n = bits.map(Number);
   // two figures are a month and a day (in the order's own sequence), never a year
@@ -162,7 +162,7 @@ export function parseDay(text: string, { order = dayOrderOf(), now, words = {} }
 /** A typed time, or null, as "HH:MM": "14:30", "2:30 pm", "2pm", "1430", "9" (9:00). A 12-hour time needs its "am" or
  *  "pm" (the words in `marks`, lowercase); without one, the hour reads on 24. */
 export function parseTime(text: string, marks: { am: string; pm: string } = { am: "am", pm: "pm" }): Time | null {
-  let t = text.trim().toLowerCase().replace(/\./g, "");
+  let t = plainDigits(text).trim().toLowerCase().replace(/\./g, "");
   let half = 0;
   for (const [mark, add] of [
     [marks.am, 0],

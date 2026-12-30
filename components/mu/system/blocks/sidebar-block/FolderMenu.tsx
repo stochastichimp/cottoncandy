@@ -83,6 +83,7 @@ export function NameDialog({
       <Field
         label={words.nameField}
         value={name}
+        readOnly={busy}
         onChange={(e) => naming && setTyped({ of: naming, name: e.target.value })}
         autoComplete="off"
       />

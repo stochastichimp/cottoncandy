@@ -167,7 +167,8 @@ export function useCanvas<C extends string>(
     const s: Scene<C> = { g, W: 0, H: 0, night: false, level: 0.6, lead: true, well: "", ink: {} as Record<C, RGB> };
     const read = () => {
       const cs = getComputedStyle(c);
-      const v = (n: string) => cs.getPropertyValue(`--mu-${n}`).trim();
+      // a picture's own colours are its item's (`--future-hills-sky`), the rest are the core's
+      const v = (n: string) => (cs.getPropertyValue(`--mu-${n}`) || cs.getPropertyValue(`--${n}`)).trim();
       for (const n of e.current.colors) s.ink[n] = hex(v(n));
       s.well = v("well");
       s.night = v("night") === "1";

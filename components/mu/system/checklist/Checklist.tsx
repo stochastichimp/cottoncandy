@@ -17,7 +17,9 @@
    before it goes. Remove is at once, said aloud, with Undo in the core
    toast when the host can put it back (`onRestore`). The add line keeps
    itself open: Enter adds and empties it for the next, never while an
-   input method composes. A callback left out hides its control.
+   input method composes. An answer that comes late touches only what it
+   answers: what was typed, added or renamed since stays. A callback left
+   out hides its control.
 
    `meter` writes "2 of 6" in the head over the core progress hairline;
    `hideChecked` folds the ticked lines under "2 done", out of the Tab
@@ -151,6 +153,11 @@ export type ChecklistProps = Omit<ComponentProps<"section">, "ref" | "children" 
 };
 
 const BONES = [70, 55, 80, 45];
+/** The lines that stand now in an older order: one added since keeps its place, one removed since stays gone. */
+const inOrder = (now: ChecklistLine[], ids: string[]) => {
+  const old = ids.flatMap((id) => now.find((l) => l.id === id) ?? []);
+  return now.map((l) => (ids.includes(l.id) ? (old.shift() ?? l) : l));
+};
 
 export const Checklist = forwardRef<HTMLElement, ChecklistProps>(function Checklist(
   {
@@ -246,15 +253,23 @@ export const Checklist = forwardRef<HTMLElement, ChecklistProps>(function Checkl
       setNaming(null);
       return back(id);
     }
+    const own = field.current;
     setNaming({ id, busy: true });
     run(
       () => onRename(id, text),
       () => {
-        setNaming(null);
+        const here = field.current;
+        setNaming((n) => (n?.id === id ? null : n));
         setLines(latest.current.map((x) => (x.id === id ? { ...x, text } : x)));
-        back(id);
+        // another line's field is open by now: the focus stays in it
+        if (!here || here === own) back(id);
       },
-      (error) => setNaming({ id, why: refusal(error, L.notRenamed, id) }),
+      (error) => {
+        const said = refusal(error, L.notRenamed, id);
+        setNaming((n) => (!n || n.id === id ? { id, why: said } : n));
+        // its field has gone for another line's: it says so under its words
+        if (field.current && field.current !== own) setWhy((w) => ({ ...w, [id]: said }));
+      },
     );
   };
 
@@ -297,21 +312,32 @@ export const Checklist = forwardRef<HTMLElement, ChecklistProps>(function Checkl
   };
 
   /* ── add, and the line stays open ── */
+  const adding = useRef(new Set<string>());
+  const draftNow = useRef(draft);
+  draftNow.current = draft;
   const add = (typed: string) => {
     const text = typed.trim();
-    if (!text || !onAdd) return;
+    // the same words are on their way: a second Enter adds no second line
+    if (!text || !onAdd || adding.current.has(text)) return;
     setAddWhy("");
+    adding.current.add(text);
     run(
       () => onAdd(text),
       (id) => {
+        adding.current.delete(text);
         const line = { id: typeof id === "string" && id ? id : `${uid}${++made.current}`, text, checked: false };
         setLines([...latest.current, line]);
-        setDraft("");
+        // taken: the field empties for the next, unless that is in it by now
+        setDraft((now) => (now.trim() === text ? "" : now));
         say(fill(L.added, { name: text }));
       },
       (error) => {
+        adding.current.delete(text);
         onActionError?.(error);
-        setAddWhy((typeof error === "string" && error) || reasonOf(error) || fill(L.notAdded, { name: text }));
+        const said = (typeof error === "string" && error) || reasonOf(error);
+        const named = fill(L.notAdded, { name: text });
+        // other words are in the field by now: the line says which ones it means
+        setAddWhy(!said ? named : draftNow.current.trim() === text ? said : `${named} ${said}`);
       },
       false,
     );
@@ -320,17 +346,26 @@ export const Checklist = forwardRef<HTMLElement, ChecklistProps>(function Checkl
   /* ── order ── */
   const done = lines.filter((l) => l.checked);
   const open = hideChecked ? lines.filter((l) => !l.checked) : lines;
+  const moves = useRef({ n: 0, out: 0, had: 0, order: [] as string[] });
   const reorder = (part: ChecklistLine[], ids: string[]) => {
     if (!onReorder) return;
-    const was = latest.current;
+    const was = latest.current.map((l) => l.id);
     const moved = ids.map((id) => part.find((l) => l.id === id) as ChecklistLine);
     const all = hideChecked ? (part === done ? [...open, ...moved] : [...moved, ...done]) : moved;
     setLines(all);
+    // a refusal goes back to the last order the host has, and only the newest move does: an older one is in it already
+    const m = moves.current;
+    if (!m.out++) m.order = was;
+    const turn = ++m.n;
     run(
       () => onReorder(all.map((l) => l.id)),
-      () => {},
+      () => {
+        m.out--;
+        if (turn > m.had) Object.assign(m, { had: turn, order: all.map((l) => l.id) });
+      },
       (error) => {
-        setLines(was);
+        m.out--;
+        if (turn === m.n) setLines(inOrder(latest.current, m.order));
         say(refusal(error, L.notMoved, ids[0] ?? ""));
       },
     );

@@ -41,11 +41,11 @@ import {
 import { cn } from "@/lib/utils";
 import { Calendar, type CalendarProps, type DayRange } from "../calendar/Calendar";
 import { type DateFieldLabels, DateLayer } from "../date-field/DateField";
-import { addDays, addMonths, type Day, isDay, monthOf, parseDay, today, type Weekday } from "../dates";
+import { addDays, addMonths, type Day, dateOf, isDay, monthOf, parseDay, today, type Weekday } from "../dates";
 import { dayWords, fill, rangeWords, readDay, useToday, whyDayOff, whyNoDay } from "../day-words";
 import { FieldError, FieldHint, FieldLabel, type FieldProps } from "../field/Field";
 import { useOpen, usePhone, useValue } from "../float";
-import { dayOrderOf } from "../format";
+import { dayOrderOf, plainDigits } from "../format";
 import { composing, focusBy, useLetGo } from "../input";
 import { useWords } from "../language";
 import { useLocale } from "../locale";
@@ -100,9 +100,12 @@ type Part = { from?: Day; to?: Day };
 // a range as its form sends it
 const keyOf = (range: DayRange | null | undefined) => (range ? `${range.from}/${range.to}` : "");
 // a well's group of two fields is a group to a screen reader, named by the field's label
-const group = (name?: string) => ({ role: "group", "aria-label": name }) as const;
-// a day moved to another year, if that year has it (Feb 29 may not)
-const inYear = (day: Day, year: string) => (isDay(`${year}${day.slice(4)}`) ? (`${year}${day.slice(4)}` as Day) : day);
+const group = (name?: string, by?: string) => ({ role: "group", "aria-label": name, "aria-labelledby": by }) as const;
+// a day some years on, if that year has it (Feb 29 may not)
+const yearsOn = (day: Day, n: number) => {
+  const next = `${+day.slice(0, 4) + n}${day.slice(4)}`;
+  return isDay(next) ? next : day;
+};
 
 export type DateRangeFieldProps = Omit<
   ComponentPropsWithoutRef<"input">,
@@ -171,6 +174,7 @@ export const DateRangeField = forwardRef<HTMLInputElement, DateRangeFieldProps>(
     required,
     onKeyDown,
     onBlur,
+    "aria-labelledby": by,
     ...rest
   },
   ref,
@@ -216,21 +220,30 @@ export const DateRangeField = forwardRef<HTMLInputElement, DateRangeFieldProps>(
   const reading = { at, now, order, weekStart, words: L };
   const cur: Part = part ?? val ?? {};
   const whyOff = (d: Day) => whyDayOff(d, { min, max, off }, L, at);
-  /* a half's typed words as a day. What the field leaves out of a half it writes (the month, the year) is read from
-     the other half; a day typed with no year is that half's year, and an end that would then fall before the start is
-     the first such day after it (a start after the end, the last such day before it) */
-  const read = (text: string, half: Half): Day | null => {
+  /* a half's typed words as a day. Only what is left out is read from the other half: the month and the year where the
+     field writes neither, and the year of a day typed with none (it moves with the year it is read in). An end that
+     would then fall before the start is the first such day after it (a start after the end, the last such day before
+     it); a year, a month or a day that is typed always stands */
+  const read = (typed: string, half: Half): Day | null => {
     const other = half === "from" ? cur.to : cur.from;
+    const text = plainDigits(typed).trim();
     const figures = text.match(/\d+/g) ?? [];
-    let got = readDay(text, reading);
-    if (!got && other && figures.length && figures.length < 3 && !/\p{L}/u.test(text.replace(/[年月日]/g, ""))) {
+    const got = readDay(text, reading);
+    if (!other || !figures.length || /^[+-]/.test(text)) return got;
+    const inYearOf = (now: Day) => readDay(text, { ...reading, now: dateOf(now) });
+    // Feb 29 is the next year's, where the other half's has none
+    let near = inYearOf(other) ?? inYearOf(addMonths(other, half === "to" ? 12 : -12));
+    if (near === inYearOf(addMonths(other, 48))) {
+      // a year is typed, or no month is: a day alone, or a day and a year of four figures
+      if (near || /\p{L}/u.test(text.replace(/[年月日]/g, ""))) return near;
       const day = figures.find((f) => f.length < 3);
-      const year = figures.find((f) => f.length > 2) ?? other.slice(0, 4);
-      got = day ? parseDay(`${year}-${other.slice(5, 7)}-${day}`, { order: "ymd", now }) : null;
+      const year = figures.find((f) => f.length > 3);
+      if (!day || figures.length > (year ? 2 : 1)) return null;
+      near = parseDay(`${year ?? other.slice(0, 4)}-${other.slice(5, 7)}-${day}`, { order: "ymd", now });
+      if (year) return near;
     }
-    if (!got || !other || !figures.length || /^[+-]/.test(text.trim()) || figures.some((f) => f.length > 2)) return got;
-    const near = inYear(got, other.slice(0, 4));
-    return half === "to" ? (near < other ? addMonths(near, 12) : near) : near > other ? addMonths(near, -12) : near;
+    if (!near) return null;
+    return half === "to" ? (near < other ? yearsOn(near, 1) : near) : near > other ? yearsOn(near, -1) : near;
   };
   const got = typed?.text.trim() ? read(typed.text, typed.half) : null;
   const put = (next: Part) => {
@@ -354,7 +367,7 @@ export const DateRangeField = forwardRef<HTMLInputElement, DateRangeFieldProps>(
         </FieldLabel>
       )}
       <div
-        {...group(typeof title === "string" ? title : undefined)}
+        {...group(typeof title === "string" ? title : undefined, by)}
         data-mu-system="core"
         data-slot="field-group"
         data-size={size}

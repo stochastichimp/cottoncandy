@@ -221,7 +221,12 @@ export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(function Skele
           {shape}
         </div>
       )}
-      <div className="mu-skeleton-content" aria-hidden={loading || down || undefined} inert={down || undefined}>
+      <div
+        data-slot="skeleton-content"
+        className="mu-skeleton-content"
+        aria-hidden={loading || down || undefined}
+        inert={down || undefined}
+      >
         {children}
       </div>
       {down && (

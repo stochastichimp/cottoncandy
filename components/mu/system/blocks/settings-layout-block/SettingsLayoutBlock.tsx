@@ -48,7 +48,7 @@ import { type ComponentProps, type ReactNode, type RefObject, useEffect, useMemo
 import { cn } from "@/lib/utils";
 import { Breadcrumb, type BreadcrumbCrumb } from "../../breadcrumb/Breadcrumb";
 import { useAction } from "../../core/action";
-import { useValue } from "../../core/float";
+import { useLast, useValue } from "../../core/float";
 import { Icon } from "../../core/icon/Icon";
 import { ChevronLeft, CloudOff, Search, X } from "../../core/icon/icons";
 import { focusBy, keyTaken } from "../../core/input";
@@ -229,7 +229,7 @@ export function SettingsLayoutNav({
   const words = useWords("settings-layout-block", SETTINGS_LAYOUT_BLOCK_LABELS, labels);
   const [whose, setWhose] = useValue<SettingsScope>(scope, defaultScope, onScopeChange);
   const [typed, setTyped] = useValue<string>(query, defaultQuery, onQueryChange);
-  const go = useAction(onNavigate, { onError: onActionError });
+  const go = useLast(useAction(onNavigate, { onError: onActionError }), (page, setting) => `${page} ${setting}`);
   const H = `h${level}` as "h2";
   const head = level === 2 ? 3 : 4;
   const searching = typed.trim() !== "";

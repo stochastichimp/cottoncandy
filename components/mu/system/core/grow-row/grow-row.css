@@ -17,6 +17,9 @@
     grid-template-rows: 1fr;
   }
   :where(.mu-grow-in) {
+    /* half way, a part of a row is taken of a box that is itself a part of the content: over the row after it too, what
+       shows is as tall as the box in every frame, and no bare ground stands under it */
+    grid-row: 1 / span 2;
     min-width: 0;
     min-height: 0;
     overflow: hidden;

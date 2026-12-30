@@ -32,6 +32,10 @@
    the change is taken back) and none on the newest reading. With `answer` the card says so in a sentence, with where it
    stands and one change under the plot (core/answer-card), in place of its head. Left out, nothing changes.
 
+   Bare (`bare`): the plot alone, for a card of your own that says what it is and gives the figure: a stronger line, no
+   card, no head, no legend. Named days (`marks`): an upright each with its word at its side, quieter than a change.
+   Before (a series' `before`): what the others are held against, dotted and grey, with no wash and no live mark.
+
    Not here yet: mirror, a table under the plot and the tile size. */
 
 import "../core/tokens.css";
@@ -93,6 +97,10 @@ export type LineChange = {
   /** It made things worse: a lone line is red from here on. */
   worse?: boolean;
 };
+/** A day with a name: an upright on a reading, and its word beside it. */
+export type LineMark = { at: number; what: string };
+/** `before`: how it was before, or last year: dotted and grey, never the live one. */
+export type LineSeries = Series & { before?: boolean };
 export type MuLineChartLabels = {
   /** The range control's name. */
   ranges: string;
@@ -120,11 +128,11 @@ export const MU_LINE_CHART_LABELS: MuLineChartLabels = {
   refused: "That didn’t go through. Nothing was changed.",
 };
 
-export type MuLineChartProps = Omit<ComponentProps<"figure">, "children" | "title"> & {
+export type MuLineChartProps = Omit<ComponentProps<"figure">, "children" | "hidden" | "title"> & {
   title: string;
   /** One word under each reading, along the x axis. */
   categories?: string[];
-  series?: Series[];
+  series?: LineSeries[];
   /** The figures under the plot; one that names a series (`series`) carries its key and hides or shows it. */
   kpis?: Kpi[];
   curve?: Curve;
@@ -133,6 +141,12 @@ export type MuLineChartProps = Omit<ComponentProps<"figure">, "children" | "titl
   expected?: number;
   /** Something changed on a reading: the day is marked, and the line after it is red where it made things worse. */
   change?: LineChange;
+  /** Days that have a name ("New sign-up page"); two or three at the most. */
+  marks?: LineMark[];
+  /** The plot alone, with no card, head or legend: it stands in a card of yours that has them. */
+  bare?: boolean;
+  /** A word under every so many readings, from the first one, and under the last (7 for weeks of days). */
+  every?: number;
   /** The chart in a sentence, with where it stands and one change to make: it takes the head's place, the ranges too. */
   answer?: ChartAnswer;
   /** Which way is good for every figure's change (a cost: "down"); left out, a change is never coloured. */
@@ -171,7 +185,9 @@ export type MuLineChartProps = Omit<ComponentProps<"figure">, "children" | "titl
 const PLOT = 168; // the plot's height, left out
 const YW = 40; // the axis words' column at the plot's end
 const AIRX = 8; // between the plot and its axis words
+const BARE = 44; // both of them, on the bare one
 const WHAT = 24; // over the plot, for what changed: its line and the air under it
+const WORD = 22; // a named day's word and the line's own width under it, from the plot's top
 const FALL = 30; // the light where a line falls: its reach
 const PAD = 8; // above the top and under the floor, so the head's ring stays inside
 
@@ -184,14 +200,14 @@ type Pushed = { r: (number | null)[]; c: string }[];
 const NONE: Pushed = [];
 
 /** the live window: the given readings and the pushed ones after them, the last `span` (as many as were given, when
-    left out, or every push up to 1,000 when none were; the given ones are cut to it too). New readings given (a new
-    range) start the window again, so no push is drawn after the wrong readings. `quiet` counts the pushes: a change
-    that comes with a new count is a push, which lands as it is (useTravel, useFlip and the axes take it), so nothing
-    moves at rest; any other change (a series switched, a new range) travels. Name the series even before any reading
-    arrives (`values: []`): a push fills them */
-function useLive(categories: string[], series: Series[], subscribe?: Subscribe, span?: number) {
+    left out, or every push up to 1,000 when none were; the given ones are cut to it too). New readings or
+    words given (a new range) start the window again for good, so no push is drawn after the wrong readings. `quiet`
+    counts the pushes: a change that comes with a new count is a push, which lands as it is (useTravel, useFlip and the
+    axes take it), so nothing moves at rest; any other change (a series switched, a new range) travels. Name the series
+    even before any reading arrives (`values: []`): a push fills them */
+function useLive(categories: string[], series: LineSeries[], subscribe?: Subscribe, span?: number) {
   // the given readings' signature, read only where readings arrive live
-  const sig = subscribe ? JSON.stringify(series) : "";
+  const sig = subscribe ? JSON.stringify([categories, series]) : "";
   const given = useLatest(sig);
   const [more, setMore] = useState<{ from?: Subscribe; of?: string; list: Pushed; count: number }>({
     list: NONE,
@@ -208,7 +224,10 @@ function useLive(categories: string[], series: Series[], subscribe?: Subscribe, 
       ),
     [subscribe, given],
   );
-  const pushed = subscribe && more.from === subscribe && more.of === sig ? more.list : NONE;
+  const mine = more.from === subscribe && more.of === sig;
+  // another range's: let go, so the way back to that range doesn't bring them back
+  if (more.list.length && !mine) setMore((m) => ({ ...m, list: NONE }));
+  const pushed = subscribe && mine ? more.list : NONE;
   const out = useMemo(() => {
     const n = Math.max(0, ...series.map((s) => s.values.length));
     const from = Math.max(0, n + pushed.length - (span ?? (n || KEEP)));
@@ -237,6 +256,9 @@ export function MuLineChart({
   band,
   expected,
   change,
+  marks: named = [],
+  bare,
+  every,
   answer,
   deltaGood,
   meta,
@@ -282,10 +304,38 @@ export function MuLineChart({
     // what is likely is weighed against what came in, by eye: it stands on 0
     return scale(band ? [...vals, band.from, band.to] : vals, expected != null);
   }, [series, off, band, expected]);
-  const pw = Math.max(0, w - YW - AIRX);
+  const pw = Math.max(0, w - (bare ? BARE : YW + AIRX));
   const x = (i: number) => (n > 1 ? (pw * i) / (n - 1) : pw / 2);
-  const top = change?.what ? WHAT : 0;
-  const y = (v: number) => top + PAD + (H - 2 * PAD) * (1 - (v - sc.lo) / (sc.hi - sc.lo || 1));
+  const down = (v: number) => PAD + (H - 2 * PAD) * (1 - (v - sc.lo) / (sc.hi - sc.lo || 1)); // under the plot's top
+  // a named day's word stands after its upright; before it where there is no room for it, or the line would run through it
+  const crossed = (from: number, to: number) =>
+    from < 0 ||
+    to > pw ||
+    series.some(
+      ({ values }, j) =>
+        shown[j] && values.some((v, i) => v != null && x(i) > from - 4 && x(i) < to + 4 && down(v) < WORD),
+    );
+  let taken = 0; // where the day before it ends
+  let crowded = false; // one would be cut, or stand on another
+  const spots = [...named]
+    .sort((a, b) => a.at - b.at)
+    .map((day) => {
+      const at = x(day.at);
+      const wide = [...day.what].reduce((px, c) => px + (c > "\u2e7f" ? 12 : 6.8), 7);
+      const flips = at - wide >= taken && crossed(at, at + wide) && !crossed(at - wide, at);
+      const from = flips ? at - wide : at;
+      if (pw > 0 && (from < taken || from + wide > pw)) crowded = true;
+      taken = from + wide;
+      return { day, wide, flips, from };
+    });
+  // then they have a row of their own over the plot, each as near its upright as the next one lets it
+  if (crowded)
+    spots.reduceRight((end, spot) => {
+      spot.from = Math.max(0, Math.min(x(spot.day.at), end - spot.wide));
+      return spot.from;
+    }, pw);
+  const top = change?.what || crowded ? WHAT : 0;
+  const y = (v: number) => top + down(v);
   const empty = !n || !series.length;
   // the band's edges, then each line's heights (a gap where a reading is missing): they travel on a data change. The
   // band's row comes first, so a series that arrives (the first data, or a third beside a band) has no past and lands;
@@ -314,7 +364,7 @@ export function MuLineChart({
     if (at < 1) return linePath(p, curve);
     return linePath(p.slice(0, at + 1), curve) + linePath(p.slice(at), curve).replace(/^M[^A-Z]*/, "");
   };
-  const liveJ = live === undefined ? series.length - 1 : live;
+  const liveJ = live === undefined ? series.findLastIndex((s) => !s.before) : live;
   const reading = act != null && act >= 0 && act < n ? act : null;
   const read = useReading(n, nearX(n, x), reading, setAct);
   // the reading's anchor: its category's x, at the highest mark shown there
@@ -326,7 +376,11 @@ export function MuLineChart({
     reading == null
       ? [null, ""]
       : readWords(
-          `${categories[reading] ?? ""}${reading === turn && change?.what ? `, ${change.what}` : ""}`,
+          [
+            categories[reading] ?? "",
+            ...(reading === turn && change?.what ? [change.what] : []),
+            ...named.flatMap((m) => (m.at === reading ? [m.what] : [])),
+          ].join(", "),
           series.flatMap((s, j) => {
             const v = s.values[reading];
             const name = until !== null && reading > until ? W.expected : s.name;
@@ -337,10 +391,14 @@ export function MuLineChart({
         );
   // the x words, each under its own reading: four steps at most, every one as long, counted back from the last so the
   // newest has its word
-  const every = Math.max(1, Math.ceil((n - 1) / 4));
+  const step = Math.max(1, Math.ceil((n - 1) / 4));
   // (with a change: the first, its own, and the newest)
   const xw = Array.from({ length: n }, (_, i) => i).filter((i) =>
-    turn === null ? (n - 1 - i) % every === 0 : !i || i === turn || i === n - 1,
+    every
+      ? i === n - 1 || (i % every === 0 && n - 1 - i > every / 2)
+      : turn === null
+        ? (n - 1 - i) % step === 0
+        : !i || i === turn || i === n - 1,
   );
   // the legend, when the figures don't name every series (each line is named and can be switched)
   const legend = unnamed(kpis, series.length);
@@ -356,7 +414,8 @@ export function MuLineChart({
     from: t ? x(t[0]) : -PAD,
     to: turns[i] ? x(turns[i][0]) : pw + PAD,
   }));
-  const inkOf = (s: Series, j: number, ink?: string) => ({ "--mu-c": ink ?? toneOf(s, j) }) as CSSProperties;
+  const inkOf = (s: LineSeries, j: number, ink?: string) =>
+    ({ "--mu-c": s.before ? "var(--mu-plot-was)" : (ink ?? toneOf(s, j)) }) as CSSProperties;
   /** a reading's colour: its stretch's */
   const inkAt = (i: number) => turns.findLast(([from]) => i > from)?.[1];
   // the one light stands where the line falls, until the change is taken back
@@ -400,7 +459,8 @@ export function MuLineChart({
                   </radialGradient>
                 )}
               </defs>
-              {w > 0 && (
+              {/* nothing is drawn until the plot has room: readings on one spot give a path no numbers */}
+              {pw > 0 && (
                 <>
                   <AxisY ticks={sc.ticks} y={y} width={w} plot={pw} word={axisUnit(axis, loc)} quiet={quiet} />
                   {band && (
@@ -423,10 +483,20 @@ export function MuLineChart({
                   {turn !== null && (
                     <line className="mu-line-chart-turn" x1={x(turn)} x2={x(turn)} y1={top} y2={top + H - PAD} />
                   )}
+                  {named.map((m) => (
+                    <line
+                      key={m.at}
+                      className="mu-line-chart-mark"
+                      x1={x(m.at)}
+                      x2={x(m.at)}
+                      y1={top + PAD}
+                      y2={top + H - PAD}
+                    />
+                  ))}
                   {parts.map(({ id, ink }) => (
                     <g key={id} clipPath={id ? `url(#${uid}c${id})` : undefined}>
                       {series.map((s, j) =>
-                        shown[j] ? (
+                        shown[j] && !s.before ? (
                           <g key={s.name} style={inkOf(s, j, ink)}>
                             <linearGradient id={`${uid}w${j}${id}`} x1="0" y1="0" x2="0" y2="1">
                               <stop offset="0" className="mu-chart-wash-top" />
@@ -452,6 +522,7 @@ export function MuLineChart({
                                 <path
                                   key={`${s.name}@${p[0]?.[0]}`}
                                   className="mu-chart-line"
+                                  data-before={s.before || undefined}
                                   data-mark=""
                                   style={inkOf(s, j, ink)}
                                   d={path(p)}
@@ -478,7 +549,8 @@ export function MuLineChart({
                     // the live mark is the newest real reading's: what is expected ends in a quiet dot of its own
                     const now = until === null ? undefined : drawn[j + 1]?.[until];
                     const last = until !== null && now !== undefined && Number.isFinite(now) ? [x(until), now] : end;
-                    if (!shown[j] || !last || !end) return null;
+                    // what it is held against ends with its line: a head only where it is read
+                    if (!shown[j] || !last || !end || (s.before && reading == null)) return null;
                     // the head: the newest reading's, or the read one's where it has a reading (every curve
                     // passes through its readings, so the dot sits on the line at the reading's own height)
                     const at = reading != null && s.values[reading] != null ? reading : null;
@@ -513,6 +585,24 @@ export function MuLineChart({
                 {change.what}
               </span>
             )}
+            {pw > 0 &&
+              spots.map(({ day, flips, from }) => (
+                <span
+                  key={day.at}
+                  className="mu-line-chart-name"
+                  data-side={crowded ? "over" : flips ? "before" : undefined}
+                  data-mu-word=""
+                  aria-hidden="true"
+                  style={
+                    {
+                      "--mu-line-chart-at": `${crowded ? from : x(day.at)}px`,
+                      "--mu-line-chart-plot": `${pw}px`,
+                    } as CSSProperties
+                  }
+                >
+                  {day.what}
+                </span>
+              ))}
             <AxisX
               words={xw.map((i) => [categories[i] ?? "", n > 1 ? i / (n - 1) : 0.5] as [string, number])}
               width={pw}
@@ -543,7 +633,7 @@ export function MuLineChart({
           ]}
         />
       ) : (
-        legend && <Legend series={series} shown={shown} toggle={toggle} />
+        legend && !bare && <Legend series={series} shown={shown} toggle={toggle} />
       )}
     </>
   );
@@ -558,6 +648,7 @@ export function MuLineChart({
       data-hidden={off.length ? off.join(" ") : undefined}
       data-state={empty ? "empty" : "ready"}
       data-answer={answer ? "" : undefined}
+      data-bare={bare || undefined}
       className={cn("mu-chart mu-line-chart", className)}
     >
       {answer ? (
@@ -570,6 +661,8 @@ export function MuLineChart({
         >
           {picture}
         </Answered>
+      ) : bare ? (
+        picture
       ) : (
         <Card>
           <ChartHead

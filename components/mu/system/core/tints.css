@@ -1,0 +1,103 @@
+/* @mu-release 1.0.0 */
+/* ══ Tints ═══ a pale ground and the ink that reads on it, by day and by night, for a face with no picture and for the
+   small mark that says how a word came in. A ground brings its own ink, so the two are never mixed by hand. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-tint {
+    --mu-tint-coral-ground: #ffe3da;
+    --mu-tint-coral-ink: #a83c1d;
+    --mu-tint-coral-ground-night: #4a291f;
+    --mu-tint-coral-ink-night: #ffb6a0;
+    --mu-tint-blue-ground: #dcebff;
+    --mu-tint-blue-ink: #1f55b5;
+    --mu-tint-blue-ground-night: #1f3354;
+    --mu-tint-blue-ink-night: #a9c8fb;
+    --mu-tint-sky-ground: #d8f1fb;
+    --mu-tint-sky-ink: #14698a;
+    --mu-tint-sky-ground-night: #1d3a47;
+    --mu-tint-sky-ink-night: #a5dff5;
+    --mu-tint-pink-ground: #ffe1f0;
+    --mu-tint-pink-ink: #a42468;
+    --mu-tint-pink-ground-night: #472439;
+    --mu-tint-pink-ink-night: #ffb0d6;
+    --mu-tint-amber-ground: #ffecc9;
+    --mu-tint-amber-ink: #7d4b00;
+    --mu-tint-amber-ground-night: #43331a;
+    --mu-tint-amber-ink-night: #ffd899;
+    --mu-tint-violet-ground: #eae3ff;
+    --mu-tint-violet-ink: #5a3fc4;
+    --mu-tint-violet-ground-night: #33294f;
+    --mu-tint-violet-ink-night: #cbbcff;
+    --mu-tint-mint-ground: #d5f4e3;
+    --mu-tint-mint-ink: #147a4e;
+    --mu-tint-mint-ground-night: #1d3b2e;
+    --mu-tint-mint-ink-night: #a8ecca;
+    --mu-tint-teal-ground: #e3f4f2;
+    --mu-tint-teal-ink: #0e5f5b;
+    --mu-tint-teal-ground-night: #17312f;
+    --mu-tint-teal-ink-night: #8fd8d2;
+    --mu-tint-grey-ground: #ececec;
+    --mu-tint-grey-ink: #59575b;
+    --mu-tint-grey-ground-night: #2a272e;
+    --mu-tint-grey-ink-night: #a09ea3;
+    /* a morning, for the one card of a page that says what it is about: sky, air and sand, and the same before light */
+    --mu-tint-dawn-sky: #d3eefe;
+    --mu-tint-dawn-air: #e2f3fc;
+    --mu-tint-dawn-sand: #fbf5d6;
+    --mu-tint-dawn-sky-night: #17303f;
+    --mu-tint-dawn-air-night: #182833;
+    --mu-tint-dawn-sand-night: #332d1c;
+    --mu-tint-late: calc(100% * var(--mu-night));
+    --mu-tint-wash: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--mu-tint-dawn-sky-night) var(--mu-tint-late), var(--mu-tint-dawn-sky)),
+      color-mix(in srgb, var(--mu-tint-dawn-air-night) var(--mu-tint-late), var(--mu-tint-dawn-air)) 50%,
+      color-mix(in srgb, var(--mu-tint-dawn-sand-night) var(--mu-tint-late), var(--mu-tint-dawn-sand))
+    );
+    /* a band under words: what is for today or picked, and what to look at before going on */
+    --mu-tint-today-day: #ebf6fd;
+    --mu-tint-today-night: #14252f;
+    --mu-tint-look-day: #fff7e8;
+    --mu-tint-look-night: #2b2214;
+    --mu-tint-look-ink-day: #935300;
+    --mu-tint-look-ink-night: #ffcf85;
+    --mu-tint-today: color-mix(in srgb, var(--mu-tint-today-night) var(--mu-tint-late), var(--mu-tint-today-day));
+    --mu-tint-look-ink: color-mix(
+      in srgb,
+      var(--mu-tint-look-ink-night) var(--mu-tint-late),
+      var(--mu-tint-look-ink-day)
+    );
+    --mu-tint-look: color-mix(in srgb, var(--mu-tint-look-night) var(--mu-tint-late), var(--mu-tint-look-day));
+  }
+
+  /* a face: the core avatar's one letter, a touch heavier on its pale ground, with no hairline round it */
+  .mu-tint-face.mu-avatar {
+    font-weight: var(--mu-weight-semibold);
+  }
+  .mu-tint-face.mu-avatar:not([data-kind="picture"])::before {
+    content: none;
+  }
+  .mu-tint-face.mu-avatar[data-size="16"],
+  .mu-tint-face.mu-avatar[data-size="20"] {
+    font-size: 0.625rem;
+    line-height: 1.3;
+  }
+
+  /* a mark: 18, its glyph 11 */
+  .mu-tint-mark {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    inline-size: 18px;
+    block-size: 18px;
+    border-radius: var(--mu-r-check);
+    background: var(--mu-tint-ground);
+    color: var(--mu-tint-ink);
+  }
+  .mu-tint-mark > svg {
+    inline-size: 12px;
+    block-size: 12px;
+  }
+}

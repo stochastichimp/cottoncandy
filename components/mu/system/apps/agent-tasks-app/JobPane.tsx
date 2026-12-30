@@ -168,6 +168,7 @@ export function useJob(p: JobProps | undefined) {
     foot = (
       <ApprovalCard
         {...ask.card}
+        busy={ask.card?.busy || ask.busy}
         approvalId={ask.id}
         title={ask.title}
         agent={ask.agent}

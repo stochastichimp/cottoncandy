@@ -72,6 +72,9 @@
     --mu-sw-on: 1;
     --mu-sw-fill: var(--mu-switch-on);
   }
+  :where(.mu-switch[data-tone="ink"]) {
+    --mu-switch-on: var(--mu-ink);
+  }
   @media (hover: hover) and (pointer: fine) {
     :where(.mu-switch:hover:not([data-disabled], [aria-disabled="true"], [data-readonly])) {
       --mu-sw-ink: calc(22% + 78% * var(--mu-sw-on)); /* off 22%; on, whole, a step toward the ink */

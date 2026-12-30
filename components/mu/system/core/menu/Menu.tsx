@@ -53,7 +53,7 @@ const BACK = glyph("M10 4L6 8l4 4");
  * together, so a long list never trickles in. */
 export function stagger(el: HTMLElement | null) {
   el?.querySelectorAll<HTMLElement>(".mu-menu-item").forEach((r, i) => {
-    r.style.setProperty("--mu-i", String(Math.min(i, 8)));
+    r.style.setProperty("--mu-i", `${Math.min(i, 8)}`);
   });
 }
 
@@ -63,12 +63,12 @@ export function pageKeys(e: KeyLike & { key: string; currentTarget: HTMLElement;
   if (composing(e)) return;
   const by = { PageDown: 1, PageUp: -1 }[e.key];
   const rows = [...e.currentTarget.querySelectorAll<HTMLElement>(".mu-menu-item:not([data-disabled])")];
-  const first = rows[0];
+  const [first] = rows;
   if (!by || !first) return;
   e.preventDefault();
   const at = rows.findIndex((r) => r.hasAttribute("data-highlighted"));
   const step = Math.max(1, Math.floor(e.currentTarget.clientHeight / first.offsetHeight) - 1);
-  const to = Math.min(rows.length - 1, Math.max(0, Math.max(at, 0) + by * step));
+  const to = Math.max(0, Math.min(rows.length - 1, Math.max(0, at) + by * step));
   // the list scrolls to it: a page key may land past the edge of the view
   focusBy(rows[to], { preventScroll: false });
 }
@@ -363,14 +363,13 @@ export const MenuSub = forwardRef<HTMLDivElement, MenuSubProps>(function MenuSub
   const [open, setOpen] = useOpen();
   const drill = usePhone();
   const parent = () => from.current?.closest<HTMLElement>(".mu-menu") ?? null;
+  // drilled into, the parent steps aside; it comes back however the submenu shuts (its Back row, Esc)
+  const turn = (o: boolean) => {
+    parent()?.toggleAttribute("data-drilled", o && drill);
+    setOpen(o);
+  };
   return (
-    <Base.SubmenuRoot
-      open={open}
-      onOpenChange={(o) => {
-        setOpen(o);
-        if (drill) parent()?.toggleAttribute("data-drilled", o);
-      }}
-    >
+    <Base.SubmenuRoot open={open} onOpenChange={turn}>
       <Base.SubmenuTrigger
         data-slot="menu-sub-trigger"
         ref={from}
@@ -400,7 +399,7 @@ export const MenuSub = forwardRef<HTMLDivElement, MenuSubProps>(function MenuSub
             className={cn("mu-float mu-menu", className)}
           >
             {drill && (
-              <Base.Item closeOnClick={false} onClick={() => setOpen(false)} className="mu-menu-item">
+              <Base.Item closeOnClick={false} onClick={() => turn(false)} className="mu-menu-item">
                 {BACK}
                 <span className="mu-menu-words">{label}</span>
               </Base.Item>

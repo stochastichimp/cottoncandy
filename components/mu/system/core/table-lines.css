@@ -1,0 +1,118 @@
+/* @mu-release 1.0.0 */
+/* ══ Table lines ═══════════════════════════════════════════
+   What stands between a table's rows and under them: a group's line of 34, a row's own panel, the foot. Each rule
+   holds one class of its own, so it wins over the table's cells whatever order the sheets load in. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .mu-table-group {
+    --mu-table-band: var(--mu-table-rest, color-mix(in oklab, var(--mu-ink) 2.4%, var(--mu-card)));
+  }
+  .mu-table-group[data-tone="info"] {
+    --mu-table-band: var(--mu-table-today, color-mix(in oklab, var(--mu-sky) 14%, var(--mu-card)));
+  }
+  .mu-table tr.mu-table-group > td,
+  li.mu-table-group {
+    height: calc(var(--mu-size-xl) - var(--mu-space-1-5));
+    padding-block: 0;
+    background: var(--mu-table-band);
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+  }
+  li.mu-table-group {
+    display: flex;
+    align-items: center;
+    padding-inline: var(--mu-inset);
+  }
+  .mu-table-group b {
+    margin-inline-end: calc(var(--mu-space-1-5) + 1px);
+    color: var(--mu-ink);
+    font-weight: var(--mu-weight-semibold);
+  }
+
+  /* the key at a row's end, its mark on the table's end gutter */
+  .mu-table tr > [data-slot="table-fold"] {
+    --mu-table-end: calc(var(--mu-data-table-gutter, var(--mu-inset)) - var(--mu-data-table-key-in, 0px));
+    width: calc(var(--mu-size-sm) + var(--mu-table-end));
+    padding-inline: 0 var(--mu-table-end);
+    line-height: 0;
+  }
+
+  /* a row open in place: its line and what it holds on one quiet ground */
+  .mu-table tr:is([data-shows], .mu-table-panel) > td {
+    background: var(--mu-table-wash, var(--mu-wash-hover));
+    box-shadow: none;
+  }
+  .mu-table tr.mu-table-panel > td {
+    height: auto;
+    max-inline-size: none;
+    padding: 0 var(--mu-space-2-5) var(--mu-space-2-5);
+    color: inherit;
+    white-space: normal;
+  }
+
+  /* a row that just came in: a quiet wash, gone in two seconds */
+  tr.mu-table-fresh > td,
+  li.mu-table-fresh {
+    animation: mu-table-fresh calc(10 * var(--mu-enter)) var(--mu-ease-out);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    tr.mu-table-fresh > td,
+    li.mu-table-fresh {
+      animation: none;
+    }
+  }
+  :where([data-mu-motion="reduce"]:is(:root, .mu-screen, [data-mu-layer], .mu-toasts))
+    :is(tr.mu-table-fresh > td, li.mu-table-fresh) {
+    animation: none;
+  }
+
+  /* the foot: at the window's foot while some are picked, on the page's own ground */
+  .mu-table-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mu-space-2);
+    --mu-table-foot-top: 15px;
+    --mu-table-foot-end: 14px;
+    padding: var(--mu-table-foot-top) var(--mu-data-table-gutter, var(--mu-inset)) var(--mu-table-foot-end);
+    font-variant-numeric: normal;
+    color: var(--mu-ink-3);
+    font-size: var(--mu-text-sm);
+    line-height: var(--mu-leading-sm);
+  }
+  .mu-table-foot[data-picked] {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: var(--mu-layer-sticky);
+    background: var(--mu-screen-foot, var(--background, var(--mu-canvas)));
+  }
+  /* a line brought into view stops over it, never under it */
+  .mu-table-clear {
+    scroll-margin-block-end: 96px;
+  }
+  .mu-table-foot > .mu-keys > .mu-key {
+    --mu-key-pad: calc(var(--mu-space-2-5) + 1px);
+  }
+  .mu-table-foot > .mu-keys > b {
+    inline-size: calc-size(max-content, round(up, size, 1px)); /* its keys stand on whole pixels */
+    margin-inline-end: var(--mu-space-1-5);
+    color: var(--mu-ink);
+    font-weight: var(--mu-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+  .mu-table-foot > div {
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-2);
+    flex: 1 1 auto;
+    justify-content: flex-end;
+  }
+}
+@keyframes mu-table-fresh {
+  from {
+    background-color: var(--mu-wash-hover);
+  }
+}

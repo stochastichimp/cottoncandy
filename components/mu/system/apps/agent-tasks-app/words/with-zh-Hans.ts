@@ -29,6 +29,7 @@ export const load = () =>
     () => import("../../../core/tabs/words/zh-Hans"),
     () => import("../../../core/toast/words/zh-Hans"),
     () => import("../../../empty-view/words/zh-Hans"),
+    () => import("../../../entity-row/words/zh-Hans"),
     () => import("../../../mu-approval-card/words/zh-Hans"),
     () => import("../../../mu-plan-list/words/zh-Hans"),
     () => import("../../../mu-prompt-composer/words/zh-Hans"),

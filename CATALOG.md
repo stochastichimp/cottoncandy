@@ -1,6 +1,6 @@
 # Every free piece
 
-155 pieces, each with its picture, what it is for, and the command that adds it to your app. Pictures follow your light or dark setting. New here? Start with the [front page](README.md).
+156 pieces, each with its picture, what it is for, and the command that adds it to your app. Pictures follow your light or dark setting. New here? Start with the [front page](README.md).
 
 [Apps](#apps) &ensp; [Working with agents](#working-with-agents) &ensp; [Blocks](#blocks) &ensp; [Buttons and actions](#buttons-and-actions) &ensp; [Inputs](#inputs) &ensp; [Choosing](#choosing) &ensp; [Getting around](#getting-around) &ensp; [Menus and overlays](#menus-and-overlays) &ensp; [Tables and lists](#tables-and-lists) &ensp; [Charts and progress](#charts-and-progress) &ensp; [Money and time](#money-and-time) &ensp; [Status and messages](#status-and-messages) &ensp; [People and agents](#people-and-agents) &ensp; [Layout](#layout) &ensp; [Playful](#playful) &ensp; [Illustrations](#illustrations)
 
@@ -601,6 +601,18 @@ Two numbers set at once by dragging one point across a field, or with the arrow 
 `npx shadcn@latest add https://cottoncandy.dev/r/core-plane.json`
 
 [Try it](https://cottoncandy.dev/system/plane?utm_source=github&utm_medium=readme) &ensp; [Read the source](components/mu/system/core/plane/Plane.tsx) &ensp; [Props and keyboard](https://cottoncandy.dev/md/core-plane.md)
+
+<br clear="all">
+
+<a href="https://cottoncandy.dev/system/grip?utm_source=github&amp;utm_medium=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/dark/core-grip.webp"><img src="previews/light/core-grip.webp" width="352" height="220" align="left" hspace="20" alt="Grip, drawn in use"></picture></a>
+
+### Grip
+
+A handle that moves a figure by hand: the line between two shares, or a limit across a chart.
+
+`npx shadcn@latest add https://cottoncandy.dev/r/core-grip.json`
+
+[Try it](https://cottoncandy.dev/system/grip?utm_source=github&utm_medium=readme) &ensp; [Read the source](components/mu/system/core/grip/Grip.tsx) &ensp; [Props and keyboard](https://cottoncandy.dev/md/core-grip.md)
 
 <br clear="all">
 
@@ -1900,6 +1912,6 @@ A chain with a broken link, for a missing page.
 
 These arrive by themselves with the pieces that stand on them. You never add one by hand.
 
-`core-action` &ensp; `core-answer` &ensp; `core-answer-card` &ensp; `core-area-menu` &ensp; `core-cell-clip` &ensp; `core-cell-plan` &ensp; `core-chart` &ensp; `core-chat-data` &ensp; `core-col-filter` &ensp; `core-col-tally` &ensp; `core-cut` &ensp; `core-dates` &ensp; `core-day-words` &ensp; `core-figure` &ensp; `core-filter` &ensp; `core-float` &ensp; `core-fold` &ensp; `core-format` &ensp; `core-input` &ensp; `core-join` &ensp; `core-lanes` &ensp; `core-language` &ensp; `core-light` &ensp; `core-motion` &ensp; `core-move-history` &ensp; `core-orb` &ensp; `core-reorder` &ensp; `core-screen` &ensp; `core-shade` &ensp; `core-states` &ensp; `core-table-more` &ensp; `core-table-tree` &ensp; `core-tokens` &ensp; `core-unseen` &ensp; `foundation`
+`core-action` &ensp; `core-answer` &ensp; `core-answer-card` &ensp; `core-area-menu` &ensp; `core-cell-clip` &ensp; `core-cell-plan` &ensp; `core-chart` &ensp; `core-chat-data` &ensp; `core-col-filter` &ensp; `core-col-tally` &ensp; `core-cut` &ensp; `core-data-hue` &ensp; `core-dates` &ensp; `core-day-words` &ensp; `core-figure` &ensp; `core-filter` &ensp; `core-float` &ensp; `core-fold` &ensp; `core-format` &ensp; `core-glide` &ensp; `core-held` &ensp; `core-input` &ensp; `core-join` &ensp; `core-keys` &ensp; `core-lanes` &ensp; `core-language` &ensp; `core-light` &ensp; `core-motion` &ensp; `core-move-history` &ensp; `core-orb` &ensp; `core-reorder` &ensp; `core-screen` &ensp; `core-settle` &ensp; `core-shade` &ensp; `core-states` &ensp; `core-table-lines` &ensp; `core-table-more` &ensp; `core-table-tree` &ensp; `core-tints` &ensp; `core-tokens` &ensp; `core-unseen` &ensp; `foundation`
 
 The same list for a script to read: [catalog.json](catalog.json).

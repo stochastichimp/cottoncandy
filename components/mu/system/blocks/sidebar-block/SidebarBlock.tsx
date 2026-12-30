@@ -45,7 +45,7 @@ import { cn } from "@/lib/utils";
 import { settle, useAction } from "../../core/action";
 import { AreaMenu } from "../../core/area-menu";
 import { Chip } from "../../core/chip/Chip";
-import { useValue } from "../../core/float";
+import { useLast, useValue } from "../../core/float";
 import { foldText } from "../../core/format";
 import { Icon } from "../../core/icon/Icon";
 import { CloudOff, FolderGit2, FolderPlus, MessagesSquare, Pin, Plus, SearchX } from "../../core/icon/icons";
@@ -387,7 +387,8 @@ export function SidebarBlock({
   const field = useRef<HTMLInputElement>(null);
   const id = useId();
   const act = { onError: onActionError, words: { failed: words.refused } };
-  const open = useAction(onOpen, act);
+  // the chat pressed last is the one that opens, so what is lit is what was asked for
+  const open = useLast(useAction(onOpen, act), (chat: SidebarChat) => chat.id);
   const make = useAction(onNew, act);
   const { rows: menuRows, dialog, setNaming } = useChatMenu(acts, words, onActionError);
   const makeFolder = useAction(onNewFolder, act);

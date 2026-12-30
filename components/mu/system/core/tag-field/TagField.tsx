@@ -7,7 +7,8 @@
    a chip; a pasted list ("design, billing, q2") becomes one chip each.
    Backspace in the empty field marks the last chip, and again removes
    it. Leaving the field with a word typed keeps it as words. A word the
-   field already holds (case and accents set aside) stays as text, says
+   field already holds (case and accents set aside, never a mark that
+   makes another word) stays as text, says
    so in the field's line and lights its chip; so does one the host
    refuses, in the host's words. Enter never adds while an input method
    composes. Off with a reason, or read-only, the chips carry no ×. The
@@ -23,6 +24,7 @@ import {
   type FocusEvent,
   forwardRef,
   type KeyboardEvent,
+  useEffect,
   useImperativeHandle,
   useRef,
   useState,
@@ -32,7 +34,7 @@ import { announce } from "../announcer/Announcer";
 import { ChipRow, type ChipRowLabels } from "../chip-row/ChipRow";
 import { Field, type FieldProps } from "../field/Field";
 import { useValue } from "../float";
-import { foldText, formatNumber } from "../format";
+import { formatNumber, wordKey } from "../format";
 import { composing, focusBy } from "../input";
 import { fill, useWords } from "../language";
 import { useLocale } from "../locale";
@@ -42,6 +44,8 @@ export type TagFieldLabels = {
   repeat: string;
   /** No room for another, with `{max}`. */
   full: string;
+  /** Why a form can't be sent while it is required, no tag is there and the words typed are none yet. */
+  needed: string;
   /** Said to a screen reader when Backspace marks the last chip, with `{tag}`. */
   marked: string;
   /** A chip's × and what is said once it is gone, each with `{tag}`. */
@@ -56,6 +60,7 @@ export type TagFieldLabels = {
 export const TAG_LABELS: TagFieldLabels = {
   repeat: "“{tag}” is a label already.",
   full: "{max} is the most. Remove one to add another.",
+  needed: "Type a label and press Enter.",
   marked: "Backspace again removes “{tag}”.",
   remove: "Remove “{tag}”",
   removed: "Removed “{tag}”.",
@@ -130,6 +135,9 @@ export const TagField = forwardRef<HTMLInputElement, TagFieldProps>(function Tag
   const [marked, setMarked] = useState(false);
   const held = !!(rest.disabled && rest.reason);
   const still = !!rest.disabled || !!rest.readOnly;
+  // required is met by a tag, never by the words that are none yet: the form waits, and says why
+  const lacks = rest.required && !tags.length && typed ? wrong || L.needed : "";
+  useEffect(() => own.current?.setCustomValidity(lacks), [lacks]);
 
   /* words become chips: each new one joins; the first that is a repeat, one too many or refused stays in the field
      as text with its reason, and `rest` (what was typed after the last comma) follows it or takes its place */
@@ -139,7 +147,7 @@ export const TagField = forwardRef<HTMLInputElement, TagFieldProps>(function Tag
     let why = "";
     let twin: string | undefined;
     for (const w of words.map((x) => x.trim()).filter(Boolean)) {
-      const same = next.find((t) => foldText(t, at) === foldText(w, at));
+      const same = next.find((t) => wordKey(t, at) === wordKey(w, at));
       const no = same
         ? put(L.repeat, w)
         : max != null && next.length >= max
@@ -245,6 +253,7 @@ export const TagField = forwardRef<HTMLInputElement, TagFieldProps>(function Tag
       <ChipRow
         role="group"
         aria-label={title}
+        aria-labelledby={rest["aria-labelledby"]}
         fold={fold}
         labels={L.row}
         items={tags.map((t, i) => ({

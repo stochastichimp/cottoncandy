@@ -37,6 +37,7 @@ import {
   type ReactNode,
   useId,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -77,6 +78,10 @@ export type CodeInputProps = Omit<ComponentProps<"div">, "children"> & {
   sound?: boolean | number;
 };
 
+/** The digits in it, from any keyboard: Arabic, Persian and full-width ones too. */
+const figures = (text: string) =>
+  text.replace(/[٠-٩۰-۹０-９]/g, (c) => String(c.charCodeAt(0) & 15)).replace(/\D/g, "");
+
 export function CodeInput({
   length = 6,
   value,
@@ -101,7 +106,18 @@ export function CodeInput({
   const id = useId().replace(/[^\w-]/g, "");
   const [mine, setMine] = useState(defaultValue ?? "");
   const [state, setState] = useState<CodeInputState>("idle");
-  const code = (value ?? mine).replace(/\D/g, "").slice(0, length);
+  const code = figures(value ?? mine).slice(0, length);
+  // the check that is out: it ends with its own code, so an answer to one the field no longer holds is dropped
+  const out = useRef<{ code: string } | null>(null);
+  const [[held, tried], setHeld] = useState([code, ""]);
+  if (held !== code) {
+    setHeld([code, tried]);
+    // another code from outside (a new one was sent): the field is free to type in again
+    if (code !== tried && (state === "checking" || state === "verified")) setState("idle");
+  }
+  useLayoutEffect(() => {
+    if (out.current?.code !== code) out.current = null;
+  }, [code]);
   const L = {
     label: "One-time code",
     checking: "Checking…",
@@ -115,14 +131,19 @@ export function CodeInput({
 
   const check = async (c: string) => {
     if (!verify) return;
+    const mine = { code: c };
+    out.current = mine;
+    setHeld([code, c]);
     setState("checking");
     try {
       const ok = await verify(c);
+      if (out.current !== mine) return;
       if (ok === false) throw 0;
       setState("verified");
       sfx("saved");
       onVerified?.(c);
     } catch (e) {
+      if (out.current !== mine) return;
       setState(e === 0 ? "wrong" : "failed");
       sfx("failed");
       requestAnimationFrame(() => field.current?.select());
@@ -130,7 +151,7 @@ export function CodeInput({
   };
 
   const type = (raw: string) => {
-    const next = raw.replace(/\D/g, "").slice(0, length);
+    const next = figures(raw).slice(0, length);
     if (next === code) return;
     if (next.length > code.length) sfx("key");
     if (value === undefined) setMine(next);

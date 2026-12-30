@@ -10,6 +10,9 @@
   /* the wash under a line: a fifth of its colour at the line (--mu-chart-wash-line), so the washes of lines that
      cross stay light */
   :where(.mu-line-chart) {
+    --mu-line-chart-off: 7px;
+    --mu-line-chart-before: 1.6px;
+    --mu-line-chart-own: 2.2px;
     --mu-wash-top: var(--mu-plot-wash-line);
     /* what is still to come: the ink at 45% on the card, a grey a line can carry (3:1) in either light */
     --mu-line-chart-next: color-mix(in oklab, var(--mu-ink) 45%, var(--mu-card));
@@ -44,6 +47,51 @@
       1px
     );
   }
+  /* a day with a name: quieter than a change, its word beside it, held inside the plot */
+  .mu-line-chart-mark {
+    stroke: color-mix(in srgb, var(--mu-ink) 22%, var(--mu-card));
+    stroke-dasharray: 2 4;
+  }
+  .mu-line-chart-name {
+    position: absolute;
+    inset-block-start: var(--mu-space-1);
+    inset-inline-start: min(
+      var(--mu-line-chart-at) +
+      var(--mu-line-chart-off),
+      var(--mu-line-chart-plot) -
+      var(--mu-space-8)
+    );
+    max-inline-size: calc(var(--mu-line-chart-plot) - var(--mu-line-chart-at) - var(--mu-line-chart-off));
+    overflow: hidden;
+    font-size: var(--mu-text-xs);
+    font-weight: var(--mu-weight-medium);
+    line-height: var(--mu-leading-xs);
+    color: var(--mu-ink-2);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .mu-line-chart-name[data-side="over"] {
+    inset-inline-start: var(--mu-line-chart-at);
+    max-inline-size: calc(var(--mu-line-chart-plot) - var(--mu-line-chart-at));
+  }
+  .mu-line-chart-name[data-side="before"] {
+    inset-inline-start: calc(var(--mu-line-chart-at) - var(--mu-line-chart-off));
+    max-inline-size: calc(var(--mu-line-chart-at) - var(--mu-line-chart-off));
+    translate: -100%;
+  }
+  /* what the others are held against */
+  .mu-line-chart .mu-chart-line[data-before] {
+    stroke-width: var(--mu-line-chart-before);
+    stroke-dasharray: 1 5;
+  }
+  /* alone in a card of a page's own */
+  .mu-line-chart[data-bare] {
+    --mu-plot-head: 4.5px;
+  }
+  .mu-line-chart[data-bare] .mu-chart-line:not([data-before]) {
+    stroke-width: var(--mu-line-chart-own);
+  }
   /* the light where it falls */
   .mu-line-chart-fall {
     stop-color: var(--mu-fail-wash);
@@ -59,5 +107,120 @@
     display: grid;
     place-items: center;
     min-height: calc(var(--mu-size-md) * 4.25);
+  }
+
+  /* ── a line of figures (LineFigures) ── */
+  .mu-line-figures {
+    position: relative;
+    direction: ltr;
+    font-variant-numeric: proportional-nums;
+  }
+  .mu-line-figures > svg {
+    display: block;
+    /* the last name may stand a little over the edge where its column is narrower than it */
+    overflow: visible;
+    clip-path: inset(0 calc(var(--mu-space-2) * -1));
+  }
+  .mu-line-figures :is([data-part="column"], .mu-line-figures-hole) {
+    fill: var(--mu-tint-ground);
+  }
+  .mu-line-figures :is(rect, circle, text) {
+    transition:
+      fill var(--mu-line-chart-turn) var(--mu-ease-out),
+      stroke var(--mu-line-chart-turn) var(--mu-ease-out);
+  }
+  .mu-line-figures {
+    --mu-line-chart-turn: 400ms;
+    --mu-line-chart-near: 220ms;
+    --mu-line-chart-bold: 4px;
+    --mu-line-chart-fine: 1.5px;
+    --mu-line-chart-ring: 5px;
+  }
+  .mu-line-figures-line {
+    fill: none;
+    stroke-width: var(--mu-line-chart-bold);
+    stroke-linecap: round;
+  }
+  .mu-line-figures [data-one="line"] {
+    stroke: var(--mu-line-figures-hue);
+  }
+  .mu-line-figures stop {
+    stop-color: var(--mu-line-figures-hue);
+  }
+  .mu-line-figures stop[data-ink="own"] {
+    stop-color: var(--mu-line-figures-own);
+  }
+  .mu-line-figures stop[data-at="top"] {
+    stop-opacity: 0.5;
+  }
+  .mu-line-figures stop[data-at="foot"] {
+    stop-opacity: 0.04;
+  }
+  /* the figure to clear */
+  .mu-line-figures-goal {
+    fill: none;
+    stroke: var(--mu-tint-ink);
+    stroke-width: var(--mu-line-chart-fine);
+    stroke-dasharray: 2 6;
+    stroke-linecap: round;
+  }
+  .mu-line-figures [data-part="gap"] {
+    fill: var(--mu-card);
+  }
+  .mu-line-figures-words {
+    position: absolute;
+    inset-inline-start: var(--mu-space-1);
+    display: flex;
+    align-items: center;
+    gap: var(--mu-space-1-5);
+    color: var(--mu-tint-ink);
+    font-size: var(--mu-text-xs);
+    line-height: var(--mu-leading-xs);
+    font-weight: var(--mu-weight-medium);
+    white-space: nowrap;
+  }
+  .mu-line-figures [data-part="dot"] {
+    fill: var(--mu-card);
+    stroke: var(--mu-line-figures-own, var(--mu-line-figures-hue));
+  }
+  .mu-line-figures [data-column] [data-part="dot"] {
+    fill: var(--mu-line-figures-own, var(--mu-line-figures-hue));
+    stroke: var(--mu-tint-ground);
+  }
+  .mu-line-figures text {
+    fill: var(--mu-ink);
+    font-weight: var(--mu-weight-semibold);
+    letter-spacing: var(--mu-tracking);
+    text-anchor: middle;
+  }
+  .mu-line-figures [data-tint] text {
+    fill: var(--mu-tint-ink);
+  }
+  .mu-line-figures :is(.mu-line-figures-name, [data-part="ring"] text) {
+    font-size: var(--mu-text-xs);
+  }
+  .mu-line-figures g:not([data-column]) > .mu-line-figures-name {
+    fill: var(--mu-ink-3);
+    font-weight: var(--mu-weight-regular);
+  }
+  .mu-line-figures [data-part="ring"] > circle:not(.mu-line-figures-hole) {
+    fill: none;
+    stroke: color-mix(in srgb, var(--mu-tint-ink) 26%, var(--mu-tint-ground));
+    stroke-width: var(--mu-line-chart-ring);
+    stroke-linecap: round;
+  }
+  .mu-line-figures [data-part="ring"] > circle[data-share] {
+    stroke: var(--mu-tint-ink);
+  }
+  /* the one a hand or a key stands on */
+  .mu-line-figures-read {
+    fill: var(--mu-ink);
+    opacity: 0;
+  }
+  .mu-line-figures .mu-line-figures-read {
+    transition: opacity var(--mu-line-chart-near) var(--mu-ease-out);
+  }
+  .mu-line-figures-read[data-on] {
+    opacity: 0.06;
   }
 }

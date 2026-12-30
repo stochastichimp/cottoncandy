@@ -21,13 +21,14 @@
    above the edge over the next free dock.
 
    Send waits for uploads: pressing it while a photo is going up says
-   so in words and sends the moment the last one lands. If one fails,
+   so in words and sends the moment the last one lands, as it was when
+   you pressed: what is typed or docked since is the next message. If one fails,
    nothing sends itself any more: once it is up on a retry (or taken
    off) the send key is live, a line says so, and you press. The pinch:
    the beads and a message body rise RISE 104 on spring.glide and
    thin out as they leave; a drop below the goo's reach is a
    deliberate pinch-off. If `onSend` rejects, the words and photos
-   come back and it says so.
+   come back, before any you have added since, and it says so.
 
    Reduced motion: no swell and no rise; beads appear docked, the
    message leaves at once, the words land. */
@@ -43,6 +44,7 @@ import {
   useEffect,
   useId,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -127,6 +129,11 @@ const takes = (f: File, accept: string) =>
         ? f.type.startsWith(a.slice(0, -1))
         : f.type === a;
   });
+/* what is left in the field once `gone` has left it: what was typed on after it, or other words altogether */
+const leftOf = (now: string, gone: string) => {
+  const on = now.startsWith(gone) ? now.slice(gone.length) : now;
+  return /^\S/.test(on) ? now : on.trimStart();
+};
 const Mark = ({ d }: { d: string }) => (
   <svg viewBox="0 0 24 24" aria-hidden className="ca-mark">
     <path d={d} />
@@ -164,16 +171,21 @@ export function ComposerAttach({
   const [over, setOver] = useState(false);
   const depth = useRef(0);
   const [waiting, setWaiting] = useState(false);
-  const waits = useRef(false); // the same, for the upload callbacks
+  // what waits, as it was when send was pressed: its words and its files' ids
+  const waits = useRef<{ text: string; ids: string[] }>(undefined);
   const [stopped, setStopped] = useState(false); // a failed photo stopped the send that was asked for
-  const wait = (on: boolean) => {
+  const wait = (on?: { text: string; ids: string[] }) => {
     waits.current = on;
-    setWaiting(on);
+    setWaiting(!!on);
   };
   const [phase, setPhase] = useState<"" | "sending" | "sent" | "failed">("");
   const [flight, setFlight] = useState<{ key: number; text: string; files: ComposerAttachFile[] }>();
   const [w, setW] = useState(0);
-  const live = useLatest({ upload, onSend, onValueChange, text });
+  const live = useLatest({ upload, onSend, onValueChange });
+  const said = useRef(text); // the newest words, a write of ours at once
+  useLayoutEffect(() => {
+    said.current = text;
+  });
 
   useEffect(() => {
     const el = root.current;
@@ -196,6 +208,7 @@ export function ComposerAttach({
   const patch = (id: string, p: Partial<ComposerAttachFile>) =>
     commit(list.current.map((f) => (f.id === id ? { ...f, ...p } : f)));
   const type = (t: string) => {
+    said.current = t;
     setOwn(t);
     live.current.onValueChange?.(t);
   };
@@ -220,18 +233,30 @@ export function ComposerAttach({
     const land = (p: Partial<ComposerAttachFile>) => {
       if (ac.signal.aborted) return;
       patch(item.id, p);
-      if (!waits.current) return;
+      const w = waits.current;
+      if (!w?.ids.includes(item.id)) return;
       /* send waits for uploads: it goes the moment the last one lands. A failure ends the wait there and then, so a
          retry that works never sends by itself */
-      if (p.state === "failed") {
-        wait(false);
-        setStopped(true);
-      } else if (!list.current.some((f) => f.state === "uploading")) go();
+      if (p.state === "failed") stop(w.text);
+      else if (!goesUp(w.ids)) go(w);
     };
     out.then(
       (result) => land({ state: "done", progress: 1, result }),
       () => land({ state: "failed" }),
     );
+  };
+  const goesUp = (ids: string[]) => list.current.some((f) => f.state === "uploading" && ids.includes(f.id));
+  /* words that didn't go stand in the field again, before any typed since */
+  const putBack = (words: string) => {
+    const since = leftOf(said.current, words);
+    const all = since.trim() ? `${words} ${since}`.trim() : words;
+    if (all !== said.current.trim()) type(all);
+  };
+  /* the send that waited is yours to press again */
+  const stop = (words: string) => {
+    wait();
+    setStopped(true);
+    putBack(words);
   };
   const take = (incoming: File[]) => {
     const fresh = incoming
@@ -254,25 +279,23 @@ export function ComposerAttach({
     if (f.preview) URL.revokeObjectURL(f.preview);
     commit(list.current.filter((x) => x.id !== f.id));
     // the last one it waited for is off: the wait ends, and the send is yours to press again
-    if (waits.current && !list.current.some((x) => x.state === "uploading")) {
-      wait(false);
-      setStopped(true);
-    }
+    const w = waits.current;
+    if (w?.ids.includes(f.id) && !goesUp(w.ids)) stop(w.text);
   };
 
   const busy = files.some((f) => f.state === "uploading");
   const bad = files.some((f) => f.state === "failed");
   const ready = !disabled && !bad && (!!text.trim() || files.length > 0);
-  /* the message leaves: it pinches off, and comes back if the send is refused */
-  const go = () => {
+  /* the message leaves, as it was when send was pressed: it pinches off, and comes back if the send is refused */
+  const go = ({ text, ids }: { text: string; ids: string[] }) => {
     const L = live.current;
-    const sent = { key: ++seq, text: L.text.trim(), files: list.current };
-    wait(false);
+    const sent = { key: ++seq, text, files: list.current.filter((f) => ids.includes(f.id)) };
+    wait();
     setStopped(false);
     setFlight(sent);
     setPhase("sending");
-    commit([]);
-    type("");
+    commit(list.current.filter((f) => !ids.includes(f.id)));
+    type(leftOf(said.current.trimStart(), text));
     let out: Promise<unknown>;
     try {
       out = Promise.resolve(L.onSend?.(sent.text, sent.files));
@@ -285,16 +308,17 @@ export function ComposerAttach({
         setPhase("sent");
       },
       () => {
-        commit(sent.files);
-        type(sent.text);
+        commit([...sent.files, ...list.current]);
+        putBack(sent.text);
         setPhase("failed");
       },
     );
   };
   const press = () => {
-    if (!ready) return;
-    if (busy) wait(true);
-    else go();
+    if (!ready || waits.current) return;
+    const now = { text: said.current.trim(), ids: files.map((f) => f.id) };
+    if (busy) wait(now);
+    else go(now);
   };
 
   const state: ComposerAttachState = over

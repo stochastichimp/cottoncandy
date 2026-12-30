@@ -42,7 +42,7 @@ import { cn } from "@/lib/utils";
 import { Calendar, type CalendarLabels, type CalendarProps } from "../calendar/Calendar";
 import { Chip } from "../chip/Chip";
 import { addDays, addMonths, type Day, type DayOrder, today, type Weekday, weekdayOf } from "../dates";
-import { dayWords, fill, readDay, useToday, whyDayOff, whyNoDay } from "../day-words";
+import { type DateOptions, dayWords, fill, readDay, useToday, whyDayOff, whyNoDay } from "../day-words";
 import { Field, type FieldProps } from "../field/Field";
 import { useOpen, usePhone, useValue } from "../float";
 import { dayOrderOf } from "../format";
@@ -59,7 +59,8 @@ import { Sheet } from "../sheet/Sheet";
    (2026年12月22日) they don't fit half a form beside the two keys, and the year comes first in any case, so it is the
    figures: 2026/12/22. */
 const FIGURES = { year: "numeric", month: "2-digit", day: "2-digit" } as const;
-const written = (day: Day, at?: string) => {
+const written = (day: Day, at?: string, format?: DateOptions) => {
+  if (format) return dayWords(day, at, format);
   const words = dayWords(day, at);
   return /[\u3040-\u9fff\uac00-\ud7a3]/.test(words) ? dayWords(day, at, FIGURES) : words;
 };
@@ -163,6 +164,7 @@ export function DateLayer({
     <Key
       size={24}
       intent="ghost"
+      data-slot="date-key"
       className="mu-date-key"
       icon={<CalendarDays />}
       label={keyLabel}
@@ -245,6 +247,8 @@ export type DateFieldProps = Omit<
   weekStart?: Weekday;
   /** "Today", fixed (the server and the browser alike); left out, the reader's own. */
   now?: Date | number;
+  /** How the day reads in the field ("Wed, Jan 20"); left out, "Dec 22, 2026" as the locale writes it. */
+  format?: DateOptions;
   /** Its words' locale; left out, the app's. */
   locale?: string;
   /** The layer, when you hold it (with onOpenChange). */
@@ -266,6 +270,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(function D
     offers,
     weekStart,
     now,
+    format,
     locale,
     open,
     defaultOpen,
@@ -381,7 +386,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(function D
         data-mu-system="core"
         className={cn("mu-date", className)}
         placeholder={placeholder ?? L.placeholder[order]}
-        value={typed ?? (day ? written(day, at) : "")}
+        value={typed ?? (day ? written(day, at, format) : "")}
         hint={line}
         // its error's line takes no room until it speaks, unless you keep one yourself (`error=""`)
         data-line={error === "" ? undefined : "none"}
@@ -418,6 +423,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(function D
               <Key
                 size={24}
                 intent="ghost"
+                data-slot="date-key"
                 className="mu-date-key"
                 icon={<X />}
                 label={L.clear}

@@ -24,6 +24,9 @@
    menu stays one list for a screen reader, which hears the row's name
    from `labels.themeRow` ("Theme: Dark"). The row is drawn only when
    `onThemeChange` is given: a row that can't change anything is left out.
+   Movement, under it and only with `onMovementChange`, is how much the
+   page moves (core glide): full, calm or off, its word at the row's end,
+   the next one on a press, ← and → either way.
 
    On a phone (a finger, under 600) it is the core sheet from the foot:
    your name as its title and your address under it, Theme as the theme
@@ -53,8 +56,18 @@ import { cn } from "@/lib/utils";
 import { useAction } from "../core/action";
 import { Avatar, type AvatarProps, type AvatarTint } from "../core/avatar/Avatar";
 import { usePhone } from "../core/float";
+import { MOVEMENTS, type Movement } from "../core/glide";
 import { Icon } from "../core/icon/Icon";
-import { ChevronsUpDown, CircleHelp, CircleUser, Keyboard, LogOut, Settings, SunMoon } from "../core/icon/icons";
+import {
+  Activity,
+  ChevronsUpDown,
+  CircleHelp,
+  CircleUser,
+  Keyboard,
+  LogOut,
+  Settings,
+  SunMoon,
+} from "../core/icon/icons";
 import { composing } from "../core/input";
 import { Key } from "../core/key/Key";
 import { useWords } from "../core/language";
@@ -92,6 +105,11 @@ export type UserMenuLabels = {
   /** The theme row's name for a screen reader, from the chosen theme's word ("Theme: Dark"): words with a {choice}, or a
    *  function of it. */
   themeRow: string | ((choice: string) => string);
+  /** How much the page moves, and its three settings. */
+  movement: string;
+  full: string;
+  calm: string;
+  off: string;
   shortcuts: string;
   help: string;
   signOut: string;
@@ -107,6 +125,10 @@ const LABELS = {
   dark: THEME_SWITCH_LABELS.dark,
   system: THEME_SWITCH_LABELS.system,
   themeRow: "Theme: {choice}",
+  movement: "Movement",
+  full: "Full",
+  calm: "Calm",
+  off: "Off",
   shortcuts: "Keyboard shortcuts",
   help: "Help",
   signOut: "Sign out",
@@ -146,6 +168,10 @@ export type UserMenuProps = UserMenuRoot & {
   /** Every theme chosen. Left out, the Theme row is not drawn (a row that can't change anything); `useTheme` from the
    * theme switch gives you a value and a setter that store and apply it. */
   onThemeChange?: (theme: UserMenuTheme) => void;
+  /** How much the page moves (controlled, with onMovementChange); give the Screen `motionOf(movement)`. */
+  movement?: Movement;
+  /** Every setting chosen. Left out, the Movement row is not drawn. */
+  onMovementChange?: (movement: Movement) => void;
   /** Each row is drawn only when its handler is given. */
   onAccount?: () => void;
   onSettings?: () => void;
@@ -163,6 +189,8 @@ export type UserMenuProps = UserMenuRoot & {
   form?: "menu" | "sheet";
   /** The face alone, on a round 32 key (a top bar). */
   compact?: boolean;
+  /** Compact: the face's size on its key, 24 or 28. */
+  face?: AvatarProps["size"];
   /** Where the menu opens: below the trigger (the default), or above it (a sidebar's foot). */
   side?: "top" | "bottom";
   align?: "start" | "center" | "end";
@@ -178,6 +206,8 @@ export const UserMenu = forwardRef<HTMLDivElement, UserMenuProps>(function UserM
     theme,
     defaultTheme = "system",
     onThemeChange,
+    movement = "full",
+    onMovementChange,
     onAccount,
     onSettings,
     onShortcuts,
@@ -190,6 +220,7 @@ export const UserMenu = forwardRef<HTMLDivElement, UserMenuProps>(function UserM
     reason,
     form,
     compact,
+    face = 24,
     side,
     align = "start",
     open,
@@ -234,6 +265,9 @@ export const UserMenu = forwardRef<HTMLDivElement, UserMenuProps>(function UserM
     pickTheme(THEMES[(i + by + THEMES.length) % THEMES.length] ?? "system");
   };
   const showTheme = onThemeChange !== undefined;
+  const move = (by: number) =>
+    onMovementChange?.(MOVEMENTS[(MOVEMENTS.indexOf(movement) + by + MOVEMENTS.length) % MOVEMENTS.length] ?? "full");
+  const moveName = `${L.movement}: ${L[movement]}`;
 
   const signOut = async () => {
     if (out === "busy" || rows.signOut?.disabled) return;
@@ -252,7 +286,7 @@ export const UserMenu = forwardRef<HTMLDivElement, UserMenuProps>(function UserM
     <Key
       intent="ghost"
       size={32}
-      icon={<Avatar size={24} name={me.name} src={me.src} tint={me.tint} color={me.color} />}
+      icon={<Avatar size={face} name={me.name} src={me.src} tint={me.tint} color={me.color} />}
       label={name}
       disabled={disabled}
       reason={reason}
@@ -323,8 +357,14 @@ export const UserMenu = forwardRef<HTMLDivElement, UserMenuProps>(function UserM
             />
           </div>
         )}
-        {(onAccount || onSettings || onHelp) && (
+        {(onAccount || onSettings || onHelp || onMovementChange) && (
           <List label={L.account} className="mu-user-menu-rows">
+            {onMovementChange && (
+              <ListItem size={32} lead={<Icon icon={Activity} />} aria-label={moveName} onClick={() => move(1)}>
+                {L.movement}
+                <span className="mu-user-menu-now">{L[movement]}</span>
+              </ListItem>
+            )}
             {onAccount && (
               <ListItem size={32} lead={<Icon icon={CircleUser} />} {...rows.account} onClick={then(onAccount)}>
                 {L.account}
@@ -358,13 +398,18 @@ export const UserMenu = forwardRef<HTMLDivElement, UserMenuProps>(function UserM
       if (t) pickTheme(t);
       else turn(1);
     };
-    const arrowTheme = (e: KeyboardEvent<HTMLElement>) => {
-      if (composing(e)) return;
-      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-      e.preventDefault();
-      const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
-      turn((e.key === "ArrowRight") !== rtl ? 1 : -1);
-    };
+    // a row whose choice turns in place: a press takes the next, ← and → go either way, and the menu stays open
+    const turns = (by: (n: number) => void) => ({
+      closeOnClick: false,
+      onClick: () => by(1),
+      onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
+        if (composing(e)) return;
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        e.preventDefault();
+        const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+        by((e.key === "ArrowRight") !== rtl ? 1 : -1);
+      },
+    });
     const top = onAccount || onSettings;
     const help = onShortcuts || onHelp;
     layer = (
@@ -384,7 +429,7 @@ export const UserMenu = forwardRef<HTMLDivElement, UserMenuProps>(function UserM
             {me.email && <span className="mu-user-menu-line">{me.email}</span>}
           </span>
         </div>
-        {(top || showTheme) && <MenuSeparator />}
+        {(top || showTheme || onMovementChange) && <MenuSeparator />}
         {onAccount && (
           <MenuItem icon={<Icon icon={CircleUser} />} {...rows.account} onClick={onAccount}>
             {L.account}
@@ -403,13 +448,12 @@ export const UserMenu = forwardRef<HTMLDivElement, UserMenuProps>(function UserM
         {showTheme && (
           <MenuItem
             icon={<Icon icon={SunMoon} />}
-            closeOnClick={false}
+            {...turns(turn)}
             aria-label={
               typeof L.themeRow === "function" ? L.themeRow(L[chosen]) : L.themeRow.replace("{choice}", L[chosen])
             }
             {...rows.theme}
             onClick={pressTheme}
-            onKeyDown={arrowTheme}
             end={
               <span
                 className="mu-user-menu-seg"
@@ -423,6 +467,16 @@ export const UserMenu = forwardRef<HTMLDivElement, UserMenuProps>(function UserM
             }
           >
             {L.theme}
+          </MenuItem>
+        )}
+        {onMovementChange && (
+          <MenuItem
+            icon={<Icon icon={Activity} />}
+            {...turns(move)}
+            aria-label={moveName}
+            end={<span className="mu-user-menu-now">{L[movement]}</span>}
+          >
+            {L.movement}
           </MenuItem>
         )}
         {help && <MenuSeparator />}

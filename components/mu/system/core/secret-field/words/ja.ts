@@ -5,6 +5,7 @@ import type { WordPack } from "../../language";
    never bundled with English. Every key of its English, each {blank} kept. */
 const ja = {
   "core-secret-field": {
+    paste: "貼り付け",
     show: "キーを表示",
     hide: "キーを非表示",
     copy: "キーをコピー",

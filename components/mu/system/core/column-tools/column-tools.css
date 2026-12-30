@@ -38,25 +38,28 @@
   :where(.mu-table [data-numeric] > :is([data-slot="column-menu"], [data-slot="column-filter"])) {
     margin-inline: 0 var(--mu-space-1);
   }
+  /* what a header holds is said on the header, and its parts take it from there: a rule that finds a key and dresses the
+     words beside it has the whole page styled again at every part that comes or goes */
   /* with a filter key, both keys float beside the words too, so the ⋯ stays outermost, as in a words' column */
-  :where(.mu-table [data-numeric]:has(> [data-slot="column-filter"]) > [data-slot^="column-"]) {
-    float: inline-end;
+  :where(.mu-table [data-numeric]:has(> [data-slot="column-filter"])) {
+    --mu-column-keys-float: inline-end;
+  }
+  :where(.mu-table [data-numeric] > :is([data-slot="column-menu"], [data-slot="column-filter"])) {
+    float: var(--mu-column-keys-float, none);
   }
   /* the keys never wrap or spill: past a narrow column's room the words give way first, cut with an ellipsis (each
      key takes its 24 and a 4; a sort key's margins give back its 4 a side) */
-  :where(.mu-table th:has(> [data-slot="column-menu"], > [data-slot="column-filter"]) > [data-slot="column-words"]) {
-    max-width: calc(100% - var(--mu-size-xs) - var(--mu-space-1));
+  :where(.mu-table th:has(> [data-slot="column-menu"], > [data-slot="column-filter"])) {
+    --mu-column-most: calc(100% - var(--mu-size-xs) - var(--mu-space-1));
   }
-  :where(.mu-table th:has(> [data-slot="column-menu"], > [data-slot="column-filter"]) > .mu-sort) {
-    max-width: calc(100% - var(--mu-size-xs) + var(--mu-space-1));
+  :where(.mu-table th:has(> [data-slot="column-menu"]):has(> [data-slot="column-filter"])) {
+    --mu-column-most: calc(100% - 2 * var(--mu-size-xs) - 2 * var(--mu-space-1));
   }
-  :where(
-    .mu-table th:has(> [data-slot="column-menu"]):has(> [data-slot="column-filter"]) > [data-slot="column-words"]
-  ) {
-    max-width: calc(100% - 2 * var(--mu-size-xs) - 2 * var(--mu-space-1));
+  :where(.mu-table th > [data-slot="column-words"]) {
+    max-width: var(--mu-column-most, none);
   }
-  :where(.mu-table th:has(> [data-slot="column-menu"]):has(> [data-slot="column-filter"]) > .mu-sort) {
-    max-width: calc(100% - 2 * var(--mu-size-xs));
+  :where(.mu-table th > .mu-sort) {
+    max-width: calc(var(--mu-column-most, 99em) + 2 * var(--mu-space-1));
   }
   :where(.mu-table th [data-slot="column-words"]) {
     min-width: 0;

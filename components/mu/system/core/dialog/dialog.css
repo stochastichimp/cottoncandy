@@ -36,12 +36,17 @@
     font-size: var(--mu-text-md);
     line-height: var(--mu-leading-md);
     outline: 1px solid transparent;
-    translate: -50% -50%;
+    /* back by half of itself, the other way in a page that runs right to left */
+    --mu-modal-back: -50%;
+    translate: var(--mu-modal-back) -50%;
     /* it grows from the control that opened it (set when it mounts), else from its middle */
     transform-origin: var(--mu-modal-origin, 50% 50%);
     transition:
       opacity var(--mu-float-in) var(--mu-ease-out),
       scale var(--mu-float-in) var(--mu-ease-travel);
+  }
+  :where(.mu-modal:is(:dir(rtl), [dir="rtl"], [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *)))) {
+    --mu-modal-back: 50%;
   }
   :where(.mu-modal[data-size="lg"]) {
     width: min(calc(var(--mu-width-sm) * 1.75), calc(100% - 2 * var(--mu-space-4)));
@@ -175,7 +180,7 @@
     --mu-modal-in: 0px;
     inset-block-start: calc(2 * var(--mu-space-12));
     max-height: calc(100% - 2 * var(--mu-space-12) - var(--mu-space-4));
-    translate: -50% 0;
+    translate: var(--mu-modal-back) 0;
   }
   /* fullOnPhone: a phone's whole window, square, as its own search is */
   :where(.mu-modal[data-bare][data-full]) {

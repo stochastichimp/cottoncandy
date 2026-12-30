@@ -442,6 +442,8 @@ export function AvatarUpload({
         {crop && (
           <div className="mu-avatar-upload-crop">
             <span
+              // a picture has a left and a right whatever way the page reads: it moves with the hand, and what shows is sent
+              dir="ltr"
               className="mu-avatar-upload-stage"
               data-mark={mark || undefined}
               onPointerDown={down}

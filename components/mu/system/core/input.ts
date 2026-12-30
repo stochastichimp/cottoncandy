@@ -24,6 +24,8 @@
                  input, no ring.
    focusRefused(form)  a refused send (your own errors, or the
                  browser's) puts the caret in the first wrong field.
+   refusedIn(at) typed words a field turned down (a day there is none
+                 of) hold back the key of their sheet or form.
    clearOfKeyboard(el)  on a phone, a field focused where the keyboard
                  rises is scrolled clear of it once it is up.
    keyTaken(e)   who owns a key heard at the window: a part's
@@ -196,6 +198,18 @@ export const focusRefused = (root: ParentNode | null | undefined) =>
   focusBy(root?.querySelector<HTMLElement>('[aria-invalid="true"], :is(input, select, textarea):invalid'), {
     preventScroll: false,
   });
+
+/** Before a sheet's or a form's own key sends, with the element pressed (or one round the fields): true where a field
+ *  turned down its typed words and says so. It still holds the value before them, so nothing goes, and the caret is
+ *  back in it. */
+export function refusedIn(at: Element | null | undefined) {
+  const root = at?.closest("form,[role=dialog]") ?? at;
+  const wrong = [...(root?.querySelectorAll<HTMLInputElement>("input[aria-invalid=true]") ?? [])].find(
+    (i) => i.willValidate && i.validity.customError,
+  );
+  focusBy(wrong, { preventScroll: false });
+  return !!wrong;
+}
 
 /** On a phone, a focused field is scrolled 12 clear of the keyboard once it is up (or 400ms on, if it was up). */
 export function clearOfKeyboard(el: HTMLElement) {

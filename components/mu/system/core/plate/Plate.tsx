@@ -33,8 +33,8 @@ export type PlateProps = ComponentPropsWithoutRef<"span"> & {
   hue?: PlateHue;
   /** A thing with no picture (a customer, a project): its first letter on a tile in its own hue (`hue` picks another). */
   name?: string;
-  /** 24, 28 (a key's size in a card) or 32. */
-  size?: Extract<Step, 24 | 28 | 32>;
+  /** 24, 28 (a key's size in a card), 32, or 36 (a drawer's head). */
+  size?: Exclude<Step, 40>;
 };
 
 export const Plate = forwardRef<HTMLSpanElement, PlateProps>(function Plate(
@@ -56,8 +56,8 @@ export const Plate = forwardRef<HTMLSpanElement, PlateProps>(function Plate(
       style={
         own
           ? ({
-              "--mu-plate-tile": `var(--mu-tile-${own})`,
-              "--mu-plate-sign": `var(--mu-sign-${own})`,
+              "--mu-plate-tile": `var(--mu-plate-own, var(--mu-tile-${own}))`,
+              "--mu-plate-sign": `var(--mu-plate-own-sign, var(--mu-sign-${own}))`,
               ...style,
             } as CSSProperties)
           : style

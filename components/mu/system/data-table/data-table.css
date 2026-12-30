@@ -27,6 +27,9 @@
     position: relative; /* what only a screen reader hears scrolls with the table, never outside its page */
     inline-size: 100%;
     min-width: 0;
+    /* a time: how long the bar of keys takes to come in */
+    --mu-data-table-in: var(--mu-now);
+    --mu-data-table-out: var(--mu-now);
     /* the look's own measures, each from tokens */
     --mu-data-table-gutter: var(--mu-space-6); /* 24: the first and last cells' outer gutter */
     --mu-data-table-pad: calc(var(--mu-space-3) + var(--mu-space-0-5)); /* 14: a cell's sides */
@@ -175,7 +178,7 @@
     position: absolute;
     inset: 0;
     box-shadow: inset 0 -1px 0 var(--border, var(--mu-wash-edge));
-    opacity: 0;
+    opacity: var(--mu-data-table-head-line, 0);
     transition: opacity var(--mu-fast) var(--mu-ease-out);
     pointer-events: none;
   }
@@ -255,13 +258,24 @@
     }
   }
   .mu-data-table :where(.mu-table-row[data-selected] > td) {
-    background: var(--mu-wash-hover);
+    background: var(--mu-table-wash, var(--mu-wash-hover));
+  }
+  :where(.mu-data-table-picked:not([hidden]) > .mu-data-table-picked-row) {
+    transition:
+      translate var(--mu-data-table-in) var(--mu-ease-out),
+      opacity var(--mu-data-table-in) var(--mu-ease-out);
+    @starting-style {
+      translate: 0 calc(-1 * var(--mu-space-2));
+      opacity: 0;
+    }
   }
   .mu-data-table :where(.mu-table-row[data-selected] > td[data-stuck]) {
     background: none;
   }
   .mu-data-table :where(.mu-table-row[data-selected] > td[data-stuck])::before {
-    background: linear-gradient(var(--mu-wash-hover), var(--mu-wash-hover)), var(--mu-table-bg, var(--mu-card));
+    background:
+      linear-gradient(var(--mu-table-wash, var(--mu-wash-hover)), var(--mu-table-wash, var(--mu-wash-hover))),
+      var(--mu-table-bg, var(--mu-card));
   }
   /* a row that opens: the pointer says so; the keyboard's row takes the focus ring inside its cells' band */
   :where(.mu-data-table [data-opens]) {
@@ -366,18 +380,25 @@
   .mu-data-table :where(.mu-table tr[data-picked] > th.mu-data-table-pick) {
     z-index: calc(var(--mu-layer-sticky) + 2);
   }
-  :where(.mu-data-table-picked:not([hidden])) {
+  :where(.mu-data-table-picked) {
     position: absolute;
     inset-block: 0;
     inset-inline-start: 100%;
     inline-size: var(--mu-data-table-reach, 0px);
-    display: flex;
+    transition: opacity var(--mu-data-table-out) var(--mu-ease-out) allow-discrete;
+    transition-property: opacity, display;
     align-items: center;
     padding-inline-start: var(--mu-data-table-pad);
     background: var(--mu-table-bg, var(--mu-card));
     color: var(--mu-ink-2);
     line-height: normal;
     text-align: start;
+  }
+  :where(.mu-data-table-picked:not([hidden])) {
+    display: flex;
+  }
+  :where(.mu-data-table-picked[hidden]) {
+    opacity: 0;
   }
   /* its line, as the header's: only once the body has scrolled under it */
   .mu-data-table :where(.mu-scroll[data-overflow-y-start] .mu-data-table-picked:not([hidden])) {
@@ -522,7 +543,7 @@
     box-shadow: none;
   }
   :where(.mu-data-table-item[data-selected]) {
-    background: var(--mu-wash-hover);
+    background: var(--mu-table-wash, var(--mu-wash-hover));
   }
   /* the 28 actions key centred on the title's 20 line */
   .mu-data-table :where(.mu-data-table-item > .mu-data-table-more) {

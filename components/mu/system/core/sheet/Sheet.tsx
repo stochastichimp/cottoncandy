@@ -36,6 +36,7 @@ import {
   type ReactElement,
   type ReactNode,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -54,6 +55,7 @@ import { type SomeOf, useWords } from "../language";
  * opens at its top, with nothing under Space. */
 export const FIELDS =
   "input:not([type=hidden], [type=checkbox], [type=radio], :disabled), textarea:not(:disabled), select:not(:disabled), [role=combobox]:not([aria-disabled=true])";
+const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 const REACH = "a[href], button, input, textarea, select, [tabindex], [contenteditable=true]";
 const CHOICE = "[role=radio], [role=checkbox], input[type=radio], input[type=checkbox]:not([role=switch])";
 const PICKED = "[role=radio][aria-checked=true], input[type=radio]:checked";
@@ -131,6 +133,11 @@ export type SheetProps = Omit<ComponentPropsWithoutRef<"div">, "title" | "childr
   /** `false`: a side panel beside the page (a record by its list): no scrim, the page stays in use, a press on it
    * leaves the sheet open and Tab goes on to it. A bottom sheet (a phone's) stays modal. */
   modal?: boolean;
+  /** It lies on a page of paper (its Screen's `paper`): its keys flat, its glyphs a fine line, its fields white, the keys
+   * of its head glyphs alone. */
+  paper?: boolean;
+  /** What the record is, as a 36 tile before its title and the line under it. */
+  mark?: ReactNode;
   /** Keys in the head before the × (28 quiet keys: a pager, Edit). */
   actions?: ReactNode;
   /** A step after the first: a back key before the title, and Escape steps back before it closes. */
@@ -158,6 +165,8 @@ export const Sheet = forwardRef<HTMLDivElement, SheetProps>(function Sheet(
     size: width,
     scrim,
     modal = true,
+    paper,
+    mark,
     actions,
     onBack,
     step,
@@ -170,6 +179,13 @@ export const Sheet = forwardRef<HTMLDivElement, SheetProps>(function Sheet(
 ) {
   const L = useWords("core-sheet", SHEET_LABELS, labels);
   const [shown, setShown] = useOpen(open, defaultOpen, onOpenChange);
+  // on its way out it keeps the face it had while it was open: what closed it often changes its keys too
+  const now = { title, description, children, footer, mark, actions, step, onBack };
+  const last = useRef(now);
+  useIso(() => {
+    if (shown) last.current = now;
+  });
+  const face = shown ? now : last.current;
   const phone = usePhone();
   const at = side ?? (phone ? "bottom" : "end");
   // a side panel beside the page; a bottom sheet holds the page
@@ -177,8 +193,11 @@ export const Sheet = forwardRef<HTMLDivElement, SheetProps>(function Sheet(
   const rests = half && at === "bottom";
   // which way a new step slides: back (a lower number) from the start, else from the end
   const [steps, setSteps] = useState({ at: step, back: false });
-  if (step !== steps.at)
-    setSteps({ at: step, back: typeof step === "number" && typeof steps.at === "number" && step < steps.at });
+  if (face.step !== steps.at)
+    setSteps({
+      at: face.step,
+      back: typeof face.step === "number" && typeof steps.at === "number" && face.step < steps.at,
+    });
   // the opener, kept through the close: the trigger's merged ref is new each render, so React clears it in the very
   // commit that runs finalFocus; a deleted opener stays here, disconnected, for giveBack's fallback
   const from = useRef<Element | null>(null);
@@ -195,13 +214,14 @@ export const Sheet = forwardRef<HTMLDivElement, SheetProps>(function Sheet(
   const [rtl, setRtl] = useState(false);
   const source = () =>
     [from.current, opener(), near.current, here.current].find((e) => e?.isConnected) ?? document.body;
-  // a new step takes the place of the one focus was in: focus moves into it, as it did when the sheet opened
+  // a new step takes the place of the one focus was in: focus moves into it, as it did when the sheet opened; in a float
+  // over it focus stays, and comes back as that float shuts
   useEffect(() => {
-    const b = body.current;
-    if (steps.at === undefined || !b?.isConnected || b.closest("[data-mu-layer]")?.contains(document.activeElement))
-      return;
-    const to = firstStop(b, x.current);
-    if (to !== true) focusBy(to);
+    const to =
+      steps.at !== undefined &&
+      !document.activeElement?.closest("[data-mu-layer]") &&
+      firstStop(body.current, x.current);
+    if (to && to !== true) focusBy(to);
   }, [steps.at]);
   const mount = (el: HTMLDivElement | null) => {
     const o = source();
@@ -277,45 +297,58 @@ export const Sheet = forwardRef<HTMLDivElement, SheetProps>(function Sheet(
               data-mu-system="core"
               data-side={at}
               data-half={rests || undefined}
+              data-paper={paper || undefined}
               data-size={width === 420 ? undefined : width}
               style={{ "--mu-sheet-x": left ? -1 : 1, ...style } as CSSProperties}
               className={cn("mu-sheet", className)}
             >
               {at === "bottom" && <div className="mu-sheet-grab" aria-hidden="true" />}
-              <div className="mu-sheet-head">
-                {onBack && (
+              <div className="mu-sheet-head" data-mark={face.mark != null || undefined}>
+                {face.onBack && (
                   <Key
                     intent="ghost"
                     size={size}
                     icon={<Icon icon={ChevronLeft} size={phone ? 20 : 14} />}
                     label={L.back}
-                    onClick={onBack}
+                    onClick={face.onBack}
                     className="mu-sheet-back"
                   />
                 )}
                 {/* the description sits directly under the title, never a group's gap away in the body */}
+                {face.mark}
                 <div className="mu-sheet-words">
-                  <Base.Title className="mu-sheet-title">{title}</Base.Title>
-                  {description != null && <Base.Description className="mu-sheet-desc">{description}</Base.Description>}
+                  <Base.Title className="mu-sheet-title">{face.title}</Base.Title>
+                  {face.description != null && (
+                    <Base.Description className="mu-sheet-desc">{face.description}</Base.Description>
+                  )}
                 </div>
-                {actions != null && <div className="mu-sheet-actions">{actions}</div>}
+                {face.actions != null && <div className="mu-sheet-actions">{face.actions}</div>}
                 <Base.Close
                   ref={x}
                   render={
-                    <Key intent="ghost" size={size} icon={<Icon icon={X} size={phone ? 20 : 14} />} label={L.close} />
+                    <Key
+                      intent={face.mark && !paper ? undefined : "ghost"}
+                      size={size}
+                      icon={<Icon icon={X} size={phone ? 20 : 14} />}
+                      label={L.close}
+                    />
                   }
                 />
               </div>
               <Base.Content ref={body} className="mu-sheet-body">
-                {step === undefined ? (
-                  children
+                {face.step === undefined ? (
+                  face.children
                 ) : (
-                  <div key={String(step)} data-back={steps.back || undefined} className="mu-sheet-step">
-                    {children}
+                  <div key={String(face.step)} data-back={steps.back || undefined} className="mu-sheet-step">
+                    {face.children}
                   </div>
                 )}
               </Base.Content>
-              {footer != null && <div className="mu-sheet-foot">{footer}</div>}
+              {face.footer != null && (
+                <div data-slot="sheet-foot" className="mu-sheet-foot">
+                  {face.footer}
+                </div>
+              )}
             </Base.Popup>
           </Base.Viewport>
         </Base.Portal>

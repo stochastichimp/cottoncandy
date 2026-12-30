@@ -1,0 +1,54 @@
+/* @mu-release 1.0.0 */
+/* ══ Settle ═══ at rest the wrapper is not there; while words change, the old ones lie over the new. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-turn),
+  :where(.mu-turn-now) {
+    display: contents;
+  }
+  :where(.mu-turn[data-turning]) {
+    position: relative;
+    display: inline-block;
+    max-inline-size: 100%;
+    vertical-align: top;
+  }
+  :where(.mu-turn[data-turning] > .mu-turn-now) {
+    display: block;
+  }
+  :where(.mu-turn-out) {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  :where(.mu-turn[data-end] > .mu-turn-out) {
+    inset-inline: auto 0;
+  }
+  /* two pages in one place while one goes for the other */
+  :where(.mu-pages, .mu-pages > div) {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+  :where(.mu-pages > div) {
+    grid-area: 1 / 1;
+  }
+  :where(.mu-pages > div:empty) {
+    display: none;
+  }
+  /* the page that comes lies over the one that goes, and takes the press */
+  :where(.mu-pages > [data-now]) {
+    order: 1;
+  }
+  :where(.mu-turn[data-wide][data-turning]) {
+    display: block;
+  }
+  :where(.mu-turn[data-wide] > .mu-turn-out) {
+    inset-inline-end: 0;
+    white-space: inherit;
+  }
+}

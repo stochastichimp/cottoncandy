@@ -41,7 +41,7 @@ import { cn } from "@/lib/utils";
 import { Icon } from "../icon/Icon";
 import { ArrowUp, ArrowUpDown } from "../icon/icons";
 import { Mark, type MarkName } from "../marks/Marks";
-import { stillAt } from "../motion";
+import { durationOf, stillAt } from "../motion";
 
 export type SortDirection = "ascending" | "descending";
 
@@ -89,9 +89,13 @@ export const TableBody = forwardRef<HTMLTableSectionElement, ComponentPropsWitho
         tops.current.set(row, top);
         if (was !== undefined && was !== top && (near(was) || near(top))) moved.push([row, was - top]);
       }
-      if (!moved[0] || stillAt(body) || typeof body.animate !== "function") return;
+      // a table that comes in as a whole (core-dissolve) has its rows in their places
+      if (!moved[0] || body.closest("[data-mu-turning]") || stillAt(body) || typeof body.animate !== "function") return;
+      // --mu-table-place, a time of the host's own; none at 0
+      const ms = durationOf(body, "--mu-table-place", PLACE_MS);
+      if (!ms) return;
       for (const [row, by] of moved)
-        row.animate([{ translate: `0 ${by}px` }, { translate: "0 0" }], { duration: PLACE_MS, easing: PLACE });
+        row.animate([{ translate: `0 ${by}px` }, { translate: "0 0" }], { duration: ms, easing: PLACE });
     });
     return <tbody data-slot="table-body" {...props} ref={el} />;
   },

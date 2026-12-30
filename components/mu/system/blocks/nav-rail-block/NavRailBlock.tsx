@@ -63,7 +63,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useAction } from "../../core/action";
 import { Badge } from "../../core/badge/Badge";
-import { useValue } from "../../core/float";
+import { useLast, useValue } from "../../core/float";
 import { SideFrame, SideOpen, useFold } from "../../core/fold";
 import { Icon, type IconGlyph } from "../../core/icon/Icon";
 import { PanelLeft } from "../../core/icon/icons";
@@ -273,15 +273,16 @@ export function NavRailBlock(props: NavRailBlockProps) {
   const words = useWords("nav-rail-block", NAV_RAIL_BLOCK_LABELS, labels);
   const root = useRef<HTMLElement>(null);
   useImperativeHandle(ref, () => root.current as HTMLElement, []);
-  // a place pressed or a row picked runs through the core's action: one out at a time, a refusal handed back
-  const open = useAction(onOpen, { onError: onActionError, words: { failed: words.refused }, root });
-  const pick = useAction(
-    (place: string, row: NavRailMenuRow) => (row.onPick ? row.onPick() : onPick?.(place, row.id)),
-    {
+  // a place pressed or a row picked runs through the core's action: the last one pressed wins, so the place that is lit
+  // is the one asked for; a refusal is handed back
+  const open = useLast(useAction(onOpen, { onError: onActionError, words: { failed: words.refused }, root }));
+  const pick = useLast(
+    useAction((place: string, row: NavRailMenuRow) => (row.onPick ? row.onPick() : onPick?.(place, row.id)), {
       onError: onActionError,
       words: { failed: words.refused },
       root,
-    },
+    }),
+    (place, row) => `${place} ${row.id}`,
   );
   // open to its names, where the frame has the room; closing, it keeps them until the side has travelled
   const { room, tell } = useContext(SideFrame);

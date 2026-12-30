@@ -18,7 +18,7 @@
 
    A float is drawn in a portal, so it leaves the section that set the
    light level, the host surface mode, a night or day (your .dark, or
-   data-mu-theme), an app's "reduce motion" (data-mu-motion), the
+   data-mu-theme), how much an app moves (data-mu-motion), the
    density (data-mu-density), the direction or the language (lang, so a
    Japanese or Chinese page's menu draws its Han glyphs in the same face
    and breaks its lines by the same rules): carry() copies them from its
@@ -26,9 +26,31 @@
 
 import "./tokens.css";
 import "./float.css";
-import { type ComponentPropsWithoutRef, forwardRef, type SetStateAction, useState, useSyncExternalStore } from "react";
+import {
+  type ComponentPropsWithoutRef,
+  forwardRef,
+  type SetStateAction,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { cn } from "@/lib/utils";
 import { focusBy } from "./input";
+
+/* The base gives a sheet's own properties a type as the first sheet opens, and then the whole page is styled again: the
+   sheet would stop as it sets out. They are given it here, before anything is drawn. */
+["swipe-movement-x", "swipe-movement-y", "snap-point-offset", "swipe-progress", "swipe-strength"].forEach((say, i) => {
+  try {
+    CSS.registerProperty({
+      name: `--drawer-${say}`,
+      syntax: i < 3 ? "<length>" : "<number>",
+      inherits: false,
+      initialValue: i < 3 ? "0px" : i > 3 ? "1" : "0",
+    });
+  } catch {
+    // it has its type already, or there is no page here
+  }
+});
 
 /** Where every float sits, spread on a Base UI Positioner: 6 from its trigger, 8 from the window's edge, fixed. */
 export const PLACE = { sideOffset: 6, collisionPadding: 8, positionMethod: "fixed" } as const;
@@ -142,7 +164,8 @@ function lay(from: Element, to: HTMLElement, laid: Laid) {
     to.classList.remove("dark");
     laid.dark = false;
   }
-  attr("data-mu-motion", "motion", from.closest(STILL_ROOT) ? "reduce" : undefined);
+  const calm = from.closest('[data-mu-motion="calm"]') ? "calm" : undefined;
+  attr("data-mu-motion", "motion", from.closest(STILL_ROOT) ? "reduce" : calm);
   // the density the screen root sets (a compact page's menu rows are compact too), and the direction where the portal
   // would read another (a right-to-left section on a left-to-right page)
   attr("data-mu-density", "density", from.closest("[data-mu-density]")?.getAttribute("data-mu-density"));
@@ -156,7 +179,7 @@ function lay(from: Element, to: HTMLElement, laid: Laid) {
   attr("lang", "lang", lang !== home ? lang : undefined);
 }
 /** Copies what the trigger's place sets onto a float drawn in a portal: the light level, the host surface mode, the
- * theme (`data-mu-look`), the nearest night or day (your night section, or `data-mu-theme`), an app's "reduce motion" (`data-mu-motion`, from
+ * theme (`data-mu-look`), the nearest night or day (your night section, or `data-mu-theme`), how much an app moves, reduced or calm (`data-mu-motion`, from
  * the screen root or a float it was carried to; one on `<html>` reaches the portal by itself), the density
  * (`data-mu-density`), and the direction and the language, where the portal's own would differ (`dir`, `lang`). Call it when the float
  * mounts. Each call sets what the source says and takes off what it no longer says, and while the float is on the
@@ -214,6 +237,23 @@ export function useValue<T>(value: T | undefined, defaultValue: T | (() => T), o
     onValueChange?.(typeof next === "function" ? (next as (last: T) => T)(now) : next);
   };
   return [now, set] as const;
+}
+
+/** An action (core/action) whose presses go to places (a page, a chat, a row to open): the last one pressed wins. Another
+ * place pressed while one is out goes at once, and the earlier answer says nothing any more (a refusal still reaches
+ * `onError`); the same place again does nothing. `of` names the place a press goes to, itself unless you say. */
+export function useLast<A extends unknown[], T extends { run: (...args: A) => Promise<boolean>; reset: () => void }>(
+  action: T & { run: (...args: A) => Promise<boolean> },
+  of: (...args: A) => unknown = (...args) => args[0],
+): T {
+  const at = useRef<unknown>(undefined);
+  const run = (...args: A) => {
+    const to = of(...args);
+    if (to !== at.current) action.reset();
+    at.current = to;
+    return action.run(...args);
+  };
+  return { ...action, run };
 }
 
 /** A hand-off between layers of one kind (tooltips, previews): while one is open, or within `ms` of one closing, the

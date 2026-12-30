@@ -99,6 +99,9 @@
      key's 24, the dot 4 from each; the code drops under the meta, at its edge, where they would not fit */
   :where(.mu-banner-meta[data-copy]) {
     display: flex;
+    min-width: 0;
+    /* a long code ends in an ellipsis, its copy key beside it and clear of the corner */
+    max-width: calc(100% - var(--mu-space-2));
     flex-wrap: wrap;
     align-items: center;
     column-gap: var(--mu-space-1);
@@ -108,6 +111,34 @@
     min-width: 0;
     width: calc-size(fit-content, round(up, size, 1px));
     max-width: 100%;
+  }
+  /* a note (face): who said it, or its sign, then the words a step larger on the tone's own ground */
+  .mu-banner[data-face] .mu-banner-well.mu-well {
+    padding: var(--mu-space-3) calc(var(--mu-space-4) - var(--mu-space-0-5));
+    background: var(--mu-banner-ground, var(--mu-well));
+    outline-color: transparent;
+    box-shadow: none;
+  }
+  .mu-banner[data-face][data-tone="ask"] {
+    --mu-banner-ground: var(--mu-tile-amber);
+  }
+  :where(.mu-banner[data-face]) .mu-banner-words {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 var(--mu-space-3);
+    padding: 0;
+  }
+  :where(.mu-banner[data-face]) .mu-banner-mark {
+    position: static;
+    grid-row: 1 / span 3;
+    align-self: start;
+    width: auto;
+    height: auto;
+    min-height: var(--mu-leading-md);
+  }
+  :where(.mu-banner[data-face]) .mu-banner-title {
+    font-size: var(--mu-text-md);
+    line-height: var(--mu-leading-md);
   }
   /* the action, and the dismiss 8 after it, its cross on the row's own inset; the action's finger target stops
      halfway to the dismiss, whose own runs on to the action's face and into the well's edge */

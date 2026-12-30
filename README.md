@@ -4,7 +4,7 @@
 
 [Website](https://cottoncandy.dev?utm_source=github&utm_medium=readme) &ensp; [Components](https://cottoncandy.dev/system/components?utm_source=github&utm_medium=readme) &ensp; [Docs](https://cottoncandy.dev/docs?utm_source=github&utm_medium=readme) &ensp; [Install](#add-a-piece) &ensp; [Pro](#pro)
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/licence-night.svg"><img src="previews/badges/licence-day.svg" width="90" height="30" alt="Licence MIT"></picture></a> <a href="https://react.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/react-night.svg"><img src="previews/badges/react-day.svg" width="71" height="30" alt="React 19"></picture></a> <a href="https://tailwindcss.com"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/tailwind-night.svg"><img src="previews/badges/tailwind-day.svg" width="105" height="30" alt="Tailwind CSS 4"></picture></a> <a href="https://ui.shadcn.com/docs/cli"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/shadcn-night.svg"><img src="previews/badges/shadcn-day.svg" width="134" height="30" alt="Installs with shadcn"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/updated-night.svg"><img src="previews/badges/updated-day.svg" width="149" height="30" alt="Updated 28 Dec 2026"></picture></a> <a href="CATALOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/pieces-night.svg"><img src="previews/badges/pieces-day.svg" width="112" height="30" alt="Free pieces 155"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/licence-night.svg"><img src="previews/badges/licence-day.svg" width="90" height="30" alt="Licence MIT"></picture></a> <a href="https://react.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/react-night.svg"><img src="previews/badges/react-day.svg" width="71" height="30" alt="React 19"></picture></a> <a href="https://tailwindcss.com"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/tailwind-night.svg"><img src="previews/badges/tailwind-day.svg" width="105" height="30" alt="Tailwind CSS 4"></picture></a> <a href="https://ui.shadcn.com/docs/cli"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/shadcn-night.svg"><img src="previews/badges/shadcn-day.svg" width="134" height="30" alt="Installs with shadcn"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/updated-night.svg"><img src="previews/badges/updated-day.svg" width="149" height="30" alt="Updated 30 Dec 2026"></picture></a> <a href="CATALOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="previews/badges/pieces-night.svg"><img src="previews/badges/pieces-day.svg" width="112" height="30" alt="Free pieces 156"></picture></a>
 
 ```bash
 npx shadcn@latest add https://cottoncandy.dev/r/data-table.json
@@ -68,7 +68,7 @@ export default function Page() {
 }
 ```
 
-The sidebar lands in `components/mu/system/blocks/sidebar-block`, with the parts it stands on in `components/mu/system/core`. The first piece brings the parts they all share, so this one is 105 files. After that a piece adds only what is new: the data table is 50 more. Every piece below comes the same way. Only its name changes.
+The sidebar lands in `components/mu/system/blocks/sidebar-block`, with the parts it stands on in `components/mu/system/core`. The first piece brings the parts they all share, so this one is 105 files. After that a piece adds only what is new: the data table is 57 more. Every piece below comes the same way. Only its name changes.
 
 For a whole chat screen, with a page beside the sidebar and a box to type or speak in, copy [AgentChats.tsx](examples/AgentChats.tsx) and its [stylesheet](examples/agent-chats.css). Your own agent answers in `onSend`.
 
@@ -414,7 +414,7 @@ Pieces are tried in a real browser before they ship. Here is what that covers, a
 
 ## Every piece
 
-155 pieces, last updated 28 December 2026. Select a name to try it. Prefer pictures? They are all in the [catalogue](CATALOG.md).
+156 pieces, last updated 30 December 2026. Select a name to try it. Prefer pictures? They are all in the [catalogue](CATALOG.md).
 
 [Apps](#apps) &ensp; [Working with agents](#working-with-agents) &ensp; [Blocks](#blocks) &ensp; [Buttons and actions](#buttons-and-actions) &ensp; [Inputs](#inputs) &ensp; [Choosing](#choosing) &ensp; [Getting around](#getting-around) &ensp; [Menus and overlays](#menus-and-overlays) &ensp; [Tables and lists](#tables-and-lists) &ensp; [Charts and progress](#charts-and-progress) &ensp; [Money and time](#money-and-time) &ensp; [Status and messages](#status-and-messages) &ensp; [People and agents](#people-and-agents) &ensp; [Layout](#layout) &ensp; [Playful](#playful) &ensp; [Illustrations](#illustrations)
 
@@ -484,6 +484,7 @@ Pieces are tried in a real browser before they ship. Here is what that covers, a
 - **[Segmented control](https://cottoncandy.dev/system/segmented?utm_source=github&utm_medium=readme)** &ensp;Switch between a few views of the same thing<br>`npx shadcn@latest add https://cottoncandy.dev/r/core-segmented.json`
 - **[Slider](https://cottoncandy.dev/system/slider?utm_source=github&utm_medium=readme)** &ensp;Drag to set a value, or a range with two handles<br>`npx shadcn@latest add https://cottoncandy.dev/r/core-slider.json`
 - **[2D slider](https://cottoncandy.dev/system/plane?utm_source=github&utm_medium=readme)** &ensp;Two numbers set at once by dragging one point across a field, or with the arrow keys<br>`npx shadcn@latest add https://cottoncandy.dev/r/core-plane.json`
+- **[Grip](https://cottoncandy.dev/system/grip?utm_source=github&utm_medium=readme)** &ensp;A handle that moves a figure by hand: the line between two shares, or a limit across a chart<br>`npx shadcn@latest add https://cottoncandy.dev/r/core-grip.json`
 
 ### Getting around
 

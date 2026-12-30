@@ -8,7 +8,8 @@
    every size to a finger). Off is ink at 14% under a raised thumb; on
    is green (--mu-switch-on: #059669 by day, #10b981 by night), with an
    --mu-on-solid thumb; the thumb's side says it too, so the colour is never
-   alone, and a danger or a done never wears it.
+   alone, and a danger or a done never wears it. `tone="ink"` fills it with
+   the ink instead.
    Hover deepens the track; a press under a pointer that hovers stretches
    the thumb 4 toward where it goes (the core press, mu-press); the thumb
    rides spring.glide, the side it stretches from with it, and the track's
@@ -53,6 +54,8 @@ export type SwitchProps = Omit<ComponentPropsWithoutRef<"button">, "children" | 
   onCheckedChange?: (checked: boolean) => void;
   /** Its track's height, the part's drawn size and not a control's (so not a `Step`): 16, 20 or 24 (28/36/40 wide). */
   size?: 16 | 20 | 24;
+  /** `ink` fills it with the ink when on, for a page that keeps its colours for its data. Left out, on is green. */
+  tone?: "ink";
   /** Waiting for the server to confirm: a spinner in the thumb, and presses wait. */
   busy?: boolean;
   /** A settings row's words: the switch sits at the row's end. */
@@ -74,6 +77,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
     defaultChecked,
     onCheckedChange,
     size = 20,
+    tone,
     busy,
     label,
     hint,
@@ -168,6 +172,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
       id={fid}
       data-mu-system="core"
       data-size={size}
+      data-tone={tone}
       data-dragging={dx != null || undefined}
       nativeButton
       render={<button type="button" />}
@@ -190,7 +195,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
       className={cn("mu-switch", "mu-hit", "mu-press", label == null && className)}
       style={dx != null ? ({ ...style, "--mu-switch-x": `${dx}px` } as CSSProperties) : style}
     >
-      <Base.Thumb className="mu-switch-thumb">
+      <Base.Thumb data-slot="switch-thumb" className="mu-switch-thumb">
         {busy && (
           <i className="mu-switch-spin" aria-hidden="true">
             <i />
@@ -212,13 +217,13 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
     );
   return (
     <div data-mu-system="core" className={cn("mu-switch-row", className)} data-disabled={disabled || undefined}>
-      <label htmlFor={fid} className="mu-switch-words">
-        <span className="mu-switch-label">
+      <label htmlFor={fid} data-slot="switch-words" className="mu-switch-words">
+        <span data-slot="switch-label" className="mu-switch-label">
           {label}
           {readOnly && !held && !busy && <Lock className="mu-switch-lock" aria-hidden="true" />}
         </span>
         {note != null && (
-          <span id={`${fid}-hint`} className="mu-switch-hint">
+          <span id={`${fid}-hint`} data-slot="switch-hint" className="mu-switch-hint">
             {note}
           </span>
         )}

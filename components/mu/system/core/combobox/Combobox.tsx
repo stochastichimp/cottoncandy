@@ -263,7 +263,15 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     setMine(n);
     if (n !== picked) (onValueChange as ((v: unknown) => void) | undefined)?.(n);
   };
-  const many = multiple ? ((picked ?? []) as string[]).flatMap((v) => items.filter((i) => i.value === v)) : [];
+  // the choice is its values, never the rows on show: one whose row a search left out keeps the row it was last seen
+  // with (none yet: its value, as a select reads; nothing while the rows are on their way), and its form still sends it
+  const [seen] = useState(() => new Map<string, ComboboxItem>());
+  const rowOf = (v: string) => {
+    const row = items.find((i) => i.value === v) ?? seen.get(v);
+    if (row) seen.set(v, row);
+    return row ?? { value: v, label: busy && !multiple ? "" : v };
+  };
+  const many = multiple ? ((picked ?? []) as string[]).map(rowOf) : [];
   const [all, setAll] = useState(false);
   // a pick of the list's own row (the foot, Retry, an action) keeps what is typed
   const own$ = useRef(false);
@@ -272,7 +280,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   const held = !!(disabled && reason);
   // nothing to change: off, or only to be read (its picks stay, with no way to remove one, and the list stays shut)
   const lock = disabled || readOnly;
-  const chosen = multiple ? null : (items.find((i) => i.value === picked) ?? null);
+  const chosen = multiple || !picked ? (items.find((i) => i.value === picked) ?? null) : rowOf(picked as string);
   // what is typed: held by you, or by itself until the choice changes, when the field reads the chosen name
   const [own, setOwn] = useState<[unknown, string]>([
     defaultInputValue == null ? Number.NaN : picked,
@@ -373,6 +381,8 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
         const list = multiple ? ((v as ComboboxItem[] | null) ?? []) : v ? [v as ComboboxItem] : [];
         const i = list.find((x) => x.value.startsWith(OWN) || acts.includes(x));
         own$.current = !!i;
+        // the host may hand over other rows in answer to the pick
+        if (!i) for (const x of list) seen.set(x.value, x);
         if (i?.value === MORE.value) setAll(true);
         else if (i?.value === RETRY.value) onRetry?.();
         else if (i) onAction?.(i.value, said);
@@ -437,7 +447,9 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
                 reason={reason}
                 disabled={disabled}
                 readOnly={readOnly}
-                required={required}
+                // several: the picks are its value, so the words typed are needed only while there are none
+                required={required && !many.length}
+                aria-required={required || undefined}
                 aria-busy={busy || undefined}
                 onFocus={(e) => {
                   rest.onFocus?.(e);

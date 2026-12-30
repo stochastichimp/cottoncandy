@@ -1,0 +1,117 @@
+/* @mu-release 1.0.0 */
+/* ══ Grip ═══ a pill with two lines in the middle of the area that takes the press. Zero specificity (:where); every
+   number is a token. */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  :where(.mu-grip) {
+    display: grid;
+    place-items: center;
+    inline-size: 52px;
+    block-size: var(--mu-size-md);
+    cursor: ns-resize;
+    touch-action: none;
+    outline: none;
+  }
+  :where(.mu-grip[data-orientation="horizontal"]) {
+    inline-size: var(--mu-size-md);
+    block-size: 52px;
+    cursor: ew-resize;
+  }
+  :where(.mu-grip)::before,
+  :where(.mu-grip)::after {
+    content: "";
+    grid-area: 1 / 1;
+    box-sizing: border-box;
+  }
+  /* a face of its own in place of the pill: it takes the ring, and the size its class gives */
+  :where(.mu-grip[data-own])::before,
+  :where(.mu-grip[data-own])::after {
+    content: none;
+  }
+  :where(.mu-grip[data-own]:focus-visible) {
+    border-radius: var(--mu-r-key-sm);
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  /* the pill: it grows from its middle, so nothing round it moves */
+  :where(.mu-grip)::before {
+    inline-size: 28px;
+    block-size: 13px;
+    border: 1px solid var(--mu-grip-edge, color-mix(in oklab, var(--mu-ink) 24%, var(--mu-card)));
+    border-radius: var(--mu-r-pill);
+    background: var(--mu-grip-face, var(--mu-card));
+    transition:
+      inline-size var(--mu-hover) var(--mu-ease-out),
+      block-size var(--mu-hover) var(--mu-ease-out),
+      background-color var(--mu-hover) var(--mu-ease-out),
+      border-color var(--mu-hover) var(--mu-ease-out);
+  }
+  /* the two lines */
+  :where(.mu-grip)::after {
+    inline-size: 10px;
+    block-size: 5px;
+    border-block: 1.3px solid var(--mu-ink-2);
+    transition: border-color var(--mu-hover) var(--mu-ease-out);
+  }
+  :where(.mu-grip[data-orientation="horizontal"])::before {
+    inline-size: 13px;
+    block-size: 28px;
+  }
+  :where(.mu-grip[data-orientation="horizontal"])::after {
+    inline-size: 5px;
+    block-size: 10px;
+    border-block: 0;
+    border-inline: 1.3px solid var(--mu-ink-2);
+  }
+  :where(.mu-grip:is(:focus-visible, [data-held]))::before {
+    inline-size: 34px;
+    block-size: 16px;
+    border-color: transparent;
+    background: var(--mu-ink);
+  }
+  :where(.mu-grip:is(:focus-visible, [data-held]))::after {
+    border-color: var(--mu-card);
+  }
+  :where(.mu-grip[data-orientation="horizontal"]:is(:focus-visible, [data-held]))::before {
+    inline-size: 16px;
+    block-size: 34px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :where(.mu-grip:hover)::before {
+      inline-size: 34px;
+      block-size: 16px;
+      border-color: transparent;
+      background: var(--mu-ink);
+    }
+    :where(.mu-grip:hover)::after {
+      border-color: var(--mu-card);
+    }
+    :where(.mu-grip[data-orientation="horizontal"]:hover)::before {
+      inline-size: 16px;
+      block-size: 34px;
+    }
+  }
+  :where(.mu-grip:focus-visible)::before {
+    outline: var(--mu-focus-width) solid var(--mu-ring);
+    outline-offset: var(--mu-focus-offset);
+  }
+  @media (pointer: coarse) {
+    :where(.mu-grip) {
+      block-size: var(--mu-size-touch);
+    }
+    :where(.mu-grip[data-orientation="horizontal"]) {
+      inline-size: var(--mu-size-touch);
+    }
+  }
+  @media (forced-colors: active) {
+    :where(.mu-grip)::before {
+      border-color: ButtonText;
+      background: ButtonFace;
+    }
+    :where(.mu-grip)::after {
+      border-color: ButtonText;
+    }
+  }
+}

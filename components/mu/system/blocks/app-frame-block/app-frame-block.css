@@ -575,7 +575,7 @@
   }
 
   /* on a phone a toast stands under the top row, clear of Back and the menu's key; the app's own inset wins */
-  :root:has(.mu-app-frame-block[data-width="phone"]) [data-slot="toaster"][data-position^="top"] {
+  :root:has(.mu-app-frame-block[data-width="phone"]) .mu-toasts[data-position^="top"] {
     --mu-toast-inset: calc(var(--mu-shell-top) + var(--mu-space-2));
   }
 }

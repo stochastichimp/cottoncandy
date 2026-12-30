@@ -68,7 +68,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useAction } from "../../core/action";
 import { Card } from "../../core/card/Card";
-import { useValue } from "../../core/float";
+import { useLast, useValue } from "../../core/float";
 import { SideFrame } from "../../core/fold";
 import { Icon, type IconGlyph } from "../../core/icon/Icon";
 import { CloudOff, LayoutPanelLeft, List, PanelLeft } from "../../core/icon/icons";
@@ -337,8 +337,9 @@ export function AppFrameBlock({
   const words = useWords("app-frame-block", APP_FRAME_BLOCK_LABELS, labels);
   const root = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => root.current as HTMLDivElement, []);
-  // a place pressed runs through the core's action: one out at a time, a refusal handed to onActionError
-  const open = useAction(onOpen, { onError: onActionError, words: { failed: words.refused }, root });
+  // a place pressed runs through the core's action: the last one pressed wins, so the place that is lit is the one asked
+  // for; a refusal is handed to onActionError
+  const open = useLast(useAction(onOpen, { onError: onActionError, words: { failed: words.refused }, root }));
   // the place you are in: the host's (with onCurrentChange) or the frame's own, through the core's useValue
   const [here, setHere] = useValue(current, defaultCurrent, onCurrentChange);
   /* the frame's fold, by its own width: the CSS folds the columns by the same widths (@container), and this tells an

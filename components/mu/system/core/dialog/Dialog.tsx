@@ -56,10 +56,11 @@ import { Field } from "../field/Field";
 import { carry, giveBack, opener, useOpen, usePhone } from "../float";
 import { Icon } from "../icon/Icon";
 import { Check, ChevronLeft, Trash2, X } from "../icon/icons";
-import { composing, focusBy } from "../input";
+import { composing, focusBy, refusedIn } from "../input";
 import { Key, type Step } from "../key/Key";
 import { Keycap } from "../keycap/Keycap";
 import { fill, type SomeOf, useWords } from "../language";
+import { useLatest } from "../motion";
 import { Plate } from "../plate/Plate";
 import { FIELDS, firstStop, Sheet } from "../sheet/Sheet";
 
@@ -176,7 +177,7 @@ function useVerb(
     onDone?.();
   };
   const run = () => {
-    if (!verb || verb.busy || verb.done || verb.disabled) return;
+    if (!verb || verb.busy || verb.done || verb.disabled || refusedIn(popup.current)) return;
     verb.onClick();
     requestAnimationFrame(() => {
       const p = popup.current;
@@ -187,13 +188,15 @@ function useVerb(
       if (f && document.activeElement !== f) focusBy(f);
     });
   };
+  const now = useLatest(run);
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     if (composing(e) || e.key !== "Enter" || e.defaultPrevented || e.shiftKey || e.altKey) return;
     const t = e.target as HTMLElement;
     const field = t instanceof HTMLInputElement && t.matches(FIELDS) && t.getAttribute("aria-expanded") !== "true";
     if (!(e.metaKey || e.ctrlKey || (plain && field))) return;
     e.preventDefault();
-    run();
+    // the field takes its words on the same Enter (a day, a time, a number): the verb runs once it holds them
+    queueMicrotask(() => now.current());
   };
   return { run, onKeyDown, left };
 }

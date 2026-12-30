@@ -152,6 +152,22 @@ const SPANS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["minute", 60],
 ];
 
+/** So many days, weeks or minutes from now, in the page's locale: 0 days is today, -1 yesterday, 3 weeks in 3 weeks. */
+export function relativeWords(
+  n: number,
+  unit: Intl.RelativeTimeFormatUnit,
+  at = locale,
+  style: Intl.RelativeTimeFormatStyle = "long",
+) {
+  const key = at + style;
+  let f = relative.get(key);
+  if (!f) {
+    f = new Intl.RelativeTimeFormat(at, { numeric: "auto", style });
+    relative.set(key, f);
+  }
+  return f.format(n, unit);
+}
+
 /** How long ago or how soon, in the page's locale: now, 5 minutes ago, yesterday, in 3 weeks. Under a minute is now;
  *  past that, the largest whole unit. `now` is when it is read from (the clock, left out): pass it on the server and
  *  in the browser alike, or draw after mount, so hydration agrees. No date is no words (""). */
@@ -161,15 +177,9 @@ export function formatRelative(
   at = locale,
 ) {
   if (!isWhen(when) || !isWhen(now)) return "";
-  const key = at + style;
-  let f = relative.get(key);
-  if (!f) {
-    f = new Intl.RelativeTimeFormat(at, { numeric: "auto", style });
-    relative.set(key, f);
-  }
   const s = (+when - +now) / 1000;
   const unit = SPANS.find(([, n]) => Math.abs(s) >= n);
-  return unit ? f.format(Math.trunc(s / unit[1]), unit[0]) : f.format(0, "second");
+  return unit ? relativeWords(Math.trunc(s / unit[1]), unit[0], at, style) : relativeWords(0, "second", at, style);
 }
 
 const lists = new Map<string, Intl.ListFormat>();
@@ -281,6 +291,21 @@ export function dayOrderOf(at = locale): "mdy" | "dmy" | "ymd" {
   return order === "dmy" || order === "ymd" ? order : "mdy";
 }
 
+/** A typed day with the years of the locale's own calendar turned into this one's: in Thailand 2569 is 2026, and so is 69.
+ *  Empty where the months are others as well (Iran), so its figures name no day here; "+3", words and an ISO day are the
+ *  same everywhere. */
+export function ourYears(text: string, at = locale) {
+  const written = plainDigits(dateFormat({}, at).format(new Date(2026, 5, 15)));
+  const on = (written.match(/\d+/g) ?? []).map(Number);
+  if (!on.includes(6)) return /^([+-]|\D*$|\d{4}-)/.test(text) ? text : "";
+  const ahead = Math.max(...on) - 2026;
+  return ahead
+    ? text
+        .replace(/\d{4}/g, (y) => `${+y > 2300 ? +y - ahead : y}`)
+        .replace(/^(\d+\D+\d+\D+|\d+\D*\p{L}\D*)([5-9]\d)$/u, (_, day, y) => `${day}${2500 + +y - ahead}`)
+    : text;
+}
+
 /** Whether the locale tells the time on a 12-hour clock (en-US) or a 24-hour one (most). */
 export const hour12Of = (at = locale) => {
   const cycle = dateFormat({ hour: "numeric" }, at).resolvedOptions().hourCycle;
@@ -320,15 +345,27 @@ function marksOf(options: Intl.NumberFormatOptions, at: string) {
   };
 }
 
-/** A number as the locale types it ("1.234,5" in German), or NaN: spaces set aside, a minus sign read as a minus. Group
- *  marks may be left out, but one that is there stands where the locale puts it ("12,34,567" in English for India), so
+/** Words with every script's figures as plain ones ("١٢" and "१२" are "12"), and without the unseen marks a page that
+ *  runs right to left writes beside them: what a person types in their own figures, ready to be read. */
+export const plainDigits = (text: string) =>
+  text.replace(/[\u061c\u200e\u200f]/g, "").replace(/[\u0660-\uffff]/g, (c) => {
+    if (!/\p{Nd}/u.test(c)) return c;
+    // a script's ten figures begin at a code that ends in 0 or in 6
+    const at = c.charCodeAt(0);
+    const row = at & ~15;
+    return String(at - row - (/\p{Nd}/u.test(String.fromCharCode(row)) ? 0 : 6));
+  });
+
+/** A number as the locale types it ("1.234,5" in German, "١٬٢٣٤٫٥" in Egypt), or NaN: spaces set aside, a minus sign
+ *  read as a minus, the figures of any script. Group marks may be left out, but one that is there stands where the locale puts it ("12,34,567" in English for India), so
  *  "12,50" in English is no number, never 1250. Never guesses the other locale's decimal. */
 export const parseNumber = (text: string, at = locale) => figureOf(text, numberMarks(at), at);
 function figureOf(text: string, { decimal, group }: ReturnType<typeof numberMarks>, at: string) {
-  let t = text
-    .trim()
+  let t = plainDigits(text)
     .replace(/[\s\u00a0\u202f]/g, "")
-    .replace(/−/g, "-");
+    .replace(/−/g, "-")
+    // the Swiss mark, straight or curled: a keyboard gives one, a browser writes the other
+    .replace(/['’]/g, /['’]/.test(group) ? group : "$&");
   if (group && t.includes(group)) {
     const [whole = "", ...rest] = t.replace(/^[-+]/, "").split(decimal);
     if (rest.some((r) => r.includes(group)) || !groupedAs(whole.split(group), at)) return Number.NaN;
@@ -384,11 +421,11 @@ const WRITTEN: Partial<Record<string, string>> = { CHF: "Fr.", INR: "Rs.", JPY: 
 /* the currency's own marks, as a pattern: its code, its symbol and its short one, in any case. A point after letters is
    theirs ("kr. 50"), unless it may be the figure's own: "GBP.50" is no amount, neither 50 pounds nor 50 pence */
 function markOf(currency: string, at: string, decimal: string) {
-  const named = (["symbol", "narrowSymbol"] as const).map(
-    (currencyDisplay) =>
-      numberFormat({ style: "currency", currency, currencyDisplay }, at)
-        .formatToParts(0)
-        .find((p) => p.type === "currency")?.value,
+  const named = (["symbol", "narrowSymbol"] as const).map((currencyDisplay) =>
+    numberFormat({ style: "currency", currency, currencyDisplay }, at)
+      .formatToParts(0)
+      .find((p) => p.type === "currency")
+      ?.value.replace(/[\u200e\u200f]/g, ""),
   );
   return [currency, ...named, WRITTEN[currency]]
     .filter((m) => m !== undefined)
@@ -407,7 +444,9 @@ function markOf(currency: string, at: string, decimal: string) {
 export function parseMoney(text: string, currency: string, at = locale) {
   const marks = marksOf({ style: "currency", currency, minimumFractionDigits: 1 }, at);
   const mark = markOf(currency, at, marks.decimal);
-  const t = text.trim().replace(new RegExp(`^([-+−]?\\s*)(?:${mark})|(?:${mark})$`, "iu"), "$1");
+  const t = plainDigits(text)
+    .trim()
+    .replace(new RegExp(`^([-+−]?\\s*)(?:${mark})|(?:${mark})$`, "iu"), "$1");
   const n = figureOf(t, marks, at);
   return whole((Number.isNaN(n) ? parseNumber(t, at) : n) * 10 ** moneyDigits(currency));
 }
@@ -417,12 +456,21 @@ export const convertMoney = (amount: number, from: string, to: string, rate: num
   whole(amount * rate * 10 ** (moneyDigits(to) - moneyDigits(from)));
 
 /** Words with case and accents set aside, by the locale's own case rule, so "Zoë" finds "zoe" (and a Turkish "İ" an
- *  "i"): one fold for every find and match. */
+ *  "i"): one fold for every find. Whether two words are the same one (a name taken, a label twice) is `wordKey`'s to say. */
 export const foldText = (text: unknown, at = locale) =>
   String(text ?? "")
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .toLocaleLowerCase(at);
+/** What makes two words the same one, for a label twice or a name already taken: case and a Latin or Greek letter's
+ *  accents set aside ("Café" is "cafe"), as a find does, but never a mark that makes another word: दिन is not दान, かき
+ *  not かぎ, мой not мои. */
+export const wordKey = (text: unknown, at = locale) =>
+  String(text ?? "")
+    .toLocaleLowerCase(at)
+    .normalize("NFD")
+    .replace(/(?<=[\p{Script=Latin}\p{Script=Greek}]\p{M}*)\p{M}/gu, "")
+    .normalize();
 
 /* a person's character where the browser has no segmenter: a line break, a pair of flag letters, or a character with
    what joins it (its marks, a skin tone, a flag's tags, each joined emoji, an Indic conjunct's next letter) */
@@ -430,10 +478,11 @@ const CLUSTER =
   /\r\n|\p{RI}\p{RI}|[\s\S](?:[\u094D\u09CD\u0A4D\u0ACD\u0B4D\u0C4D\u0CCD\u0D4D]\p{L}|[\p{M}\p{EMod}\u{E0020}-\u{E007F}]|\u200D[\s\S])*/gu;
 /** How many characters the words hold as a person counts them (a cap, a "412 / 4,000"): a Han character, a letter with
  *  its marks, a flag and an emoji of several parts (a family, a skin tone) are one each, by the locale's grapheme
- *  segmenter; a browser with none counts by the same rule in a pattern. */
-export function graphemes(text: string, at = locale) {
+ *  segmenter; a browser with none counts by the same rule in a pattern. `by` "word" counts its words instead, for a
+ *  language that puts no space between them. */
+export function graphemes(text: string, at = locale, by: "grapheme" | "word" = "grapheme") {
   if (typeof Intl.Segmenter !== "function") return text.match(CLUSTER)?.length ?? 0;
   let n = 0;
-  for (const _ of new Intl.Segmenter(at, { granularity: "grapheme" }).segment(text)) n++;
+  for (const { isWordLike = true } of new Intl.Segmenter(at, { granularity: by }).segment(text)) if (isWordLike) n++;
   return n;
 }

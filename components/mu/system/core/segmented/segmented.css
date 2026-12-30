@@ -164,6 +164,10 @@
     inset: 0;
     pointer-events: none;
   }
+  /* nothing chosen: nothing drawn (its rim would stand as a line at the track's start) */
+  :where(.mu-seg:not(:has(> .mu-seg-opt[data-checked])) > .mu-seg-thumb) {
+    visibility: hidden;
+  }
   /* every fill is a pseudo-element of a bare layer: the layers carry the clips (and the drop its blur), their
      ::before and ::after the paint, so nothing with a background of its own is the size of the track */
   :where(.mu-seg-drop, .mu-seg-drop > span, .mu-seg-key, .mu-seg-key > span),

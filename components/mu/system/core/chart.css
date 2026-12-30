@@ -389,7 +389,7 @@
   .mu-chart .mu-chart-read {
     position: absolute;
     inset-block-start: 0;
-    inset-inline-start: 0;
+    left: 0; /* its place is measured from the plot's left on any page */
     height: auto;
     min-height: var(--mu-size-xs);
     padding-block: var(--mu-space-1-5);
@@ -418,7 +418,7 @@
   :where(.mu-chart-rule) {
     position: absolute;
     inset-block: 0 var(--mu-space-6);
-    inset-inline-start: 0;
+    left: 0;
     width: calc(var(--mu-front) / 2);
     background: var(--mu-key-rim);
     pointer-events: none;

@@ -165,11 +165,11 @@
   .mu-nav-rail-block-places > .mu-nav-rail-block-mark {
     flex-direction: column;
     align-items: center;
-    gap: var(--mu-space-1-5);
+    gap: var(--mu-nav-rail-mark-gap, var(--mu-space-1-5));
   }
   .mu-nav-rail-block-hair {
     inline-size: var(--mu-space-5);
     block-size: 1px;
-    background: var(--mu-wash-edge);
+    background: var(--mu-nav-rail-hair, var(--mu-wash-edge));
   }
 }

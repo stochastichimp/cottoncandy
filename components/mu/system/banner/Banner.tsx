@@ -126,6 +126,9 @@ const LINK_TONE: Record<Exclude<Connection, "online">, BannerTone> = {
 export type BannerProps = Omit<ComponentProps<"div">, "ref" | "title" | "children"> & {
   /** The fact, in one line: what a person reads first (with `connection`, its own words when left out). */
   title?: ReactNode;
+  /** What a person said or a record says of itself, in place of the tone's glyph: a face or a sign, 28 or 16. The
+   *  banner is then a note, its words a step larger, on the tone's own ground. */
+  face?: ReactNode;
   /** One line under it: what it means, or what to do. */
   children?: ReactNode;
   /** What it means: its glyph, its colour and, for ask and fail, the well's edge. */
@@ -184,6 +187,7 @@ const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
   {
     title,
+    face,
     children,
     tone = "info",
     meta,
@@ -263,6 +267,7 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
       data-variant={variant === "full" ? "band" : variant}
       data-connection={connection}
       data-open={shown || undefined}
+      data-face={face != null || undefined}
       ref={root}
       className={cn("mu-banner", className)}
     >
@@ -272,11 +277,12 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner(
           <div className="mu-banner-words" role={fail ? "alert" : "status"}>
             <span className="mu-banner-mark">
               {/* a standing note across a region is a dot on its wash; news keeps its glyph */}
-              {toneNow === "info" && !connection && (variant === "band" || variant === "full") ? (
-                <span className="mu-banner-note" />
-              ) : (
-                GLYPHS[toneNow]
-              )}
+              {face ??
+                (toneNow === "info" && !connection && (variant === "band" || variant === "full") ? (
+                  <span className="mu-banner-note" />
+                ) : (
+                  GLYPHS[toneNow]
+                ))}
             </span>
             <p className="mu-banner-title">{titleNow}</p>
             {lineNow != null && !more && <Line className="mu-banner-line">{lineNow}</Line>}
