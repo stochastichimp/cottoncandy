@@ -136,6 +136,11 @@
   :where(.mu-toast-title) {
     font-weight: var(--mu-weight-medium);
   }
+  /* no spaces to break at: two even lines at a phrase's end, never a last letter alone */
+  :where(.mu-toast-words:is(:lang(ja), :lang(zh))) {
+    text-wrap: balance;
+    word-break: auto-phrase;
+  }
   :where(.mu-toast-detail) {
     margin-top: var(--mu-space-0-5);
     font-size: var(--mu-text-sm);

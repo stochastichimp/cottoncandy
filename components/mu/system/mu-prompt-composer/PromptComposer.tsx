@@ -174,7 +174,8 @@ export type PromptComposerProps = ComposerRoot & {
   defaultWhen?: QueueWhen;
   onWhenChange?: (when: QueueWhen) => void;
   /** Sent (the key, or Enter). A throw or a promise that rejects puts the words and files back, the line under the
-   * card says it didn't send, and the reason goes to onActionError. */
+   * card says it didn't send, and the reason goes to onActionError. Left out, nothing leaves: the words stay and the
+   * line says so. */
   onSend?: (text: string, attachments: ComposerAttachment[], send: PromptComposerSend) => unknown;
   /** The key that sends: `"enter"` (the default; Shift Enter breaks a line) or `"mod"`, ⌘ or Ctrl Enter, and a plain
    * Enter breaks a line. */
@@ -425,6 +426,8 @@ export function PromptComposer({
   const [failed, setFailed] = useState(false);
   const send = () => {
     if (!ready || held) return;
+    // nobody to send to: the words stay, and the line says that they didn't go
+    if (!onSend) return setFailed(true);
     const now = { text, atts: live.current };
     if (link) setHeld(now);
     else go(now);

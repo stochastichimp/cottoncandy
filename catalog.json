@@ -1898,7 +1898,8 @@
       "core-key",
       "core-marks",
       "core-input",
-      "core-language"
+      "core-language",
+      "core-format"
     ],
     "packages": [
       "@base-ui/react@^1.9.0"

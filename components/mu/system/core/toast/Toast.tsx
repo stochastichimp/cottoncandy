@@ -60,6 +60,7 @@ import { carry } from "../float";
 import { focusBy, keyTaken } from "../input";
 import { Key, type Tone } from "../key/Key";
 import { type SomeOf, useWords } from "../language";
+import { useLocale } from "../locale";
 import { GLYPH, glyph, Mark, type RunState } from "../marks/Marks";
 import { Unseen } from "../unseen";
 
@@ -291,6 +292,7 @@ export const Toaster = forwardRef<HTMLDivElement, ToasterProps>(function Toaster
   ref,
 ) {
   const L = useWords("core-toast", TOAST_LABELS, labels);
+  const locale = useLocale();
   const label = labelProp ?? L.region;
   const dismiss = dismissProp ?? L.dismiss;
   const [host, setHost] = useState<Element | null>(null);
@@ -381,6 +383,8 @@ export const Toaster = forwardRef<HTMLDivElement, ToasterProps>(function Toaster
             }}
             data-slot="toaster"
             data-mu-system="core"
+            // drawn outside the app: its line breaks still follow the app's language (toast.css)
+            lang={/^(ja|zh)/.test(locale) ? locale : undefined}
             data-position={place}
             aria-label={label}
             style={at}
