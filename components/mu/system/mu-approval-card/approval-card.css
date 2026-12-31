@@ -385,6 +385,10 @@
     align-self: flex-end;
     margin-block-start: var(--mu-space-2);
   }
+  /* and their corner is the card's less that 8 */
+  .mu-approval-card-base > .mu-approval-card-keys > .mu-key {
+    --mu-key-r: max(var(--mu-r-card) - var(--mu-space-2), var(--mu-key-pill));
+  }
   /* a phone's three: the quiet one starts the line the other two end */
   @container mu-approval-card (width < 600px) {
     .mu-approval-card-base > .mu-approval-card-keys {
@@ -725,6 +729,9 @@
     flex: none;
     margin-inline-end: calc(-1 * var(--mu-space-2));
     /* 4 in from the line's edges, its corner the line's less that 4 */
-    border-radius: calc(var(--mu-r-well) - var(--mu-space-1));
+    border-radius: max(var(--mu-r-well) - var(--mu-space-1), var(--mu-key-pill));
+  }
+  .mu-approval-card-line:has(> .mu-approval-card-undo) {
+    border-radius: max(var(--mu-r-well), min(var(--mu-key-pill), var(--mu-size-md) / 2 + var(--mu-space-1)));
   }
 }

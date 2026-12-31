@@ -13,8 +13,8 @@
     inset-block-start: var(--mu-skip-link-top, var(--mu-space-2));
     inset-inline-start: var(--mu-skip-link-start, var(--mu-space-2));
     white-space: nowrap;
-    /* concentric with the card it stands in: the card's corner less the inset (18 less 8 is 10 at the default corner; 16 less 8 is 8) */
-    border-radius: max(0px, var(--mu-r-card) - var(--mu-skip-link-top, var(--mu-space-2)));
+    /* concentric with the card it stands in: the card's corner less the inset (16 less 8 is 8 at the default corner), and a pill where keys are pills (Modern) */
+    border-radius: max(0px, var(--mu-r-card) - var(--mu-skip-link-top, var(--mu-space-2)), var(--mu-key-pill));
     transition: opacity var(--mu-enter) var(--mu-ease-out);
   }
   /* at rest: clipped to nothing and clear, still read and still a Tab stop; it stands absolute, so it takes no

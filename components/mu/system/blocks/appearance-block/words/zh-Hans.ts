@@ -24,7 +24,7 @@ const zh = {
     less: "减少动效",
     playful: "趣味瞬间",
     playfulHint: "在添加首个智能体、完成目标等时刻给出小小的庆祝，日常工作保持平静。",
-    heldByDevice: "此设备要求减少动效，趣味时刻只显示最后一帧。",
+    heldByDevice: "此设备要求减少动效，趣味瞬间只显示最后一帧。",
     heldByMotion: "已开启减少动效，趣味瞬间只显示最后一帧。",
     sounds: "提示音",
     soundsHint: "智能体需要你时发出轻柔提示音，默认关闭。",

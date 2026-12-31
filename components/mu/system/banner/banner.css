@@ -167,9 +167,9 @@
     margin-inline-end: calc(var(--mu-space-1) * -1);
   }
 
-  /* and its corner is the well's less that 8, a pill staying one */
+  /* and its corner is the well's less that 8 */
   .mu-banner-close {
-    --mu-key-r: max(var(--mu-r-well) - var(--mu-space-2), var(--mu-key-own) - 100px);
+    --mu-key-r: max(var(--mu-r-well) - var(--mu-space-2), var(--mu-key-pill));
   }
 
   /* ask and fail: the card's own tone edge on the plain well; no wash (a cherry one read as pink on white) */

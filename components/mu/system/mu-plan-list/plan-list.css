@@ -56,6 +56,8 @@
   }
   /* the rows touch, so a key's finger target stops at its neighbour's face (a gap of 0) */
   .mu-plan-list-press.mu-key {
+    /* a row's corner: the card's less the 8 between them, never half a tall row's height */
+    --mu-key-r: calc(var(--mu-r-card) - var(--mu-space-2));
     --mu-hit-gap-y: 0px;
     width: 100%;
     height: auto;

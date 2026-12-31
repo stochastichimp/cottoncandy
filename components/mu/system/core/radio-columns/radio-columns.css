@@ -1,6 +1,7 @@
 /* @mu-release 1.0.0 */
 /* ══ RadioColumns ═══ one choice in columns of outlined keys, the chosen one on the picked blue. Zero specificity
-   (:where); every number is a token. A host sets a key's height with --mu-radio-key. */
+   (:where); every number is a token. A host sets a key's height with --mu-radio-key, and its corner
+   with --mu-radio-key-r (a tile of two lines; else the theme's key). */
 
 @layer theme, base, components, utilities;
 
@@ -74,7 +75,7 @@
     min-height: var(--mu-radio-key-h);
     margin: 0;
     padding: var(--mu-space-1) var(--mu-space-2);
-    border-radius: var(--mu-r-well);
+    border-radius: var(--mu-radio-key-r, var(--mu-r-key-md));
     font-size: var(--mu-text-md);
     line-height: var(--mu-leading-md);
     text-align: center;

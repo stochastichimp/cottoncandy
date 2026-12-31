@@ -7,9 +7,9 @@ const ja = {
   "core-otp-field": {
     verified: "検証済み",
     checking: "検証中",
-    resend: "コードを再送信",
-    resendIn: "コードを再送信（{time}）",
-    resendFailed: "コードを再送信できませんでした。もう一度お試しください。",
+    resend: "新しいコードを送信",
+    resendIn: "新しいコードを送信（あと{time}）",
+    resendFailed: "新しいコードを送信できませんでした。もう一度お試しください。",
     expiresIn: "有効期限まであと{time}",
     expired: "このコードは期限切れです。",
   },

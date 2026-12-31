@@ -14,15 +14,15 @@ const ja = {
     away: "離席中",
   },
   "core-avatar-stack": {
-    more: "他{n}人",
+    more: "ほか{n}人",
     comma: "、",
     and: "、",
     online: "{name}（オンライン）",
     joined: "{name}さんが参加しました",
     left: "{name}さんが退出しました",
-    show: "他{n}人：全員を表示",
-    others: "、他{n}人",
-    othersOne: "、他{n}人",
+    show: "ほか{n}人：全員を表示",
+    others: "、ほか{n}人",
+    othersOne: "、ほか{n}人",
   },
 } satisfies WordPack;
 

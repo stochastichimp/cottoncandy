@@ -26,7 +26,7 @@ const zh = {
     use: "使用此照片",
     zoom: "缩放",
     movePhoto: "拖动可移动，圆形内的部分会被显示。",
-    moveMark: "拖动可调整位置。方框内的部分就是别人看到的头像。",
+    moveMark: "拖动可移动，方框内的部分就是大家看到的标志。",
   },
 } satisfies WordPack;
 

@@ -20,7 +20,7 @@ const zhHans = {
     failed: "未能发送。你写的内容已放回，请重新发送。",
     context: "上下文：已用{value}",
     dictate: "语音输入",
-    dictating: "停止听写",
+    dictating: "停止语音输入",
   },
 } satisfies WordPack;
 

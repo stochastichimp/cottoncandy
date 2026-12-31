@@ -52,6 +52,11 @@
     scale: -1 1;
   }
 
+  /* in a popover the head's keys stand 6 from its corner, as a menu's rows do, and have a row's corner */
+  .mu-cal-head > :where(.mu-key) {
+    --mu-key-r: max(var(--mu-r-row), var(--mu-key-pill));
+  }
+
   /* the days: a table laid out by its cells, each a day's side square; nothing between them, so a band runs whole */
   :where(.mu-cal-days, .mu-cal-pick) {
     width: 100%;

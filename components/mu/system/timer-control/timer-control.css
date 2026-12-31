@@ -112,7 +112,7 @@
     box-sizing: border-box;
     block-size: var(--mu-size-md);
     padding-inline: var(--mu-space-0-5) var(--mu-space-1);
-    border-radius: var(--mu-r-pill);
+    border-radius: var(--mu-r-key-md);
     background: var(--mu-well);
     box-shadow: inset 0 0 0 1px var(--mu-wash-edge);
   }
@@ -127,12 +127,12 @@
   }
   /* the time's key fills the chip's start, 2 in on each side */
   .mu-timer-chip > [data-slot="key"]:first-of-type {
-    --mu-key-r: calc(var(--mu-size-md) / 2 - var(--mu-space-0-5));
+    --mu-key-r: max(0px, var(--mu-r-key-md) - var(--mu-space-0-5));
     padding-inline: var(--mu-space-3) var(--mu-space-2-5);
   }
   /* its stop is concentric with the chip's end */
   .mu-timer-chip > [data-slot="key"][data-size="24"] {
-    --mu-key-r: calc(var(--mu-size-md) / 2 - var(--mu-space-1));
+    --mu-key-r: max(0px, var(--mu-r-key-md) - var(--mu-space-1));
     --mu-hit-gap-x: var(--mu-size-touch); /* all of its reach: the room for it is the chip's own */
   }
   /* to a finger Stop has 44 to itself: 10 past it on each side, clear of the timer's target and of what stands next */

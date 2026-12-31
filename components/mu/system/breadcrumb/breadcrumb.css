@@ -179,6 +179,11 @@
     min-inline-size: 0;
     max-inline-size: round(down, 50cqi, 1px);
     margin-inline-start: calc(-1 * var(--mu-space-2));
+    --mu-key-r: max(
+      var(--mu-r-card) -
+      var(--mu-space-2),
+      var(--mu-key-pill)
+    ); /* it stands in a card's corner, 8 in (a phone's file browser) */
   }
   :where(
     .mu-breadcrumb-back:is(:dir(rtl), [dir="rtl"], [dir="rtl"] :not(:where([dir="ltr"], [dir="rtl"] [dir="ltr"] *))) svg

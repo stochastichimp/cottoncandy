@@ -497,7 +497,7 @@
     .mu-data-table-sort.mu-key,
     .mu-data-table-bar > .mu-key,
     .mu-data-table-item > .mu-data-table-more.mu-key {
-      --mu-key-r: max(0px, calc(var(--mu-r-card) - var(--mu-space-2)));
+      --mu-key-r: max(var(--mu-r-card) - var(--mu-space-2), var(--mu-key-pill));
     }
     /* the glyph alone beside your bulk keys: its target reaches 8 out each side, to the card's edge and to the bulk
        keys' own (12 apart, 4 of it theirs), so it is 44 square */

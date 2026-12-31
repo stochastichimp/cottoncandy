@@ -5,10 +5,10 @@ import type { WordPack } from "../../core/language";
    never bundled with English. Every key of its English, each {blank} kept. */
 const ja = {
   "new-chat-figure": {
-    label: "まだ何も書かれていない吹き出しカードの束と、送信キー",
+    label: "まだ何も書かれていない吹き出しカードの束と、送信ボタン",
     say: {
       cards: "入力中の吹き出しカード",
-      send: "押された送信キー",
+      send: "押された送信ボタン",
     },
   },
 } satisfies WordPack;

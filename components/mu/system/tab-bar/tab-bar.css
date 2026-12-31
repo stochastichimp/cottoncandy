@@ -79,14 +79,14 @@
     overflow-x: clip;
     text-overflow: ellipsis;
   }
-  /* the glyph's pill: the key's "on" wash when you are there, its hover wash under a pointer */
+  /* the glyph's ground, with a key's corner: the key's "on" wash when you are there, its hover wash under a pointer */
   :where(.mu-tab-bar-glyph) {
     position: relative;
     display: grid;
     place-items: center;
     width: var(--mu-tab-bar-pill-w);
     height: var(--mu-tab-bar-pill-h);
-    border-radius: var(--mu-r-pill);
+    border-radius: max(var(--mu-key-r) - var(--mu-space-1), var(--mu-key-pill));
     transition: background-color var(--mu-hover) var(--mu-ease-out);
   }
   :where(.mu-tab-bar-key:is([aria-current="page"], [aria-current="true"]) .mu-tab-bar-glyph) {

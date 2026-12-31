@@ -15,6 +15,8 @@
   .mu-prompt-composer-card.mu-card {
     inline-size: min(var(--mu-width-lg), 100%);
     padding: var(--mu-space-2);
+    /* where keys are pills (Modern) the box is as round as its keys and the 8 round them */
+    border-radius: max(var(--mu-r-card), min(var(--mu-key-pill), var(--mu-size-lg) / 2 + var(--mu-space-2)));
     color: var(--mu-ink);
     font-family: var(--mu-font-body);
   }
@@ -153,10 +155,14 @@
       animation-delay: calc(var(--mu-turn) * -0.42);
     }
   }
-  /* Stop takes the send key's place, so it has the send key's corner, not a raised icon key's: the shape holds as one
-     turns into the other */
-  .mu-prompt-composer-halt {
-    --mu-key-r: var(--mu-r-key-md);
+  /* every key in the box follows its corner: the card's less the 8 between them, as the words' field does. Send and
+     Stop share it, so the shape holds as one turns into the other */
+  .mu-prompt-composer-line .mu-key {
+    --mu-key-r: max(var(--mu-r-card) - var(--mu-space-2), var(--mu-key-pill));
+  }
+  .mu-prompt-composer-queue > .mu-seg {
+    --mu-seg-rad: max(var(--mu-r-card) - var(--mu-space-2) - var(--mu-space-0-5), var(--mu-key-pill));
+    border-radius: max(var(--mu-r-card) - var(--mu-space-2), var(--mu-key-pill));
   }
   /* the context meter with nothing to open: the 36 square a key there would take, the ring in its middle */
   span.mu-prompt-composer-context {

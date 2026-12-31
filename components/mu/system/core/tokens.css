@@ -678,6 +678,10 @@
     --mu-r-modal: min(var(--mu-r) * 2, var(--mu-r) + 10px, 28px);
     --mu-r-row: max(0px, var(--mu-r-float) - var(--mu-menu-pad));
     --mu-r-pill: calc(var(--mu-r) * 100);
+    --mu-key-pill: calc(
+      var(--mu-r-key-md) -
+      100px
+    ); /* a pill where the theme's keys are pills (Modern), else less than none */
     /* a checkbox's corner: the host's radius less 6, never below 0 (4 at 10px; no other role gives 4), and 6 at most, so
        a 16 box stays a square with soft corners under a round host, never a radio's circle */
     --mu-r-check: max(0px, min(var(--mu-r) - 6px, 6px));

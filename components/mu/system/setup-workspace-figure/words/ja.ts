@@ -5,7 +5,7 @@ import type { WordPack } from "../../core/language";
    never bundled with English. Every key of its English, each {blank} kept. */
 const ja = {
   "setup-workspace-figure": {
-    label: "3つのキーが並ぶ手順、1つ目は完了、2つ目が次",
+    label: "3つのボタンが並ぶ手順、1つ目は完了、2つ目が次",
     say: {
       next: "ステップ2、次はここ",
     },

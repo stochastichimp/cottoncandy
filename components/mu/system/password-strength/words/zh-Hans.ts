@@ -12,7 +12,7 @@ const zhHans = {
     fair: "一般",
     good: "良好",
     strong: "强",
-    length: "至少 {count} 个字符",
+    length: "至少{count}个字符",
     mine: "不包含你的邮箱或姓名",
     leaked: "不是泄露过的密码",
   },

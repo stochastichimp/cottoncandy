@@ -17,7 +17,7 @@ const ja = {
     pickOwner: "先に新しいオーナーを選んでください",
     deleteTitle: "ワークスペースを削除",
     deleteKey: "削除…",
-    deleteQ: "全員の{workspace}を削除しますか？",
+    deleteQ: "{workspace}を削除しますか？全員が使えなくなります",
     typeLabel: "ワークスペースを削除するには{slug}と入力してください",
     typeFirst: "先に{slug}と入力してください",
     exportRunning: "書き出しを作成中です。完了を待つか停止してから削除してください。",

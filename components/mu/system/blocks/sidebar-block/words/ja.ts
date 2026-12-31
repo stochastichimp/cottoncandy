@@ -50,7 +50,7 @@ const ja = {
     archived: "アーカイブ済み",
     deleted: "削除済み",
     until: "{date}まで保管",
-    view: "絞り込みと並べ替え",
+    view: "フィルターと並べ替え",
     showEvery: "すべてのチャット",
     showUnread: "未読",
     showWorking: "作業中",

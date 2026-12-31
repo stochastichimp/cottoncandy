@@ -330,6 +330,10 @@
     padding: var(--mu-space-2) var(--mu-agent-tasks-app-in) var(--mu-space-4);
     animation: mu-agent-tasks-app-in var(--mu-grow) var(--mu-ease-out);
   }
+  /* one row round its key: where keys are pills (Modern) it goes round with it */
+  .mu-agent-tasks-app-ask [data-slot="card"] {
+    border-radius: max(var(--mu-r-card), min(var(--mu-key-pill), var(--mu-size-sm)));
+  }
   .mu-agent-tasks-app-ask > [data-slot="mu-approval-card"] {
     --mu-approval-card-face: var(--mu-size-md);
     --mu-approval-card-top: 9px;

@@ -166,7 +166,7 @@
      two-line row is too tall for that: there it ends where a badge or a time does, at the row's padding, with its own
      corner */
   :where(.mu-row:not([data-size="62"])) :where(.mu-row-trail) > [data-slot="key"]:last-child {
-    --mu-key-r: calc(var(--mu-r-row) - (var(--mu-row-h) - var(--mu-key-h)) / 2);
+    --mu-key-r: max(var(--mu-r-row) - (var(--mu-row-h) - var(--mu-key-h)) / 2, var(--mu-key-pill));
     margin-inline-end: calc((var(--mu-row-h) - var(--mu-key-h)) / 2 - var(--mu-row-pad));
   }
 

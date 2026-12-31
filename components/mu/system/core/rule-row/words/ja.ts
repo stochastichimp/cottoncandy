@@ -23,7 +23,7 @@ const ja = {
       atMost: "以下",
       atLeast: "以上",
       inRange: "の間",
-      on: "当日",
+      on: "と同じ日",
       before: "より前",
       after: "より後",
       inLast: "過去",

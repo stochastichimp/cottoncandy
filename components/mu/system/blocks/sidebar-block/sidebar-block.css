@@ -157,6 +157,10 @@
     display: flex;
     align-items: center;
   }
+  /* the row's corner less the 4 between them, as the core row's end key */
+  .mu-sidebar-block-more .mu-key {
+    --mu-key-r: max(var(--mu-r-row) - var(--mu-space-1), var(--mu-key-pill));
+  }
   @media (hover: hover) and (pointer: fine) {
     .mu-sidebar-block-more {
       opacity: 0;

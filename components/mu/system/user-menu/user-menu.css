@@ -93,9 +93,12 @@
     --mu-user-menu-seg-in: calc((var(--mu-row-sm) - var(--mu-size-sm)) / 2);
     margin-inline-end: calc(var(--mu-user-menu-seg-in) - var(--mu-space-2));
   }
+  .mu-menu-item:has(.mu-user-menu-seg) {
+    border-radius: max(var(--mu-r-row), min(var(--mu-key-pill), var(--mu-row-sm) / 2));
+  }
   .mu-menu-item .mu-user-menu-seg .mu-seg {
-    --mu-seg-rad: max(0px, var(--mu-r-row) - var(--mu-user-menu-seg-in) - var(--mu-seg-in));
-    border-radius: max(0px, var(--mu-r-row) - var(--mu-user-menu-seg-in));
+    --mu-seg-rad: max(0px, var(--mu-r-row) - var(--mu-user-menu-seg-in) - var(--mu-seg-in), var(--mu-key-pill));
+    border-radius: max(0px, var(--mu-r-row) - var(--mu-user-menu-seg-in), var(--mu-key-pill));
   }
 
   /* the movement row's word, at its end */

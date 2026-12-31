@@ -103,6 +103,10 @@
     /* 8 in all, with the float's own 6 */
     padding: var(--mu-space-0-5);
   }
+  /* its keys follow the float's corner: the float's less the 8 round them */
+  .mu-toast .mu-key {
+    --mu-key-r: max(var(--mu-r-float) - var(--mu-space-2), var(--mu-key-pill));
+  }
   :where(.mu-toast-body[data-behind]:not([data-expanded])) {
     visibility: hidden;
   }

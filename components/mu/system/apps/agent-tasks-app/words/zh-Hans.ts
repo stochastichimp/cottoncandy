@@ -50,7 +50,7 @@ const zhHans = {
     agents: "智能体",
     workflow: "工作流",
     none: "暂无任务",
-    first: "给出第一个任务",
+    first: "布置第一个任务",
     firstHint: "选一个开始，或自己输入。",
   },
   "agent-tasks-sample": {
@@ -113,7 +113,7 @@ const zhHans = {
     couriers: {
       title: "比较五家快递公司",
       p1: "选出五家能送食品的公司",
-      n1: "共11家",
+      n1: "11家中的5家",
       p2: "查看价格",
       p3: "写出对比",
       s1: "正在查看{name}的价格",

@@ -12,7 +12,7 @@ const zhHans = {
     waiting: "待你处理",
     failed: "失败",
     skipped: "已跳过",
-    doneSteps: { other: "已完成 {n} 步" },
+    doneSteps: { other: "已完成{n}步" },
     empty: "还没有计划",
     status: {
       done: "已完成",
