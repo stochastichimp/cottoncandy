@@ -479,7 +479,9 @@ export function PromptComposer({
       e.preventDefault();
       send();
     } else if (e.key === "Escape" && busy) {
+      // it stops the agent, and a panel round the box stays open
       e.preventDefault();
+      e.stopPropagation();
       onStop?.();
     }
   };

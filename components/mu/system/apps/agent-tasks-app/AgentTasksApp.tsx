@@ -483,7 +483,7 @@ function Tasks({
     >
       <MenuRadioGroup value={giver.id} onValueChange={(id) => setPicked(id as string)}>
         {all.map((a) => (
-          <MenuRadioItem key={a.id} value={a.id} icon={faceOf(a, 24)}>
+          <MenuRadioItem key={a.id} value={a.id} icon={faceOf(a, 24)} closeOnClick>
             {named(a)}
           </MenuRadioItem>
         ))}

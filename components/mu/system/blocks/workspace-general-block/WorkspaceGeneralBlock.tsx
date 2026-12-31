@@ -29,7 +29,7 @@
 
 import "../../core/tokens.css";
 import "./workspace-general-block.css";
-import { type ComponentProps, useImperativeHandle, useRef } from "react";
+import { type ComponentProps, useImperativeHandle, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { AvatarUpload, type AvatarUploadLabels, type AvatarUploadPicture } from "../../avatar-upload/AvatarUpload";
 import { Banner } from "../../banner/Banner";
@@ -202,6 +202,8 @@ export type WorkspaceGeneralBlockProps = Omit<ComponentProps<"section">, "childr
   onActionError?: (error: unknown) => unknown;
 };
 
+/** Letters, numbers and dashes, as the line under it says. */
+const ADDRESS = /^[\p{L}\p{M}\p{N}-]+$/u;
 const FIELDS = ["name", "address", "language", "zone", "week"] as const;
 const NO_DRAFT: Partial<WorkspaceGeneralBlockFields> = {};
 const optionsOf = (list: readonly WorkspaceGeneralBlockOption[]) =>
@@ -261,6 +263,10 @@ export function WorkspaceGeneralBlock({
   const changes: Partial<WorkspaceGeneralBlockFields> = {};
   for (const k of FIELDS) if (shown[k] !== workspace[k]) Object.assign(changes, { [k]: shown[k] });
   const count = Object.keys(changes).length;
+  // an address that can't be one is said once its field is left, and Save waits for it
+  const [left, setLeft] = useState<string>();
+  const bad = changes.address !== undefined && !ADDRESS.test(changes.address);
+  const wrong = addressError ?? (bad && left === shown.address ? words.addressHint : undefined);
   const set = <K extends keyof WorkspaceGeneralBlockFields>(k: K, v: WorkspaceGeneralBlockFields[K]) =>
     setHeld({ ...held, [k]: v });
   const pick = (k: "language" | "zone", list: readonly WorkspaceGeneralBlockOption[]) => (row: { props: object }) => (
@@ -299,7 +305,7 @@ export function WorkspaceGeneralBlock({
   else if (region !== "loading")
     body = (
       <>
-        {changes.address && !addressError && (
+        {changes.address && !bad && !addressError && (
           <Banner tone="ask" title={words.moveTitle}>
             {fill(words.moveLine, { host, now: workspace.address, next: changes.address })}
           </Banner>
@@ -336,8 +342,9 @@ export function WorkspaceGeneralBlock({
               dir="auto"
               value={shown.address}
               start={<span className="mu-workspace-general-block-host">{host}</span>}
-              hint={addressError ? undefined : words.addressHint}
-              error={addressError}
+              hint={wrong ? undefined : words.addressHint}
+              error={wrong}
+              onBlur={() => setLeft(shown.address)}
               spellCheck={false}
               autoCapitalize="none"
               readOnly={readOnly}
@@ -384,8 +391,8 @@ export function WorkspaceGeneralBlock({
             count={count}
             onSave={onSave && (() => send(changes, () => onSave(changes)))}
             onDiscard={() => setHeld(NO_DRAFT)}
-            disabled={!!addressError}
-            reason={addressError ? words.takenReason : undefined}
+            disabled={!!addressError || bad}
+            reason={addressError ? words.takenReason : bad ? words.addressHint : undefined}
             onActionError={onActionError}
             labels={{
               changes: words.changes,

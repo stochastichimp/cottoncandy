@@ -33,6 +33,17 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* words in another direction than the page's stand on the page's edge all the same, by the face */
+  .mu-entity-row-name,
+  .mu-entity-row-line {
+    text-align: match-parent;
+  }
+  @supports not (text-align: match-parent) {
+    .mu-entity-row-name,
+    .mu-entity-row-line {
+      text-align: -webkit-match-parent;
+    }
+  }
   .mu-entity-row-now {
     color: var(--mu-ink-2);
   }

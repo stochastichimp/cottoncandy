@@ -366,6 +366,7 @@
   }
   .mu-insight-line-plot {
     position: relative;
+    direction: ltr; /* the line runs left to right on any page, and its dot stands at its end */
     /* the dot's own half, so it ends on the card's inset */
     padding-inline-end: var(--mu-space-1);
   }

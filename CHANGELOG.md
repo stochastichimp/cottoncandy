@@ -2,6 +2,10 @@
 
 What changed in the free pieces, newest first. Dates are the day it reached this repository. The app pieces share one version, 1.0.0 today.
 
+## 31 December 2026
+
+Many pieces are improved; install them again to get the latest.
+
 ## 30 December 2026
 
 Many pieces are improved; install them again to get the latest.

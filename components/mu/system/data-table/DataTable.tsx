@@ -1407,11 +1407,15 @@ function DataTableInner<R>(
   const [endCol] = placed("end");
   const detailCols = placed("detail");
   const [underCol] = placed("under");
-  const sortWords = by && sortCol ? sortCol.header : (sortable[0]?.header ?? "");
-  const sortName = fill(L.sortKey, {
-    column: sortWords,
-    direction: by?.direction === "descending" ? L.descending : L.ascending,
-  });
+  // rows in their own order name no column: only what the key does
+  const sortWords = by && sortCol ? sortCol.header : L.sortBy;
+  const sortName =
+    by && sortCol
+      ? fill(L.sortKey, {
+          column: sortWords,
+          direction: by.direction === "descending" ? L.descending : L.ascending,
+        })
+      : L.sortBy;
   const sortGlyph = <Icon icon={!by ? ArrowUpDown : by.direction === "ascending" ? ArrowUp : ArrowDown} size={14} />;
   const listBones = (
     <ul className="mu-data-table-list">

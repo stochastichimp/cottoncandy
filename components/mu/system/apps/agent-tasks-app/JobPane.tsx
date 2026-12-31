@@ -142,6 +142,8 @@ export function useJob(p: JobProps | undefined) {
   const { failure } = job;
   const question = ask?.act === "answer" ? ask : undefined;
   const changing = ask && back === ask.id;
+  // sent, or left for another job: taken back, the ask stands as it did, with its yes
+  if (back && !changing) setBack(undefined);
 
   let foot: ReactNode;
   if (changing)

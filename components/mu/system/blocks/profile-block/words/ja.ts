@@ -11,6 +11,7 @@ const ja = {
     namePlaceholder: "名前",
     nameHint: "チームのメンバーに誰か分かるよう、名前を入力してください。",
     email: "メール",
+    badEmail: "name@example.comのように入力してください",
     time: "時刻と言語",
     zone: "タイムゾーン",
     zoneHint: "日付、時刻、リマインダーで使われます。",

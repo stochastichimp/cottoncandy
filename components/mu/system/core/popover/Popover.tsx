@@ -58,6 +58,7 @@ import {
   useId,
   useRef,
 } from "react";
+import { flushSync } from "react-dom";
 import { cn } from "@/lib/utils";
 import { carry, clearOf, giveBack, handoff, PLACE, settle, useOpen } from "../float";
 import { composing, focusBy, type KeyLike } from "../input";
@@ -211,6 +212,17 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
       if (box) field.setAttribute("aria-expanded", "false");
     };
   }, [trap, shown, id, anchor]);
+  // Tab in that field: the list goes first, so focus moves on to the field's own next stop, not to the list's edge
+  useEffect(() => {
+    const field = trap || !shown ? null : elementOf(anchor);
+    if (!field) return;
+    // at the page, so a list whose rows take Tab has had it by then
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Tab" && e.target === field && !e.defaultPrevented) flushSync(() => setShown(false));
+    };
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  });
   // the list form's name (its title is not drawn): one without reads as nothing to a screen reader, so it is said here
   // while you build (a typed name would break a wrapper that spreads these props)
   const named = typeof title === "string" || !!rest["aria-label"] || !!rest["aria-labelledby"];

@@ -337,7 +337,7 @@ export function NavRailBlock(props: NavRailBlockProps) {
     const items: TabBarItem[] = shown.map((p) => ({
       id: p.id,
       label: p.label,
-      short: p.short,
+      short: p.short === p.label ? undefined : p.short,
       icon: <Icon icon={p.icon} size={20} />,
       href: p.href,
       count: p.count,

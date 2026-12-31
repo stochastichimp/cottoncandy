@@ -231,6 +231,14 @@ export function useOpen(open?: boolean, defaultOpen?: boolean, onOpenChange?: (o
  * again is still said, as a control's own change is. */
 export function useValue<T>(value: T | undefined, defaultValue: T | (() => T), onValueChange?: (value: T) => void) {
   const [own, setOwn] = useState(defaultValue);
+  // a value that was given and is taken away (the open record gone from an address) begins again, and never falls back
+  // on the one picked before it was given
+  const given = value !== undefined;
+  const [was, setWas] = useState(given);
+  if (given !== was) {
+    setWas(given);
+    if (!given) setOwn(defaultValue);
+  }
   const now = value === undefined ? own : value;
   const set = (next: SetStateAction<T>) => {
     if (value === undefined) setOwn(next);

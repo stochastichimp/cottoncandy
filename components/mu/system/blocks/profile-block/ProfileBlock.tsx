@@ -25,7 +25,7 @@
 
 import "../../core/tokens.css";
 import "./profile-block.css";
-import { type ComponentProps, type ReactNode, useImperativeHandle, useRef } from "react";
+import { type ComponentProps, type ReactNode, useImperativeHandle, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { AvatarUpload, type AvatarUploadLabels, type AvatarUploadPicture } from "../../avatar-upload/AvatarUpload";
 import { Banner } from "../../banner/Banner";
@@ -71,6 +71,7 @@ export type ProfileBlockLabels = {
   namePlaceholder?: string;
   nameHint?: string;
   email?: string;
+  badEmail?: string;
   time?: string;
   zone?: string;
   zoneHint?: string;
@@ -100,6 +101,8 @@ export const PROFILE_BLOCK_LABELS = {
   namePlaceholder: "Your name",
   nameHint: "Add your name so teammates know it's you.",
   email: "Email",
+  /** Under an address that can't be one, once the field is left; Save waits for it. */
+  badEmail: "Use an email, like name@example.com",
   time: "Time and language",
   zone: "Time zone",
   zoneHint: "Dates, times and reminders use it.",
@@ -176,6 +179,7 @@ export type ProfileBlockProps = Omit<ComponentProps<"section">, "children" | "ti
   onActionError?: (error: unknown) => unknown;
 };
 
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const FIELDS = ["name", "email", "zone", "language"] as const;
 const NO_DRAFT: Partial<ProfileBlockFields> = {};
 const optionsOf = (list: readonly ProfileBlockOption[]) => Object.fromEntries(list.map((o) => [o.value, o.label]));
@@ -218,6 +222,9 @@ export function ProfileBlock({
   // a field that is saved is no longer a change: what is changed elsewhere from then on shows
   const [held, setHeld, send] = useDraft<ProfileBlockFields>({ saved: person, draft, defaultDraft, onDraftChange });
 
+  // the address as it was when its field was left: nothing is wrong while it is being typed
+  const [left, setLeft] = useState<string>();
+
   // what each field shows (the draft, else as saved), and the fields changed: a new email that is already waiting
   // for its link is no change
   const shown: ProfileBlockFields = {
@@ -233,7 +240,9 @@ export function ProfileBlock({
   const set = (k: keyof ProfileBlockFields, v: string) => setHeld({ ...held, [k]: v });
 
   // the new address: unsaved, a link goes when you save; saved, it went (and can go again)
-  const next = changes.email ?? pendingEmail;
+  const badEmail = changes.email !== undefined && !EMAIL.test(changes.email.trim());
+  const fresh = badEmail ? undefined : changes.email;
+  const next = fresh ?? pendingEmail;
   const pick = (k: "zone" | "language", list: readonly ProfileBlockOption[]) => (row: { props: object }) => (
     <Select
       {...row.props}
@@ -276,10 +285,10 @@ export function ProfileBlock({
           <Banner
             tone="ask"
             title={words.checkTitle}
-            action={!changes.email && onResend ? { label: words.sendAgain, onAction: onResend } : undefined}
+            action={!fresh && onResend ? { label: words.sendAgain, onAction: onResend } : undefined}
             onActionError={onActionError}
           >
-            {fill(changes.email ? words.checkLine : words.sentLine, { next, now: person.email })}
+            {fill(fresh ? words.checkLine : words.sentLine, { next, now: person.email })}
           </Banner>
         )}
         <SettingsGroup title={words.about} level={level}>
@@ -317,7 +326,9 @@ export function ProfileBlock({
               dir="auto"
               value={shown.email}
               autoComplete="email"
+              error={badEmail && left === shown.email ? words.badEmail : undefined}
               readOnly={readOnly}
+              onBlur={() => setLeft(shown.email)}
               onChange={(e) => set("email", e.target.value)}
             />
           </div>
@@ -331,6 +342,8 @@ export function ProfileBlock({
         {!readOnly && (
           <SaveBar
             count={count}
+            disabled={badEmail}
+            reason={words.badEmail}
             onSave={onSave && (() => send(changes, () => onSave(changes)))}
             onDiscard={() => setHeld(NO_DRAFT)}
             onActionError={onActionError}

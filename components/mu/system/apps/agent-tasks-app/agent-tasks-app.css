@@ -24,6 +24,10 @@
        words stand on it too */
     --mu-agent-tasks-app-in: var(--mu-space-8);
   }
+  /* what only a screen reader hears stands at its start: after the app, right to left, it was a pixel past the page */
+  .mu-screen:has(> .mu-agent-tasks-app) {
+    display: grid;
+  }
   .mu-agent-tasks-app :is(h1, h2, h3, p) {
     margin: 0;
   }

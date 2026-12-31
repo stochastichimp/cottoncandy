@@ -92,6 +92,7 @@
     inset-inline: 0;
     inset-block-end: calc((var(--mu-space-2) - var(--mu-hit-min)) / 2);
     min-block-size: var(--mu-hit-min); /* with no slider in it, for the pointer's tip */
+    container-type: inline-size;
   }
   /* the marker: 3 by 16, cut out of the line by 2 of what the line lies on. It stands at its value, held or not, as the
      parts are filled to the value */
@@ -117,6 +118,10 @@
   /* what is there, over it: its own middle on the place at the line's middle, its ends never past the line's */
   .mu-span-bar .mu-sl-tip {
     translate: calc(-100% * var(--mu-sl-p) * var(--mu-sl-dir)) 0;
+    /* as wide as its words, and never wider than the line: a long title goes on to a second line, up */
+    inline-size: max-content;
+    max-inline-size: 100cqi;
+    white-space: normal;
   }
   .mu-span-bar-tip.mu-sl-tip {
     inset-inline-start: calc(100% * var(--mu-sl-p));

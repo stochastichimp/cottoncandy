@@ -342,6 +342,14 @@ export function AppFrameBlock({
   const open = useLast(useAction(onOpen, { onError: onActionError, words: { failed: words.refused }, root }));
   // the place you are in: the host's (with onCurrentChange) or the frame's own, through the core's useValue
   const [here, setHere] = useValue(current, defaultCurrent, onCurrentChange);
+  // another place begins at its top, wherever the last one was left
+  const seen = useRef(here);
+  useLayoutEffect(() => {
+    if (seen.current === here) return;
+    seen.current = here;
+    const page = root.current?.querySelector(".mu-app-frame-block-page");
+    if (page) page.scrollTop = 0;
+  }, [here]);
   /* the frame's fold, by its own width: the CSS folds the columns by the same widths (@container), and this tells an
      open panel to come as the core sheet. Read before paint, so an open panel never shows in both forms; on the
      server the frame is a desk's. Unread until then, so nothing reads the first render's desk as a fold */
@@ -442,7 +450,7 @@ export function AppFrameBlock({
   const placeTabs: TabBarItem[] = places.map((place) => ({
     id: place.id,
     label: place.label,
-    short: place.short,
+    short: place.short === place.label ? undefined : place.short,
     icon: <Icon icon={place.icon} size={20} />,
     href: place.href,
     count: place.count,

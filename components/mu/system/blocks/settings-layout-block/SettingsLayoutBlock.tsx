@@ -44,7 +44,17 @@
 
 import "../../core/tokens.css";
 import "./settings-layout-block.css";
-import { type ComponentProps, type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@/lib/utils";
 import { Breadcrumb, type BreadcrumbCrumb } from "../../breadcrumb/Breadcrumb";
 import { useAction } from "../../core/action";
@@ -676,11 +686,23 @@ export function SettingsLayoutBlock({
   onShowPanelChange,
   backKey = true,
   className,
+  ref,
   ...rest
 }: SettingsLayoutBlockProps) {
   const words = useWords("settings-layout-block", SETTINGS_LAYOUT_BLOCK_LABELS, labels);
   const [open, setOpen] = useValue<string>(tab, defaultTab ?? tabs?.[0]?.id ?? "", onTabChange);
   const [pushed, setPushed] = useValue<boolean>(showPanel, defaultShowPanel, onShowPanelChange);
+  const root = useRef<HTMLElement>(null);
+  useImperativeHandle(ref, () => root.current as HTMLElement, []);
+  // another page or section begins at its top, wherever the last one was left
+  const begun = `${at} ${open} ${pushed}`;
+  const seen = useRef(begun);
+  useLayoutEffect(() => {
+    if (seen.current === begun) return;
+    seen.current = begun;
+    const main = root.current?.closest("main");
+    if (main) main.scrollTop = 0;
+  }, [begun]);
   const back = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
   const side = useRef<HTMLElement>(null);
   const panel = useRef<HTMLElement>(null);
@@ -846,6 +868,7 @@ export function SettingsLayoutBlock({
       data-slot="settings-layout-block"
       aria-label={name}
       {...rest}
+      ref={root}
       data-mu-system
       data-region={region}
       data-load-failed={loadFailed || undefined}

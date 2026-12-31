@@ -39,9 +39,9 @@ import {
   type KeyboardEvent,
   type ReactElement,
   type ReactNode,
+  useCallback,
   useEffect,
   useId,
-  useImperativeHandle,
   useRef,
   useState,
 } from "react";
@@ -176,9 +176,14 @@ type ControlProps = Omit<
 /** Its words, for a language pack ("core-field"). */
 export const FIELD_LABELS = { count: "{n} of {max}" };
 
+const tell = <T,>(ref: ForwardedRef<T>, el: T | null) => {
+  if (typeof ref === "function") return ref(el);
+  if (ref) ref.current = el;
+};
+
 /** The frame of a text control, shared by Field and Textarea: `props` go on the control (its id, name, held state,
- * aria and handlers) with `own` as its ref, `wrap` puts the label line, the hint and the error round it, `error` is
- * what it says now. */
+ * aria and handlers) with `put` as its ref and `own` holding it, `wrap` puts the label line, the hint and the error
+ * round it, `error` is what it says now. */
 export function useFieldFrame<T extends Control>(all: FieldFrame & ControlProps, ref: ForwardedRef<T>) {
   const { id, label, hint, error: given, validate, reason, count, ...rest } = all;
   const auto = useId();
@@ -187,7 +192,15 @@ export function useFieldFrame<T extends Control>(all: FieldFrame & ControlProps,
   const held = !!(disabled && reason);
   const note = held ? reason : hint;
   const own = useRef<T>(null);
-  useImperativeHandle(ref, () => own.current as T);
+  // yours is told as the control comes and goes, not at each render: one that puts the caret in a field as it opens
+  // would take it back from the field after it, at every letter
+  const put = useCallback(
+    (el: T | null) => {
+      own.current = el;
+      return tell(ref, el);
+    },
+    [ref],
+  );
   // the check: quiet until the field is left or its form sent, then live; one stable message, so it is said once.
   // What the check lets through and the browser refuses (required, an email, a pattern) is said in the browser's
   // words: the control's own validationMessage, the check's words when it has some
@@ -297,7 +310,7 @@ export function useFieldFrame<T extends Control>(all: FieldFrame & ControlProps,
         {line}
       </>
     );
-  return { props, wrap, framed, error, own };
+  return { props, wrap, framed, error, own, put };
 }
 
 const TICK = (
@@ -321,7 +334,7 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
       onRevert();
     }
   };
-  const { props, wrap, framed, error, own } = useFieldFrame<HTMLInputElement>(
+  const { props, wrap, framed, error, own, put } = useFieldFrame<HTMLInputElement>(
     { ...rest, onKeyDown } as FieldFrame & ControlProps,
     ref,
   );
@@ -331,7 +344,7 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field(
     <input
       data-slot="field"
       {...(props as ComponentPropsWithoutRef<"input">)}
-      ref={own}
+      ref={put}
       data-mu-system="core"
       data-size={size}
       data-quiet={quiet || undefined}

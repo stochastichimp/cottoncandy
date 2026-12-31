@@ -354,6 +354,8 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     // several: Backspace in an empty field takes the last chip
     if (multiple && !lock && e.key === "Backspace" && !typed && many.length)
       setValue(many.slice(0, -1).map((i) => i.value));
+    // words that count without a pick: the space after a comma is typed, never a press on the list's row
+    if (keepTyped && e.key === " " && !typed) (e as { preventBaseUIHandler?(): void }).preventBaseUIHandler?.();
     const p = pop.current;
     const down = e.key === "PageDown";
     if (!p || (!down && e.key !== "PageUp")) return;
@@ -376,7 +378,12 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
       value={multiple ? many : chosen}
       // an action row picked is never chosen: it calls onAction with what was typed; the foot shows every hit, Retry
       // calls onRetry
-      onValueChange={(v) => {
+      onValueChange={(v, d) => {
+        // Esc with the list already shut takes back no choice; what stands round the field hears it
+        if (d.reason === "escape-key") {
+          if (!q) d.allowPropagation();
+          return d.cancel();
+        }
         // a single value cleared (its words deleted) comes as null: no row, never a list holding null
         const list = multiple ? ((v as ComboboxItem[] | null) ?? []) : v ? [v as ComboboxItem] : [];
         const i = list.find((x) => x.value.startsWith(OWN) || acts.includes(x));
@@ -401,6 +408,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
       // back to the top; nor is a pick of the list's own row (the foot, Retry)
       onInputValueChange={(n, d) =>
         n === typed ||
+        (!q && d.reason === "escape-key") ||
         (own$.current && (d.reason as string) === "item-press") ||
         (keepTyped && !n && (d.reason as string) === "input-clear" && !("isItemPress" in d && d.isItemPress))
           ? d.cancel()

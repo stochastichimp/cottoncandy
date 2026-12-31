@@ -72,7 +72,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
     }
   };
   // the field's frame: label, hint, error, check, held reason (on the hint's line), count
-  const { props, wrap, framed, own } = useFieldFrame<HTMLTextAreaElement>({ ...rest, onKeyDown } as never, ref);
+  const { props, wrap, framed, own, put } = useFieldFrame<HTMLTextAreaElement>({ ...rest, onKeyDown } as never, ref);
   // where the browser can't size a field to its content, measure it (the CSS caps it at maxRows)
   const fit = () => {
     const t = own.current;
@@ -85,7 +85,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
     <textarea
       data-slot="textarea"
       {...(props as ComponentPropsWithoutRef<"textarea">)}
-      ref={own}
+      ref={put}
       rows={rows}
       data-mu-system="core"
       style={{ "--mu-rows": rows, "--mu-textarea-rows": maxRows, ...style } as CSSProperties}

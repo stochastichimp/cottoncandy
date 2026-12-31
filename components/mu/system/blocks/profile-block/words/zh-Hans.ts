@@ -11,6 +11,7 @@ const zh = {
     namePlaceholder: "你的姓名",
     nameHint: "填写姓名，方便同事认出你。",
     email: "邮箱",
+    badEmail: "请输入邮箱，例如name@example.com",
     time: "时间与语言",
     zone: "时区",
     zoneHint: "日期、时间和提醒会用到。",
