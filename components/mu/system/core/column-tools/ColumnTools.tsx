@@ -14,7 +14,15 @@
 
 import "../tokens.css";
 import "./column-tools.css";
-import { forwardRef, type PointerEvent, type ReactNode, type RefObject, useEffect, useLayoutEffect } from "react";
+import {
+  forwardRef,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useState,
+} from "react";
 import { Icon } from "../icon/Icon";
 import { Columns3, Ellipsis, Pin } from "../icon/icons";
 import { Key } from "../key/Key";
@@ -68,6 +76,8 @@ export type ColumnMenuProps = {
   onHide?: () => void;
   /** Shows every hidden column again: a row at the menu's foot. Pass it only while a column is hidden. */
   onShowAll?: () => void;
+  /** A figures' column, whose key stands before its name: the menu opens over its own column. */
+  numeric?: boolean;
   labels?: ColumnToolsLabels;
 };
 
@@ -85,7 +95,7 @@ export function columnRows({
   onHide,
   onShowAll,
   labels,
-}: Omit<ColumnMenuProps, "column">) {
+}: Omit<ColumnMenuProps, "column" | "numeric">) {
   if (!onSort && !onPin && !onHide && !onShowAll) return null;
   return (
     <ColumnRows
@@ -101,7 +111,15 @@ export function columnRows({
 }
 
 /* the rows themselves, a component so they read their words (columnRows is called in a host's menu callback) */
-function ColumnRows({ direction, onSort, pinned, onPin, onHide, onShowAll, labels }: Omit<ColumnMenuProps, "column">) {
+function ColumnRows({
+  direction,
+  onSort,
+  pinned,
+  onPin,
+  onHide,
+  onShowAll,
+  labels,
+}: Omit<ColumnMenuProps, "column" | "numeric">) {
   const L = useWords("core-column-tools", COLUMN_TOOLS_LABELS, labels);
   return (
     <>
@@ -130,14 +148,25 @@ function ColumnRows({ direction, onSort, pinned, onPin, onHide, onShowAll, label
 }
 
 /** A header's ⋯ key and its menu: sort, pin, hide, show all. Nothing to do, and it draws nothing. The ref is the key. */
-export const ColumnMenu = forwardRef<HTMLButtonElement, ColumnMenuProps>(function ColumnMenu({ column, ...p }, ref) {
+export const ColumnMenu = forwardRef<HTMLButtonElement, ColumnMenuProps>(function ColumnMenu(
+  { column, numeric, ...p },
+  ref,
+) {
   const L = useWords("core-column-tools", COLUMN_TOOLS_LABELS, p.labels);
   const rows = columnRows(p);
+  // it closes as it was: what a press changed (an order, its tick) shows when it is opened again
+  const [open, setOpen] = useState(false);
+  const [last, setLast] = useState<ReactNode>(rows);
   if (!rows) return null;
   const name = fill(L.more, column);
   return (
     <Menu
-      align="end"
+      align={numeric ? "start" : "end"}
+      open={open}
+      onOpenChange={(now) => {
+        if (!now) setLast(rows);
+        setOpen(now);
+      }}
       aria-label={name}
       trigger={
         <Key
@@ -152,7 +181,7 @@ export const ColumnMenu = forwardRef<HTMLButtonElement, ColumnMenuProps>(functio
         />
       }
     >
-      {rows}
+      {open ? rows : last}
     </Menu>
   );
 });
@@ -249,6 +278,107 @@ function stick(t: HTMLTableElement | null, count: number) {
         c.style.removeProperty("--mu-stick-at");
       }
     }
+  reaches.delete(t);
+  give(t);
+  hide(t);
+}
+/* as much as a column gives up so the next one shows whole */
+const GIVES = 40;
+/* what a column has over its longest words, whole or cut; a long table draws other rows as it is read, so its columns
+   stand still and give nothing */
+function spares(t: HTMLTableElement, at: number, rtl: boolean) {
+  if (t.querySelector(".mu-table-gap")) return Number.NEGATIVE_INFINITY;
+  let least = Number.POSITIVE_INFINITY;
+  const words = document.createRange();
+  for (const { cells } of t.tBodies[0]?.rows ?? []) {
+    const cell = cells[at];
+    if (!cell || cell.colSpan > 1) continue;
+    const b = cell.getBoundingClientRect();
+    const walk = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      words.selectNodeContents(walk.currentNode);
+      const w = words.getBoundingClientRect();
+      if (w.width) least = Math.min(least, rtl ? w.left - b.left : b.right - w.right);
+    }
+  }
+  return least - parseFloat(getComputedStyle(t.tHead?.rows[0]?.cells[at] as Element).paddingInlineEnd);
+}
+/** A column of short words that lacks a little beside the ones held at the end gets it from a column that can spare it:
+ *  one whose width takes --mu-stick-give off (the advanced table's first), and none of its words is cut for it. Read as
+ *  the table stands unscrolled. */
+function give(t: HTMLTableElement) {
+  const cells = [...(t.tHead?.rows[0]?.cells ?? [])];
+  const from = cells.findIndex((c) => c.style.width.includes("--mu-stick-give"));
+  const held = cells.find((c) => c.dataset.stuck === "end-last")?.getBoundingClientRect();
+  const view = t.closest('[data-slot="scroll-area-view"]');
+  if (from < 0 || !held || !view) return;
+  const rtl = getComputedStyle(t).direction === "rtl";
+  const was = Number.parseFloat(t.style.getPropertyValue("--mu-stick-give")) || 0;
+  const over = view.scrollWidth - view.clientWidth + was;
+  let gives = 0;
+  for (const [i, c] of cells.entries()) {
+    if (i <= from || c.dataset.stuck !== undefined) continue;
+    const b = c.getBoundingClientRect();
+    const shows = (rtl ? b.right - held.right : held.left - b.left) - Math.abs(view.scrollLeft) - was;
+    if (shows <= 0 || b.width - shows <= 1) continue;
+    const needs = reachOf(t, i, rtl);
+    // its words and the cell's own room after them
+    const lacks = Math.ceil(needs + parseFloat(getComputedStyle(c).paddingInlineEnd) - shows);
+    if (needs <= SHORT && lacks > 0 && lacks <= GIVES && lacks < over) gives = lacks;
+  }
+  if (gives && spares(t, from, rtl) + was < gives) gives = 0;
+  if (gives !== was) t.style.setProperty("--mu-stick-give", `${gives}px`);
+}
+/* what a column has to show beside the ones held at the end, or it shows nothing there; one of short words (a day, a
+   figure, a state) shows them whole or not at all: "Feb 2" is another day than "Feb 25" */
+const LEAST = 40;
+const SHORT = 160;
+/* how far a column's widest words reach from its start, read once a layout */
+const reaches = new WeakMap<HTMLTableElement, Map<number, number>>();
+function reachOf(t: HTMLTableElement, at: number, rtl: boolean) {
+  const read = reaches.get(t) ?? new Map<number, number>();
+  reaches.set(t, read);
+  let most = read.get(at);
+  if (most !== undefined) return most;
+  most = 0;
+  const words = document.createRange();
+  const count = t.tHead?.rows[0]?.cells.length;
+  for (const { cells } of t.rows) {
+    const cell = cells[at];
+    if (!cell || cells.length !== count) continue;
+    const b = cell.getBoundingClientRect();
+    const end = b.width - parseFloat(getComputedStyle(cell).paddingInlineEnd);
+    const said = cell.querySelector(".mu-cells-words, .mu-sort") ?? cell;
+    words.selectNodeContents(said);
+    // a head's arrow is no word
+    if (said.matches(".mu-sort") && said.lastElementChild) words.setEndBefore(said.lastElementChild);
+    const w = words.getBoundingClientRect();
+    // figures stand at the end: theirs reach all the way
+    const to = "numeric" in cell.dataset ? end : w.width && (rtl ? b.right - w.left : w.right - b.left);
+    most = Math.max(most, Math.min(end, to));
+  }
+  read.set(at, most);
+  return most;
+}
+/** A column that the held ones cut shows nothing where that leaves a sliver of it, or a part of its short words: cut
+ *  letters read as a fault. How much, said on the table (--mu-stick-hide): the held cells' face reaches that much
+ *  further over it. */
+function hide(t: HTMLTableElement) {
+  const cells = [...(t.tHead?.rows[0]?.cells ?? [])];
+  const held = cells.find((c) => c.dataset.stuck === "end-last")?.getBoundingClientRect();
+  if (!held) return;
+  const rtl = getComputedStyle(t).direction === "rtl";
+  let by = 0;
+  for (const [i, c] of cells.entries()) {
+    if (c.dataset.stuck !== undefined) continue;
+    const b = c.getBoundingClientRect();
+    const shows = rtl ? b.right - held.right : held.left - b.left;
+    if (shows <= 0 || b.width - shows <= 1) continue;
+    const needs = shows < SHORT ? reachOf(t, i, rtl) : 0;
+    if (shows < LEAST || (needs <= SHORT && shows < needs)) by = Math.ceil(shows);
+  }
+  t.toggleAttribute("data-stick-hides", by > 0);
+  if (t.style.getPropertyValue("--mu-stick-hide") !== `${by}px`) t.style.setProperty("--mu-stick-hide", `${by}px`);
 }
 /** What takes the focus under the pinned columns is brought out beside them, with 4 for its ring: the browser scrolls
  *  only to what its box hides, and a pinned cell over it is no edge of that. */
@@ -263,6 +393,9 @@ function clear(e: FocusEvent) {
   if (getComputedStyle(view).direction === "rtl") sides.reverse();
   const [left, right] = sides;
   const at = el.getBoundingClientRect();
+  // laid over the header from a cell of its own (the keys for the picked rows): nothing held covers it
+  const own = cell.getBoundingClientRect();
+  if (at.left >= own.right || at.right <= own.left) return;
   const past = right ? at.right + 4 - right.left : 0;
   if (past > 0) view.scrollLeft += past;
   const under = left ? left.right + 4 - (at.left - Math.max(past, 0)) : 0;
@@ -273,11 +406,22 @@ export function useStuckColumns(table: RefObject<HTMLTableElement | null>, count
   useEffect(() => {
     const t = table.current;
     if (!t || (!count && !endsOf(t))) return;
-    const ro = new ResizeObserver(() => stick(t, count));
+    const view = t.closest('[data-slot="scroll-area-view"]');
+    // the table's own size, and how wide the box round it is: a wide table keeps its width in a narrower one
+    let wide = "";
+    const ro = new ResizeObserver(() => {
+      const now = `${t.offsetWidth} ${t.offsetHeight} ${view?.clientWidth}`;
+      if (now !== wide) stick(t, count);
+      wide = now;
+    });
     ro.observe(t);
+    if (view) ro.observe(view);
+    const slid = () => hide(t);
+    view?.addEventListener("scroll", slid, { passive: true });
     t.addEventListener("focusin", clear);
     return () => {
       ro.disconnect();
+      view?.removeEventListener("scroll", slid);
       t.removeEventListener("focusin", clear);
     };
   }, [table, count]);

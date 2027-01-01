@@ -84,6 +84,11 @@
     animation: mu-skeleton-land var(--mu-row) var(--mu-ease-out) calc(var(--mu-skeleton-i, 0) * var(--mu-stagger)) both;
   }
 
+  /* `over`: the shape goes as the content comes, in one stack, so there is never nothing */
+  :where(.mu-skeleton[data-over][data-phase="landed"] > .mu-skeleton-shape) {
+    animation: mu-skeleton-goes var(--mu-row) var(--mu-ease-out) both;
+  }
+
   /* a bone: a line's box with its pill in it, or a shape */
   :where(.mu-bone) {
     display: flex;
@@ -166,6 +171,11 @@
 @keyframes mu-skeleton-pass {
   to {
     --mu-skeleton-x: 1;
+  }
+}
+@keyframes mu-skeleton-goes {
+  to {
+    opacity: 0;
   }
 }
 @keyframes mu-skeleton-land {

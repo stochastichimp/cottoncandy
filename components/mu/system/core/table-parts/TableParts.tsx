@@ -67,35 +67,105 @@ const GLIDES_TO = 1000;
 /* how far past the window's edge a row still glides (px) */
 const NEAR = 240;
 
-/** The body: rows a sort re-orders glide from their old places to their new ones, those a person can see go or come. */
+/* a row on its way has its own ground, so no words run through another's */
+const GROUND = "var(--mu-table-bg, var(--mu-card))";
+
+/** The body: rows a sort re-orders glide from their old places to their new ones, those a person can see go or come. One
+ *  that was out of sight comes up half a row, not all the way, so the view is never empty. */
 export const TableBody = forwardRef<HTMLTableSectionElement, ComponentPropsWithoutRef<"tbody">>(
   function TableBody(props, ref) {
     const el = useRef<HTMLTableSectionElement>(null);
     useImperativeHandle(ref, () => el.current as HTMLTableSectionElement);
     const tops = useRef(new WeakMap<Element, number>());
+    // a table with a total's row in a box it doesn't fill: how tall the box was, and its change under way
+    const tall = useRef(0);
+    const rowsTall = useRef(0);
+    const sizing = useRef<Animation>(undefined);
+    // when rows last went into another order: what opens in the same breath comes with them
+    const turned = useRef(-1e9);
     useIso(() => {
       const body = el.current;
       if (!body) return;
       const before = tops.current;
       tops.current = new WeakMap();
       if (body.rows.length > GLIDES_TO) return;
+      // what is seen of the table: the box that scrolls round it
+      const scroll = body.closest<HTMLElement>("[data-slot=scroll-area-view]");
+      sizing.current?.cancel();
+      const view = scroll?.getBoundingClientRect();
+      const foot = body.parentElement instanceof HTMLTableElement && body.parentElement.tFoot;
+      // a box someone else made taller is no change of the rows'
+      const grew =
+        foot && view && body.offsetHeight !== rowsTall.current ? view.height - (tall.current || view.height) : 0;
+      rowsTall.current = body.offsetHeight;
+      tall.current = view?.height ?? 0;
+      let last = -1;
+      // the rows are in another order; some are new; or some went or came in more places than one, or at the very top
+      let mixed = false;
+      let fresh = false;
+      let apart = false;
+      let step = 0;
       // every place is read before the first glide starts: a read after one has the whole table laid out again
-      const moved: [row: HTMLElement, by: number][] = [];
+      const moved: [row: HTMLElement, by: number, far: boolean][] = [];
       const start = body.parentElement?.getBoundingClientRect().top ?? 0;
       const near = (top: number) => start + top > -NEAR && start + top < window.innerHeight + NEAR;
+      let turns = false;
       for (const row of body.rows) {
+        // the room of the rows not drawn is no row: it never moves and is never painted
+        if (row.classList.contains("mu-table-gap")) continue;
         const top = row.offsetTop;
         const was = before.get(row);
         tops.current.set(row, top);
-        if (was !== undefined && was !== top && (near(was) || near(top))) moved.push([row, was - top]);
+        const by = was === undefined ? 0 : was - top;
+        fresh ||= was === undefined;
+        if (was !== undefined) {
+          mixed ||= was < last;
+          // where a row opens or a group folds the top one stays, and all that move go one way
+          if (by) apart ||= last < 0 || (!!step && step !== by);
+          step = by || step;
+          last = was;
+        }
+        turns ||= !!by;
+        const from = was ?? top;
+        const out = !!view && (start + from >= view.bottom || start + from + row.offsetHeight <= view.top);
+        if (near(from) || near(top)) moved.push([row, by, out]);
       }
+      // a search, or a record that puts its groups in another order: what changed comes up as one, by half a row, with no
+      // hole in it and no row through another's. An order alone: each row goes to its own place
+      const now = performance.now();
+      const still = fresh && now - turned.current < PLACE_MS / 2;
+      if (mixed) turned.current = now;
+      const asOne = still || (mixed ? fresh : apart);
+      const at = still ? 0 : moved.findIndex(([row, by]) => by || (asOne && !before.has(row)));
       // a table that comes in as a whole (core-dissolve) has its rows in their places
-      if (!moved[0] || body.closest("[data-mu-turning]") || stillAt(body) || typeof body.animate !== "function") return;
+      if (!turns || at < 0 || body.closest("[data-mu-turning]") || stillAt(body) || typeof body.animate !== "function")
+        return;
       // --mu-table-place, a time of the host's own; none at 0
       const ms = durationOf(body, "--mu-table-place", PLACE_MS);
       if (!ms) return;
-      for (const [row, by] of moved)
-        row.animate([{ translate: `0 ${by}px` }, { translate: "0 0" }], { duration: ms, easing: PLACE });
+      // the box goes to its new height with the rows, and the total's row, held at its foot, with it
+      if (grew && scroll && foot) {
+        const how = { duration: ms, easing: PLACE };
+        const to = view?.height ?? 0;
+        sizing.current = scroll.animate([{ height: `${to - grew}px` }, { height: `${to}px` }], how);
+        if (grew < 0) foot.animate([{ translate: `0 ${-grew}px` }, { translate: "0 0" }], how);
+      }
+      for (const [row, by, out] of moved.slice(at)) {
+        // one that stays while others change places is over none of them
+        if (!by && !mixed && !asOne) continue;
+        const half = row.offsetHeight / 2;
+        const from = `0 ${asOne ? half : mixed && out ? Math.max(-half, Math.min(half, by)) : by}px`;
+        row.animate(
+          [
+            { translate: from, backgroundColor: GROUND },
+            { translate: "0 0", backgroundColor: GROUND },
+          ],
+          {
+            duration: ms,
+            easing: PLACE,
+          },
+        );
+      }
     });
     return <tbody data-slot="table-body" {...props} ref={el} />;
   },

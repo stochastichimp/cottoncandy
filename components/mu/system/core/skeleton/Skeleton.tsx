@@ -98,6 +98,9 @@ export type SkeletonProps = Omit<ComponentPropsWithoutRef<"div">, "children"> & 
   children?: ReactNode;
   /** How long a load may take before the shape shows at all (ms): never less than --mu-wait-show (150). */
   delay?: number;
+  /** The content comes over the shape, which goes under it, in place of a shape that is gone before it comes: for a
+   * shape as tall as what it stands for. */
+  over?: boolean;
   /** How long a shape stays once shown (ms): never less than --mu-wait-hold (300). */
   hold?: number;
   /** The load failed: the shape holds its box, still and stepped back, with "Couldn't load {label}" on it. */
@@ -109,6 +112,8 @@ export type SkeletonProps = Omit<ComponentPropsWithoutRef<"div">, "children"> & 
   labels?: SomeOf<SkeletonLabels>;
 };
 
+/* ms: what lands is there, its last row too */
+const LANDS = 400;
 const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 // a wait token on the region (150ms, 0.3s), in ms; its own fallback where the tokens are missing
@@ -119,7 +124,7 @@ const wait = (el: Element | null, name: string, or: number) => {
 };
 
 export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(function Skeleton(
-  { ready, label, shape, children, delay = 0, hold = 0, failed, onRetry, labels, className, ...rest },
+  { ready, label, shape, children, delay = 0, hold = 0, over, failed, onRetry, labels, className, ...rest },
   ref,
 ) {
   const L = useWords("core-skeleton", SKELETON_LABELS, labels);
@@ -202,6 +207,12 @@ export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(function Skele
   }, [down, said]);
 
   const loading = phase === "wait" || phase === "shape";
+  // `over`: the shape stays until the content is there
+  useEffect(() => {
+    if (!over || phase !== "landed") return;
+    const t = setTimeout(() => setPhase("content"), LANDS);
+    return () => clearTimeout(t);
+  }, [over, phase]);
   const busy = loading && !down;
   return (
     <div
@@ -211,12 +222,13 @@ export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(function Skele
       data-mu-system="core"
       data-phase={phase}
       data-failed={down || undefined}
+      data-over={over || undefined}
       // while it loads it is a group named for what loads, so a reader landing in it hears "Loading Agents"
       {...(busy && { role: "group", "aria-label": fill(L.loading, { label }) })}
       aria-busy={busy || undefined}
       className={cn("mu-skeleton", className)}
     >
-      {(loading || down) && (
+      {(loading || down || (over && phase === "landed")) && (
         <div className="mu-skeleton-shape" aria-hidden>
           {shape}
         </div>

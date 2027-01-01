@@ -105,6 +105,8 @@ export type FilterBarProps = Omit<ComponentProps<"div">, "ref" | "children" | "d
   onRulesChange?: (rules: FilterGroup) => void;
   /** Editors of yours by value type, for the rule row (a date field's day picker). */
   editors?: RuleEditors;
+  /** Its keys' height: 28, or 32 beside a field or keys of 32. */
+  size?: Exclude<Exclude<Exclude<Step, 24>, 36>, 40>;
   /** A rule's value type, when yours differs from the rule row's. */
   typeOf?: (field: FilterField, op: FilterOp) => RuleType;
   /** Your own words for the chips ("is over"), key by key; left out, the language pack's, then core/filter's. */
@@ -127,6 +129,7 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(function Fil
     rules,
     defaultRules = NONE,
     onRulesChange,
+    size = 28,
     editors,
     typeOf,
     words,
@@ -236,7 +239,14 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(function Fil
   );
   const name = fresh === at ? L.add : (field?.label ?? L.add);
   return (
-    <div {...rest} ref={ref} data-mu-system data-slot="filter-bar" className={cn("mu-filter-bar", className)}>
+    <div
+      {...rest}
+      ref={ref}
+      data-mu-system
+      data-slot="filter-bar"
+      data-size={size}
+      className={cn("mu-filter-bar", className)}
+    >
       {group.match === "any" && all.length > 1 && <span className="mu-filter-bar-any">{L.any}</span>}
       <ul ref={list} aria-label={L.bar} className="mu-filter-bar-list">
         {all.map((r, i) => {
@@ -264,14 +274,14 @@ export const FilterBar = forwardRef<HTMLDivElement, FilterBarProps>(function Fil
           );
         })}
         <li className="mu-filter-bar-item">
-          <Key size={28} intent="ghost" icon={glyph} disabled={disabled} reason={reason} onClick={add}>
+          <Key size={size} intent="ghost" icon={glyph} disabled={disabled} reason={reason} onClick={add}>
             {L.add}
           </Key>
         </li>
         {all.length > 0 && (
           <li className="mu-filter-bar-item">
             <Key
-              size={28}
+              size={size}
               intent="ghost"
               disabled={disabled}
               reason={reason}

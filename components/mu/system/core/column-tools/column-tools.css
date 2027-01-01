@@ -129,6 +129,10 @@
     background: var(--mu-table-bg, var(--mu-card));
     box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--mu-ink) 6%, transparent);
   }
+  /* held at the end, its face lies over what is left of a column too narrow to read there */
+  :where(.mu-table td[data-stuck="end-last"])::before {
+    inset-inline-start: calc(-1 * var(--mu-stick-hide, 0px));
+  }
   :where(.mu-table tbody tr:last-child > td[data-stuck])::before {
     box-shadow: none;
   }

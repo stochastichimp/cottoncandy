@@ -14,6 +14,10 @@
     cursor: default;
     padding: max(var(--mu-space-4), var(--mu-r-float));
   }
+  /* a month alone is as wide as its days, with the same room on each side */
+  :where(.mu-pop:has(> .mu-cal:only-child)) {
+    width: max-content;
+  }
   :where(.mu-pop-title) {
     margin: 0;
     font-size: var(--mu-text-md);

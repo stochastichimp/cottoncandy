@@ -88,11 +88,11 @@ export function TallyFoot<R>({
         {Array.from({ length: before }, (_, i) => (
           <td key={String(i)} />
         ))}
-        <th scope="row" data-numeric={first.numeric || undefined}>
+        <th scope="row" data-col={first.id} data-numeric={first.numeric || undefined}>
           {lead ? L.totalOf.replace("{tally}", lead) : L.total}
         </th>
         {rest.map((c) => (
-          <td key={c.id} data-numeric={c.numeric || undefined}>
+          <td key={c.id} data-col={c.id} data-numeric={c.numeric || undefined}>
             {say(c)}
           </td>
         ))}

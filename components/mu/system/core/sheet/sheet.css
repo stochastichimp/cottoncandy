@@ -75,6 +75,15 @@
   :where(.mu-sheet:is([data-starting-style], [data-ending-style])) {
     translate: var(--mu-sheet-from);
   }
+  /* drawn already open (a page that adds it only while it is needed), it comes in the same way */
+  @starting-style {
+    :where(.mu-sheet) {
+      translate: var(--mu-sheet-from);
+    }
+    :where(.mu-scrim[data-mu-layer="sheet"]) {
+      opacity: 0;
+    }
+  }
   :where(.mu-sheet[data-ending-style]) {
     transition: translate calc(var(--mu-sheet-out) * var(--drawer-swipe-strength, 1)) var(--mu-ease-exit);
   }

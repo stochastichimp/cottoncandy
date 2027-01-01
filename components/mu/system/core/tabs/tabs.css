@@ -156,10 +156,32 @@
   }
   :where(.mu-tab[data-lifted]) {
     z-index: var(--mu-layer-sticky);
-    background: var(--mu-raised);
   }
+  /* carried, it stands on a plate of its own, 10 past its words each side and clear of the strip's line: the hairline
+     and the shadow are the plate's, by day too */
+  :where(.mu-tab[data-lifted])::before {
+    content: "";
+    position: absolute;
+    z-index: calc(-1 * var(--mu-layer-sticky));
+    inset: var(--mu-space-1) calc(-1 * var(--mu-space-2-5));
+    border-radius: var(--mu-r-key-md);
+    background: var(--mu-raised);
+    box-shadow:
+      inset 0 0 0 1px var(--mu-float-rim),
+      var(--mu-shadow-float);
+  }
+  :where(.mu-tab-list[data-few] > .mu-tab[data-lifted])::before {
+    inset: 0;
+  }
+  .mu-tab-list > [data-slot="reorder-lift"] {
+    display: none;
+  }
+  /* meanwhile the chosen tab draws the line itself, so it goes where its tab goes */
   :where(.mu-tab-list[data-reordering] > .mu-tab-line) {
     opacity: 0;
+  }
+  :where(.mu-tab-list[data-reordering]:not([data-few]) > .mu-tab[data-active]:not([data-lifted])) {
+    background: linear-gradient(var(--mu-ink) 0 0) 0 100% / 100% var(--mu-space-0-5) no-repeat;
   }
   /* needs you: an 8 dot after the words, on the cap height, its tone the prop's; it rings once as it comes (a 900
      ring, 500 in, so the eye has landed), then holds still. It is out of the flow, past the face's end, so the line

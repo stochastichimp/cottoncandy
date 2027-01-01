@@ -7,9 +7,12 @@
 
 @layer components {
   :where(.mu-cells [data-cell]) {
-    position: relative;
     cursor: cell;
     outline: 0;
+  }
+  /* a pinned column's cell is held already (core column tools), and holds what stands over it as well */
+  :where(.mu-cells [data-cell]:not([data-stuck])) {
+    position: relative;
   }
   /* a cell's own cut (the table cuts no cell that holds a control): one line, an ellipsis, as wide as the table's */
   :where(.mu-cells-words) {
@@ -26,7 +29,7 @@
   }
   /* the range: the selected row's wash, cell by cell (a step deeper by night, where 6% barely shows on the dark
      page); under a dragged fill, the cells it will fill */
-  :where(.mu-cells [aria-selected="true"]) {
+  .mu-cells [data-cell][aria-selected="true"] {
     background: color-mix(in oklab, var(--mu-ink) calc(6% + 4% * var(--mu-night)), transparent);
   }
   /* the active cell, focus elsewhere: a 1 mark at the ink's third step, inside the row's 1px rule */
@@ -34,7 +37,7 @@
     box-shadow: inset 0 0 0 1px var(--mu-ink-3);
   }
   /* from a key, or editing: the one shared ring, inset (the cells run edge to edge) */
-  :where(.mu-cells [data-cell]:focus-visible, .mu-cells [data-cell]:has(> .mu-cells-input)) {
+  :where(.mu-cells [data-cell]:focus-visible, .mu-cells [data-cell]:has(> .mu-cells-input, > [data-cell-editor])) {
     outline: var(--mu-focus-width) solid var(--mu-ring);
     outline-offset: calc(-1 * var(--mu-focus-width));
   }
@@ -54,7 +57,7 @@
     padding: inherit;
     border: 0;
     background: none;
-    color: inherit;
+    color: var(--mu-ink);
     font: inherit;
     /* every input's size: 16 to a finger, so a phone never zooms into the cell */
     font-size: var(--mu-text-input);
@@ -71,7 +74,7 @@
     position: absolute;
     inset-block-end: calc(-1 * var(--mu-space-1));
     inset-inline-end: calc(-1 * var(--mu-space-1));
-    z-index: var(--mu-layer-sticky);
+    z-index: calc(var(--mu-layer-sticky) - 1); /* under the head and the total's row, which stay */
     inline-size: var(--mu-space-2);
     block-size: var(--mu-space-2);
     background: var(--mu-ring);
@@ -87,6 +90,10 @@
   :where(.mu-cells tr:last-child > td > .mu-cells-fill) {
     inset-block-end: 0;
   }
+  /* a row open in place has what it holds under it, not a cell to fill */
+  :where(.mu-cells tr[data-shows] .mu-cells-fill) {
+    display: none;
+  }
   /* a finger's reach round it; a mouse drags a range over its neighbours, so it keeps to the square */
   @media (pointer: coarse) {
     :where(.mu-cells-fill)::after {
@@ -96,24 +103,26 @@
     }
   }
 
-  /* a refused cell: a 2 rim in the fail ink, and its reason on a float under it (over it, on the last row) */
+  /* a refused cell: a 2 rim in the fail ink, and its reason on a float on the line between it and the next row (the one
+     before, on the last row): clear of both rows' words, so no figure is hidden */
   :where(.mu-cells [data-cell][aria-invalid="true"]) {
     --mu-ring: var(--mu-fail-ink);
     box-shadow: inset 0 0 0 var(--mu-focus-width) var(--mu-fail-ink);
   }
   :where(.mu-cells-why) {
     position: absolute;
-    inset-block-start: calc(100% + var(--mu-space-1));
+    inset-block-start: calc(100% - var(--mu-space-2-5));
     inset-inline-start: 0;
-    z-index: var(--mu-layer-popover);
+    z-index: calc(var(--mu-layer-sticky) - 1);
     /* whole pixels wide: set from the cell's end, its start edge (and rim) lands on a pixel too */
     width: calc-size(max-content, round(up, size, 1px));
-    padding: var(--mu-space-1) var(--mu-space-2);
+    padding: var(--mu-space-0-5) var(--mu-space-2);
     border-radius: var(--mu-r-key-sm);
     background: var(--mu-float);
     color: var(--mu-fail-ink);
+    /* its rim is the cell's own, so it reads as a label on that line, not as a lid over it */
     box-shadow:
-      0 0 0 1px var(--mu-float-rim),
+      inset 0 0 0 1px var(--mu-fail-ink),
       var(--mu-shadow-float);
     font-size: var(--mu-text-xs);
     line-height: var(--mu-leading-xs);
@@ -122,12 +131,13 @@
     outline: 0;
     pointer-events: none;
   }
-  /* Past the first column the reason grows toward the start, so a narrow scroll box keeps it in view. */
+  /* Past the first column the reason grows toward the start, so a narrow scroll box keeps it in view, 8 in, clear of the
+     fill handle. */
   :where(.mu-cells [data-cell]:not([data-cell$=":0"]) .mu-cells-why) {
-    inset-inline: auto 0;
+    inset-inline: auto var(--mu-space-2);
   }
   :where(.mu-cells tr:last-child .mu-cells-why) {
-    inset-block: auto calc(100% + var(--mu-space-1));
+    inset-block: auto calc(100% - var(--mu-space-2-5));
   }
 
   @media (forced-colors: active) {

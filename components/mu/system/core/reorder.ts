@@ -297,6 +297,8 @@ export type ReorderOptions = {
   hint?: string | false;
   /** Nothing moves (a sorted table's rows): handle(key) gives nothing. */
   disabled?: boolean;
+  /** An order you change by yourself (a move taken back) glides too. For a short line: every place is read each draw. */
+  follow?: boolean;
 };
 
 /** What handle(key) gives: spread it on the thing the hand takes (empty while the reorder is off). The click a carry
@@ -334,6 +336,9 @@ type Trip = {
   at: CarryPoint;
 };
 
+/* the same things in another order */
+const turned = (was: Map<string, number>, order: readonly string[]) =>
+  was.size === order.length && order.every((k) => was.has(k)) && `${[...was.keys()]}` !== `${order}`;
 const SHUFFLE = "transform var(--mu-enter) var(--mu-ease-out)";
 const SETTLE = "transform var(--mu-morph) var(--mu-ease-out)";
 const words = (line: string, put: Record<string, string>) =>
@@ -371,6 +376,8 @@ export function useReorder(frameRef: RefObject<HTMLElement | null>, options: Reo
     landing: null as { order: string; shadow: HTMLElement | null } | null,
     // a key's move: where each thing stood before it, to glide from once the new order is drawn
     before: null as { flip: 1 | -1; at: Map<string, number> } | null,
+    // `follow`: where each thing stands now, for an order the host changes by itself
+    seen: null as { flip: 1 | -1; at: Map<string, number> } | null,
     // a static frame lent position: relative for the shadow, handed back when the shadow is gone
     lent: null as HTMLElement | null,
     timers: new Set<ReturnType<typeof setTimeout>>(),
@@ -449,7 +456,11 @@ export function useReorder(frameRef: RefObject<HTMLElement | null>, options: Reo
     // lifted once measured, so the corners read below are the carried ones (a table's header rounds only when carried)
     for (const el of mine) el.setAttribute("data-lifted", "");
     const left = Math.min(...boxes.map((r) => r.left));
-    const top = Math.min(...boxes.map((r) => r.top));
+    // a column of a table that scrolls is as tall as what is seen of it, so its foot is in sight
+    const view = opts.current.axis === "x" && b.closest("[data-slot=scroll-area-view]")?.getBoundingClientRect();
+    const top = Math.max(Math.min(...boxes.map((r) => r.top)), view ? view.top : -1e9);
+    const foot = Math.min(Math.max(...boxes.map((r) => r.bottom)), view ? view.bottom : 1e9);
+    const css = getComputedStyle(mine[0] as HTMLElement);
     const el = document.createElement("span");
     el.setAttribute("aria-hidden", "true");
     el.dataset.slot = "reorder-lift";
@@ -460,9 +471,9 @@ export function useReorder(frameRef: RefObject<HTMLElement | null>, options: Reo
       left: `${left - f.left + b.scrollLeft - b.clientLeft}px`,
       top: `${top - f.top + b.scrollTop - b.clientTop}px`,
       width: `${Math.max(...boxes.map((r) => r.right)) - left}px`,
-      height: `${Math.max(...boxes.map((r) => r.bottom)) - top}px`,
-      // the carried thing's own corners: a tab's round, a row's square
-      borderRadius: getComputedStyle(mine[0] as HTMLElement).borderRadius,
+      height: `${foot - top}px`,
+      // the carried thing's own corners: a tab's round, a row's square; --mu-lift-r where its strip has others
+      borderRadius: css.getPropertyValue("--mu-lift-r") || css.borderRadius,
       boxShadow: "var(--mu-shadow-float)",
     });
     b.appendChild(el);
@@ -600,17 +611,24 @@ export function useReorder(frameRef: RefObject<HTMLElement | null>, options: Reo
     else landed();
   };
 
+  const placesOf = (b: HTMLElement, flip: 1 | -1) => ({
+    flip,
+    at: new Map(opts.current.order.map((k) => [k, stretchOf(opts.current.cells(b, k)[0], b, flip).at])),
+  });
+
   // each draw: a landed drop lets go once its order is on screen; a key's move glides from where things stood
   useIso(() => {
     const b = frameRef.current;
-    if (mem.current.landing && mem.current.landing.order === options.order.join("\n")) {
-      const { shadow } = mem.current.landing;
+    const landed = mem.current.landing;
+    if (landed && landed.order === options.order.join("\n")) {
       mem.current.landing = null;
-      rest(shadow);
+      rest(landed.shadow);
     }
-    const before = mem.current.before;
+    const { seen, trip, landing } = mem.current;
+    const before = mem.current.before ?? (trip || landed ? null : seen);
     mem.current.before = null;
-    if (!b || !before) return;
+    mem.current.seen = b && options.follow && !trip && !landing ? placesOf(b, flipOf(options.axis, b)) : null;
+    if (!b || !before || (before === seen && !turned(before.at, options.order))) return;
     const glide = durationOf(b, "--mu-enter");
     if (glide <= 0) return;
     for (const key of options.order) {
@@ -664,7 +682,7 @@ export function useReorder(frameRef: RefObject<HTMLElement | null>, options: Reo
     if (disabled || mem.current.trip || from < 0 || at === from) return;
     const b = frameRef.current;
     const flip = flipOf(axis, b);
-    if (b) mem.current.before = { flip, at: new Map(order.map((k) => [k, stretchOf(cellsOf(k)[0], b, flip).at])) };
+    if (b) mem.current.before = placesOf(b, flip);
     const next = moveKey(order, key, at);
     opts.current.onReorder(next);
     tell(key, next);

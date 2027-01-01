@@ -74,7 +74,7 @@ import { CardHeader } from "../core/card-header/CardHeader";
 import { Checkbox } from "../core/checkbox/Checkbox";
 import { type ColFilterLabels, ColumnFilter, fieldOf, useColumnRules } from "../core/col-filter";
 import { type ColTallyLabels, type Tally, TallyFoot } from "../core/col-tally";
-import { ColumnGrip } from "../core/column-grip/ColumnGrip";
+import { ColumnGrip, widthsIn } from "../core/column-grip/ColumnGrip";
 import {
   ColumnMenu,
   type ColumnToolsLabels,
@@ -195,7 +195,14 @@ export type DataTableHeading = {
 };
 
 /** A row that stands for the records under it (`groupOf`). */
-export type DataTableGroup = { name: ReactNode; ids: readonly string[] };
+export type DataTableGroup = {
+  name: ReactNode;
+  ids: readonly string[];
+  /** In the narrow list, where its figure shares the title's line: the name alone, and quiet words (how many) that begin
+   * the line under it. Left out, `name` is the title. */
+  title?: ReactNode;
+  note?: ReactNode;
+};
 
 export type DataTableLabels = {
   /** The header menus' words (columnMenu): the core column tools' own, each one yours to replace. */
@@ -642,9 +649,11 @@ function DataTableInner<R>(
     if (columnWidths === undefined) setOwnWidths(next);
     onColumnWidthsChange?.(next);
   };
+  // a figures' column too narrow for one of its figures grows to it, until the person sizes it: a figure is never cut
+  const [least, setLeast] = useState<Readonly<Record<string, number>>>({});
   const widthOf = (c: DataTableColumn<R>) => {
-    const w = resizeColumns ? widths[c.id] : undefined;
-    return w !== undefined ? { width: w } : c.width ? { width: c.width } : undefined;
+    const width = (resizeColumns ? widths[c.id] : undefined) ?? least[c.id] ?? c.width;
+    return width ? { width } : undefined;
   };
   // the rows that pass the rules (filtered here), then each order in turn, the next breaking the last's ties: worked
   // out when the rows, rules, orders, columns or locale change, never on a draw that changes none of them
@@ -816,6 +825,7 @@ function DataTableInner<R>(
 
   // moving: what moves is drawn inside the table's own box in its scroll
   const tableRef = useRef<HTMLTableElement | null>(null);
+  const boneRef = useRef<HTMLTableElement | null>(null);
   const [frame] = useState(() => ({
     get current(): HTMLElement | null {
       return tableRef.current?.parentElement ?? null;
@@ -840,6 +850,8 @@ function DataTableInner<R>(
       return playing.current ? "" : L.moved;
     },
     disabled: !moveColumns,
+    // an order the host puts back (an undo) glides as a move does
+    follow: !!columnOrder,
   });
   const rowName = (k: string) => {
     const r = shown.find((x) => rowKey(x) === k);
@@ -1087,16 +1099,16 @@ function DataTableInner<R>(
     const table = tableRef.current;
     if (!resizeColumns || !table) return;
     const read = () => {
-      const next: Record<string, number> = {};
-      for (const th of table.querySelectorAll<HTMLElement>("thead th[data-col]"))
-        next[th.dataset.col ?? ""] = Math.round(th.getBoundingClientRect().width);
+      const [next, more] = widthsIn(table);
       setDrawn((d) => (Object.keys(next).every((k) => d[k] === next[k]) ? d : next));
+      if (more) setLeast((was) => ({ ...was, ...more }));
     };
     read();
     const ro = new ResizeObserver(read);
     ro.observe(table);
     return () => ro.disconnect();
-  }, [resizeColumns, shape, cols.length]);
+    // other rows or words bring other figures: read again
+  }, [resizeColumns, shape, cols.length, top, columns]);
   const grip = (c: DataTableColumn<R>) =>
     resizeColumns ? (
       <ColumnGrip
@@ -1107,9 +1119,23 @@ function DataTableInner<R>(
     ) : undefined;
   // the pinned columns hold at the start, with the grip and checkbox columns before them
   useStuckColumns(tableRef, pins ? pins + lead : 0);
+  useStuckColumns(boneRef, pins ? pins + lead : 0);
   // a column's place in the sort's order (-1: not sorted)
   const sortAt = (id: string) => sorting.findIndex((s) => s.column === id);
   const dirOf = (id: string) => sorting[sortAt(id)]?.direction ?? null;
+  // a column hidden from its own head: the focus goes on to the head beside it, never to the page
+  const beside = useRef<string>(undefined);
+  const hide = (id: string) => {
+    const at = colIds.indexOf(id);
+    beside.current = colIds[at + 1] ?? colIds[at - 1];
+    setHidden([...hidden, id]);
+  };
+  useEffect(() => {
+    const id = beside.current;
+    if (!id) return;
+    beside.current = undefined;
+    focusBy(tableRef.current?.querySelector<HTMLElement>(`th[data-col="${CSS.escape(id)}"] button`));
+  });
   // a column's menu rows (its ⋯ key, and with headerMenu its right-click): sort, and with `more` pin, hide, show all
   function colTools(c: DataTableColumn<R>, more = true) {
     const on = pinned.includes(c.id);
@@ -1119,7 +1145,7 @@ function DataTableInner<R>(
         c.sortBy || c.sortable ? (d: SortDirection | null) => setSort(d && { column: c.id, direction: d }) : undefined,
       pinned: on,
       onPin: more ? () => setPinned(on ? pinned.filter((p) => p !== c.id) : [...pinned, c.id]) : undefined,
-      onHide: more && cols.length > 1 ? () => setHidden([...hidden, c.id]) : undefined,
+      onHide: more && cols.length > 1 ? () => hide(c.id) : undefined,
       onShowAll: more && seen.length < ordered.length ? () => setHidden([]) : undefined,
       labels: L.column,
     };
@@ -1136,7 +1162,7 @@ function DataTableInner<R>(
           labels={L.filter}
         />
       )}
-      {columnMenu && <ColumnMenu column={c.header} {...colTools(c)} />}
+      {columnMenu && <ColumnMenu column={c.header} numeric={c.numeric} {...colTools(c)} />}
       {grip(c)}
     </>
   );
@@ -1171,7 +1197,9 @@ function DataTableInner<R>(
                 disabled={!canPick}
                 onCheckedChange={picks.page}
               />
-            ) : null}
+            ) : (
+              <Bone kind="key" width={16} height={16} />
+            )}
             {live && !between?.foot && (
               <span className="mu-data-table-picked" hidden={!picking}>
                 <Held on={picking}>
@@ -1232,7 +1260,7 @@ function DataTableInner<R>(
               numeric={c.numeric}
               aria-sort={live && by?.column === c.id ? by.direction : undefined}
               data-marked={c.marked || undefined}
-              style={live ? widthOf(c) : c.width ? { width: c.width } : undefined}
+              style={widthOf(c)}
               {...(live && moveColumns
                 ? { "data-col": c.id, tabIndex: over ? -1 : 0, ...(over ? {} : colMove.handle(c.id)) }
                 : live && (resizeColumns || headerMenu)
@@ -1278,18 +1306,19 @@ function DataTableInner<R>(
   const loose = cols.filter((c) => !widthOf(c)).length;
   // a column's tally: the totals row under the rows, once there are rows
   const tallied = body.length > 0 && cols.some((c) => c.tally);
+  // its columns stand where they will once the rows are here
+  const laid =
+    resizeColumns && loose < cols.length
+      ? {
+          minInlineSize: `calc-size(min-content, round(up, size + ${loose} * var(--mu-table-cut, var(--mu-width-sm)), 1px))`,
+        }
+      : undefined;
   const table = (
     <Table
       {...sheet?.grid}
       ref={tableRef}
       aria-rowcount={windowed ? body.length + (tallied ? 2 : 1) : undefined}
-      style={
-        resizeColumns && loose < cols.length
-          ? {
-              minInlineSize: `calc-size(min-content, round(up, size + ${loose} * var(--mu-table-cut, var(--mu-width-sm)), 1px))`,
-            }
-          : undefined
-      }
+      style={laid}
     >
       {head(true)}
       <TableBody>
@@ -1447,11 +1476,13 @@ function DataTableInner<R>(
           const head = heads?.get(id);
           const its = between?.row(id, r);
           const shows = between?.shows(id, r);
-          const name = groupOf?.(id)?.name;
+          const group = groupOf?.(id);
+          const name = group && (group.title ?? group.name);
           // a part with nothing to say (a group's words) takes no dot
-          const parts = detailCols
-            .map((c) => [c.id, c.cell(r)] as const)
-            .filter(([, words]) => words != null && words !== "");
+          const parts = [
+            ["mu-note", group?.note] as const,
+            ...detailCols.map((c) => [c.id, c.cell(r)] as const),
+          ].filter(([, words]) => words != null && words !== "");
           return [
             head && between?.over(head),
             // biome-ignore lint/a11y/useAriaPropsSupportedByRole: ARIA 1.2 lets a listitem carry aria-level (its depth); the linter's role table lacks it
@@ -1591,6 +1622,7 @@ function DataTableInner<R>(
       data-mu-announce=""
       data-slot="data-table"
       data-lines={lines}
+      data-picks={selectable || undefined}
       data-loading={loading || undefined}
       ref={ref}
       className={cn("mu-data-table", className)}
@@ -1619,10 +1651,12 @@ function DataTableInner<R>(
           shape={
             <>
               <div className="mu-data-table-wide">
-                <Table>
-                  {head(false)}
-                  {boneRows}
-                </Table>
+                <div className="mu-data-table-bones">
+                  <Table ref={boneRef} style={{ ...laid, tableLayout: resizeColumns ? "fixed" : undefined }}>
+                    {head(false)}
+                    {boneRows}
+                  </Table>
+                </div>
               </div>
               <div className="mu-data-table-narrow">
                 <div className="mu-data-table-bar" data-row-band="">

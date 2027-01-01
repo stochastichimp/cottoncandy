@@ -4,8 +4,8 @@
 /* ══ Tab menu ══════════════════════════════════════════════
    A saved view's own menu, for tabs a person keeps (views of a table,
    of a chat list). Set in a TabList's `end`, it draws a 24 ghost ⋯ key
-   after the tabs for the active tab (outside the tablist, which holds
-   tabs only), and a right-click on a tab picks it and opens its menu.
+   right after the active tab's words, in room every tab keeps (in the
+   page it stands outside the tablist, which holds tabs only), and a right-click on a tab picks it and opens its menu.
    The menu is yours, a core Menu on the trigger it hands you; return
    nothing for a tab without one. Its `rename` lays a field over the tab
    with its words chosen: Enter or leaving it keeps a new name (you draw
@@ -23,6 +23,7 @@ import {
   type ReactNode,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -58,6 +59,7 @@ const DOTS = (
 );
 const fill = (line: string, tab: string) => line.replace("{tab}", tab);
 const words = (tab: Element) => tab.querySelector(".mu-tab-words")?.textContent?.trim() ?? "";
+const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 const tabsOf = (at: Element | null) => at?.closest(".mu-tab-strip")?.querySelector('[role="tablist"]');
 const tabOf = (at: Element | null, v: string) =>
   tabsOf(at)?.querySelector<HTMLElement>(`:scope > [data-tab="${CSS.escape(v)}"]`) ?? null;
@@ -77,6 +79,26 @@ export const TabMenu = forwardRef<HTMLSpanElement, TabMenuProps>(function TabMen
   const [active, setActive] = useState<{ value: string; name: string } | null>(null);
   const [editing, setEditing] = useState<{ value: string; name: string; box: CSSProperties } | null>(null);
 
+  // the key stands at its own tab's end, past its dot (data-menu on that tab)
+  const place = useRef(() => {});
+  place.current = () => {
+    const list = tabsOf(here.current);
+    const strip = list?.parentElement;
+    const tab = list?.querySelector<HTMLElement>('[aria-selected="true"]');
+    const has = tab?.dataset.tab !== undefined && !!ask.current(tab.dataset.tab, <i />, {});
+    for (const t of list?.querySelectorAll<HTMLElement>("[data-menu]") ?? [])
+      if (t !== tab || !has) delete t.dataset.menu;
+    if (!strip || !tab || !has) return;
+    const dot = tab.querySelector(".mu-tab-dot:not([data-off])")?.getBoundingClientRect();
+    if (tab.dataset.menu === undefined) tab.dataset.menu = "";
+    const s = strip.getBoundingClientRect();
+    const t = tab.getBoundingClientRect();
+    const rtl = getComputedStyle(strip).direction === "rtl";
+    const at = rtl ? s.right - Math.min(t.left, dot?.left ?? t.left) : Math.max(t.right, dot?.right ?? 0) - s.left;
+    here.current?.style.setProperty("--mu-tab-menu-at", `${Math.round(at)}px`);
+  };
+  useIso(() => place.current());
+
   // the active tab and its words, read from the tabs themselves (a press, a key, a host, a rename all change them); a
   // right-click on a tab with a menu picks it, then opens its menu once it is the active one
   useEffect(() => {
@@ -91,8 +113,18 @@ export const TabMenu = forwardRef<HTMLSpanElement, TabMenuProps>(function TabMen
       );
     };
     read();
-    const watch = new MutationObserver(read);
-    watch.observe(list, { subtree: true, childList: true, characterData: true, attributeFilter: ["aria-selected"] });
+    const watch = new MutationObserver(() => {
+      read();
+      place.current();
+    });
+    watch.observe(list, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributeFilter: ["aria-selected", "data-off"],
+    });
+    const size = new ResizeObserver(() => place.current());
+    size.observe(list);
     const pick = (e: MouseEvent) => {
       const tab = (e.target as Element).closest<HTMLElement>('[role="tab"]');
       const value = tab?.dataset.tab;
@@ -104,6 +136,7 @@ export const TabMenu = forwardRef<HTMLSpanElement, TabMenuProps>(function TabMen
     strip.addEventListener("contextmenu", pick);
     return () => {
       watch.disconnect();
+      size.disconnect();
       strip.removeEventListener("contextmenu", pick);
     };
   }, []);

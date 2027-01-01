@@ -218,13 +218,15 @@ export const TabList = forwardRef<HTMLDivElement, TabListProps>(function TabList
         parseFloat(getComputedStyle(view).getPropertyValue("--mu-scroll-fade-end")) || 0,
         v.width / 4,
       );
-      const by = Math.min(0, t.left - v.left - room) || Math.max(0, t.right - v.right + room);
+      // and the core TabMenu's ⋯ past its end, in the gap
+      const past = tab.hasAttribute("data-menu") ? parseFloat(getComputedStyle(el).columnGap) || 0 : 0;
+      const by = Math.min(0, t.left - v.left - room) || Math.max(0, t.right + past - v.right + room);
       if (by) view.scrollBy({ left: by, behavior: now || stillAt(view) ? "instant" : "smooth" });
       now = false;
     };
     show();
     const watch = new MutationObserver(show);
-    watch.observe(el, { subtree: true, attributeFilter: ["aria-selected"] });
+    watch.observe(el, { subtree: true, attributeFilter: ["aria-selected", "data-menu"] });
     return () => watch.disconnect();
   }, []);
   const list = (

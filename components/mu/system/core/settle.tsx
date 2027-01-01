@@ -427,7 +427,7 @@ export function useOpening(box: RefObject<Element | null>, name: string | undefi
 
 /** For a sheet or a dialog drawn only while it is wanted: `there` says when to draw it and `open` is its own `open`, so
  *  it comes in when it is wanted and stays until it has left. `turn` is its key: wanted again, it starts afresh. One
- *  wanted from the first drawing (its page's address says so) stands there at once. */
+ *  wanted from the first drawing (its page's address says so) comes in with the page. */
 export function useStays(wanted: boolean) {
   const [at, set] = useState({ wanted, there: wanted, open: wanted, turn: 0 });
   if (wanted !== at.wanted) set({ wanted, there: true, open: false, turn: at.turn + +wanted });

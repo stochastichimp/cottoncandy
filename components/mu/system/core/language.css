@@ -3,8 +3,9 @@
    Installed with language.tsx. Japanese and Chinese words keep their own
    rules wherever the page or a part names the language (lang="ja",
    lang="zh-Hans"): a line breaks by the strict rules, never inside a
-   word's run of letters, and a long Latin name or address inside them
-   still wraps; the tokens that track Latin words go to 0, the caps step
+   word's run of letters, never leaves one letter alone on the last line
+   where the engine can help it, and a long Latin name or address inside
+   them still wraps; the tokens that track Latin words go to 0, the caps step
    rises to xs (no 11px kanji) and reading text gets a taller line. A
    variable override at zero specificity, so a host's own rule wins. A
    sheet, menu or toast drawn outside the app needs the same lang on the
@@ -17,6 +18,7 @@
     line-break: strict;
     word-break: normal;
     overflow-wrap: break-word;
+    text-wrap: pretty;
     --mu-tracking: 0;
     --mu-tracking-title: 0;
     --mu-tracking-caps: 0;

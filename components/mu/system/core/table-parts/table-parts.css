@@ -184,6 +184,10 @@
     font-size: var(--mu-text-sm);
     line-height: var(--mu-leading-sm);
   }
+  /* no hint between them: the key as far under the words */
+  :where(.mu-table-empty > b + div) {
+    margin-block-start: var(--mu-space-2-5);
+  }
   /* the key under them on whole pixels: its start at half the row, then back half its own width, each rounded */
   :where(.mu-table-empty > div) {
     display: flex;

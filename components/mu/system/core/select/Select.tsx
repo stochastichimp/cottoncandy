@@ -82,6 +82,8 @@ export type SelectProps = Omit<ComponentPropsWithoutRef<"button">, "value" | "de
    *  row's: selects of one list in a column of rows share one width, and a pick never moves it. Left out, it takes
    *  the width it is given (the row's, by default). */
   fit?: "items";
+  /** Where its list stands against a field narrower than it: over its middle (left out), or from its `start`. */
+  align?: "start";
   /** A glyph before the words on a key-look trigger. */
   icon?: ReactNode;
   /** Its name, above it (and the sheet's title on a phone). */
@@ -122,6 +124,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     size = 32,
     look = "field",
     fit,
+    align,
     icon,
     label,
     hint,
@@ -272,7 +275,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
           alignItemWithTrigger={false}
           data-mu-system="core"
           className="mu-float-pos"
-          {...(look === "key" ? { align: "start" as const } : {})}
+          {...(look === "key" || align ? { align: "start" as const } : {})}
           {...(sheet && FOOT)}
         >
           <Base.Popup

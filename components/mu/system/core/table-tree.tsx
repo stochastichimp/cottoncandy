@@ -87,7 +87,7 @@ export function useTableTree<R>(
         <span
           data-slot="table-tree"
           data-mu-system="core"
-          style={{ marginInlineStart: `calc(var(--mu-space-5) * ${t.level - 1})` }}
+          style={{ marginInlineStart: `calc(var(--mu-table-step, var(--mu-space-5)) * ${t.level - 1})` }}
         >
           {t.level > 1 && <Unseen>{L.level.replace("{level}", `${t.level}`)}</Unseen>}
           {t.kids && (

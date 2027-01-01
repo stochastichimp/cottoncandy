@@ -9,7 +9,8 @@
    useMoveHistory(root, { keep, run }) keeps up to `keep` landed moves
    (0, the default: it keeps none and hears no key). ⌘Z or Ctrl+Z takes
    the last one back; ⇧⌘Z, Ctrl+Shift+Z or Ctrl+Y makes it again. The
-   keys are heard on the part's own root, never the window, and only while
+   keys are heard on the part's own root, and on the page only where what
+   held the focus in it is gone (a column hidden, a rule removed), while
    no input method composes, focus is out of every field and no handler
    took the key first. A new move forgets what was taken back.
 
@@ -55,6 +56,7 @@ export function useMoveHistory<M>(root: RefObject<HTMLElement | null>, options: 
   const opts = useLatest(options);
   const words = useLatest(useWords("core-move-history", MOVE_HISTORY_LABELS, options.labels));
   const mem = useRef({ past: [] as M[], next: [] as M[], playing: false });
+  const held = useRef<Node | null>(null);
   const keep = options.keep ?? 0;
 
   const push = (move: M) => {
@@ -98,8 +100,22 @@ export function useMoveHistory<M>(root: RefObject<HTMLElement | null>, options: 
       e.preventDefault();
       play(way === "undo");
     };
+    const onFocus = (e: FocusEvent) => {
+      held.current = e.target as Node;
+    };
+    // what held the focus went with the move itself: the page has it now, and the key is still this part's
+    const onLost = (e: KeyboardEvent) => {
+      const doc = el.ownerDocument;
+      if (e.target === doc.body && held.current && !held.current.isConnected) onKey(e);
+    };
     el.addEventListener("keydown", onKey);
-    return () => el.removeEventListener("keydown", onKey);
+    el.addEventListener("focusin", onFocus);
+    el.ownerDocument.addEventListener("keydown", onLost);
+    return () => {
+      el.removeEventListener("keydown", onKey);
+      el.removeEventListener("focusin", onFocus);
+      el.ownerDocument.removeEventListener("keydown", onLost);
+    };
   });
 
   return {

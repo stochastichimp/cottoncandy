@@ -16,7 +16,7 @@
 
 import "../tokens.css";
 import "./column-grip.css";
-import { forwardRef, type KeyboardEvent, type PointerEvent, useImperativeHandle, useRef } from "react";
+import { forwardRef, type KeyboardEvent, type PointerEvent, useImperativeHandle, useRef, useState } from "react";
 import { composing, focusBy } from "../input";
 import { fill, type SomeOf, useWords } from "../language";
 
@@ -40,6 +40,44 @@ export type ColumnGripProps = {
 const STEP = 16;
 const clamp = (n: number, lo: number, hi: number) => Math.round(Math.min(hi, Math.max(lo, n)));
 
+/* what a cell needs to show all it says; `figure` leaves out what stands over it (an editor, a reason) and a reader's own
+   words before it */
+const wordsIn = (cell: Element, figure?: boolean) => {
+  const css = getComputedStyle(cell);
+  const said = (figure && cell.querySelector(".mu-cells-words")) || cell;
+  const words = document.createRange();
+  words.selectNodeContents(said);
+  const unseen = figure && said.querySelector("[data-slot=unseen]");
+  if (unseen) words.setStartAfter(unseen);
+  return Math.ceil(
+    words.getBoundingClientRect().width + parseFloat(css.paddingInlineStart) + parseFloat(css.paddingInlineEnd),
+  );
+};
+const inColumn = (th: HTMLTableCellElement, of: (cell: HTMLTableCellElement) => number) =>
+  [...(th.closest("table")?.rows ?? [])].flatMap(({ cells }) => {
+    const cell = cells[th.cellIndex];
+    return cell && cell.colSpan === 1 ? [of(cell)] : [];
+  });
+
+/* the widest figure of a figures' column, its head aside */
+const figureIn = (th: HTMLTableCellElement) =>
+  Math.max(0, ...inColumn(th, (cell) => (cell === th ? 0 : wordsIn(cell, true))));
+
+/** A table's widths by its headers' `data-col`: each as drawn, and for a figures' column with no room for its widest
+ *  figure, what it needs (undefined where all have it): a figure is never cut. */
+export const widthsIn = (table: HTMLTableElement) => {
+  const drawn: Record<string, number> = {};
+  let needs: Record<string, number> | undefined;
+  for (const th of table.querySelectorAll<HTMLTableCellElement>("thead th[data-col]")) {
+    const id = th.dataset.col ?? "";
+    drawn[id] = Math.round(th.getBoundingClientRect().width);
+    if (!("numeric" in th.dataset)) continue;
+    const most = figureIn(th);
+    if (most > th.clientWidth + 1) needs = { ...needs, [id]: most };
+  }
+  return [drawn, needs] as const;
+};
+
 export const ColumnGrip = forwardRef<HTMLHRElement, ColumnGripProps>(function ColumnGrip(
   { width, onWidthChange, column, min = 64, max = 640, label, labels },
   ref,
@@ -47,23 +85,23 @@ export const ColumnGrip = forwardRef<HTMLHRElement, ColumnGripProps>(function Co
   const L = useWords("core-column-grip", COLUMN_GRIP_LABELS, labels);
   const el = useRef<HTMLHRElement>(null);
   useImperativeHandle(ref, () => el.current as HTMLHRElement);
-  const set = (n: number) => onWidthChange(clamp(n, min, max));
+  // a drag outlives the draws it causes: each move goes to the host's handler of now, never the one of the press
+  const host = useRef(onWidthChange);
+  host.current = onWidthChange;
+  // a figures' column goes no narrower than its widest figure: read as it is taken, by hand or by key
+  const [least, setLeast] = useState(min);
+  const low = useRef(min);
+  const read = () => {
+    const th = el.current?.closest("th");
+    low.current = Math.max(min, th && "numeric" in th.dataset ? figureIn(th) : 0);
+    setLeast(low.current);
+  };
+  const set = (n: number) => host.current(clamp(n, Math.min(low.current, max), max));
   // the widest words in the column: each cell's own width with nothing to cut, the header's too
   const fit = () => {
     const th = el.current?.closest("th");
-    const table = th?.closest("table");
-    if (!th || !table) return;
-    let most = 0;
-    for (const row of table.rows) {
-      const cell = row.cells[th.cellIndex];
-      if (!cell || cell.colSpan > 1) continue;
-      const css = getComputedStyle(cell);
-      const pad = parseFloat(css.paddingInlineStart) + parseFloat(css.paddingInlineEnd);
-      const words = document.createRange();
-      words.selectNodeContents(cell);
-      most = Math.max(most, Math.ceil(words.getBoundingClientRect().width + pad));
-    }
-    set(most);
+    if (!th) return;
+    set(Math.max(0, ...inColumn(th, (cell) => wordsIn(cell))));
   };
   const down = (e: PointerEvent<HTMLHRElement>) => {
     if (e.button !== 0) return;
@@ -76,6 +114,7 @@ export const ColumnGrip = forwardRef<HTMLHRElement, ColumnGripProps>(function Co
     const w0 = width;
     edge.setPointerCapture?.(e.pointerId);
     focusBy(edge);
+    read();
     edge.dataset.drag = "";
     const drag = (ev: globalThis.PointerEvent) => set(w0 + rtl * (ev.clientX - x0));
     const up = () => {
@@ -110,8 +149,9 @@ export const ColumnGrip = forwardRef<HTMLHRElement, ColumnGripProps>(function Co
       aria-label={fill(label ?? L.grip, { column })}
       aria-orientation="vertical"
       aria-valuenow={Math.round(width)}
-      aria-valuemin={min}
+      aria-valuemin={least}
       aria-valuemax={max}
+      onFocus={read}
       onPointerDown={down}
       onKeyDown={key}
       onClick={(e) => e.stopPropagation()}
